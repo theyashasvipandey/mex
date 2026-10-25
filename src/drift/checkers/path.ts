@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
-import { parseJsonc } from "../../jsonc.js";
+import ts from "typescript";
 import { RepositoryInventory } from "../repository.js";
 import type { Claim, DriftIssue } from "../../types.js";
 
@@ -238,12 +238,9 @@ function collectAliases(repository: RepositoryInventory): Alias[] {
     const content = repository.readBounded(file, Math.min(remaining, 1_048_576));
     if (content === null) return null;
     remaining -= Buffer.byteLength(content);
-    let config;
-    try {
-      const parsed = parseJsonc(content);
-      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
-      config = parsed as { extends?: string; compilerOptions?: { baseUrl?: string; paths?: Record<string, string[]> } };
-    } catch { return null; }
+    const parsed = ts.parseConfigFileTextToJson(file, content);
+    if (parsed.error) return null;
+    const config = parsed.config;
     const directory = dirname(resolve(repository.root, file));
     let parent: ReturnType<typeof load> = null;
     if (typeof config.extends === "string" && config.extends.startsWith(".")) {
