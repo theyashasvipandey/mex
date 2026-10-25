@@ -116,6 +116,43 @@ Treat substantive existing content as durable project knowledge:
   project's existing operating rules.
 `;
 
+const SUBSYSTEM_COVERAGE_PASS = `
+PASS 1b — Subsystem coverage:
+
+Run \`mex graph status --json\`; use parseHealth.total as the indexed source
+file count. Run \`mex wiki build --json\` for graph-derived clusters with file
+and symbol counts (JSON discovery only; never launch its playbook).
+Select distinct major subsystems using this table:
+
+| Indexed source files | Subsystems |
+| --- | --- |
+| under 300 | 3-4 |
+| 300-3,000 | 5-8 |
+| above 3,000 | 8-12 |
+
+Rank candidates by cluster file count and incoming calls from other subsystems:
+use \`mex graph scope "<subsystem>"\` to find entry points, then compare external
+callers with \`mex graph query who-calls <node-id>\`. Treat truncated results as
+lower bounds, not complete fan-in counts. Split broad clusters into coherent
+subsystems using graph evidence; recent change frequency may break ties.
+
+For each chosen subsystem, create or extend .mex/context/<slug>.md under the
+merge rules: one overview entity of type component and 8-15 focused fact
+entities, one behaviour each. Cover invariants, cross-file flows, gotchas, change
+locations and entry points. Use the claim/entity/alias/anchor rules above,
+including exact groundsTo node ids, three aliases and refines to the overview.
+Count verified existing facts toward the target; never replace authored files.
+Add a routing-table row and a frontmatter edge in .mex/ROUTER.md for each file.
+
+Self-check: run \`mex context index\`, then inspect .mex/local/context-index.json
+and count grounded fact entities per chosen subsystem file. Confirm each has
+reached its 8-15-fact target; fill any shortfall and rerun after additions.
+Never pad: every fact must be true, specific and code-grounded. If a subsystem
+genuinely has fewer non-obvious behaviours than the target, write fewer and
+report its count and reason in the setup summary. Report unavailable graph
+evidence or fewer distinct subsystems honestly rather than inventing coverage.
+`;
+
 /** Shared pass 2+3 instructions appended to existing-project prompts */
 const EXISTING_PASSES_2_3 = `
 PASS 2 — Audit and extend project patterns:
@@ -332,6 +369,7 @@ ${briefJson}
 
 PASS 1 — Populate knowledge files:
 ${EXISTING_PASS_1}
+${SUBSYSTEM_COVERAGE_PASS}
 ${EXISTING_PASSES_2_3}`;
 }
 
@@ -356,6 +394,7 @@ files. Use \`mex graph scope\` and the query/impact commands for code behavior.
 
 PASS 1 — Populate knowledge files:
 ${EXISTING_PASS_1}
+${SUBSYSTEM_COVERAGE_PASS}
 ${EXISTING_PASSES_2_3}`;
 }
 

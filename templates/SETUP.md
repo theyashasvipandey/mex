@@ -108,6 +108,45 @@ After populating context/ files, update ROUTER.md:
 Update AGENTS.md:
 - Fill in the project name, one-line description, non-negotiables, and commands
 
+PASS 1b — Subsystem coverage:
+
+Run `mex graph status --json`; parseHealth.total is the indexed source file
+count. Run `mex wiki build --json` for graph-derived cluster file and symbol
+counts (JSON discovery only; never launch its playbook). Select distinct major
+subsystems using this table:
+
+| Indexed source files | Subsystems |
+| --- | --- |
+| under 300 | 3-4 |
+| 300-3,000 | 5-8 |
+| above 3,000 | 8-12 |
+
+Rank by cluster file count and incoming calls from other subsystems. Discover
+entry points with `mex graph scope "<subsystem>"`, compare external callers
+with `mex graph query who-calls <node-id>`, and read behaviours with
+`mex graph get <node-id> --detail source`. Truncated results are lower bounds,
+not complete fan-in counts. Split broad clusters using graph evidence;
+recent change frequency may break ties.
+
+Create or extend context/<slug>.md for each subsystem: one component overview
+entity and 8-15 focused facts, one behaviour each, about invariants, flows, gotchas,
+change locations and entry points. Preserve verified authored content and
+count existing facts toward the target; correct only evidence-backed stale
+claims. Use `mex wiki apply <op.json> --apply` to give each behaviour its own
+fact entity with exact groundsTo node ids, three short symptom/goal aliases
+and a refines relation to the overview's existing id. Ground only the symbols
+whose change could falsify the claim; use useful [symbol](mex://<exact-node-id>)
+anchors from the graph, never placeholder ids or copied fingerprints.
+Add a routing-table row and a frontmatter edge in ROUTER.md for each file.
+
+Self-check: run `mex context index`, inspect .mex/local/context-index.json,
+and count grounded fact entities per chosen subsystem file. Confirm each has
+reached its 8-15-fact target; fill shortfalls and rerun after additions.
+Never pad: every fact must be true, specific and code-grounded. If a subsystem
+genuinely has fewer non-obvious behaviours than the target, write fewer and
+report its count and reason in the setup summary. Report missing graph evidence
+or fewer distinct subsystems honestly rather than inventing coverage.
+
 PASS 2 — Generate starter patterns:
 
 Read patterns/README.md for the format and categories.
