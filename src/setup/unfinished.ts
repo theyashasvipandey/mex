@@ -31,7 +31,7 @@ export const SETUP_NEXT_COMMAND = "mex setup next";
 
 /**
  * The one prompt a user pastes into an agent that MEX cannot launch itself.
- * Each `mex setup next` call prints one unit of work and the next command.
+ * Each `mex setup next` call prints pending tasks and the next command.
  */
 export const SETUP_HANDOFF_PROMPT = [
   "Set up MEX for this project. In the project folder, run `mex setup next` and do exactly what it prints.",
@@ -52,7 +52,8 @@ export interface UnfinishedSetup {
 export function countSetupUnits(state: SetupPlanState): { done: number; total: number } {
   const settled = (unit: { state: string }) => unit.state === "done" || unit.state === "skipped";
   if (state.queue?.mode === "single") return { done: settled(state.shared) ? 1 : 0, total: 1 };
-  const units = [state.shared, ...state.subsystems, state.final];
+  // Agent units only: MEX writes the navigation itself once they settle.
+  const units = [state.shared, ...state.subsystems];
   return { done: units.filter(settled).length, total: units.length };
 }
 
