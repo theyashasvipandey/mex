@@ -1,4 +1,5 @@
 import { configurationRules } from "./configuration.js";
+import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { readFileSync, writeFileSync, statSync, mkdtempSync, cpSync, rmSync, existsSync, realpathSync } from "node:fs";
@@ -23,6 +24,38 @@ function scratchOnly(path: string, repository?: string) {
   if (repository && inside(realpathSync(resolve(repository)))) throw new Error("Generate in scratch space outside the repository.");
   for (let dir = physical; ; dir = dirname(dir)) { if (existsSync(join(dir, ".git"))) throw new Error(`Generate in scratch space outside the repository (${dir} is a Git work tree).`); if (dirname(dir) === dir) break; }
   return p;
+}
+/** Hand the rendered image to the desktop's default viewer without waiting on it. */
+function openImage(path: string): boolean {
+  const [file, args] = process.platform === "win32" ? ["explorer.exe", [path]] : process.platform === "darwin" ? ["open", [path]] : ["xdg-open", [path]];
+  try { const child = spawn(file, args, { detached: true, stdio: "ignore" }); child.on("error", () => { /* No viewer; the printed path remains. */ }); child.unref(); return true; } catch { return false; }
+}
+// Rendering may install its pinned image packages once; that gets a longer cap than TLC.
+const RENDER_MS = 180_000;
+/** Run the attributed baseline from a disposable copy with owned resource caps.
+ * No Java/TLC installation is attempted by ordinary installation or Hub reads. */
+async function runWorkflow(args: string[]) {
+  const render = args[0] === "render";
+  const tools = render ? null : resolveTlc(); if (!render && !tools) throw new Error("TLC unavailable. Set checksum-verified TLA2TOOLS and JAVA; read references/toolchain.md.");
+  const here = dirname(fileURLToPath(import.meta.url));
+  const runtime = mkdtempSync(join(tmpdir(), "mex-statechart-runtime-"));
+  try {
+    cpSync(resolve(here, "../upstream/scripts"), runtime, { recursive: true });
+    const entry = join(runtime, "statechart.mjs"); let code = readFileSync(entry, "utf8");
+    code = code.replace('const { MAX_STRING_LENGTH } = constants;', 'const MAX_STRING_LENGTH = 2 * 1024 * 1024;');
+    code = code.replaceAll('workers: "auto"', 'workers: "1"').replace('"-XX:+UseParallelGC",', '"-Xmx512m", "-XX:ActiveProcessorCount=2", "-XX:+UseParallelGC",');
+    const rulesStart = code.indexOf("function splitRules(cfg) {");
+    const rulesEnd = code.indexOf("\nfunction runJava", rulesStart);
+    if (rulesStart < 0 || rulesEnd < 0) throw new Error("Pinned workflow configuration boundary changed.");
+    code = code.slice(0, rulesStart) + `const splitRules = (${configurationRules.toString()});\n` + code.slice(rulesEnd);
+    writeFileSync(entry, code);
+    const renderer = join(runtime, "render.mjs"); writeFileSync(renderer, readFileSync(renderer, "utf8").replace("100_000_000", "16_000_000"));
+    // from-spec/from-chart/render each take their model/chart at argument 1.
+    if (!args[1]) throw new Error("Workflow requires a scratch input."); scratchOnly(args[1]);
+    if (statSync(args[1]).size > L.fileBytes) throw new Error("Model input exceeds limit.");
+    for (let i = 2; i < args.length; i++) { if (["--map", "--config", "--fixed", "--fixed-config", "--against", "--against-config", "--out"].includes(args[i]!)) { if (!args[i + 1]) throw new Error("Missing workflow path."); scratchOnly(args[++i]!); } }
+    return await boundedProcess(process.execPath, ["--max-old-space-size=256", entry, ...args], { cwd: dirname(resolve(args[1])), env: { ...process.env, ...(tools ? { TLA2TOOLS: tools.jar, ...(process.env.JAVA ? { JAVA: tools.java } : {}) } : {}) }, signal: controller.signal, ...(render ? { capMs: RENDER_MS } : {}) });
+  } finally { rmSync(runtime, { recursive: true, force: true }); }
 }
 try {
   const [command, input, output, ...rest] = process.argv.slice(2);
@@ -49,30 +82,27 @@ try {
   else if (command === "terminal" && input) console.log(statechartTerminal(read(input)));
   else if (command === "check" && input && output) { scratchOnly(input); scratchOnly(output); const result = await checkArtifact(read(input), { signal: controller.signal, diagnostics: text => writeFileSync(output + ".tlc.log", text, { mode: 0o600 }) }); writeFileSync(output, JSON.stringify(result, null, 2) + "\n"); console.log(statechartTerminal(result)); }
   else if (command === "register" && input && output) { scratchOnly(input, output); console.log(JSON.stringify(await new DiagramRepository(output).register(read(input)))); }
+  else if (command === "show" && input && output) {
+    // One delivery step for clients without native Mermaid: the readable text view
+    // now, plus the same graph as an image on disk for clients that display files.
+    scratchOnly(input); const dir = scratchOnly(output); const a = read(input);
+    mkdirSync(dir, { recursive: true }); const chart = join(dir, "diagram.mmd"), png = join(dir, "diagram.png");
+    writeFileSync(chart, a.diagram.mermaid); rmSync(png, { force: true });
+    console.log(statechartTerminal(a));
+    if (rest.includes("--text-only")) console.log(`\nMermaid: ${chart}`);
+    else {
+      const r = await runWorkflow(["render", chart]);
+      if (r.stopped || r.code !== 0 || !existsSync(png)) console.log(`\nImage unavailable (${r.stopped ?? "render failed"}); Mermaid: ${chart}`);
+      else {
+        // A terminal cannot show images: in interactive Claude Code (entrypoint "cli")
+        // open the picture in the system viewer. Headless, SDK and CI runs never open one.
+        const open = !rest.includes("--no-open") && (rest.includes("--open") || process.env.CLAUDE_CODE_ENTRYPOINT === "cli");
+        console.log(`\nImage: ${png}${open && openImage(png) ? "\nOpened in the system image viewer." : ""}`);
+      }
+    }
+  }
   else if (command === "workflow" && input) {
-    // Run the attributed baseline from a disposable copy with owned resource caps.
-    // No Java/TLC installation is attempted by ordinary installation or Hub reads.
-    const tools = input === "render" ? null : resolveTlc(); if (input !== "render" && !tools) throw new Error("TLC unavailable. Set checksum-verified TLA2TOOLS and JAVA; read references/toolchain.md.");
-    const here = dirname(fileURLToPath(import.meta.url));
-    const runtime = mkdtempSync(join(tmpdir(), "mex-statechart-runtime-"));
-    try {
-      cpSync(resolve(here, "../upstream/scripts"), runtime, { recursive: true });
-      const entry = join(runtime, "statechart.mjs"); let code = readFileSync(entry, "utf8");
-      code = code.replace('const { MAX_STRING_LENGTH } = constants;', 'const MAX_STRING_LENGTH = 2 * 1024 * 1024;');
-      code = code.replaceAll('workers: "auto"', 'workers: "1"').replace('"-XX:+UseParallelGC",', '"-Xmx512m", "-XX:ActiveProcessorCount=2", "-XX:+UseParallelGC",');
-      const rulesStart = code.indexOf("function splitRules(cfg) {");
-      const rulesEnd = code.indexOf("\nfunction runJava", rulesStart);
-      if (rulesStart < 0 || rulesEnd < 0) throw new Error("Pinned workflow configuration boundary changed.");
-      code = code.slice(0, rulesStart) + `const splitRules = (${configurationRules.toString()});\n` + code.slice(rulesEnd);
-      writeFileSync(entry, code);
-      const render = join(runtime, "render.mjs"); writeFileSync(render, readFileSync(render, "utf8").replace("100_000_000", "16_000_000"));
-      const args = [input, ...(output ? [output] : []), ...rest];
-      // from-spec/from-chart/render each take their model/chart at argument 1.
-      if (!args[1]) throw new Error("Workflow requires a scratch input."); scratchOnly(args[1]);
-      if (statSync(args[1]).size > L.fileBytes) throw new Error("Model input exceeds limit.");
-      for (let i = 2; i < args.length; i++) { if (["--map", "--config", "--fixed", "--fixed-config", "--against", "--against-config", "--out"].includes(args[i]!)) { if (!args[i + 1]) throw new Error("Missing workflow path."); scratchOnly(args[++i]!); } }
-      const result = await boundedProcess(process.execPath, ["--max-old-space-size=256", entry, ...args], { cwd: dirname(resolve(args[1])), env: { ...process.env, ...(tools ? { TLA2TOOLS: tools.jar, ...(process.env.JAVA ? { JAVA: tools.java } : {}) } : {}) }, signal: controller.signal });
-      console.log(result.output); if (result.stopped || result.code !== 0) throw new Error(`Workflow ${result.stopped ?? "incomplete"}; no successful check is inferred.`);
-    } finally { rmSync(runtime, { recursive: true, force: true }); }
-  } else console.log("MEX statechart helper (explicit generation only)\nstatus\nsetup-tlc TOOL_CACHE_DIRECTORY\nvalidate ARTIFACT.json\ncheck ARTIFACT.json CHECKED.json\nterminal ARTIFACT.json\nregister ARTIFACT.json REPOSITORY\nworkflow from-spec MODEL.tla [upstream flags]\nworkflow from-chart CHART.mmd [upstream flags]\nworkflow render CHART.mmd");
+    const result = await runWorkflow([input, ...(output ? [output] : []), ...rest]);
+    console.log(result.output); if (result.stopped || result.code !== 0) throw new Error(`Workflow ${result.stopped ?? "incomplete"}; no successful check is inferred.`);
+  } else console.log("MEX statechart helper (explicit generation only)\nstatus\nsetup-tlc TOOL_CACHE_DIRECTORY\nvalidate ARTIFACT.json\ncheck ARTIFACT.json CHECKED.json\nterminal ARTIFACT.json\nshow ARTIFACT.json OUTPUT_DIRECTORY [--text-only | --open | --no-open]\nregister ARTIFACT.json REPOSITORY\nworkflow from-spec MODEL.tla [upstream flags]\nworkflow from-chart CHART.mmd [upstream flags]\nworkflow render CHART.mmd");
 } catch (error) { console.error(error instanceof Error ? error.message : "Statechart generation failed."); process.exitCode = 1; }

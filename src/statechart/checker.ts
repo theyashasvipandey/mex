@@ -11,7 +11,7 @@ export const UPSTREAM = "backnotprop/pstack@fad8d01588a1b1ae803f87c8a1e0de79e28c
 let running = false;
 
 /** One owned process group, bounded output/time; cancellation always settles children. */
-export async function boundedProcess(file: string, args: string[], options: { cwd: string; env?: NodeJS.ProcessEnv; signal?: AbortSignal; timeoutMs?: number; watch?: string; maxWatchBytes?: number }): Promise<{ output: string; code: number | null; stopped: "cancelled" | "resource-limited" | null }> {
+export async function boundedProcess(file: string, args: string[], options: { cwd: string; env?: NodeJS.ProcessEnv; signal?: AbortSignal; timeoutMs?: number; capMs?: number; watch?: string; maxWatchBytes?: number }): Promise<{ output: string; code: number | null; stopped: "cancelled" | "resource-limited" | null }> {
   return new Promise((done) => {
     let output = "", size = 0, stopped: "cancelled" | "resource-limited" | null = null;
     const child = spawn(file, args, { cwd: options.cwd, env: options.env ?? process.env, detached: process.platform !== "win32", stdio: ["ignore", "pipe", "pipe"] });
@@ -22,7 +22,8 @@ export async function boundedProcess(file: string, args: string[], options: { cw
     };
     const abort = () => stop("cancelled"); options.signal?.addEventListener("abort", abort, { once: true });
     if (options.signal?.aborted) abort();
-    const timer = setTimeout(() => stop("resource-limited"), Math.min(options.timeoutMs ?? L.checkerMs, L.checkerMs));
+    const cap = options.capMs ?? L.checkerMs;
+    const timer = setTimeout(() => stop("resource-limited"), Math.min(options.timeoutMs ?? cap, cap));
     const watch = setInterval(() => { if (options.watch) { try { if (statSync(options.watch).size > (options.maxWatchBytes ?? L.checkerBytes)) stop("resource-limited"); } catch { /* Not emitted yet. */ } } }, 100);
     for (const stream of [child.stdout, child.stderr]) stream.on("data", (b: Buffer) => { size += b.length; if (size > L.checkerBytes) stop("resource-limited"); else output += b.toString("utf8"); });
     child.on("error", () => { /* close follows error and is the single settlement boundary */ });
