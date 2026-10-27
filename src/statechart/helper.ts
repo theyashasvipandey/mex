@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync, statSync, mkdtempSync, cpSync, rmSync, exi
 import { dirname, resolve, join, relative, isAbsolute } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
-import { StatechartArtifactSchema, statechartTerminal, STATECHART_LIMITS as L } from "@mex/hub-contracts/statechart";
+import { StatechartArtifactSchema, statechartMermaid, statechartTerminal, STATECHART_LIMITS as L } from "@mex/hub-contracts/statechart";
 import { checkArtifact, boundedProcess, resolveTlc, TLC_SHA256 } from "./checker.js";
 import { DiagramRepository } from "./repository.js";
 
@@ -79,6 +79,14 @@ try {
     console.log(JSON.stringify({ ready: starts, tlc: tools ? { jar: tools.jar, sha256: TLC_SHA256 } : null, java: tools ? { path: tools.java, starts, version: java?.output.split("\n").find(line => /^(?:openjdk|java) (?:version|[0-9])/u.test(line))?.trim() ?? null } : null }, null, 2));
   }
   else if (command === "validate" && input) { read(input); console.log("Artifact v1 valid."); }
+  else if (command === "normalize" && input && output) {
+    // Derive the exact Mermaid projection so agents never hand-write or guess it.
+    scratchOnly(input); scratchOnly(output); const stat = statSync(input); if (!stat.isFile() || stat.size > L.bytes) throw new Error("Artifact input exceeds limit.");
+    const draft = JSON.parse(readFileSync(input, "utf8"));
+    if (!Array.isArray(draft?.states) || !Array.isArray(draft?.transitions) || !Array.isArray(draft?.initial)) throw new Error("The draft needs states, transitions and initial arrays; see references/artifact.md.");
+    const a = StatechartArtifactSchema.parse({ ...draft, diagram: { validity: draft.diagram?.validity ?? "unverified", mermaid: statechartMermaid(draft) } });
+    writeFileSync(output, JSON.stringify(a, null, 2) + "\n"); console.log("Artifact v1 normalized and valid.");
+  }
   else if (command === "terminal" && input) console.log(statechartTerminal(read(input)));
   else if (command === "check" && input && output) { scratchOnly(input); scratchOnly(output); const result = await checkArtifact(read(input), { signal: controller.signal, diagnostics: text => writeFileSync(output + ".tlc.log", text, { mode: 0o600 }) }); writeFileSync(output, JSON.stringify(result, null, 2) + "\n"); console.log(statechartTerminal(result)); }
   else if (command === "register" && input && output) { scratchOnly(input, output); console.log(JSON.stringify(await new DiagramRepository(output).register(read(input)))); }
@@ -104,5 +112,5 @@ try {
   else if (command === "workflow" && input) {
     const result = await runWorkflow([input, ...(output ? [output] : []), ...rest]);
     console.log(result.output); if (result.stopped || result.code !== 0) throw new Error(`Workflow ${result.stopped ?? "incomplete"}; no successful check is inferred.`);
-  } else console.log("MEX statechart helper (explicit generation only)\nstatus\nsetup-tlc TOOL_CACHE_DIRECTORY\nvalidate ARTIFACT.json\ncheck ARTIFACT.json CHECKED.json\nterminal ARTIFACT.json\nshow ARTIFACT.json OUTPUT_DIRECTORY [--text-only | --open | --no-open]\nregister ARTIFACT.json REPOSITORY\nworkflow from-spec MODEL.tla [upstream flags]\nworkflow from-chart CHART.mmd [upstream flags]\nworkflow render CHART.mmd");
+  } else console.log("MEX statechart helper (explicit generation only)\nstatus\nsetup-tlc TOOL_CACHE_DIRECTORY\nvalidate ARTIFACT.json\nnormalize DRAFT.json ARTIFACT.json\ncheck ARTIFACT.json CHECKED.json\nterminal ARTIFACT.json\nshow ARTIFACT.json OUTPUT_DIRECTORY [--text-only | --open | --no-open]\nregister ARTIFACT.json REPOSITORY\nworkflow from-spec MODEL.tla [upstream flags]\nworkflow from-chart CHART.mmd [upstream flags]\nworkflow render CHART.mmd");
 } catch (error) { console.error(error instanceof Error ? error.message : "Statechart generation failed."); process.exitCode = 1; }
