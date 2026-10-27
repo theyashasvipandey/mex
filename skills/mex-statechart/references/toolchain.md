@@ -6,7 +6,7 @@ If absent, run `node <skill-dir>/scripts/runtime.mjs setup-tlc /chosen/tool-cach
 
 Limits: 60 seconds, one checker per helper, one TLC worker, 512 MiB Java heap, 100,000 accepted model states, 2 MiB logs/DOT, 16 million export pixels, 512 KiB artifact, 80 states/200 transitions, 16 traces/256 steps. Use small finite constants and explicit model state constraints for tractable exploration. Exceeding limits retains an incomplete result. Do not run raw upstream entry points to evade caps.
 
-Scratch paths must be outside every Git work tree; the helper refuses them otherwise, whatever directory it runs from. Claude Code limits file tools to the project, so ask the user to allow the scratch directory (for example `/add-dir`) before writing there.
+Scratch paths must be outside every Git work tree; the helper refuses them otherwise, whatever directory it runs from. Claude Code limits file tools to the project, so ask the user to allow the scratch directory (for example `/add-dir`) before writing there. Run each helper command on its own, with literal absolute paths: hosts such as Claude Code ask for approval before compound commands (`;`, `&&`, pipes) and shell variable expansion.
 
 Examples (all model/output files in scratch outside the repository):
 
