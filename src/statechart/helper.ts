@@ -12,13 +12,16 @@ import { DiagramRepository } from "./repository.js";
 const controller = new AbortController();
 process.once("SIGINT", () => controller.abort()); process.once("SIGTERM", () => controller.abort());
 function read(path: string) { const stat = statSync(path); if (!stat.isFile() || stat.size > L.bytes) throw new Error("Artifact input exceeds limit."); return StatechartArtifactSchema.parse(JSON.parse(readFileSync(path, "utf8"))); }
-function scratchOnly(path: string, repository = process.cwd()) {
-  const p = resolve(path), root = realpathSync(resolve(repository));
+// Scratch must sit outside every Git work tree and the target repository,
+// wherever the helper runs from; the working directory proves nothing.
+function scratchOnly(path: string, repository?: string) {
+  const p = resolve(path);
   let ancestor = p;
   while (!existsSync(ancestor)) { const next = dirname(ancestor); if (next === ancestor) throw new Error("Scratch path cannot be resolved."); ancestor = next; }
   const physical = resolve(realpathSync(ancestor), relative(ancestor, p));
-  const rel = relative(root, physical);
-  if (!rel || (!rel.startsWith("..") && !isAbsolute(rel))) throw new Error("Generate in scratch space outside the repository.");
+  const inside = (root: string) => { const rel = relative(root, physical); return !rel || (!rel.startsWith("..") && !isAbsolute(rel)); };
+  if (repository && inside(realpathSync(resolve(repository)))) throw new Error("Generate in scratch space outside the repository.");
+  for (let dir = physical; ; dir = dirname(dir)) { if (existsSync(join(dir, ".git"))) throw new Error(`Generate in scratch space outside the repository (${dir} is a Git work tree).`); if (dirname(dir) === dir) break; }
   return p;
 }
 try {
@@ -35,6 +38,12 @@ try {
     if (createHash("sha256").update(jar).digest("hex") !== TLC_SHA256) throw new Error("TLC checksum mismatch; nothing was installed.");
     mkdirSync(cache, { recursive: true }); writeFileSync(target, jar, { flag: "wx", mode: 0o600 });
     console.error("Verified TLC 1.7.4. Set TLA2TOOLS to this file for explicit generation:"); console.log(target);
+  }
+  else if (command === "status") {
+    // Report the resolved toolchain so agents need not expand environment variables.
+    const tools = resolveTlc(); const java = tools ? await boundedProcess(tools.java, ["-version"], { cwd: tmpdir(), signal: controller.signal, timeoutMs: 5000 }) : null;
+    const starts = !!java && java.code === 0 && !java.stopped;
+    console.log(JSON.stringify({ ready: starts, tlc: tools ? { jar: tools.jar, sha256: TLC_SHA256 } : null, java: tools ? { path: tools.java, starts, version: java?.output.split("\n").find(line => /^(?:openjdk|java) (?:version|[0-9])/u.test(line))?.trim() ?? null } : null }, null, 2));
   }
   else if (command === "validate" && input) { read(input); console.log("Artifact v1 valid."); }
   else if (command === "terminal" && input) console.log(statechartTerminal(read(input)));
@@ -65,5 +74,5 @@ try {
       const result = await boundedProcess(process.execPath, ["--max-old-space-size=256", entry, ...args], { cwd: dirname(resolve(args[1])), env: { ...process.env, ...(tools ? { TLA2TOOLS: tools.jar, ...(process.env.JAVA ? { JAVA: tools.java } : {}) } : {}) }, signal: controller.signal });
       console.log(result.output); if (result.stopped || result.code !== 0) throw new Error(`Workflow ${result.stopped ?? "incomplete"}; no successful check is inferred.`);
     } finally { rmSync(runtime, { recursive: true, force: true }); }
-  } else console.log("MEX statechart helper (explicit generation only)\nsetup-tlc TOOL_CACHE_DIRECTORY\nvalidate ARTIFACT.json\ncheck ARTIFACT.json CHECKED.json\nterminal ARTIFACT.json\nregister ARTIFACT.json REPOSITORY\nworkflow from-spec MODEL.tla [upstream flags]\nworkflow from-chart CHART.mmd [upstream flags]\nworkflow render CHART.mmd");
+  } else console.log("MEX statechart helper (explicit generation only)\nstatus\nsetup-tlc TOOL_CACHE_DIRECTORY\nvalidate ARTIFACT.json\ncheck ARTIFACT.json CHECKED.json\nterminal ARTIFACT.json\nregister ARTIFACT.json REPOSITORY\nworkflow from-spec MODEL.tla [upstream flags]\nworkflow from-chart CHART.mmd [upstream flags]\nworkflow render CHART.mmd");
 } catch (error) { console.error(error instanceof Error ? error.message : "Statechart generation failed."); process.exitCode = 1; }
