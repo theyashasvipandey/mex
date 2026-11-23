@@ -1,8 +1,5 @@
 /**
- * The learn-deeper review list (ticket part H): at the end of a run, the person sees what was learned
- * and keeps or drops each rule. Pre-ticked: rules corroborated by 2+ PRs or proven against the code that
- * prompted them. Unticked: one PR with a strong signal; they wait and are never delivered until ticked.
- * The replay shows rules that would have stopped an edit or appeared on a file touch.
+ * Review the rules a deep analysis run left for the person to confirm.
  *
  * Only a person at a terminal is asked. Anyone else gets one line, and the next `mex` in a terminal asks.
  */
@@ -12,6 +9,8 @@ import { tombstone } from "../knowledge/state.js";
 import { openRecord, type RecordWriter } from "../record/index.js";
 import { readKey } from "./keys.js";
 import type { Rich } from "./rich.js";
+import { multiSelect } from "./select.js";
+import { analysisRecords, type AnalysisOutcome } from "./analysis-screen.js";
 import type { ScreenMode } from "./screen.js";
 import { renderNotes } from "./screen.js";
 
@@ -30,16 +29,32 @@ export interface ReviewListContext {
   keys?: () => Promise<string>;
   /** Tests: the model runner the verify pass uses. */
   model?: typeof import("../model-runner/index.js").runModel;
+  outcome?: (jobId: string) => AnalysisOutcome | null;
 }
 
 type ReviewItem = {
-  row: import("../learn-deeper/pipeline.js").ReviewRow;
+  row: import("../learn-deeper/pipeline.js").ReviewRow & { lean?: "keep" | "drop"; reason?: string };
   entry: KnowledgeEntry;
   raw: string;
 };
 interface Pending { jobId: string; items: ReviewItem[] }
 type Decision = "keep" | "wait" | "drop";
-const PAGE_SIZE = 5;
+
+export async function listLearnedRules(projectPath: string, json = false): Promise<void> {
+  const [{ knowledgeProject }, { readNotes }, { isLearnedEntry, parseEntry }] = await Promise.all([
+    import("../knowledge/context.js"), import("../knowledge/personal-store.js"), import("../knowledge/entry.js"),
+  ]);
+  const project = knowledgeProject({ projectPath });
+  const rules = [...readNotes(project.location.home, project.projectId).files.values()].flatMap(raw => {
+    try {
+      const { mex } = parseEntry(raw);
+      return isLearnedEntry(mex) ? [{ id: mex.id, status: mex.status, rule: clean(mex.one_line, false) }] : [];
+    } catch { return []; }
+  }).sort((a, b) => a.id.localeCompare(b.id));
+  if (json) console.log(JSON.stringify({ ok: true, rules }));
+  else if (!rules.length) console.log("No learned rules in this repo yet.");
+  else for (const { id, status, rule } of rules) console.log(`${id}  ${status}  ${rule}`);
+}
 
 async function pending(writer: RecordWriter, projectId: string): Promise<Pending | undefined> {
   const [{ reviewRows, reviewRowsKey }, { snapshotNotes }, { parseEntry, isLearnedEntry }, { learnedRefused, learnedReviewedKey, learnedWaitingKey }] = await Promise.all([
@@ -83,19 +98,22 @@ function wrap(line: string, width: number): string[] {
   return lines;
 }
 
-function rowLines({ entry, row }: ReviewItem, slot: number, index: number, decision: Decision, ascii: boolean): string[] {
-  const mark = decision === "keep" ? "[x]" : decision === "drop" ? "[-]" : "[ ]";
+function reviewDetails({ entry, row }: ReviewItem, ascii: boolean, rich?: Rich): string[] {
   const claim = clean(entry.mex.one_line, ascii);
   const body = clean(entry.text, ascii);
   const reason = body === claim ? "" : body.startsWith(claim + " ") ? body.slice(claim.length + 1) : body;
-  const why = clean(entry.mex.source.label ?? "", ascii)
+  const why = clean(row.reason ?? "", ascii) || reason || clean(entry.mex.source.label ?? "", ascii)
     || (row.proven ? "Proven on the code." : row.support >= 2 ? "Seen on several PRs." : "Seen on one PR.");
   const fix = clean(entry.mex.fix?.snippet ?? "", ascii);
+  const ref = clean(row.link || entry.mex.source.ref, ascii);
+  const pr = /\/(?:pull|merge_requests)\/(\d+)(?:[/?#]|$)/u.exec(ref);
+  const source = clean(row.label, ascii);
+  const lean = row.lean ? ` · model leans ${row.lean}` : "";
   return [
-    `${mark} ${slot}. ${claim}${index === slot ? "" : ` (rule ${index})`}`,
-    `    Why: ${reason || why}`,
-    ...(fix ? [`    Fix: ${fix.length > 120 ? fix.slice(0, 117) + "..." : fix}`] : []),
-    `    Source: ${clean(entry.mex.source.ref, ascii)}`,
+    rich ? `${rich.dim("Why:")} ${rich.codeTint(why)}` : `Why: ${why}`,
+    ...(fix ? [`Fix: ${fix.length > 120 ? fix.slice(0, 117) + "..." : fix}`] : []),
+    rich ? `${pr ? rich.link(`PR #${pr[1]}`, ref) : rich.codeTint(ref)}${rich.dim(` · ${source}${lean}`)}`
+      : `Source: ${pr ? `PR #${pr[1]} · ` : ""}${ref}${source ? ` · ${source}` : ""}${lean}`.replace(/·/gu, "-"),
   ];
 }
 
@@ -115,70 +133,57 @@ export async function reviewLearned(context: ReviewListContext): Promise<{ kept:
     for (const line of renderNotes([`${count === 1 ? "1 learned rule waits" : `${count} learned rules wait`} for your review: run \`mex\` in a terminal.`], context.mode)) context.write(line);
     return undefined;
   }
-  const items = [...list.items].sort((a, b) => Number(a.row.route === "process-rule") - Number(b.row.route === "process-rule"));
-  const decisions: Decision[] = items.map(({ entry }) => entry.mex.status === "active" ? "keep" : "wait");
-  const waiting = decisions.filter(decision => decision === "wait").length;
-  out([`Learn deeper learned ${items.length} ${items.length === 1 ? "rule" : "rules"} from your team.`,
-    ...(waiting ? [`${waiting} ${waiting === 1 ? "waits" : "wait"} for your tick.`] : [])]);
+  const outcome = context.outcome ? context.outcome(list.jobId) : (await analysisRecords())?.readOutcome({ home: context.home }, list.jobId);
+  const automatic = outcome ? list.items.filter(({ entry, row }) => entry.mex.status === "active" && !row.lean) : [];
+  const items = list.items.filter(item => !automatic.includes(item));
+  const rich = context.rich;
+  const counts = outcome
+    ? `${outcome.learned} learned · ${outcome.keptAutomatically} kept automatically · ${items.length} to confirm`
+    : `${list.items.length} learned · ${items.length} to confirm`;
+  const title = rich ? rich.section("YOUR TEAM'S RULES", counts) : [`Your team's rules · ${counts}`.replace(/·/gu, "-"), ""];
+  const replay = new Map<string, string[]>();
   try {
     const { pastEdits, wouldFire } = await import("../learn-deeper/would-fire.js");
     const fired = wouldFire(items.map(item => item.raw), await pastEdits(context.root), context.env);
     for (const item of fired) {
-      const index = items.findIndex(({ row }) => row.entryId === item.entryId);
-      if (index < 0) continue;
       const where = clean(`${item.commit.slice(0, 7)} ${item.path}${item.line ? `:${item.line}` : ""}`, context.mode.ascii);
-      out([`Rule ${index + 1} would have ${item.kind === "show" ? "been shown" : "stopped an edit"} at ${where}.`]);
+      const lines = replay.get(item.entryId) ?? [];
+      lines.push(`Would have ${item.kind === "show" ? "been shown" : "stopped an edit"} at ${where}.`);
+      replay.set(item.entryId, lines);
     }
   } catch { /* A replay can be unavailable when git or the hook is missing. */ }
 
   const next = context.keys ?? (() => readKey());
-  const quit = (key: string) => key === "quit" || key === "q";
-  const pages = Math.ceil(items.length / PAGE_SIZE);
-  let page = 0, drop = false;
-  const renderRow = (index: number) => out(rowLines(items[index]!, index % PAGE_SIZE + 1, index + 1, decisions[index]!, context.mode.ascii));
-  const renderPage = () => {
-    const start = page * PAGE_SIZE;
-    out([`Page ${page + 1} of ${pages}`]);
-    for (let index = start; index < Math.min(start + PAGE_SIZE, items.length); index++) {
-      if (items[index]!.row.route === "process-rule" && (index === start || items[index - 1]?.row.route !== "process-rule")) out(["Process rules"]);
-      renderRow(index);
-    }
-    out([
-      `1-${Math.min(PAGE_SIZE, items.length - start)} toggles a rule. q leaves without saving.`,
-      ...(waiting ? ["v then a number checks a waiting rule."] : []),
-      ...(page ? ["p goes back a page."] : []),
-      page + 1 < pages ? "Enter goes to the next page." : "Enter saves all decisions. d drops all unticked rules and saves.",
-    ]);
-  };
-  renderPage();
-  for (;;) {
-    const key = await next();
-    if (quit(key)) return undefined;
-    if (key === "p" && page > 0) { page--; renderPage(); continue; }
-    if (key === "enter" && page + 1 < pages) { page++; renderPage(); continue; }
-    if (page + 1 === pages && (key === "enter" || key === "d")) { drop = key === "d"; break; }
-    if (key !== "v" && !/^[1-5]$/u.test(key)) continue;
-    const pick = key === "v" ? await next() : key;
-    if (quit(pick)) return undefined;
-    if (!/^[1-5]$/u.test(pick)) continue;
-    const index = page * PAGE_SIZE + Number(pick) - 1;
-    const item = items[index];
-    if (!item) continue;
-    if (key === "v") {
-      if (item.entry.mex.status !== "proposed") continue;
+  const canCheck = items.some(item => item.entry.mex.status === "proposed");
+  const summary = outcome ? "MEX kept the rules it was sure of. Ticked rules reach your agents." : "Tick the rules your agents should get.";
+  const selected = !items.length ? [] : await multiSelect(items.map(item => {
+    const claim = clean(item.entry.mex.one_line, context.mode.ascii);
+    const details = [...reviewDetails(item, context.mode.ascii, rich), ...(replay.get(item.row.entryId) ?? []).slice(0, 1)];
+    return {
+      value: item, label: rich?.codeTint(claim) ?? claim,
+      details: rich ? details.map(line => rich.dim(line)) : details,
+      checked: item.row.lean ? item.row.lean === "keep" : item.entry.mex.status === "active",
+    };
+  }), {
+    rich: rich ?? null,
+    title: [...title, ...(rich ? rich.text([summary]) : [summary]), ""],
+    hint: `↑↓ move · Space keep or drop${canCheck ? " · v check focused rule" : ""} · Enter save`,
+    plainHint: `Type a number to keep or drop a rule.${canCheck ? " v then a number checks a rule." : ""} Enter saves.`,
+    ...(context.keys ? { read: next } : {}),
+    ...(rich ? {} : { write: text => out(text.trimEnd().split("\n")) }),
+    onCheck: canCheck ? async ({ value: item }) => {
+      if (item.entry.mex.status !== "proposed") return undefined;
       const result = await verifyOne(context, item.entry, next, out);
-      if (result === "quit") return undefined;
-      if (!result) continue;
-      decisions[index] = result;
-    } else decisions[index] = decisions[index] === "keep" ? "wait" : "keep";
-    renderRow(index);
-  }
+      return result === "quit" ? null : result === undefined ? undefined : result === "keep";
+    } : undefined,
+  });
+  if (!selected) return undefined;
 
   const [{ finishLearnedReview }, { queueNativeRebuild }] = await Promise.all([
     import("../knowledge/mutations.js"), import("../knowledge/native-queue.js")]);
   const options = { projectPath: context.root, ...(context.home ? { home: context.home } : {}) };
-  const reviewed = items.map(({ row, raw }, i) => ({ id: row.entryId, raw, support: row.support,
-    decision: drop && decisions[i] === "wait" ? "drop" as const : decisions[i]! }));
+  const reviewed = items.map(item => ({ id: item.row.entryId, raw: item.raw, support: item.row.support,
+    decision: selected.includes(item) ? "keep" as const : "drop" as const }));
   let result;
   try { result = finishLearnedReview(list.jobId, context.projectId, reviewed, options); }
   catch {
@@ -186,9 +191,18 @@ export async function reviewLearned(context: ReviewListContext): Promise<{ kept:
     return undefined;
   }
   queueNativeRebuild(context.root, { local: true });
-  const { kept, waiting: waits, dropped } = result;
-  out([`Kept ${kept}${waits ? `, ${waits} waiting` : ""}${dropped ? `, dropped ${dropped}` : ""}. Use \`mex recall <id>\` to see a kept rule.`]);
-  return result;
+  const kept = result.kept + (outcome?.keptAutomatically ?? 0);
+  const dropped = result.dropped + (outcome?.dropped ?? 0);
+  const saved = `${kept} ${kept === 1 ? "rule" : "rules"} saved · ${dropped} dropped${kept ? " · your agents get them from the next session" : ""}`;
+  const help = "`mex rules --learned` lists them all · `mex expand <id>` shows one with its evidence";
+  const ids = [...automatic, ...selected].map(({ entry }) => {
+    const claim = clean(entry.mex.one_line, context.mode.ascii);
+    return rich ? `  ${rich.dim(entry.mex.id)}  ${rich.codeTint(claim)}` : `  ${entry.mex.id}  ${claim}`;
+  });
+  if (rich) {
+    for (const line of rich.text([`${rich.paint("ok", "✓")} ${saved}`, ...ids, rich.codeTint(help)])) context.write(line);
+  } else out([saved.replace(/·/gu, "-"), ...ids, help.replace(/·/gu, "-")]);
+  return { ...result, kept, dropped };
 }
 
 /** Queue the check's recommendation alongside the person's other decisions. */

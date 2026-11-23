@@ -96,6 +96,7 @@ export interface JobKind<P = unknown, C = unknown> {
    */
   ended?(job: JobRow, db: DatabaseSync): void;
   display?(job: JobRow, reader: Pick<RecordReader, "all">): { used?: number; ceiling?: number; summary?: string };
+  details?(job: JobRow, reader: Pick<RecordReader, "all">): string | undefined;
   /**
    * Whether this unfinished job already serves a new request, so no second
    * one is queued. Default: any unfinished job of the kind serves it.
@@ -422,6 +423,7 @@ export interface JobListItem {
   batches: number; results: number;
   tokens: { used: number; estimate: number | null; ceiling?: number };
   summary?: string;
+  details?: readonly string[];
   createdAt: string; updatedAt: string; finishedAt: string | null;
   /** Pause or cancel asked and not yet applied (the job stops after its current batch). */
   pending: "pause" | "cancel" | null;
@@ -438,19 +440,32 @@ function runnerGone(owner: string | null): boolean {
   return pid === undefined || (pid !== process.pid && !processAlive(pid));
 }
 
-export function listJobs(reader: Pick<RecordReader, "all">, limit = 50): Array<JobListItem & { id: string }> {
-  const rows = reader.all<JobRow & { root_path: string | null }>(`SELECT jobs.*,projects.root_path FROM jobs
-    LEFT JOIN projects ON projects.id=jobs.project_id ORDER BY jobs.created_at DESC, jobs.id DESC LIMIT ?`, limit);
-  return rows.map((row, index) => {
+export function listJobs(reader: Pick<RecordReader, "all">, limit = 50, options: {
+  latest?: boolean; details?: boolean; live?: boolean; position?: number; projectId?: string;
+} = {}): Array<JobListItem & { id: string }> {
+  const rows = reader.all<JobRow & { root_path: string | null; position: number }>(`WITH numbered AS (
+    SELECT jobs.*, row_number() OVER (ORDER BY created_at DESC,id DESC) AS position,
+      row_number() OVER (PARTITION BY project_id,kind ORDER BY created_at DESC,id DESC) AS latest FROM jobs
+  )
+    SELECT numbered.*,projects.root_path FROM numbered LEFT JOIN projects ON projects.id=numbered.project_id
+    WHERE (?=0 OR latest=1) AND (?=0 OR state IN ('queued','running','waiting'))
+      AND (? IS NULL OR position=?) AND (? IS NULL OR project_id=?)
+    ORDER BY position LIMIT ?`, Number(!!options.latest), Number(!!options.live), options.position ?? null, options.position ?? null,
+      options.projectId ?? null, options.projectId ?? null, limit);
+  return rows.map(row => {
     const kind = kinds.get(row.kind);
     const active = !TERMINAL_STATES.includes(row.state);
     let detail: ReturnType<NonNullable<JobKind["display"]>> | undefined;
     try { detail = kind?.display?.(row, reader); } catch { /* the base state remains readable */ }
+    let notes: readonly string[] | undefined;
+    if (options.details) {
+      try { notes = kind?.details?.(row, reader)?.split(/\r?\n/u).filter(Boolean); } catch { /* old jobs may have no details */ }
+    }
     return {
       id: row.id,
-      position: index + 1,
+      position: row.position,
       kind: row.kind,
-      label: kind?.label ?? "Unknown job (needs a newer MEX)",
+      label: row.kind === "learn-deeper" ? "Deep analysis" : kind?.label ?? "Unknown job (needs a newer MEX)",
       state: row.state,
       project: row.project_id ? { name: projectName(row.root_path ? displayPath(row.root_path) : null), path: row.root_path ? displayPath(row.root_path) : "" } : null,
       reason: row.reason,
@@ -459,13 +474,22 @@ export function listJobs(reader: Pick<RecordReader, "all">, limit = 50): Array<J
       batches: row.batch, results: row.results,
       tokens: { used: detail?.used ?? row.tokens_used, estimate: row.tokens_estimate, ...(detail?.ceiling === undefined ? {} : { ceiling: detail.ceiling }) },
       ...(detail?.summary ? { summary: detail.summary } : {}),
+      ...(notes?.length ? { details: notes } : {}),
       createdAt: row.created_at, updatedAt: row.updated_at, finishedAt: row.finished_at,
-      pending: row.state === "running" ? row.request : null,
+      pending: row.state === "running" || row.state === "queued" && row.request === "cancel" ? row.request : null,
     };
   });
 }
 
 function count(n: number): string { return n.toLocaleString("en-US"); }
+export function jobTokenDetails(item: JobListItem): string[] {
+  const parts: string[] = [];
+  if (item.tokens.estimate) parts.push(`${count(item.tokens.used)} of about ${count(item.tokens.estimate)} tokens`);
+  else if (item.tokens.used) parts.push(`${count(item.tokens.used)} tokens`);
+  if (item.tokens.ceiling !== undefined) parts.push(`${count(item.tokens.ceiling)} token ceiling`);
+  return [...parts, ...(item.details ?? [])];
+}
+
 export function describeJob(item: JobListItem): string {
   const where = item.project ? `${item.project.name} (${item.project.path})` : "this machine";
   const parts: string[] = [item.state];
@@ -477,9 +501,6 @@ export function describeJob(item: JobListItem): string {
   else if (item.doing) parts.push(item.doing);
   const finished = TERMINAL_STATES.includes(item.state);
   parts.push(`${count(item.results)} result${item.results === 1 ? "" : "s"}${finished ? "" : " so far"}`);
-  if (item.tokens.estimate) parts.push(`${count(item.tokens.used)} of about ${count(item.tokens.estimate)} tokens`);
-  else if (item.tokens.used) parts.push(`${count(item.tokens.used)} tokens`);
-  if (item.tokens.ceiling !== undefined) parts.push(`${count(item.tokens.ceiling)} token ceiling`);
   if (item.summary) parts.push(item.summary);
   return `${String(item.position).padStart(2)}  ${item.label} · ${where}\n    ${parts.join(" · ")}`;
 }

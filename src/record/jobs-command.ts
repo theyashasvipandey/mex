@@ -1,31 +1,123 @@
 import { openRecord, openRecordReadOnly, projectIdentity, type RecordWriter } from "./index.js";
 import { backgroundStatus, ensureBackground, queueJob, runPendingInForeground, type EnsureResult } from "./background.js";
-import { describeJob, listJobs, requestJob, type JobListItem } from "./jobs.js";
+import { describeJob, jobKind, jobTokenDetails, listJobs, requestJob, type JobListItem, type JobRow } from "./jobs.js";
+import { detectCaller } from "../repo-start/caller.js";
+import { classifyPlace } from "../repo-start/place.js";
+import { MARGIN, pad, Rich, visible } from "../repo-start/rich.js";
+import { screenMode } from "../repo-start/screen.js";
+import { select } from "../repo-start/select.js";
+import { activityCount, analysisRecords, ANALYSIS_STAGES } from "../repo-start/analysis-screen.js";
+import { recordLocation } from "./location.js";
 import "./job-kinds.js";
 
 /** `mex jobs`: every job on this machine, newest first. Reads only; never starts anything. */
-export function runJobsList(options: { json?: boolean; all?: boolean }): void {
+export async function runJobsList(options: { json?: boolean; all?: boolean; details?: boolean }): Promise<void> {
   const reader = openRecordReadOnly();
-  const items = reader ? listJobs(reader, options.all ? 500 : 50) : [];
-  let status: ReturnType<typeof backgroundStatus> | undefined;
-  if (reader) {
-    // Status needs the lease row; a short writer open is fine for a command.
-    const writer = openRecord();
-    try { status = backgroundStatus(writer); } finally { writer.close(); }
+  let items: ReturnType<typeof listJobs>;
+  let status: BackgroundStatus;
+  try {
+    items = !reader ? [] : options.json ? listJobs(reader, options.all ? 500 : 50)
+      : listJobs(reader, -1, { latest: !options.all, details: options.details });
+    if (reader) {
+      const writer = openRecord();
+      try { status = backgroundStatus(writer); } finally { writer.close(); }
+    }
+  } finally {
+    reader?.close();
   }
-  reader?.close();
-  const visible = items.map(({ id: _id, ...item }) => item);
   if (options.json) {
+    const visible = items.map(({ id: _id, ...item }) => item);
     console.log(JSON.stringify({ background: status ?? { running: false, enabled: true }, jobs: visible }, null, 2));
     return;
   }
-  console.log(backgroundLine(status));
-  if (!visible.length) { console.log("No jobs yet."); return; }
-  console.log("");
-  for (const item of visible) console.log(describeJob(item));
+  if (items.some(item => item.kind === "learn-deeper" && item.state === "running")) {
+    const records = await analysisRecords();
+    const location = recordLocation({ create: false });
+    for (const item of items) {
+      if (item.kind !== "learn-deeper" || item.state !== "running" || item.doing?.startsWith("interrupted")) continue;
+      const activity = records?.readActivity(location, item.id);
+      if (!activity) continue;
+      const stage = ANALYSIS_STAGES[activity.stage]?.toLowerCase();
+      if (stage) item.doing = [stage, activityCount(activity)].filter(Boolean).join(" ");
+    }
+  }
+  for (const line of renderJobs(items, status, { rich: richTerminal(), details: options.details })) console.log(line);
 }
 
-function backgroundLine(status?: ReturnType<typeof backgroundStatus>): string {
+type BackgroundStatus = ReturnType<typeof backgroundStatus> | undefined;
+const JOBS_FOOTER = "`mex cancel` stops running jobs in this repo · `mex jobs cancel <n>` stops one · `--all` shows history · `--details` shows notes";
+
+function richTerminal(): Rich | undefined {
+  const mode = screenMode();
+  return detectCaller() === "person" && !mode.plain && !mode.ascii && (mode.width ?? 100) >= 72
+    ? new Rich(process.env, Math.min(mode.width ?? 100, 100)) : undefined;
+}
+
+function age(from: string, now: number): string {
+  const seconds = Math.max(0, Math.floor((now - Date.parse(from)) / 1000));
+  if (seconds < 60) return `${seconds} s`;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  return hours < 24 ? `${hours} h` : `${Math.floor(hours / 24)} d`;
+}
+
+function mark(item: JobListItem, rich: Rich): string {
+  if (item.state === "running") return rich.paint("orange", "◐");
+  if (item.state === "done" || item.state === "done with gaps") return rich.paint("ok", "✓");
+  if (item.state === "failed") return rich.paint("bad", "✗");
+  return rich.dim("◌");
+}
+
+function jobLabel(item: JobListItem): string {
+  return item.kind === "code-facts" ? "Code facts" : item.label;
+}
+
+const labelColumn = (label: string): string => pad(label, Math.max(16, visible(label) + 1));
+
+function jobStatus(item: JobListItem, now: number): string {
+  const when = item.finishedAt ? `finished ${age(item.finishedAt, now)} ago` : item.state === "running" ? age(item.createdAt, now) : undefined;
+  const pending = item.pending === "cancel" ? "stopping after this batch" : item.pending === "pause" ? "pausing after this batch" : undefined;
+  return [item.state, when, item.reason, item.doing, pending, item.summary].filter(Boolean).join(" · ");
+}
+
+export function renderJobs(items: readonly JobListItem[], status: BackgroundStatus, options: {
+  rich?: Rich; details?: boolean; now?: number;
+} = {}): string[] {
+  const { rich } = options;
+  if (!rich) return [backgroundLine(status), ...(items.length ? [
+    "", ...items.flatMap(item => [describeJob(item), ...(options.details ? jobTokenDetails(item).map(line => `    ${line}`) : [])]), "", JOBS_FOOTER,
+  ] : ["No jobs yet."])];
+  const now = options.now ?? Date.now();
+  const subtitle = status?.running && status.startedAt
+    ? `background process running since ${new Date(status.startedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`
+    : backgroundLine(status);
+  const out = [`${rich.pill("MEX JOBS", "orange")}  ${rich.dim(subtitle)}`, ""];
+  if (!items.length) return [...out, ...rich.text(["No jobs yet."], true)];
+  const groups = new Map<string, JobListItem[]>();
+  for (const item of items) {
+    const key = item.project?.path ?? "";
+    const group = groups.get(key);
+    if (group) group.push(item);
+    else groups.set(key, [item]);
+  }
+  for (const group of groups.values()) {
+    const project = group[0]!.project;
+    out.push(`${MARGIN}${rich.bold(project?.name ?? "This machine")}${project?.path ? `  ${rich.dim(project.path)}` : ""}`);
+    for (const item of group) {
+      const display = jobStatus(item, now);
+      const label = item.state === "running" ? rich.bold(jobLabel(item)) : jobLabel(item);
+      const watch = item.kind === "learn-deeper" && item.state === "running" && project
+        ? ` · ${rich.dim("watch: run")} ${rich.cmd("mex")} ${rich.dim(`in ${project.name}`)}` : "";
+      out.push(`${MARGIN}${rich.dim(String(item.position).padStart(2))} ${mark(item, rich)} ${labelColumn(label)}${rich.dim(display)}${watch}`);
+      if (options.details) out.push(...rich.text(jobTokenDetails(item).map(line => `     ${line}`), true));
+    }
+    out.push("");
+  }
+  return [...out, ...rich.text([rich.codeTint(JOBS_FOOTER)]), ""];
+}
+
+function backgroundLine(status?: BackgroundStatus): string {
   if (!status) return "Background: not started yet.";
   if (!status.enabled) return "Background: off. Run waiting jobs here with `mex jobs run`.";
   if (status.running) return `Background: running (since ${new Date(status.startedAt!).toLocaleTimeString()}).`;
@@ -34,10 +126,77 @@ function backgroundLine(status?: ReturnType<typeof backgroundStatus>): string {
 
 function pick(writer: RecordWriter, position: string): { id: string; item: JobListItem } {
   const n = Number(position.replace(/^#/, ""));
-  const items = listJobs({ all: (sql, ...args) => writer.db.prepare(sql).all(...args) as never }, 500);
-  const found = Number.isSafeInteger(n) ? items.find((item) => item.position === n) : undefined;
+  const found = Number.isSafeInteger(n) && n > 0
+    ? listJobs({ all: (sql, ...args) => writer.db.prepare(sql).all(...args) as never }, 1, { position: n })[0] : undefined;
   if (!found) throw new Error(`There is no job ${position} in \`mex jobs\`.`);
   return { id: found.id, item: found };
+}
+
+function stopSummary(item: JobListItem, job: JobRow): string {
+  const name = `${item.label.toLowerCase()}${item.project ? ` in ${item.project.name}` : ""}`;
+  if (job.request === "cancel") return job.state === "running"
+    ? `Stopping ${name} after its current batch.`
+    : `Stopping ${name} when the background process can finish it.`;
+  if (job.state !== "cancelled") return `${item.label} is already ${job.state}.`;
+  if (item.kind !== "learn-deeper") return `Stopped ${name}.`;
+  const when = age(job.created_at, Date.parse(job.finished_at ?? job.updated_at));
+  const tokens = job.tokens_used >= 1000 ? `${(job.tokens_used / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 })}k` : String(job.tokens_used);
+  const kind = jobKind(item.kind);
+  return `Stopped ${name} after ${when} · ${tokens} tokens used${kind && "cancel" in kind ? " · nothing from this run was saved" : ""}`;
+}
+
+export async function runCancel(options: { all?: boolean; yes?: boolean }): Promise<number> {
+  const place = options.all ? undefined : classifyPlace(process.cwd());
+  const reader = openRecordReadOnly();
+  let project: { project_id: string } | undefined;
+  let items: ReturnType<typeof listJobs>;
+  try {
+    project = place?.kind === "git" ? reader?.get("SELECT project_id FROM checkouts WHERE path=?", place.root) : undefined;
+    items = reader ? listJobs(reader, -1, { live: true, projectId: project?.project_id }) : [];
+  } finally { reader?.close(); }
+  if (!options.all && place?.kind !== "git") {
+    for (const item of items) console.log(describeJob(item));
+    if (!items.length) console.log("No live jobs.");
+    console.log("Run `mex cancel --all` to stop live jobs on this computer.");
+    return 1;
+  }
+  if ((!options.all && !project) || !items.length) {
+    console.log(`No live jobs ${options.all ? "on this computer" : "in this repo"}.`);
+    return 0;
+  }
+  const rich = richTerminal();
+  if (!options.yes) {
+    if (detectCaller() !== "person") {
+      for (const item of items) console.log(describeJob(item));
+      console.log(`Pass --yes to confirm: mex cancel${options.all ? " --all" : ""} --yes`);
+      return 1;
+    }
+    const question = `Stop these jobs ${options.all ? "on this computer" : `in ${items[0]!.project?.name ?? "this repo"}`}?`;
+    const title = [rich ? `${MARGIN}${rich.bold(question)}` : question, ...items.map(item => {
+      const label = options.all && item.project ? `${jobLabel(item)} in ${item.project.name}` : jobLabel(item);
+      const usage = item.tokens.used ? ` · ${item.tokens.used.toLocaleString("en-US")} tokens so far` : "";
+      const summary = jobStatus(item, Date.now()) + usage;
+      return rich ? `${MARGIN}${mark(item, rich)} ${labelColumn(label)}${rich.dim(summary)}` : `  ${label} · ${summary}`;
+    }), ""];
+    const stop = await select([{ label: "Stop them", value: true }, { label: "Keep them running", value: false }], { rich: rich ?? null, title });
+    if (!stop) { console.log("Nothing stopped."); return 0; }
+  }
+  const writer = openRecord();
+  try {
+    for (const item of items) {
+      const current = writer.db.prepare("SELECT * FROM jobs WHERE id=?").get(item.id) as unknown as JobRow | undefined;
+      if (!current) continue;
+      let stopped = current;
+      for (let attempt = 0; attempt < 3 && stopped.request !== "cancel"
+        && (stopped.state === "running" || stopped.state === "queued" || stopped.state === "waiting"); attempt++) {
+        stopped = requestJob(writer, item.id, "cancel", stopped);
+      }
+      const message = stopSummary(item, stopped);
+      console.log(rich && stopped.state === "cancelled" ? `${MARGIN}${rich.paint("ok", "✓")} ${message}` : message);
+    }
+  } finally { writer.close(); }
+  if (items.some(item => item.kind === "learn-deeper")) console.log("Start deep analysis again with `mex learn`.");
+  return 0;
 }
 
 export function runJobsAction(action: "pause" | "resume" | "cancel", position: string): void {
@@ -46,7 +205,9 @@ export function runJobsAction(action: "pause" | "resume" | "cancel", position: s
     const { id, item } = pick(writer, position);
     const job = requestJob(writer, id, action);
     const name = `${item.label}${item.project ? ` in ${item.project.name}` : ""}`;
-    if (job.state === "running") {
+    if (job.state === "queued" && job.request === "cancel") {
+      console.log(`${name} will stop when the background process can finish it.`);
+    } else if (job.state === "running") {
       console.log(job.request ? `${name} will ${action === "pause" ? "pause" : "stop"} after its current batch.` : `${name} will keep running.`);
     } else console.log(`${name} is ${job.state}.`);
     if (action === "resume") report(ensureBackground({ force: true }));

@@ -75,7 +75,7 @@ describe("bare mex in a repository", () => {
     expect(result.status, result.stderr).toBe(0);
     const lines = result.stdout.trimEnd().split("\n");
     // The time is on the closing line only, once everything is done.
-    expect(lines[0]).toBe("MEX - repo - $0 - nothing added to git");
+    expect(lines[0]).toBe("MEX - repo");
     expect(lines).toContain("ok No test or build commands found in config");
     // `mex` waits for the file index and git history, then says what they found.
     expect(lines).toContainEqual(expect.stringMatching(/^ok Indexed \d+ files?$/u));
@@ -142,7 +142,7 @@ describe("bare mex in a repository", () => {
     expect(first.status).toBe(0);
     expect(first.stdout).toContain(".. Git history and the file index: in the background (`mex jobs`)");
     // Not waiting, the header keeps the time to the first screen.
-    expect(first.stdout).toMatch(/^MEX - repo - \d+\.\d s - \$0 - nothing added to git$/mu);
+    expect(first.stdout).toMatch(/^MEX - repo$/mu);
     expect(first.stdout).not.toContain("Done in");
     const projects = join(f.home, "projects");
     const facts = () => join(projects, readdirSync(projects)[0]!, "code-facts.json");
@@ -322,7 +322,7 @@ describe("bare mex in a repository", () => {
     expect(after.equals(before) || after.toString("utf8").includes("# mex: repo-start end\n")).toBe(true);
     const next = f.run();
     expect(next.status, next.stderr).toBe(0);
-    expect(next.stdout).toMatch(/^MEX - repo - .* - nothing added to git\n/u);
+    expect(next.stdout).toMatch(/^MEX - repo\r?\n/u);
     // The work a killed wait left behind is picked up and finished.
     expect(next.stdout).toMatch(/^Done in /mu);
     localState(f.root);
