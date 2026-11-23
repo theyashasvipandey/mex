@@ -8,6 +8,7 @@ import { repository } from "./source.js";
 
 export const LEARN_KIND = "learn-deeper";
 export const LEARN_COMMAND = "mex learn";
+export const DEEP_ANALYSIS = "Deep analysis";
 export const PULLS_PER_BATCH = 4;
 export const BACKFILL_PULLS_PER_BATCH = 8;
 export const DOCS_PER_BATCH = 6;
@@ -85,3 +86,5 @@ export function quoteTokens(pulls: number, docs: number, agent: LearningPlan["ag
 }
 
 export function quoteCeiling(estimate: number): number { return Math.floor(estimate * 1.5); }
+
+export function estimateMinutes(tokens: number): number { return Math.max(1, Math.ceil(tokens / 12_000)); }
