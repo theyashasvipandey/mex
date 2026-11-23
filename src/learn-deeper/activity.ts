@@ -1,4 +1,4 @@
-import { AGENT_NAMES } from "../model-runner/agents.js";
+import { agentName, type AgentId } from "../model-runner/agents.js";
 import { openRecordReadOnly, type RecordReader } from "../record/index.js";
 import { learningRunPrefix } from "../record/learning-rows.js";
 import type { LocationOptions } from "../record/location.js";
@@ -44,19 +44,19 @@ export function sourceSubject(candidate: Candidate | undefined, fallback: string
   return { subject, ...(candidate.title ? { title: clean(candidate.title) } : {}) };
 }
 
-export function activityFor(state: PipelineState, agent: keyof typeof AGENT_NAMES | "claude", startedAt: string,
+export function activityFor(state: PipelineState, agent: AgentId | "claude", startedAt: string,
   tokens: number, recent: DeepActivity["recent"] = []): DeepActivity {
   const stage = { harvest: 0, triage: 1, cluster: 2, write: 3, finish: 3, decide: 4 }[state.phase];
   const count = (name: string) => state.counts[name] ?? 0;
   const finished: string[] = [];
-  if (state.harvestDone) finished.push(`${sourcesRead(state)} sources read`);
-  if (state.harvestDone && state.triaged >= state.chunks && stage > 1) finished.push(`${count("triage-sorted")} sorted · ${count("triage-kept")} kept`);
+  if (state.harvestDone) finished[0] = `${sourcesRead(state)} sources read`;
+  if (state.harvestDone && state.triaged >= state.chunks && stage > 1) finished[1] = `${count("triage-sorted")} sorted · ${count("triage-kept")} kept`;
   if (stage > 2 && state.harvestDone && state.triaged >= state.chunks && (state.batches || stage === 4)) {
-    finished.push(`${count("cluster.write") + count("cluster.propose")} groups to write`);
+    finished[2] = `${count("cluster.write") + count("cluster.propose")} groups to write`;
   }
-  if (stage > 3) finished.push(`${count("saved")} rules passed the checks`);
+  if (stage > 3) finished[3] = `${count("saved")} rules passed the checks`;
   return {
-    agent: AGENT_NAMES[agent === "claude" ? "claude-code" : agent], stage, finished, tokens, recent, startedAt,
+    agent: agentName(agent), stage, finished: Array.from(finished, result => result ?? ""), tokens, recent, startedAt,
     ...(agent === "copilot" ? { tokensEstimated: true } : {}),
     ...(stage === 0 ? { done: sourcesRead(state), unit: "sources" } : {}),
     ...(stage === 1 ? { done: count("triage-sorted"), total: state.harvestDone ? Math.max(count("triage-sorted"),

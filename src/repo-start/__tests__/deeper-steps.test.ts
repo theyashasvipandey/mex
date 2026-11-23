@@ -48,7 +48,7 @@ describe("deep analysis screens", () => {
     expect(text).not.toContain("PR #3 →");
     expect(text).toContain("mex cancel: stop it");
     expect(renderAnalysisActivity("repo", activity, { now })).toEqual([
-      "Deep analysis · repo · Claude Code · 6m 00s · 212k tokens · Sort sources 412 of 880 sources",
+      "Deep analysis · repo · Claude Code · 6m 00s · 212k tokens · Sort sources 412 of 880 sources · Claude Code is working on PR #4951 compress (23s) · Recent: PR #0 → 2 lessons, PR #1 → 2 lessons, PR #2 → 2 lessons",
     ]);
   });
 

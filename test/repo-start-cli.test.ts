@@ -99,7 +99,7 @@ describe("bare mex in a repository", () => {
     // `mex setup` is an alias; a second run journals nothing new.
     const again = f.run(["setup"], { env: { CLAUDECODE: "1" } });
     expect(again.status, again.stderr).toBe(0);
-    expect(again.stdout.split("\n")[0]).toMatch(/^MEX - repo - /u);
+    expect(again.stdout.split("\n")[0]).toBe("MEX - repo");
 
     // Uninstall gives the exclude file back byte for byte.
     const uninstall = f.run(["uninstall"]);
@@ -265,7 +265,7 @@ describe("bare mex in a repository", () => {
     const on = f.run(["--folder"], { cwd: plain });
     expect(on.status, on.stderr).toBe(0);
     const lines = on.stdout.trimEnd().split("\n");
-    expect(lines[0]).toBe("MEX - notes - $0");
+    expect(lines[0]).toBe("MEX - notes");
     // Saved for the agents only where the native evaluator is installed.
     expect(lines).toContainEqual(expect.stringMatching(/^ok Test and build commands for this folder( · your agents get these from now on)?$/u));
     expect(lines).toContainEqual(expect.stringMatching(/^ok Indexed \d+ files?$/u));
@@ -276,7 +276,7 @@ describe("bare mex in a repository", () => {
     expect(facts).toMatchObject({ skipped: "no git" });
     // Once on, no question and no flag are needed.
     const again = f.run([], { cwd: plain });
-    expect(again.stdout.split("\n")[0]).toMatch(/^MEX - notes - /u);
+    expect(again.stdout.split("\n")[0]).toBe("MEX - notes");
     // A subfolder is not covered yet: it gets its own question.
     mkdirSync(join(plain, "sub"));
     expect(f.run([], { cwd: join(plain, "sub") }).stdout).toContain("run: mex --folder");

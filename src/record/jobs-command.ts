@@ -1,12 +1,13 @@
 import { openRecord, openRecordReadOnly, projectIdentity, type RecordWriter } from "./index.js";
-import { backgroundStatus, ensureBackground, queueJob, runPendingInForeground, type EnsureResult } from "./background.js";
+import { backgroundStatus, ensureBackground, markPending, queueJob, runPendingInForeground, type EnsureResult } from "./background.js";
 import { describeJob, jobKind, jobTokenDetails, listJobs, requestJob, type JobListItem, type JobRow } from "./jobs.js";
 import { detectCaller } from "../repo-start/caller.js";
 import { classifyPlace } from "../repo-start/place.js";
 import { MARGIN, pad, Rich, visible } from "../repo-start/rich.js";
 import { screenMode } from "../repo-start/screen.js";
 import { select } from "../repo-start/select.js";
-import { activityCount, analysisRecords, ANALYSIS_STAGES } from "../repo-start/analysis-screen.js";
+import { activityCount } from "../repo-start/analysis-screen.js";
+import { DEEP_STAGES, readActivity } from "../learn-deeper/activity.js";
 import { recordLocation } from "./location.js";
 import "./job-kinds.js";
 
@@ -17,11 +18,8 @@ export async function runJobsList(options: { json?: boolean; all?: boolean; deta
   let status: BackgroundStatus;
   try {
     items = !reader ? [] : options.json ? listJobs(reader, options.all ? 500 : 50)
-      : listJobs(reader, -1, { latest: !options.all, details: options.details });
-    if (reader) {
-      const writer = openRecord();
-      try { status = backgroundStatus(writer); } finally { writer.close(); }
-    }
+      : listJobs(reader, -1, { latest: !options.all, details: options.details, terminal: true });
+    if (reader) status = backgroundStatus(reader);
   } finally {
     reader?.close();
   }
@@ -31,13 +29,12 @@ export async function runJobsList(options: { json?: boolean; all?: boolean; deta
     return;
   }
   if (items.some(item => item.kind === "learn-deeper" && item.state === "running")) {
-    const records = await analysisRecords();
     const location = recordLocation({ create: false });
     for (const item of items) {
       if (item.kind !== "learn-deeper" || item.state !== "running" || item.doing?.startsWith("interrupted")) continue;
-      const activity = records?.readActivity(location, item.id);
+      const activity = readActivity(location, item.id);
       if (!activity) continue;
-      const stage = ANALYSIS_STAGES[activity.stage]?.toLowerCase();
+      const stage = DEEP_STAGES[activity.stage]?.toLowerCase();
       if (stage) item.doing = [stage, activityCount(activity)].filter(Boolean).join(" ");
     }
   }
@@ -86,7 +83,11 @@ export function renderJobs(items: readonly JobListItem[], status: BackgroundStat
 } = {}): string[] {
   const { rich } = options;
   if (!rich) return [backgroundLine(status), ...(items.length ? [
-    "", ...items.flatMap(item => [describeJob(item), ...(options.details ? jobTokenDetails(item).map(line => `    ${line}`) : [])]), "", JOBS_FOOTER,
+    "", ...items.flatMap(item => [
+      describeJob(item),
+      ...(item.kind === "learn-deeper" && item.state === "running" && item.project ? [`    Watch: run \`mex\` in ${item.project.name}.`] : []),
+      ...(options.details ? jobTokenDetails(item).map(line => `    ${line}`) : []),
+    ]), "", JOBS_FOOTER,
   ] : ["No jobs yet."])];
   const now = options.now ?? Date.now();
   const subtitle = status?.running && status.startedAt
@@ -182,6 +183,7 @@ export async function runCancel(options: { all?: boolean; yes?: boolean }): Prom
     if (!stop) { console.log("Nothing stopped."); return 0; }
   }
   const writer = openRecord();
+  let pending = false;
   try {
     for (const item of items) {
       const current = writer.db.prepare("SELECT * FROM jobs WHERE id=?").get(item.id) as unknown as JobRow | undefined;
@@ -192,10 +194,19 @@ export async function runCancel(options: { all?: boolean; yes?: boolean }): Prom
         stopped = requestJob(writer, item.id, "cancel", stopped);
       }
       const message = stopSummary(item, stopped);
+      pending ||= stopped.request === "cancel";
       console.log(rich && stopped.state === "cancelled" ? `${MARGIN}${rich.paint("ok", "✓")} ${message}` : message);
     }
+    if (pending) markPending(writer);
   } finally { writer.close(); }
-  if (items.some(item => item.kind === "learn-deeper")) console.log("Start deep analysis again with `mex learn`.");
+  if (pending) {
+    const background = ensureBackground();
+    if (!background.started && background.reason === "disabled") console.log("Run `mex jobs run` to finish stopping these jobs.");
+  }
+  if (items.some(item => item.kind === "learn-deeper")) {
+    const next = "Start deep analysis again with `mex learn`. Outside a repo, `mex cancel --all` stops every live job on this computer.";
+    for (const line of rich?.text([rich.codeTint(next)]) ?? [next]) console.log(line);
+  }
   return 0;
 }
 

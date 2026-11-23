@@ -24,7 +24,7 @@ export interface ScreenModel {
 }
 export interface ScreenMode { plain: boolean; ascii: boolean; color: boolean; width: number | undefined; }
 
-export const PLAIN_BELOW_COLUMNS = 60;
+export const PLAIN_BELOW_COLUMNS = 72;
 
 export interface ScreenModeInput {
   env?: NodeJS.ProcessEnv;
@@ -167,9 +167,12 @@ export const STATEMENTS_INTRO = 'MEX can also learn from what you tell your agen
 export const STATEMENTS_USAGE = "it uses your agent's smallest model, within 3% of your plan.";
 export const UNDO_LINE = "To undo: mex off turns MEX off in this repo · mex uninstall removes MEX from this computer.";
 
-export function renderNext(options: { short: boolean; learning?: string; agents?: readonly string[]; hooksOff?: boolean }, mode: ScreenMode): string[] {
+export function renderNext(options: { short: boolean; learning?: string; agents?: readonly string[]; hooksOff?: boolean; summary?: readonly string[] }, mode: ScreenMode): string[] {
   // Without the native hook nothing reaches an agent, so nothing here may promise it.
-  if (options.hooksOff) return renderNotes(["Nothing reaches your agents yet: MEX's native hook is missing. Reinstall MEX, then run mex install."], mode);
+  if (options.hooksOff) return renderNotes([
+    "Nothing reaches your agents yet: MEX's native hook is missing. Reinstall MEX, then run mex install.",
+    ...(options.summary ? ["", ...options.summary, "", UNDO_LINE] : []),
+  ], mode);
   if (options.short) return renderNotes(['Saved notes reach new sessions; mex note "<fact>" adds one.'], mode);
   // Learning from typed statements is opt-in; anything but "on" is off.
   const learning = options.learning === "on"
@@ -182,7 +185,7 @@ export function renderNext(options: { short: boolean; learning?: string; agents?
     "· Notes you save reach every new session. A note the code has made false is held back.", `· ${learning}`,
     "", "Try it", `  ${NOTE_EXAMPLE}`,
     `  Then start a new ${names("or")} session and ask about it.`,
-    "", UNDO_LINE,
+    ...(options.summary ? ["", ...options.summary] : []), "", UNDO_LINE,
   ].map(line => mode.ascii ? line.replace(/·/gu, "-").replace(/…/gu, "...") : line), mode);
 }
 

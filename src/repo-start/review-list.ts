@@ -10,7 +10,9 @@ import { openRecord, type RecordWriter } from "../record/index.js";
 import { readKey } from "./keys.js";
 import type { Rich } from "./rich.js";
 import { multiSelect } from "./select.js";
-import { analysisRecords, type AnalysisOutcome } from "./analysis-screen.js";
+import { readOutcome, type DeepOutcome } from "../learn-deeper/activity.js";
+import type { ReviewRow } from "../learn-deeper/pipeline.js";
+import { VERIFY_ESTIMATE } from "../learn-deeper/verify.js";
 import type { ScreenMode } from "./screen.js";
 import { renderNotes } from "./screen.js";
 
@@ -29,11 +31,11 @@ export interface ReviewListContext {
   keys?: () => Promise<string>;
   /** Tests: the model runner the verify pass uses. */
   model?: typeof import("../model-runner/index.js").runModel;
-  outcome?: (jobId: string) => AnalysisOutcome | null;
+  outcome?: (jobId: string) => DeepOutcome | null;
 }
 
 type ReviewItem = {
-  row: import("../learn-deeper/pipeline.js").ReviewRow & { lean?: "keep" | "drop"; reason?: string };
+  row: ReviewRow;
   entry: KnowledgeEntry;
   raw: string;
 };
@@ -133,8 +135,8 @@ export async function reviewLearned(context: ReviewListContext): Promise<{ kept:
     for (const line of renderNotes([`${count === 1 ? "1 learned rule waits" : `${count} learned rules wait`} for your review: run \`mex\` in a terminal.`], context.mode)) context.write(line);
     return undefined;
   }
-  const outcome = context.outcome ? context.outcome(list.jobId) : (await analysisRecords())?.readOutcome({ home: context.home }, list.jobId);
-  const automatic = outcome ? list.items.filter(({ entry, row }) => entry.mex.status === "active" && !row.lean) : [];
+  const outcome = context.outcome ? context.outcome(list.jobId) : readOutcome({ home: context.home }, list.jobId);
+  const automatic = outcome ? list.items.filter(({ entry, row }) => row.status === "active" && entry.mex.status === "active") : [];
   const items = list.items.filter(item => !automatic.includes(item));
   const rich = context.rich;
   const counts = outcome
@@ -155,6 +157,7 @@ export async function reviewLearned(context: ReviewListContext): Promise<{ kept:
 
   const next = context.keys ?? (() => readKey());
   const canCheck = items.some(item => item.entry.mex.status === "proposed");
+  const checkHint = `v check this rule against the code (about ${VERIFY_ESTIMATE / 1000}k tokens)`;
   const summary = outcome ? "MEX kept the rules it was sure of. Ticked rules reach your agents." : "Tick the rules your agents should get.";
   const selected = !items.length ? [] : await multiSelect(items.map(item => {
     const claim = clean(item.entry.mex.one_line, context.mode.ascii);
@@ -167,8 +170,8 @@ export async function reviewLearned(context: ReviewListContext): Promise<{ kept:
   }), {
     rich: rich ?? null,
     title: [...title, ...(rich ? rich.text([summary]) : [summary]), ""],
-    hint: `↑↓ move · Space keep or drop${canCheck ? " · v check focused rule" : ""} · Enter save`,
-    plainHint: `Type a number to keep or drop a rule.${canCheck ? " v then a number checks a rule." : ""} Enter saves.`,
+    hint: `↑↓ move · Space keep or drop${canCheck ? ` · ${checkHint}` : ""} · Enter save`,
+    plainHint: `Enter saves. Type a number to keep or drop a rule.${canCheck ? " v then a number checks a rule." : ""}`,
     ...(context.keys ? { read: next } : {}),
     ...(rich ? {} : { write: text => out(text.trimEnd().split("\n")) }),
     onCheck: canCheck ? async ({ value: item }) => {

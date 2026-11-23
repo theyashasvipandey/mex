@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { jsonLines, object } from "../record/usage.js";
 import { buildModelCommand, MODEL_SYSTEM_PROMPT, readOnlyLimit } from "./command.js";
+import { copilotCli } from "./agents.js";
 import { ModelRunError, ModelToolLimitError } from "./errors.js";
 import { selectModel, type ModelAgent, type ModelSelection } from "./models.js";
 import { runModelProcess, MAX_PROCESS_TIMEOUT_MS, type ModelProcessOptions, type ModelProcessResult } from "./process.js";
@@ -139,9 +140,11 @@ export async function runModel(request: ModelRequest): Promise<ModelResult> {
         writeFileSync(settings, JSON.stringify(geminiSettings()), { mode: 0o600 });
         invocation = { ...invocation, env: { GEMINI_CLI_SYSTEM_SETTINGS_PATH: settings } };
       } else {
+        const command = request.__internal?.spawn ? invocation.command : copilotCli();
+        if (!command) throw new ModelRunError("launch", request.agent);
         writeFileSync(join(privateDir, "config.json"), JSON.stringify({ disableAllHooks: true }), { mode: 0o600 });
         writeFileSync(join(privateDir, "task.txt"), request.prompt, { mode: 0o600 });
-        invocation = { ...invocation, env: { COPILOT_HOME: privateDir, COPILOT_CACHE_HOME: join(privateDir, "cache") } };
+        invocation = { ...invocation, command, env: { COPILOT_HOME: privateDir, COPILOT_CACHE_HOME: join(privateDir, "cache") } };
       }
     }
     const timeout = request.timeoutMs ?? 5 * 60_000;

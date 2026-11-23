@@ -5,7 +5,7 @@ import { knowledgeProject } from "../knowledge/context.js";
 import { CEILING_WAIT, recordedModelSpend, tokenCount } from "../model-runner/consent.js";
 import { planWindow, type PlanWindow } from "../model-runner/budget-policy.js";
 import type { ModelAgent, ModelSetup } from "../model-runner/index.js";
-import { detectAgents, runnableAgents, type AgentStatus } from "../model-runner/agents.js";
+import { agentName, detectAgents, modelAgent, runnableAgents, type AgentStatus, type RunnableAgent } from "../model-runner/agents.js";
 import { ensureBackground, markPending, queueJob } from "../record/background.js";
 import { openHooksReadOnly, openRecord, openRecordReadOnly, type CheckoutRow, type RecordReader } from "../record/index.js";
 import { requestJob, type JobRow } from "../record/jobs.js";
@@ -73,16 +73,8 @@ function latestJob(reader: RecordReader, project: string): JobRow | undefined {
     ORDER BY CASE WHEN state IN ('done','done with gaps','cancelled') THEN 1 ELSE 0 END,created_at DESC LIMIT 1`, LEARN_KIND, project);
 }
 
-function showJob(reader: RecordReader, job: JobRow, write: Print): void {
-  const summary = reader.get<{ summary: string }>("SELECT summary FROM job_results WHERE job_id=? ORDER BY batch DESC LIMIT 1", job.id)?.summary;
-  write(`Deep analysis: ${job.state} · ${job.reason ?? job.progress ?? summary ?? "see `mex jobs`"}`);
-}
-
-function planAgent(status: AgentStatus): LearningPlan["agent"] | undefined {
-  const result = Plan.shape.agent.safeParse(status.id);
-  if (result.success) return result.data;
-  const legacy = status.id === "claude-code" ? Plan.shape.agent.safeParse("claude") : undefined;
-  return legacy?.success ? legacy.data : undefined;
+function showJob(job: JobRow, write: Print): void {
+  write(`Deep analysis: ${job.state} · ${job.reason ?? job.progress ?? "see `mex jobs`"}`);
 }
 
 function configuredAgent(reader: RecordReader | undefined, project: string): string | undefined {
@@ -90,13 +82,13 @@ function configuredAgent(reader: RecordReader | undefined, project: string): str
 }
 
 /** The read-only rule check currently supports the Claude Code and Codex tool runners. */
-export function chooseAgent(project: string): ModelAgent | undefined {
+export function chooseAgent(project: string): "claude" | "codex" | undefined {
   const reader = openRecordReadOnly();
   try {
     const selected = configuredAgent(reader, project);
     const available = runnableAgents(detectAgents()).filter(status => status.id === "claude-code" || status.id === "codex");
     const agent = available.find(status => status.id === selected) ?? available[0];
-    return agent?.id === "claude-code" ? "claude" : agent?.id === "codex" ? "codex" : undefined;
+    if (agent?.id === "claude-code" || agent?.id === "codex") return modelAgent(agent.id);
   } finally { reader?.close(); }
 }
 
@@ -126,10 +118,9 @@ export function setAnalysisAgent(value: string, projectPath?: string): string {
 
 export async function pickAnalysisAgent(statuses: AgentStatus[], options: {
   rich?: Rich; write: Print; preferred?: string; read?: () => Promise<string>;
-}): Promise<AgentStatus | null> {
-  const top = runnableAgents(statuses);
-  const available = top.filter(status => planAgent(status) !== undefined);
-  const unavailable = statuses.filter(status => status.installed && !available.includes(status));
+}): Promise<RunnableAgent | null> {
+  const available = runnableAgents(statuses);
+  const unavailable = statuses.filter(status => status.installed && !status.runner.ok);
   const missing = statuses.filter(status => !status.installed);
   const { rich, write, read } = options;
   const title = "Which agent should run it?";
@@ -138,9 +129,9 @@ export async function pickAnalysisAgent(statuses: AgentStatus[], options: {
     value: status,
     label: status.name,
     note: status.runner.ok
-      ? `${status.runner.models}${status === top[0] && status.sessions7d > 0 ? " · you use it most" : ""}`
+      ? `${status.runner.models}${status === available[0] && status.sessions7d > 0 ? " · you use it most" : ""}`
       : status.runner.reason,
-    disabled: !available.includes(status),
+    disabled: !status.runner.ok,
   })), {
     title: [rich ? `${MARGIN}${rich.bold(title)}` : title],
     footer: also ? rich?.text([also], true) ?? [also] : [],
@@ -150,7 +141,7 @@ export async function pickAnalysisAgent(statuses: AgentStatus[], options: {
     ...(rich ? {} : { write: text => { for (const line of text.trimEnd().split("\n")) write(line); } }),
   });
   if (chosen) write(rich ? `${MARGIN}${rich.bold(title)}  ${rich.paint("ok", "✓")} ${chosen.name}` : `${title} ${chosen.name}`);
-  return chosen;
+  return available.find(status => status === chosen) ?? null;
 }
 
 function preferredFolders(project: string, checkout: string): string[] {
@@ -183,8 +174,7 @@ function refreshUsageForQuote(): void {
 
 export async function offerLearning(options: OfferOptions): Promise<void> {
   const { root, projectId, write } = options;
-  // Test suites disable live model runs. Keep their free setup independent of host credentials as well.
-  if ((process.env.MEX_SETUP_BACKGROUND_AGENTS === "0" && !options.confirm && !options.dryRun) || process.env.MEX_OFF === "1") return;
+  if (process.env.MEX_OFF === "1") return;
   if (options.sessions) {
     // Past-session learning has its own deferred bucket (D7): learn deeper reads reviews, past fixes and docs.
     write("Past-session learning isn't available yet. Run `mex learn` without --sessions to learn from reviews, past fixes and docs.");
@@ -202,7 +192,7 @@ export async function offerLearning(options: OfferOptions): Promise<void> {
     const window = reviewWindow();
     const old = options.dryRun ? undefined : latestJob(reader, projectId);
     if (old && (!options.explicit || !["done", "done with gaps", "cancelled"].includes(old.state))) {
-      if (options.explicit || !["done", "done with gaps", "cancelled"].includes(old.state)) showJob(reader, old, write);
+      if (options.explicit || !["done", "done with gaps", "cancelled"].includes(old.state)) showJob(old, write);
       return;
     }
     const repo = await origin(root);
@@ -211,8 +201,10 @@ export async function offerLearning(options: OfferOptions): Promise<void> {
       return;
     }
     if (!options.dryRun && !options.interactive) { write(`To approve learning from reviews and docs, run \`${LEARN_COMMAND}\` in a terminal.`); return; }
+    // Test suites can disable the offer without changing what scripts are told.
+    if (process.env.MEX_SETUP_BACKGROUND_AGENTS === "0" && !options.confirm && !options.dryRun) return;
     const agents = detectAgents();
-    const available = runnableAgents(agents).filter(status => planAgent(status) !== undefined);
+    const available = runnableAgents(agents);
     const preferred = options.agent ?? configuredAgent(reader, projectId);
     let selected = available.find(status => status.id === preferred) ?? available[0];
     if (!options.dryRun && options.agent && selected?.id !== options.agent) {
@@ -224,11 +216,14 @@ export async function offerLearning(options: OfferOptions): Promise<void> {
     if (!options.dryRun && (!selected || !nativeBinary())) {
       write(selected
         ? "Deep analysis later: MEX's native checker isn't installed. Reinstall MEX, then run `mex learn`."
-        : "Deep analysis runs through an agent's command-line tool. Install Claude Code, Codex, Copilot CLI, Gemini CLI or Cursor's agent CLI, then run `mex learn`.");
+        : "Deep analysis runs through an agent's command-line tool. Install Claude Code, Codex, Copilot CLI or Gemini CLI, then run `mex learn`.");
+      if (!selected) for (const status of agents) {
+        if (status.installed && !status.runner.ok) write(`${status.name}: ${status.runner.reason}.`);
+      }
       return;
     }
     // A preview without an installed runner uses the higher-overhead estimate.
-    let agent = selected ? planAgent(selected)! : "codex" as const;
+    let agent: LearningPlan["agent"] = selected?.id ?? "codex";
     const head = await revision(root);
     const tree = head && await PinnedTree.open(root, head);
     if (!head || !tree) { write("Deep analysis later: the current Git revision couldn't be read."); return; }
@@ -285,7 +280,7 @@ export async function offerLearning(options: OfferOptions): Promise<void> {
       ...(docs ? [counted(docs, "contributor doc", "contributor docs")] : []),
       ...(closedIssues ? [counted(closedIssues, "closed issue", "closed issues")] : []),
     ];
-    const introduction = `MEX can read ${name}'s history and learn the rules your team keeps repeating${inventory.length ? `: ${new Intl.ListFormat("en").format(inventory)}` : ""}. It runs in the background through your agent, so you can keep working.`;
+    const introduction = `MEX can read ${name}'${name.endsWith("s") ? "" : "s"} history and learn the rules your team keeps repeating${inventory.length ? `: ${new Intl.ListFormat("en").format(inventory)}` : ""}. It runs in the background through your agent, so you can keep working.`;
     const screenWrite = options.screenWrite ?? write;
     const showChoice = !options.agent && !options.confirm;
     if (showChoice) {
@@ -298,7 +293,7 @@ export async function offerLearning(options: OfferOptions): Promise<void> {
       }
       selected = picked;
       saveAgent(picked, projectId);
-      const chosen = planAgent(picked)!;
+      const chosen = picked.id;
       if (chosen !== agent) {
         agent = chosen;
         harvest = await inventoryFor(agent);
@@ -312,31 +307,33 @@ export async function offerLearning(options: OfferOptions): Promise<void> {
       ...(procedures ? { procedures: true } : {}) });
     refreshUsageForQuote();
     const minutes = estimateMinutes(estimate);
-    const share = usageShare(reader, agent, estimate);
-    const agentName = selected?.name ?? "Codex";
+    const runner = modelAgent(agent);
+    const share = usageShare(reader, runner, estimate);
+    const nameOfAgent = agentName(agent);
     const models = selected?.runner.ok ? selected.runner.models : "";
     const notices: string[] = [];
     if (forge.anonymous) notices.push(`Fetching slowly without a ${repo.host === "github.com" ? "GitHub" : "GitLab"} login. Sign in with \`${repo.host === "github.com" ? "gh" : "glab"} auth login\` to speed it up.`);
     if (plan.visibility === "private") notices.push("Review and doc excerpts from this private repo will be sent to your selected agent account. Start only if your organization allows it.");
-    const windows = usageWindows(reader).filter(item => item.agent === agent && Date.parse(item.observed_at) <= Date.now()).map(item => ({
+    const windows = usageWindows(reader).filter(item => item.agent === runner && Date.parse(item.observed_at) <= Date.now()).map(item => ({
       usedPercent: item.used_percent, status: item.status as PlanWindow["status"], resetsAt: item.resets_at,
     }));
     if (planWindow(windows, Date.now()).blocked) notices.push("Your agent's usage window needs to reset before model work can start.");
     const duration = minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ""}`;
     const details = [
       ["What it reads", `${inventory.join(", ")} · last 18 months`],
-      ["Agent", `${agentName} · ${models}`],
+      ["Agent", `${nameOfAgent} · ${models}`],
       ["Time", `about ${duration} (estimated) · in the background`],
-      ["Usage", `about ${count(estimate)} tokens of your plan (estimated) · it pauses and asks at ${count(ceiling)} · ${share}`],
+      ["Usage", `about ${count(estimate)} tokens of your plan (estimated) · it pauses and asks at ${count(ceiling)} tokens · ${share}`],
       ["Afterwards", plan.refresh
         ? "looks for new reviews every 7–14 days when idle, within 3% of your plan · `mex learn --no-weekly` for this run only"
         : "weekly refresh is off for this run"],
       ["Stop it", "`mex cancel` at any time"],
+      ...gaps.map(gap => ["Source gap", gap] as const),
     ] as const;
     const confirmed = await (options.confirm
       ? options.confirm([introduction, ...notices], details.map(([label, value]) => `${label}: ${value}`))
       : confirmAnalysis({ rich: options.rich, write: screenWrite, introduction: showChoice ? undefined : introduction,
-        agent: showChoice ? undefined : agentName, showTitle: !showChoice, notices, details }));
+        agent: showChoice ? undefined : nameOfAgent, showTitle: !showChoice, notices, details }));
     if (!confirmed) {
       write("Deep analysis not started · `mex learn` starts it any time");
       return;
@@ -355,9 +352,8 @@ export async function offerLearning(options: OfferOptions): Promise<void> {
     }
     const queued = queueJob(writer, { kind: LEARN_KIND, projectId, params: plan, tokensEstimate: plan.estimate });
     const started = ensureBackground({ home: writer.location.home });
-    const agentName = plan.agent === "claude" ? "Claude Code" : "Codex";
     write(queued.existing ? "Deep analysis is already queued or running. See `mex jobs`."
-      : `Deep analysis: ${!started.started && started.reason === "disabled" ? "queued · run `mex jobs run` to continue" : `started with ${agentName} · in the background`}`);
+      : `Deep analysis: ${!started.started && started.reason === "disabled" ? "queued · run `mex jobs run` to continue" : `started with ${agentName(plan.agent)} · in the background`}`);
   } finally { writer.close(); }
 }
 

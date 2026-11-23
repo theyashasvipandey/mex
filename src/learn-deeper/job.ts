@@ -146,7 +146,8 @@ export function createLearnKind(dependencies: Partial<Dependencies> = {}, weekly
       const summary = outcome ? [`read ${outcome.sources} sources`, `${outcome.learned} ${outcome.learned === 1 ? "rule" : "rules"} learned`,
         ...(outcome.toConfirm ? [`${outcome.toConfirm} to confirm`] : []), ...(action ? [action] : [])].join(" \u00b7 ")
         : action ?? undefined;
-      return { used: recordedModelSpend(reader, job.id), ceiling: weeklyMode ? undefined : Plan.parse(JSON.parse(job.params)).ceiling, summary };
+      const plan = weeklyMode ? undefined : Plan.safeParse(JSON.parse(job.params));
+      return { used: Math.max(job.tokens_used, recordedModelSpend(reader, job.id)), ceiling: plan?.data?.ceiling, summary };
     },
     interrupted(job, writer, backgroundStartup) {
       const project = job.project_id!;

@@ -9,6 +9,7 @@
 import { existsSync } from "node:fs";
 import { basename, join } from "node:path";
 import { performance } from "node:perf_hooks";
+import { stripVTControlCharacters } from "node:util";
 import type { CheckoutRow, RecordWriter } from "../record/index.js";
 import { detectCaller, type Caller } from "./caller.js";
 import { classifyPlace, displayPath, type Place } from "./place.js";
@@ -16,7 +17,7 @@ import { renderDone, renderFindings, renderHeader, renderNotes, screenMode, type
 import { renderNext } from "./screen.js";
 import { Rich, RichStep, RICH_MIN_COLUMNS } from "./rich.js";
 import type { DeeperContext } from "./deeper-steps.js";
-import { analysisRecords } from "./analysis-screen.js";
+import { readActivity, readOutcome } from "../learn-deeper/activity.js";
 import { readBoundedTextFile } from "../knowledge/files.js";
 import type { RuleScan } from "../knowledge/rule-files.js";
 import type { NativeAgent } from "../knowledge/agents-in-use.js";
@@ -211,7 +212,7 @@ async function reviewAfterAnalysis(context: DeeperContext, jobId?: string): Prom
     const { reviewLearned } = await import("./review-list.js");
     const review = await reviewLearned(context);
     if (review) return review.kept;
-    if (jobId) return (await analysisRecords())?.readOutcome(context.location, jobId)?.keptAutomatically;
+    if (jobId) return readOutcome(context.location, jobId)?.keptAutomatically;
   } catch { /* the list waits for the next mex in a terminal */ }
 }
 
@@ -324,15 +325,20 @@ export async function runRepoStart(options: RepoStartOptions = {}): Promise<Repo
         const minutes = setup ? Math.max(0, Math.floor((Date.now() - Date.parse(setup.last_run)) / 60_000)) : undefined;
         const status = { state: "ok" as const, text: `Set up ${minutes === undefined ? "earlier" : `${minutes} min ago`}` };
         for (const line of rich ? [...rich.header(name), ...rich.rows([status])] : [...renderHeader({ name }, mode), ...renderFindings([status], mode)]) write(line);
+        const activity = readActivity(location, job.jobId);
+        if (job.state === "running" && activity) {
+          const resume = { state: "background" as const, text: `Deep analysis: running with ${activity.agent} · picking up the live view` };
+          for (const line of rich ? rich.rows([resume]) : renderFindings([resume], mode)) write(line);
+        }
         const context = { root: checkout.path, projectId, location, write, rich, mode, interactive, env };
         const watched = await watchLearnDeeper(context, job.jobId);
         if (!watched || isAnalysisActive(watched)) return { exitCode: 0, place: place.kind, projectId, turnedOn: true };
         const learned = await reviewAfterAnalysis(context, watched.jobId);
+        const summary = (rich ?? new Rich()).summary({ name, ms: elapsed(), commandsSaved: !!setup?.found?.recipes, findings: hookAttention(hooks), learned, hooksOff: hooks.off });
         if (rich) {
-          const summary = rich.summary({ name, ms: elapsed(), commandsSaved: !!setup?.found?.recipes, findings: hookAttention(hooks), learned, hooksOff: hooks.off });
           for (const line of [...rich.next({ learning, agents: hooks.names, hooksOff: hooks.off }), ...rich.end(summary)]) write(line);
         } else {
-          for (const line of renderNext({ short: false, learning, agents: hooks.names, hooksOff: hooks.off }, mode)) write(line);
+          for (const line of renderNext({ short: false, learning, agents: hooks.names, hooksOff: hooks.off, summary: summary.map(stripVTControlCharacters) }, mode)) write(line);
         }
         return { exitCode: 0, place: place.kind, projectId, turnedOn: true };
       }
@@ -442,7 +448,6 @@ export async function runRepoStart(options: RepoStartOptions = {}): Promise<Repo
   } finally { writer?.close(); }
 
   if (git && existsSync(join(checkout.path, ".mex", "ROUTER.md"))) notes.push("This repo has MEX 0.8 files. Run mex upgrade to bring them into 0.9 (preview first, nothing changes until you apply).");
-  if (hooks.note && !rich) notes.push(hooks.note, ...(hooks.details ?? []));
   notes.push(...hooks.notices);
   const name = basename(displayPath(checkout.path));
   if (rich) {
@@ -481,11 +486,12 @@ export async function runRepoStart(options: RepoStartOptions = {}): Promise<Repo
       finishWriter.close();
     }
   }
-  if (rich && hooks.note && rebuildRules) {
-    for (const line of rich.rows([{
+  if (hooks.note && rebuildRules) {
+    const agents = [{
       state: hooks.agents?.length && !hooks.off ? "ok" : "attention", text: hooks.note,
-      details: hooks.details?.map(line => rich.dim(line)),
-    }])) write(line);
+      details: hooks.details?.map(line => rich?.dim(line) ?? line),
+    }] satisfies Finding[];
+    for (const line of rich ? rich.rows(agents) : renderFindings(agents, mode)) write(line);
   }
 
   // A test offer in the registry takes the place of deep analysis.
@@ -538,18 +544,19 @@ export async function runRepoStart(options: RepoStartOptions = {}): Promise<Repo
     learned = await reviewAfterAnalysis(deeper, learnJob?.jobId);
   }
   for (const line of rich ? rich.notes(notes) : renderNotes(notes, mode)) write(line);
+  const short = caller !== "person" || !process.stdout.isTTY;
+  const outstanding = ruleScan && resolvedConflicts.length
+    ? [...findings.filter(finding => !/^\d+ lines? in your rule files/u.test(finding.text)), ...ruleFindings(ruleScan, checkout.path, resolvedConflicts)]
+    : findings;
+  const closing = !exitNow && (rich || !short) ? (rich ?? new Rich()).summary({
+    name, ms: elapsed(), commandsSaved, findings: [...outstanding, ...later, ...hookAttention(hooks)], answers, learned, hooksOff: hooks.off,
+  }) : undefined;
   if (rich) {
     for (const line of rich.next({ learning, agents: hooks.names, hooksOff: hooks.off })) write(line);
-    // The mascot closes the run with what it found.
-    if (!exitNow) {
-      const outstanding = ruleScan && resolvedConflicts.length
-        ? [...findings.filter(finding => !/^\d+ lines? in your rule files/u.test(finding.text)), ...ruleFindings(ruleScan, checkout.path, resolvedConflicts)]
-        : findings;
-      for (const line of rich.end(rich.summary({ name, ms: elapsed(), commandsSaved, findings: [...outstanding, ...later, ...hookAttention(hooks)], answers, learned, hooksOff: hooks.off }))) write(line);
-    }
+    if (closing) for (const line of rich.end(closing)) write(line);
   } else {
-    for (const line of renderNext({ short: caller !== "person" || !process.stdout.isTTY, learning, agents: hooks.names, hooksOff: hooks.off }, mode)) write(line);
-    if (waiting && finishJobs.length && !exitNow && !learnJob) for (const line of renderDone(elapsed(), mode)) write(line);
+    for (const line of renderNext({ short, learning, agents: hooks.names, hooksOff: hooks.off, summary: closing?.map(stripVTControlCharacters) }, mode)) write(line);
+    if (!closing && waiting && finishJobs.length && !exitNow && !learnJob) for (const line of renderDone(elapsed(), mode)) write(line);
   }
   const ended = exitNow ? { exitNow: true as const } : {};
   if (!offer) return { exitCode, place: place.kind, projectId, turnedOn: true, ...ended };

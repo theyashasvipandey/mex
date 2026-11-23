@@ -155,7 +155,7 @@ it.each([
       ...window, preferred: [], pulls: [], docs: [], gaps: [], estimate: harvest.estimate, ceiling: harvest.ceiling, harvest });
     const job = queueJob(writer, { kind: LEARN_KIND, projectId: project, params: plan }).job;
     const model = vi.fn<typeof runModel>(async request => {
-      if (request.purpose === "learn-deeper-decide") return reply(recordedReview(request.prompt));
+        if (request.purpose === "learn-deeper-decide") return reply(recordedReview(request.prompt));
       expect(request.prompt).not.toMatch(/Fern Example|Cedar Example/u);
       expect(request.prompt).not.toContain("Withheld fixture text");
       if (request.purpose === MEANING_PURPOSE) {
@@ -418,9 +418,11 @@ it.each(["forget", "legacy forget", "untick", "legacy untick", "leave waiting", 
       writeFileSync(join(writer.location.home, "projects", project, "notes", `${id}.md`),
         serializeEntry({ ...entry, mex: { ...entry.mex, status: "proposed" } }));
     } else {
-      const keys = decision === "untick" ? ["1", "enter"] : ["enter"];
-      expect(await reviewLearned({ root: checkout, projectId: project, write: () => {}, mode: { plain: true, ascii: true, color: false, width: 80 },
-        interactive: true, env: process.env, home: writer.location.home, keys: async () => keys.shift() ?? "quit" })).toEqual({ kept: 0, waiting: 1, dropped: 0 });
+      const keys = decision === "untick" ? ["1", "enter"] : ["quit"];
+      const reviewed = await reviewLearned({ root: checkout, projectId: project, write: () => {}, mode: { plain: true, ascii: true, color: false, width: 80 },
+        interactive: true, env: process.env, home: writer.location.home, keys: async () => keys.shift() ?? "quit" });
+      if (decision === "untick") expect(reviewed).toEqual({ kept: 0, waiting: 0, dropped: 1 });
+      else expect(reviewed).toBeUndefined();
       expect(!!writer.setting(project, learnedRefusalKey(id))).toBe(decision === "untick");
     }
 
@@ -467,7 +469,7 @@ it.each(["forget", "legacy forget", "untick", "legacy untick", "leave waiting", 
       expect(later.rows).toEqual([]);
       expect(after).toEqual(before);
       expect(parseEntry(new Map(after).get(id)!).mex.status).toBe(
-        decision === "forget" ? "retired" : decision === "legacy forget" ? "active" : "proposed");
+        decision === "forget" || decision === "untick" ? "retired" : decision === "legacy forget" ? "active" : "proposed");
 
       const hook = (event: string, payload: Record<string, unknown>) => execFileSync(binary, ["claude-code", event], {
         encoding: "utf8", timeout: 20_000, input: JSON.stringify({ session_id: "after-review", cwd: checkout, hook_event_name: event, ...payload }),

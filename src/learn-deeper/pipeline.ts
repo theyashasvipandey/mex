@@ -24,6 +24,7 @@ import { propose, type Proposal } from "../knowledge/gate.js";
 import { producerEntryId } from "../knowledge/producers.js";
 import { publishNotes, readNotes, snapshotNotes } from "../knowledge/personal-store.js";
 import { ModelRunError, ModelWaitError, type runModel } from "../model-runner/index.js";
+import { modelAgent } from "../model-runner/agents.js";
 import { recoverModelBatches, withModelJob } from "../model-runner/budget-queue.js";
 import { CEILING_WAIT, recordedModelSpend, tokenCount } from "../model-runner/consent.js";
 import type { BatchContext } from "../record/jobs.js";
@@ -277,7 +278,7 @@ async function call(input: PipelineInput, name: string, prompt: string, role: "c
   const reply = await deps.tree.withCheckFiles(writer.location.home, job.id, [], async executionDirectory => {
     const output = await withModelJob({ jobId: job.id, batch: job.batch, projectId: job.project_id,
       recordHome: writer.location.home, stage }, () => deps.model({
-      agent: plan.agent === "claude-code" ? "claude" : plan.agent, setup: procedure || bindPrompt || name.startsWith("decide.") ? "mixed" : plan.setup, role, projectRoot: plan.checkout, executionDirectory, allowNonGit: true,
+      agent: modelAgent(plan.agent), setup: procedure || bindPrompt || name.startsWith("decide.") ? "mixed" : plan.setup, role, projectRoot: plan.checkout, executionDirectory, allowNonGit: true,
       purpose: procedure ? "learn-deeper-procedure" : name.startsWith("decide.") ? "learn-deeper-decide" : bindPrompt ? MEANING_PURPOSE : role === "cheap" ? "learn-deeper-filter" : LEARN_KIND, prompt,
       ...(weekly || procedure ? { automatic: { estimate, measuredUsageOnly: true } } : { consented: { ceiling: plan.ceiling, estimate } }),
     }));

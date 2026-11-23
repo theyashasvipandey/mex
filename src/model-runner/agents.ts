@@ -1,12 +1,25 @@
-import { statSync } from "node:fs";
+import { closeSync, openSync, readSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { agentSettings } from "../install/settings.js";
 import { openHooksReadOnly } from "../record/index.js";
 import type { LocationOptions } from "../record/location.js";
-import { AGENT_MODELS } from "./models.js";
+import { AGENT_MODELS, type ModelAgent } from "./models.js";
 
 export type AgentId = "claude-code" | "codex" | "gemini" | "cursor" | "antigravity" | "copilot" | "opencode" | "kiro" | "devin";
+
+const modelRunners = {
+  "claude-code": "claude", codex: "codex", gemini: "gemini", copilot: "copilot",
+} as const satisfies Partial<Record<AgentId, ModelAgent>>;
+type RunnableAgentId = keyof typeof modelRunners;
+
+export function modelAgent(id: "claude" | "claude-code" | "codex"): "claude" | "codex";
+export function modelAgent(id: RunnableAgentId | "claude"): ModelAgent;
+export function modelAgent(id: RunnableAgentId | "claude"): ModelAgent {
+  return id === "claude" ? id : modelRunners[id];
+}
+
+type Runner = { ok: true; best: string | null; cheap: string | null; usage: "reported" | "estimated"; models: string };
 
 export interface AgentStatus {
   id: AgentId;
@@ -15,7 +28,7 @@ export interface AgentStatus {
   cli: string | null;
   hooks: "supported" | "none";
   runner:
-    | { ok: true; best: string | null; cheap: string | null; usage: "reported" | "estimated"; models: string }
+    | Runner
     | { ok: false; reason: string };
   sessions7d: number;
 }
@@ -51,7 +64,22 @@ interface DetectionOptions {
 
 function envValue(env: NodeJS.ProcessEnv, name: string): string | undefined {
   const key = Object.keys(env).find(candidate => candidate.toUpperCase() === name);
-  return key === undefined ? undefined : env[key];
+  return env[name] ?? (key === undefined ? undefined : env[key]);
+}
+
+export function copilotCli(env = process.env): string | null {
+  return cliPaths(env, process.platform)(["copilot"]);
+}
+
+function isCopilotLauncher(path: string): boolean {
+  // VS Code ships a forwarder on PATH even when GitHub Copilot CLI is absent.
+  if (/[\\/]bin[\\/]copilot-shim[\\/]/iu.test(path) || /[\\/]bin[\\/]copilot-shim[\\/]/iu.test(realpathSync(path))) return true;
+  const handle = openSync(path, "r");
+  try {
+    const header = Buffer.alloc(512);
+    const length = readSync(handle, header, 0, header.length, 0);
+    return header.toString("utf8", 0, length).includes("vscode-copilot-launcher");
+  } finally { closeSync(handle); }
 }
 
 function cliPaths(env: NodeJS.ProcessEnv, platform: NodeJS.Platform) {
@@ -64,7 +92,8 @@ function cliPaths(env: NodeJS.ProcessEnv, platform: NodeJS.Platform) {
       const path = resolve(directory, command + extension);
       try {
         const stat = statSync(path);
-        if (stat.isFile() && (windows || (stat.mode & 0o111) !== 0)) return path;
+        if (stat.isFile() && (windows || (stat.mode & 0o111) !== 0)
+          && (command !== "copilot" || !isCopilotLauncher(path))) return path;
       } catch { /* Check the next PATH entry. */ }
     }
     return null;
@@ -83,6 +112,10 @@ function sessionCounts(location?: LocationOptions): Map<string, number> {
 }
 
 export const AGENT_NAMES = Object.fromEntries(agents.map(({ id, name }) => [id, name])) as Record<AgentId, string>;
+
+export function agentName(id: AgentId | "claude"): string {
+  return AGENT_NAMES[id === "claude" ? "claude-code" : id];
+}
 
 export const LEARNING_AGENTS = ["claude-code", "claude", "codex", "gemini", "copilot"] as const;
 
@@ -109,6 +142,9 @@ export function detectAgents(options: DetectionOptions & { userHome?: string; in
   });
 }
 
-export function runnableAgents(statuses: AgentStatus[]): AgentStatus[] {
-  return statuses.filter(status => status.installed && status.runner.ok).sort((a, b) => b.sessions7d - a.sessions7d);
+export type RunnableAgent = AgentStatus & { id: RunnableAgentId; runner: Runner };
+
+export function runnableAgents(statuses: AgentStatus[]): RunnableAgent[] {
+  return statuses.filter((status): status is RunnableAgent =>
+    status.installed && status.runner.ok && Object.hasOwn(modelRunners, status.id)).sort((a, b) => b.sessions7d - a.sessions7d);
 }

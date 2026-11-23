@@ -474,7 +474,7 @@ function runnerGone(owner: string | null): boolean {
 }
 
 export function listJobs(reader: Pick<RecordReader, "all">, limit = 50, options: {
-  latest?: boolean; details?: boolean; live?: boolean; position?: number; projectId?: string;
+  latest?: boolean; details?: boolean; live?: boolean; position?: number; projectId?: string; terminal?: boolean;
 } = {}): Array<JobListItem & { id: string }> {
   const rows = reader.all<JobRow & { root_path: string | null; position: number }>(`WITH numbered AS (
     SELECT jobs.*, row_number() OVER (ORDER BY created_at DESC,id DESC) AS position,
@@ -494,6 +494,15 @@ export function listJobs(reader: Pick<RecordReader, "all">, limit = 50, options:
     if (options.details) {
       try { notes = kind?.details?.(row, reader)?.split(/\r?\n/u).filter(Boolean); } catch { /* old jobs may have no details */ }
     }
+    let summary = detail?.summary;
+    if (options.terminal && !summary && (row.state === "done" || row.state === "done with gaps")) {
+      if (row.kind === "file-index") summary = `${count(row.results)} ${row.results === 1 ? "file" : "files"}`;
+      if (row.kind === "code-facts") summary = `${count(row.results)} ${row.results === 1 ? "fact" : "facts"} from git history`;
+      if (row.kind === "graph-build") {
+        const result = reader.all<{ summary: string }>("SELECT summary FROM job_results WHERE job_id=? ORDER BY batch DESC LIMIT 1", row.id)[0]?.summary;
+        summary = result?.split(";")[0]?.replace(/^(?:Code map (?:built|refreshed): |The code map was )/u, "");
+      }
+    }
     return {
       id: row.id,
       position: row.position,
@@ -503,10 +512,11 @@ export function listJobs(reader: Pick<RecordReader, "all">, limit = 50, options:
       project: row.project_id ? { name: projectName(row.root_path ? displayPath(row.root_path) : null), path: row.root_path ? displayPath(row.root_path) : "" } : null,
       reason: row.reason,
       doing: !active ? null : row.state === "running" && runnerGone(row.owner)
-        ? "interrupted; resumes from its last batch when the background process starts again" : row.progress,
+        ? "interrupted; resumes from its last batch when the background process starts again"
+        : row.progress ?? (options.terminal && row.state === "queued" ? blockedReason(reader, row) ?? null : null),
       batches: row.batch, results: row.results,
       tokens: { used: detail?.used ?? row.tokens_used, estimate: row.tokens_estimate, ...(detail?.ceiling === undefined ? {} : { ceiling: detail.ceiling }) },
-      ...(detail?.summary ? { summary: detail.summary } : {}),
+      ...(summary ? { summary } : {}),
       ...(notes?.length ? { details: notes } : {}),
       createdAt: row.created_at, updatedAt: row.updated_at, finishedAt: row.finished_at,
       pending: row.state === "running" || row.state === "queued" && row.request === "cancel" ? row.request : null,

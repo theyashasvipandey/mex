@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import * as cliTools from "../../cli-tools.js";
+import * as agents from "../../model-runner/agents.js";
 import { setCheckoutEnabled } from "../../controls/index.js";
 import * as launcher from "../../hooks/shim/launcher.js";
 import * as background from "../../record/background.js";
@@ -25,7 +25,11 @@ beforeEach(() => {
   vi.stubEnv("GH_TOKEN", "forge-fixture");
   vi.stubEnv("GITLAB_TOKEN", "forge-fixture");
   vi.stubEnv("MEX_HOOK_BINARY", process.execPath);
-  vi.spyOn(cliTools, "isCliAvailable").mockImplementation(name => name === "codex");
+  const detect = agents.detectAgents;
+  const bin = join(base, "bin");
+  mkdirSync(bin);
+  writeFileSync(join(bin, process.platform === "win32" ? "codex.cmd" : "codex"), "", { mode: 0o755 });
+  vi.spyOn(agents, "detectAgents").mockImplementation(options => detect({ ...options, userHome: base, env: { PATH: bin } }));
   vi.spyOn(launcher, "writeLauncher").mockReturnValue(false);
   vi.spyOn(background, "ensureBackground");
   vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("Unexpected forge request"); }));
@@ -85,13 +89,12 @@ it("prints the normal estimate and measured source counts through the non-intera
   const confirm = vi.fn(async (_quote: readonly string[], _details: readonly string[]) => false);
   const offer = vi.fn();
   await offerLearning({ root, projectId, write: offer, interactive: true, explicit: true, confirm });
-  expect(offer.mock.calls.flat()).toEqual([]);
+  expect(offer.mock.calls.flat()).toEqual(["Deep analysis not started · `mex learn` starts it any time"]);
   expect(confirm).toHaveBeenCalledTimes(1);
   const [quote, details] = confirm.mock.calls[0]!;
-  expect(quote).toContain("Estimate 208,534 tokens · ceiling 312,801 tokens.");
-  expect(details).toContain("Cheap model checks compare lessons and verify supporting quotes.");
-  expect(details).toContain("Counted 5 merged or closed pull requests, 0 reverts and past fixes, and 1 doc or decision record.");
-  expect(details).toContain("Counted 10 closed issues for the issues trial.");
+  expect(quote[0]).toContain("5 pull requests with their reviews and discussions");
+  expect(details).toContainEqual(expect.stringMatching(/^Usage: about 208,534 tokens.*at 312,801/u));
+  expect(details).toContain("What it reads: 5 pull requests with their reviews and discussions, 1 contributor doc, 10 closed issues · last 18 months");
 
   const log = vi.spyOn(console, "log").mockImplementation(() => {});
   const { program } = await import("../../cli.js");
@@ -101,9 +104,10 @@ it("prints the normal estimate and measured source counts through the non-intera
     await program.parseAsync(["learn", "--dry-run"], { from: "user" });
   } finally { process.chdir(original); }
   expect(log.mock.calls.flat()).toEqual([
-    "Learn deeper dry run. Read review history and local Git history. Spent no tokens.",
-    quote.find(line => line.startsWith("Estimate ")),
-    ...details.filter(line => line.startsWith("Counted ")),
+    "Deep analysis dry run. Read review history and local Git history. Spent no tokens.",
+    "Estimate 208,534 tokens · ceiling 312,801 tokens.",
+    "Counted 5 merged or closed pull requests, 0 reverts and past fixes, and 1 doc or decision record.",
+    "Counted 10 closed issues for the issues trial.",
   ]);
   expect(fetch).toHaveBeenCalledTimes(4);
   expect(launcher.writeLauncher).not.toHaveBeenCalled();
@@ -119,21 +123,21 @@ it("reports the same source gap in the offer and preview, even without a local r
   const confirm = vi.fn(async (_quote: readonly string[], _details: readonly string[]) => false);
   const offer = vi.fn();
   await offerLearning({ root, projectId, write: offer, interactive: true, explicit: true, confirm });
-  expect(offer.mock.calls.flat()).toEqual([]);
+  expect(offer.mock.calls.flat()).toEqual(["Deep analysis not started · `mex learn` starts it any time"]);
   expect(confirm).toHaveBeenCalledTimes(1);
   const gap = "Source gap: Review history requires an authenticated GitHub source.";
   expect(confirm.mock.calls[0]?.[1]).toContain(gap);
 
-  vi.mocked(cliTools.isCliAvailable).mockReturnValue(false);
+  vi.mocked(agents.detectAgents).mockReturnValue([]);
   vi.stubEnv("MEX_HOOK_BINARY", join(base, "absent"));
   const write = vi.fn();
   await offerLearning({ root, projectId, write, interactive: false, dryRun: true, explicit: true, confirm });
   expect(confirm).toHaveBeenCalledTimes(1);
   expect(write.mock.calls.flat()).toEqual([
-    "Learn deeper dry run. Read local Git history. Spent no tokens.",
+    "Deep analysis dry run. Read local Git history. Spent no tokens.",
     "The estimate assumes Codex because no supported model runner is installed.",
-    confirm.mock.calls[0]?.[0].find(line => line.startsWith("Estimate ")),
-    confirm.mock.calls[0]?.[1].find(line => line.startsWith("Counted ")),
+    expect.stringMatching(/^Estimate [\d,]+ tokens · ceiling [\d,]+ tokens\.$/u),
+    "Counted 0 merged or closed pull requests, 0 reverts and past fixes, and 1 doc or decision record.",
     gap,
   ]);
   assertNoLearningSaved();

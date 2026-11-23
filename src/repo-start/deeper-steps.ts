@@ -14,7 +14,8 @@ import type { CodeFactsFile } from "./history/job.js";
 import { readKey } from "./keys.js";
 import { MARGIN, type Rich, wrapText } from "./rich.js";
 import { select, TerminalBlock } from "./select.js";
-import { analysisRecords, DETACH_HINT, renderAnalysisActivity, WATCH_HINT, type AnalysisActivity } from "./analysis-screen.js";
+import { DETACH_HINT, renderAnalysisActivity, WATCH_HINT } from "./analysis-screen.js";
+import { readActivity, type DeepActivity } from "../learn-deeper/activity.js";
 import type { ScreenMode } from "./screen.js";
 import { renderFindings, renderNotes } from "./screen.js";
 import { readSetupSteps, stepFromRow, type SetupStep } from "./steps.js";
@@ -117,7 +118,10 @@ export async function offerLearnDeeper(context: DeeperContext, confirm?: Confirm
     return undefined;
   }
   const before = await learnDeeperStep(context.projectId, context.location);
-  if (before && isAnalysisActive(before)) return before;
+  if (before && isAnalysisActive(before)) {
+    quiet(`Deep analysis: ${stepLine(before)} · run \`mex\` in this repo to watch it`);
+    return before;
+  }
   const { offerLearning } = await import("../learn-deeper/offer.js");
   await offerLearning({
     root: context.root, projectId: context.projectId, write: quiet, interactive: context.interactive,
@@ -222,12 +226,12 @@ export function stepLine(step: SetupStep): string {
  */
 export async function watchLearnDeeper(context: DeeperContext, jobId: string, options: {
   pollMs?: number; capMs?: number;
-  activity?: (location: RecordLocation, id: string) => AnalysisActivity | null;
+  activity?: (location: RecordLocation, id: string) => DeepActivity | null;
 } = {}): Promise<SetupStep | undefined> {
   const { rich, write } = context;
   if (!context.interactive || !process.stdin.isTTY) return undefined;
   await import("../record/job-kinds.js");
-  const readActivity = options.activity ?? (await analysisRecords())?.readActivity;
+  const read = options.activity ?? readActivity;
   const live = rich ? new TerminalBlock() : undefined;
   let left = false;
   let previous: string | undefined;
@@ -240,7 +244,7 @@ export async function watchLearnDeeper(context: DeeperContext, jobId: string, op
       step = await learnDeeperStep(context.projectId, context.location, jobId);
       if (!step || !isAnalysisActive(step)) break;
       const line = stepLine(step);
-      const activity = readActivity?.(context.location, jobId);
+      const activity = step.state === "queued" ? null : read(context.location, jobId);
       const status = step.state === "waiting" ? line : undefined;
       const stage = activity ? `${activity.stage}:${status ?? ""}` : `${step.state}:${step.progress?.message.replace(/\d[\d,]*/gu, "") ?? ""}`;
       const lines = activity ? renderAnalysisActivity(context.root, activity, { rich, status })

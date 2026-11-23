@@ -3,7 +3,7 @@ import { stripVTControlCharacters } from "node:util";
 import { readKey } from "./keys.js";
 import { MARGIN, pad, Rich, wrapText } from "./rich.js";
 import { TerminalBlock } from "./select.js";
-import type { LocationOptions } from "../record/location.js";
+import { DEEP_STAGES, type DeepActivity } from "../learn-deeper/activity.js";
 
 type Print = (line: string) => void;
 type Detail = readonly [label: string, value: string];
@@ -56,47 +56,6 @@ export async function confirmAnalysis(options: {
   } finally { block?.clear(); }
 }
 
-export const ANALYSIS_STAGES = ["Read sources", "Sort sources", "Group lessons", "Write and check rules", "Decide what to keep"] as const;
-
-export interface AnalysisActivity {
-  agent: string;
-  stage: number;
-  done?: number;
-  total?: number;
-  unit?: string;
-  finished: readonly string[];
-  current?: { subject: string; title?: string; startedAt: string };
-  recent: ReadonlyArray<{ subject: string; title?: string; result: string }>;
-  tokens: number;
-  tokensEstimated?: boolean;
-  startedAt: string;
-}
-
-export interface AnalysisOutcome {
-  sources: number;
-  learned: number;
-  keptAutomatically: number;
-  toConfirm: number;
-  dropped: number;
-  tokens: number;
-  minutes: number;
-}
-
-interface AnalysisRecords {
-  readActivity(location: LocationOptions, jobId: string): AnalysisActivity | null;
-  readOutcome(location: LocationOptions, jobId: string): AnalysisOutcome | null;
-}
-
-let records: Promise<AnalysisRecords | undefined> | undefined;
-export function analysisRecords(): Promise<AnalysisRecords | undefined> {
-  return records ??= import("../learn-deeper/activity.js").catch((error: NodeJS.ErrnoException) => {
-    // A UI-only build can still show the older progress fields.
-    if ((error.code === "ERR_MODULE_NOT_FOUND" || error.code === "ERR_LOAD_URL")
-      && error.message.replace(/\\/gu, "/").includes("learn-deeper/activity")) return undefined;
-    throw error;
-  });
-}
-
 export const WATCH_HINT = "Any key: keep it running in the background · `mex cancel`: stop it";
 export const DETACH_HINT = "Run `mex` here to watch it and see your summary · `mex cancel` stops it";
 const SPINNER = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
@@ -104,13 +63,13 @@ const clean = (text: string) => stripVTControlCharacters(text).replace(/[\p{Cc}\
 const count = (number: number) => number.toLocaleString("en-US");
 const elapsed = (since: string, now: number) => Math.max(0, Math.floor((now - Date.parse(since)) / 1000)) || 0;
 
-export function activityCount(activity: AnalysisActivity): string {
+export function activityCount(activity: DeepActivity): string {
   const amount = activity.total === undefined ? activity.done === undefined ? "" : count(activity.done)
     : `${activity.done === undefined ? "" : `${count(activity.done)} of `}${count(activity.total)}`;
   return amount && `${amount}${activity.unit ? ` ${clean(activity.unit)}` : ""}`;
 }
 
-export function renderAnalysisActivity(root: string, activity: AnalysisActivity, options: {
+export function renderAnalysisActivity(root: string, activity: DeepActivity, options: {
   rich?: Rich; now?: number; status?: string;
 } = {}): string[] {
   const now = options.now ?? Date.now();
@@ -122,25 +81,30 @@ export function renderAnalysisActivity(root: string, activity: AnalysisActivity,
   const tokens = activity.tokens >= 1000 ? `${Math.round(activity.tokens / 1000)}k` : count(activity.tokens);
   const progress = activityCount(activity);
   const summary = `${time} · ${tokens} tokens${activity.tokensEstimated ? " (estimated)" : ""}`;
+  const current = activity.current;
+  const recent = activity.recent.slice(0, 3).map(item =>
+    `${clean(item.subject)}${item.title ? ` ${clean(item.title)}` : ""} → ${clean(item.result)}`);
   if (!rich) {
-    const stage = ANALYSIS_STAGES[activity.stage] ?? "Running";
-    return [`Deep analysis · ${repo} · ${agent} · ${summary} · ${stage}${progress ? ` ${progress}` : ""}${status ? ` · ${status}` : ""}`];
+    const stage = DEEP_STAGES[activity.stage] ?? "Running";
+    const working = current ? `${agent} is working on ${clean(current.subject)}${current.title ? ` ${clean(current.title)}` : ""} (${elapsed(current.startedAt, now)}s)` : "";
+    return [["Deep analysis", repo, agent, summary, [stage, progress].filter(Boolean).join(" "), status, working,
+      recent.length ? `Recent: ${recent.join(", ")}` : ""].filter(Boolean).join(" · ")];
   }
   const done = activity.done, total = activity.total;
   const barLength = done !== undefined && total ? Math.max(0, Math.min(12, Math.round(12 * done / total))) : undefined;
   const bar = barLength === undefined ? "" : `${rich.cmd("▰".repeat(barLength))}${rich.dim("▱".repeat(12 - barLength))}  `;
-  const stages = ANALYSIS_STAGES.map((stage, i) => {
-    if (i < activity.stage) return `${MARGIN}${rich.paint("ok", "✓")} ${pad(stage, 24)}${rich.dim(clean(activity.finished[i] ?? ""))}`;
-    if (i > activity.stage) return `${MARGIN}${rich.dim(`· ${stage}`)}`;
+  const stages = DEEP_STAGES.map((stage, i) => {
+    const result = activity.finished[i];
+    if (i < activity.stage && result) return `${MARGIN}${rich.paint("ok", "✓")} ${pad(stage, 24)}${rich.dim(clean(result))}`;
+    if (i !== activity.stage) return `${MARGIN}${rich.dim(`· ${stage}`)}`;
     return `${MARGIN}${rich.cmd(SPINNER[Math.floor(now / 250) % SPINNER.length]!)} ${pad(rich.bold(stage), 24)}${bar}${progress}`;
   });
-  const current = activity.current;
   return [
     `${rich.pill("DEEP ANALYSIS", "paper")}  ${rich.bold(repo)}${agent ? rich.dim(` · ${agent}`) : ""}        ${rich.dim(summary)}`,
     "", ...stages, "",
     ...(status ? rich.text([status], true) : []),
     ...(current ? rich.text([`${rich.cmd(agent)} is working on ${rich.bold(clean(current.subject))}${current.title ? ` ${rich.dim(clean(current.title))}` : ""}  ${rich.dim(`${elapsed(current.startedAt, now)}s`)}`]) : []),
-    ...activity.recent.slice(0, 3).flatMap(item => rich.text([`  ✓ ${clean(item.subject)}${item.title ? ` ${clean(item.title)}` : ""} → ${clean(item.result)}`], true)),
+    ...recent.flatMap(item => rich.text([`  ✓ ${item}`], true)),
     "", ...rich.text([rich.codeTint(WATCH_HINT)]),
   ];
 }

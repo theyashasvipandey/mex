@@ -6,10 +6,10 @@
  * TERM=dumb, narrow or legacy consoles) gets the plain screen in screen.ts.
  */
 import type { Finding } from "./screen.js";
-import { formatSeconds, NOTE_EXAMPLE, STATEMENTS_INTRO, STATEMENTS_OFF, STATEMENTS_ON, STATEMENTS_USAGE } from "./screen.js";
+import { formatSeconds, NOTE_EXAMPLE, PLAIN_BELOW_COLUMNS, STATEMENTS_INTRO, STATEMENTS_OFF, STATEMENTS_ON, STATEMENTS_USAGE } from "./screen.js";
 import { stripVTControlCharacters } from "node:util";
 
-export const RICH_MIN_COLUMNS = 72;
+export const RICH_MIN_COLUMNS = PLAIN_BELOW_COLUMNS;
 
 type Rgb = readonly [number, number, number];
 /** Each colour in 24-bit and its nearest xterm-256 entry, for terminals without truecolor. */
