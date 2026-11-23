@@ -177,8 +177,7 @@ export function routeEntry(proof: ProofResult, plan: { host: string; slug: strin
   const migration = stored.some(item => item.migration) ? ["Older code here still does this; don't add more."] : [];
   const text = [proof.claim, ...proof.reasons, ...migration, ...lint, ...alternatives].join(" ").slice(0, 1000);
   const fixKinds = new Set(["rule", "pitfall", "decision"]);
-  // R19: repeated support from one reviewer is that person's habit until the code proves it, a doc agrees, or a
-  // person ticks it, so it waits for the tick rather than reaching sessions on support alone.
+  // R19 routes single-reviewer evidence to the final decision. It also supplies the safe fallback if the decision is unreadable.
   const corroborated = cluster.decision === "write" && (cluster.source !== "review" || cluster.reviewers >= 2 || docs.length > 0);
   const status = learnedStatus(cluster.waiting, corroborated, proven, proof.notAlwaysFollowed, cluster.support);
   const key = JSON.stringify([plan.host, plan.slug.toLowerCase(), "lesson", cluster.key]);

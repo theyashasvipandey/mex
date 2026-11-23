@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterAll, beforeAll, beforeEach, afterEach, expect, it, vi } from "vitest";
 import { MEANING_PURPOSE } from "../meaning.js";
+import { recordedReview } from "./fixtures/decisions.js";
 import { recordedMeaning } from "./fixtures/meaning.js";
 import { runCheck } from "../../knowledge/check.js";
 import { parseEntry, serializeEntry } from "../../knowledge/entry.js";
@@ -154,6 +155,7 @@ it.each([
       ...window, preferred: [], pulls: [], docs: [], gaps: [], estimate: harvest.estimate, ceiling: harvest.ceiling, harvest });
     const job = queueJob(writer, { kind: LEARN_KIND, projectId: project, params: plan }).job;
     const model = vi.fn<typeof runModel>(async request => {
+      if (request.purpose === "learn-deeper-decide") return reply(recordedReview(request.prompt));
       expect(request.prompt).not.toMatch(/Fern Example|Cedar Example/u);
       expect(request.prompt).not.toContain("Withheld fixture text");
       if (request.purpose === MEANING_PURPOSE) {
@@ -285,6 +287,7 @@ it.each(["plain", "fenced and incomplete", "unreadable twice"])("writes a review
       ...window, preferred: [], pulls: [], docs: [], gaps: [], estimate: harvest.estimate, ceiling: harvest.ceiling, harvest });
     writer.db.prepare("INSERT INTO settings(scope,key,value) VALUES (?,'learning.prDecisions','true')").run(project);
     const model = vi.fn<typeof runModel>(async request => {
+      if (request.purpose === "learn-deeper-decide") return reply(recordedReview(request.prompt));
       if (request.purpose === MEANING_PURPOSE) return reply(recordedMeaning(request.prompt, question =>
         "lesson" in question ? "same" : question.clause === question.quote ? "supports" : "unrelated"));
       if (request.purpose === "learn-deeper-filter") {
@@ -361,6 +364,7 @@ it.each(["forget", "legacy forget", "untick", "legacy untick", "leave waiting", 
         : decision === "forget, then the same trigger" ? "fallback(label)" : "fallback(";
       const proven = second || !decision.startsWith("leave waiting");
       const model = vi.fn<typeof runModel>(async request => {
+      if (request.purpose === "learn-deeper-decide") return reply(recordedReview(request.prompt));
         if (request.purpose === MEANING_PURPOSE) return reply(recordedMeaning(request.prompt, question => {
           if (!("lesson" in question)) return "supports";
           return decision.startsWith("forget, then") || (changedClaim && question.lesson.left.claim === writtenClaim) ? "related" : "same";

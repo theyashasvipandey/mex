@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { MEANING_PURPOSE } from "../meaning.js";
+import { recordedReview } from "./fixtures/decisions.js";
 import { recordedMeaning } from "./fixtures/meaning.js";
 import * as cliTools from "../../cli-tools.js";
 import { literalPattern } from "../../file-index/classify.js";
@@ -110,6 +111,7 @@ const reply = (value: object) => ({ text: JSON.stringify(value), selectedModel: 
 type ModelRequest = Parameters<typeof runModel>[0];
 const clusters = (prompt: string) => [...prompt.matchAll(/"cluster":"([a-f0-9]{24})"/gu)].map(match => match[1]!);
 function docReply(request: ModelRequest, id = sourceId, text = claim, citation = quote) {
+  if (request.purpose === "learn-deeper-decide") return reply(recordedReview(request.prompt));
   if (request.purpose === MEANING_PURPOSE) return reply(recordedMeaning(request.prompt));
   if (request.purpose === "learn-deeper-filter") {
     const items = JSON.parse(request.prompt.split("\nItems:\n")[1]!) as { id: string }[];

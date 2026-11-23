@@ -22,8 +22,8 @@ import { registerLiterals } from "../knowledge/check.js";
 import { isLearnedEntry, parseEntry, serializeEntry, type KnowledgeEntry } from "../knowledge/entry.js";
 import { propose, type Proposal } from "../knowledge/gate.js";
 import { producerEntryId } from "../knowledge/producers.js";
-import { readNotes, snapshotNotes } from "../knowledge/personal-store.js";
-import { ModelWaitError, type runModel } from "../model-runner/index.js";
+import { publishNotes, readNotes, snapshotNotes } from "../knowledge/personal-store.js";
+import { ModelRunError, ModelWaitError, type runModel } from "../model-runner/index.js";
 import { recoverModelBatches, withModelJob } from "../model-runner/budget-queue.js";
 import { CEILING_WAIT, recordedModelSpend, tokenCount } from "../model-runner/consent.js";
 import type { BatchContext } from "../record/jobs.js";
@@ -43,7 +43,11 @@ import { gitHistory, proveEntry, quoteChecks, type ProofContext, type ProofJudgm
 import { LESSON_PAIR_BATCH, MEANING_PURPOSE, meaningPrompt, meaningVerdicts, type MeaningQuestion, type MeaningVerdict } from "./meaning.js";
 import { routeEntry } from "./route.js";
 import { parseTriage, triageCounts, triagePrompt, type TriageResult } from "./triage.js";
-import { packClusters, parseWriter, repairPrompt, writerPrompt, type WriterContext, type WriterEntry } from "./write.js";
+import { clusterInput, packClusters, parseWriter, repairPrompt, writerPrompt, type WriterContext, type WriterEntry } from "./write.js";
+import { rememberNote, rememberSetting } from "./cancel.js";
+import { activityFor, sourceSubject, type DeepActivity, type Subject } from "./activity.js";
+import { replyJson } from "./reply.js";
+import { chooseAsks, DECIDE_BATCH, decidePrompt, parseDecisions, type Decision } from "./decide.js";
 import type { WriterModel } from "./entries.js";
 
 export const PIPELINE_LIMITS = {
@@ -94,7 +98,7 @@ export function alreadyWrittenEarly(cluster: Cluster, early: ReadonlySet<string>
   return cluster.members.every(member => early.has(member.candidate.id));
 }
 
-export const Phase = z.enum(["harvest", "triage", "cluster", "write", "finish"]);
+export const Phase = z.enum(["harvest", "triage", "cluster", "write", "finish", "decide"]);
 export const trialReceiptKey = (jobId: string) => `learning.deep.trials.${jobId}`;
 type TrialEntry = { id: string; issues?: number; linter?: true; alternatives?: number; procedure?: true };
 const Counts = z.record(z.string().max(64), z.number().int().nonnegative());
@@ -106,6 +110,7 @@ export const PipelineState = z.object({
   triaged: z.number().int().nonnegative(),
   early: z.boolean(),
   batches: z.number().int().nonnegative(),
+  decided: z.number().int().nonnegative().optional(),
   written: z.number().int().nonnegative(),
   counts: Counts,
   procedures: z.number().int().nonnegative().max(5).optional(),
@@ -146,6 +151,8 @@ export interface PipelineInput {
   state: PipelineState;
   deps: PipelineDeps;
   weekly: boolean;
+  activityState?: PipelineState;
+  subject?: Subject;
   gaps: Set<string>;
 }
 
@@ -173,6 +180,7 @@ function load<T>(context: Context, name: string): T | undefined {
 /** One learned entry of a run, as the review list shows it (job E2; the Hub's Review page reads the same rows). */
 export interface ReviewRow {
   entryId: string; claim: string; label: string; support: number; reviewers: number; proven: boolean;
+  lean?: "keep" | "drop"; reason?: string;
   status: "active" | "proposed" | "retired"; route: string; signal: "strong" | "weak"; link: string;
 }
 /** The review rows of one learning run; this row is not job-scoped, so it outlives the run's raw text. */
@@ -204,6 +212,19 @@ export function chunkCandidates(candidates: readonly Candidate[]): Candidate[][]
   }
   if (current.length) chunks.push(current);
   return chunks;
+}
+
+function updateActivity(input: PipelineInput, item?: Subject, result?: string, phase?: PipelineState["phase"]): void {
+  const { context, plan, deps, activityState } = input;
+  if (!activityState) return;
+  try {
+    const old = load<DeepActivity>(context, "activity");
+    const recent = item && result ? [{ ...item, result }, ...(old?.recent ?? [])].slice(0, 5) : old?.recent;
+    const activity = activityFor(phase ? { ...activityState, phase } : activityState, plan.agent,
+      old?.startedAt ?? new Date(deps.now()).toISOString(), recordedModelSpend(context.writer, context.job.id), recent);
+    if (item && !result) activity.current = { ...item, startedAt: new Date(deps.now()).toISOString() };
+    save(context, "activity", activity);
+  } catch { /* Observing a job cannot hold up the job. */ }
 }
 
 /** One model call under the run's consent: the approved ceiling, or weekly's automatic allowance. */
@@ -248,19 +269,36 @@ async function call(input: PipelineInput, name: string, prompt: string, role: "c
   if (weekly && sessionsActive(writer, deps.now())) throw new AgentActive();
   const lastBatch = started?.lastBatch ?? Number(writer.db.prepare("SELECT max(id) id FROM model_batches WHERE job_id=?").get(job.id)?.id ?? 0);
   save(context, stage, started ?? { lastBatch });
+  const phase = name.startsWith("triage.") ? "triage"
+    : name.startsWith("decide.") ? "decide" : name.includes(".pairs") ? "cluster" : "write";
+  const subject = phase === "triage" || phase === "write" ? input.subject ?? { subject: "Rules and evidence" }
+    : { subject: phase === "decide" ? "Rules to keep" : "Related lessons" };
+  updateActivity(input, subject, undefined, phase);
   const reply = await deps.tree.withCheckFiles(writer.location.home, job.id, [], async executionDirectory => {
     const output = await withModelJob({ jobId: job.id, batch: job.batch, projectId: job.project_id,
       recordHome: writer.location.home, stage }, () => deps.model({
-      agent: plan.agent, setup: procedure || bindPrompt ? "mixed" : plan.setup, role, projectRoot: plan.checkout, executionDirectory, allowNonGit: true,
-      purpose: procedure ? "learn-deeper-procedure" : bindPrompt ? MEANING_PURPOSE : role === "cheap" ? "learn-deeper-filter" : LEARN_KIND, prompt,
+      agent: plan.agent === "claude-code" ? "claude" : plan.agent, setup: procedure || bindPrompt || name.startsWith("decide.") ? "mixed" : plan.setup, role, projectRoot: plan.checkout, executionDirectory, allowNonGit: true,
+      purpose: procedure ? "learn-deeper-procedure" : name.startsWith("decide.") ? "learn-deeper-decide" : bindPrompt ? MEANING_PURPOSE : role === "cheap" ? "learn-deeper-filter" : LEARN_KIND, prompt,
       ...(weekly || procedure ? { automatic: { estimate, measuredUsageOnly: true } } : { consented: { ceiling: plan.ceiling, estimate } }),
     }));
     const { writerModel } = await import("./job.js");
     const reply: Reply = { text: output.text, model: writerModel(output), tokens: Math.max(0, recordedModelSpend(writer, job.id) - spent), promptHash };
     save(context, `reply.${name}`, reply);
     return reply;
+  }).catch(error => {
+    updateActivity(input, subject, "Paused or interrupted", phase);
+    throw error;
   });
   if (!reply) throw new Error("The model could not start in its private workspace.");
+  const parsed = replyJson(reply.text);
+  const array = (key: string): unknown[] | undefined => {
+    const value = parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>)[key] : undefined;
+    return Array.isArray(value) ? value : undefined;
+  };
+  const entries = array("entries");
+  const results = array("results") ?? array("decisions");
+  const result = entries ? `${entries.length} rules drafted` : results ? `${results.length} items considered` : "Reply received";
+  updateActivity(input, subject, result, phase);
   return reply;
 }
 
@@ -452,6 +490,7 @@ async function writeUnit(input: PipelineInput, state: PipelineState, name: strin
     return 0;
   }
   clusters = allowed;
+  input.subject = sourceSubject(clusters[0]?.members[0]?.candidate, "Rules and evidence");
   const near = new Map(clusters.map(cluster => [cluster.key, refusals.related(cluster)] as const).filter(([, entries]) => entries.length));
   add(counts, "cluster.near-refused", near.size);
   const writerContext: WriterContext = { linters: linters(deps.tree),
@@ -499,6 +538,7 @@ async function writeUnit(input: PipelineInput, state: PipelineState, name: strin
     let proposals: Proposal[] = [];
     const carry = new Map<string, { entry: KnowledgeEntry; raw: string; proposal: Proposal }>();
     const sources = new Map<Proposal, Candidate[]>();
+    const requiresHuman = new Set<Proposal>();
     const routedOf = new Map<Proposal, { proof: ProofResult; proven: boolean }>();
     for (const { proof, routed: item } of routed) {
       if (refusedDraft(proof.draft)) { add(counts, "cluster.forgotten"); continue; }
@@ -513,7 +553,10 @@ async function writeUnit(input: PipelineInput, state: PipelineState, name: strin
         continue;
       }
       // About something the person refused a rule on: a person decides, even when the code proves it.
-      if (near.has(proof.cluster.key) || checkedDrafts.related.has(proof.draft) || repair?.judged.related.has(proof.draft)) item.proposal.status = "proposed";
+      if (near.has(proof.cluster.key) || checkedDrafts.related.has(proof.draft) || repair?.judged.related.has(proof.draft)) {
+        item.proposal.status = "proposed";
+        requiresHuman.add(item.proposal);
+      }
       if (team?.retired.has(claim) || team?.claimed.has(claim)) { add(counts, "team-covered"); continue; }
       if (!proof.cluster.earlier && duplicate(item.proposal.text, proof.claim)) {
         add(counts, "duplicate-existing");
@@ -594,10 +637,16 @@ async function writeUnit(input: PipelineInput, state: PipelineState, name: strin
         acceptedCount = savedEntries.length;
         add(counts, "saved", acceptedCount);
         const set = gate.db.prepare("INSERT INTO settings(scope,key,value) VALUES(?,?,?) ON CONFLICT(scope,key) DO UPDATE SET value=excluded.value");
+        const saveSetting = (name: string, value: string) => {
+          rememberSetting(gate, context.job, name, value);
+          set.run(project, name, value);
+        };
+        const acceptedIds = new Set(accepted.map(item => item.entryId));
         for (const item of savedEntries) {
           const proposal = proposalOf.get(item.entryId);
           const members = (proposal && sources.get(proposal)) ?? [];
           const raw = before.get(item.entryId);
+          if (acceptedIds.has(item.entryId)) rememberNote(gate, context.job, item.entryId, raw, serializeEntry(item.entry));
           const previous = raw && learningProof(plan, raw, gate.setting(project, noteKey(item.entryId)));
           const refs = [...new Map([...(previous ? previous.sources : []), ...members.map(candidate => candidateRef(plan, candidate))]
             .map(ref => [ref.id, ref])).values()].slice(-8);
@@ -608,7 +657,7 @@ async function writeUnit(input: PipelineInput, state: PipelineState, name: strin
             reviewers: (cluster.reviewerKeys ?? []).slice(-256) };
           if (cluster) {
             const derivedId = clusterEntryId(plan, cluster);
-            if (derivedId !== item.entryId) set.run(project, clusterAliasKey(derivedId), item.entryId);
+            if (derivedId !== item.entryId) saveSetting(clusterAliasKey(derivedId), item.entryId);
           }
           const proof = proposal && routedOf.get(proposal);
           const issues = members.filter(candidate => candidate.kind === "issue").length;
@@ -621,19 +670,30 @@ async function writeUnit(input: PipelineInput, state: PipelineState, name: strin
               ...(linter ? { linter: true } : {}), ...(alternatives ? { alternatives } : {}) };
             set.run(project, key(context.job, `trial.${item.entryId}`), JSON.stringify(record));
           }
-          set.run(project, noteKey(item.entry.mex.id), makeNoteProof(plan, serializeEntry(item.entry), refs, day, support));
-          saveSourceReads(gate, project, plan, refs);
+          if (item.entry.mex.status === "proposed" && proof) {
+            const old = load<DecisionInput>(context, `decision-input.${item.entryId}`);
+            save({ ...context, writer: gate }, `decision-input.${item.entryId}`, {
+              digest: sourceDigest(serializeEntry(item.entry)),
+              requiresHuman: proposal ? requiresHuman.has(proposal) : undefined,
+              prior: old ? old.prior : raw,
+              priorProof: old ? old.priorProof : gate.setting(project, noteKey(item.entryId)),
+              priorNetwork: old ? old.priorNetwork : gate.setting(project, networkProofKey(item.entryId)),
+              evidence: { rule: item.entry.text, scope: proof.proof.scope, quotes: proof.proof.quotes, code: clusterInput(proof.proof.cluster) },
+            } satisfies DecisionInput);
+          }
+          saveSetting(noteKey(item.entry.mex.id), makeNoteProof(plan, serializeEntry(item.entry), refs, day, support));
+          saveSourceReads(gate, project, plan, refs, (name, value) => rememberSetting(gate, context.job, name, value));
           // The node group behind each URL check, for the weekly network pass. A check whose evidence came from an
           // earlier run keeps the group that run stored.
           const stored = readNetworkGroups(gate.setting(project, networkProofKey(item.entryId)) ?? "[]");
           const groups = networkGroups(item.entry, members).map(group => group.complete ? group
             : stored.find(old => old.url === group.url && old.hash === group.hash) ?? group);
-          set.run(project, networkProofKey(item.entry.mex.id), JSON.stringify(groups));
+          saveSetting(networkProofKey(item.entry.mex.id), JSON.stringify(groups));
           // This run read those comments, so a link isn't unknown until the first weekly pass: the rule files take only
           // what holds.
           for (const { url, hash, complete } of groups) {
             if (complete && members.some(candidate => candidate.link === url && candidate.hash === hash)) {
-              set.run(project, networkRowKey(url, hash), JSON.stringify({ state: "same", at: context.job.created_at }));
+              saveSetting(networkRowKey(url, hash), JSON.stringify({ state: "same", at: context.job.created_at }));
             }
           }
         }
@@ -666,7 +726,7 @@ async function writeUnit(input: PipelineInput, state: PipelineState, name: strin
         break;
       } catch (error) {
         if (!blocked.size && !held.size) throw error;
-        for (const proposal of held) proposal.status = "proposed";
+        for (const proposal of held) { proposal.status = "proposed"; requiresHuman.add(proposal); }
         held.clear();
         if (blocked.size) add(counts, "cluster.forgotten", blocked.size);
         proposals = proposals.filter(proposal => !blocked.has(proposal));
@@ -829,7 +889,13 @@ async function writeProcedure(input: PipelineInput, project: string, index: numb
           reviewers: 0, proven: false, status: "proposed", route: "procedure", signal: "weak", link: proposal.source.ref });
         saveReviewRows(set, project, context.job.id, rows);
         set.run(project, key(context.job, `trial.${item.entryId}`), JSON.stringify({ id: item.entryId, procedure: true }));
-        set.run(project, noteKey(item.entryId), makeNoteProof(plan, serializeEntry(item.entry), []));
+        const raw = serializeEntry(item.entry);
+        save({ ...context, writer: gate }, `decision-input.${item.entryId}`,
+          { digest: sourceDigest(raw), evidence: { rule: item.entry.text, sample: sample.prompt } } satisfies DecisionInput);
+        rememberNote(gate, context.job, item.entryId, undefined, raw);
+        const proof = makeNoteProof(plan, raw, []);
+        rememberSetting(gate, context.job, noteKey(item.entryId), proof);
+        set.run(project, noteKey(item.entryId), proof);
       }
       set.run(project, key(context.job, `${name}.done`), JSON.stringify(count));
     },
@@ -837,10 +903,141 @@ async function writeProcedure(input: PipelineInput, project: string, index: numb
   return count;
 }
 
+interface DecisionInput {
+  digest: string;
+  prior?: string;
+  priorProof?: string;
+  priorNetwork?: string;
+  evidence: unknown;
+  requiresHuman?: boolean;
+}
+
+async function decideUnit(input: PipelineInput, state: PipelineState): Promise<{ done: boolean; progress: string }> {
+  const { context, plan } = input, { writer, job } = context, project = job.project_id!;
+  const applied = load<{ dropped: number; proposed: number; gaps: string[] }>(context, "decisions.applied");
+  if (applied) {
+    add(state.counts, "decide.dropped", applied.dropped);
+    state.counts.proposed = applied.proposed;
+    for (const gap of applied.gaps) input.gaps.add(gap);
+    return { done: true, progress: "Done" };
+  }
+  const rows = reviewRows(writer, project, job.id);
+  const waiting = rows.filter(row => row.status === "proposed");
+  const decisionInput = (id: string) => load<DecisionInput>(context, `decision-input.${id}`);
+  const index = state.decided ?? 0;
+  const batch = waiting.slice(index * DECIDE_BATCH, (index + 1) * DECIDE_BATCH);
+  if (batch.length) {
+    const questions = batch.flatMap(({ entryId: id }) => {
+      const record = decisionInput(id);
+      return record ? [{ id, evidence: record.evidence }] : [];
+    });
+    if (questions.length) {
+      const name = `decide.${index}`;
+      const unavailable = `unavailable.${name}`;
+      const prior = load<number>(context, unavailable);
+      const spent = recordedModelSpend(writer, job.id);
+      let decisions: Decision[] | undefined;
+      if (prior !== undefined) add(state.counts, "tokens.decide", prior);
+      else try {
+        const reply = await call(input, name, decidePrompt(questions), "cheap", 0);
+        add(state.counts, "tokens.decide", reply.tokens);
+        decisions = parseDecisions(reply.text, questions.map(item => item.id));
+      } catch (error) {
+        if (!(error instanceof ModelRunError) || error.category !== "protocol") throw error;
+        const tokens = Math.max(0, recordedModelSpend(writer, job.id) - spent);
+        save(context, unavailable, tokens);
+        add(state.counts, "tokens.decide", tokens);
+      }
+      if (decisions) save(context, `decisions.${index}`, decisions);
+      else input.gaps.add("A decision batch returned no readable answer. Those rules stayed proposed.");
+    }
+    state.decided = index + 1;
+    return { done: false, progress: `${Math.min(waiting.length, state.decided * DECIDE_BATCH)} of ${waiting.length} rules considered` };
+  }
+
+  const decisions = new Map<string, Decision>();
+  for (let i = 0; i < index; i++) for (const decision of load<Decision[]>(context, `decisions.${i}`) ?? []) decisions.set(decision.id, decision);
+  const before = snapshotNotes(writer, project);
+  const files = new Map(before.files);
+  const candidates = waiting.filter(row => {
+    const raw = files.get(row.entryId);
+    return raw && parseEntry(raw).mex.status === "proposed";
+  });
+  const evidence = new Map(candidates.map(({ entryId }) => [entryId, decisionInput(entryId)]));
+  // A note revised outside this run must stay as the person left it.
+  for (const { entryId } of candidates) {
+    const raw = files.get(entryId)!;
+    const record = evidence.get(entryId);
+    if (sourceDigest(raw) !== record?.digest || record.requiresHuman) decisions.delete(entryId);
+  }
+  const asks = chooseAsks(candidates.map(row => row.entryId), decisions);
+  const nextRows: ReviewRow[] = rows.flatMap(row => {
+    const raw = files.get(row.entryId);
+    if (!raw) return [];
+    const status = parseEntry(raw).mex.status;
+    return status === "active" ? [{ ...row, status }] : [];
+  });
+  const settings = new Map<string, string | undefined>();
+  let deferred = 0, dropped = 0;
+  for (const row of candidates) {
+    const id = row.entryId;
+    const verdict = decisions.get(id);
+    if (asks.has(id)) {
+      nextRows.push({ ...row, lean: verdict?.lean, reason: verdict?.reason });
+      continue;
+    }
+    if (!verdict) { deferred++; continue; }
+    const raw = files.get(id)!;
+    if ((verdict.decision === "ask" ? verdict.lean : verdict.decision) === "drop") {
+      const old = evidence.get(id)!;
+      if (old.prior !== undefined) files.set(id, old.prior);
+      else files.delete(id);
+      settings.set(noteKey(id), old.priorProof);
+      settings.set(networkProofKey(id), old.priorNetwork);
+      settings.set(key(job, `trial.${id}`), undefined);
+      dropped++;
+    } else {
+      const entry = parseEntry(raw);
+      const changed = serializeEntry({ ...entry, mex: { ...entry.mex, status: "active" } });
+      files.set(id, changed);
+      const proof = learningProof(plan, raw, writer.setting(project, noteKey(id)));
+      if (proof) settings.set(noteKey(id), makeNoteProof(plan, changed, proof.sources, proof.evidenceDay, proof.support));
+      nextRows.push({ ...row, status: "active" });
+    }
+  }
+  if (deferred) input.gaps.add(`${deferred} rules stayed proposed outside this review because no decision was available.`);
+  if (waiting.length) {
+    publishNotes(writer, project, before, files, () => {
+      const set = writer.db.prepare("INSERT INTO settings(scope,key,value) VALUES(?,?,?) ON CONFLICT(scope,key) DO UPDATE SET value=excluded.value");
+      const del = writer.db.prepare("DELETE FROM settings WHERE scope=? AND key=?");
+      for (const { entryId } of candidates) {
+        const prior = before.files.get(entryId), next = files.get(entryId);
+        if (prior !== next) rememberNote(writer, job, entryId, prior, next);
+      }
+      for (const [name, value] of settings) {
+        if (!name.startsWith(learningRunPrefix(job.id))) rememberSetting(writer, job, name, value);
+        if (value === undefined) del.run(project, name);
+        else set.run(project, name, value);
+      }
+      del.run(project, reviewRowsKey(job.id) + ".overflow");
+      saveReviewRows(set, project, job.id, nextRows);
+      save(context, "decisions.applied", { dropped, proposed: asks.size, gaps: [...input.gaps] });
+    }, { validate() {
+      const live = writer.db.prepare("SELECT owner,state FROM jobs WHERE id=?").get(job.id);
+      if (live?.owner !== job.owner || live?.state !== "running") throw new Error("Learning lost its job before deciding.");
+    } });
+  }
+  add(state.counts, "decide.dropped", dropped);
+  state.counts.proposed = asks.size;
+  return { done: true, progress: "Done" };
+}
+
 /** One bounded unit of the run. Returns the next state, or done. */
 export async function runPipelineBatch(input: PipelineInput): Promise<{ state: PipelineState; done: boolean; progress: string; results: number }> {
   const { context, plan, deps } = input;
   const state = structuredClone(input.state);
+  input.activityState = state;
+  updateActivity(input);
   const progress = (text: string) => context.progress?.(text);
   switch (state.phase) {
     case "harvest": {
@@ -873,6 +1070,7 @@ export async function runPipelineBatch(input: PipelineInput): Promise<{ state: P
     case "triage": {
       const candidates = load<Candidate[]>(context, `cand.${state.triaged}`);
       if (!candidates) throw new Error("The run's sources were cleared. Start a new quote to learn again.");
+      input.subject = sourceSubject(candidates[0], "Sources");
       progress(`Sorting ${candidates.length} sources`);
       const reply = await call(input, `triage.${state.triaged}`, triagePrompt(candidates), "cheap", 0);
       add(state.counts, "tokens.triage", reply.tokens);
@@ -893,6 +1091,7 @@ export async function runPipelineBatch(input: PipelineInput): Promise<{ state: P
       save(context, `triage.${state.triaged}`, outcome.results);
       const { kept, dropped } = triageCounts(outcome.results);
       add(state.counts, "triage-kept", kept);
+      add(state.counts, "triage-sorted", candidates.length);
       const issueIds = new Set(candidates.filter(candidate => candidate.kind === "issue").map(candidate => candidate.id));
       add(state.counts, "trial.issues", outcome.results.filter(result => result.keep && issueIds.has(result.id)).length);
       for (const [category, n] of Object.entries(dropped)) add(state.counts, `triage-dropped.${category}`, n);
@@ -973,9 +1172,10 @@ export async function runPipelineBatch(input: PipelineInput): Promise<{ state: P
       if (state.written >= state.batches) state.phase = "finish";
       return { state, done: false, progress: `${state.written} of ${state.batches} writer batches checked`, results };
     }
-    case "finish": {
+    case "finish":
+    case "decide": {
       const project = context.job.project_id!;
-      if (plan.procedures && context.writer.setting(project, "learning.procedures") === "true") {
+      if (state.phase === "finish" && plan.procedures && context.writer.setting(project, "learning.procedures") === "true") {
         state.counts["trial.procedures"] ??= 0;
         const existing = load<ProcedureSample[]>(context, "procedures");
         const samples = existing ?? await procedureSamples(context.writer, project, deps.tree);
@@ -990,6 +1190,9 @@ export async function runPipelineBatch(input: PipelineInput): Promise<{ state: P
           return { state, done: false, progress: `${index + 1} of ${samples.length} procedure samples checked`, results: accepted };
         }
       }
+      state.phase = "decide";
+      const decision = await decideUnit(input, state);
+      if (!decision.done) return { state, done: false, progress: decision.progress, results: 0 };
       const entries = context.writer.db.prepare("SELECT value FROM settings WHERE scope=? AND substr(key,1,?)=? ORDER BY key")
         .all(project, key(context.job, "trial.").length, key(context.job, "trial."))
         .map(row => JSON.parse(String(row.value)) as TrialEntry);

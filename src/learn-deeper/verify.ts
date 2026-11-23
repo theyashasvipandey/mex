@@ -7,7 +7,8 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
-import type { ModelAgent, runModel } from "../model-runner/index.js";
+import type { runModel } from "../model-runner/index.js";
+import type { LearningPlan } from "./plan.js";
 import { replyJson } from "./reply.js";
 
 export const VERIFY_TURNS = 8;
@@ -42,9 +43,10 @@ export function parseVerify(text: string, root: string): VerifyAnswer | undefine
   return { ...parsed.data, evidence };
 }
 
-export async function verifyRule(rule: { claim: string; scope: readonly string[]; why?: string }, root: string, agent: ModelAgent,
+export async function verifyRule(rule: { claim: string; scope: readonly string[]; why?: string }, root: string, agent: LearningPlan["agent"],
   model: typeof runModel): Promise<VerifyAnswer | undefined> {
-  const result = await model({ agent, setup: "best-only", role: "best", projectRoot: root, executionDirectory: root,
+  if (agent === "gemini" || agent === "copilot") return undefined;
+  const result = await model({ agent: agent === "claude-code" ? "claude" : agent, setup: "best-only", role: "best", projectRoot: root, executionDirectory: root,
     purpose: "learn-deeper-verify", prompt: verifyPrompt(rule), timeoutMs: VERIFY_TIMEOUT_MS, readOnlyTools: { maxTurns: VERIFY_TURNS } });
   return parseVerify(result.text, root);
 }
