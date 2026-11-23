@@ -18,7 +18,7 @@ const PALETTE = {
   lens: [[24, 24, 24], 234], frame: [[80, 80, 80], 240], paper: [[243, 227, 195], 223], line: [[190, 150, 95], 180],
   ok: [[126, 200, 120], 114], warn: [[240, 190, 85], 221], ink: [[30, 24, 20], 234],
   code: [[125, 196, 228], 117], path: [[214, 186, 120], 180], link: [[140, 170, 250], 111],
-  fn: [[198, 160, 246], 183], bad: [[226, 110, 100], 167],
+  fn: [[198, 160, 246], 183], bad: [[226, 110, 100], 167], muted: [[148, 148, 148], 246],
 } as const satisfies Record<string, readonly [Rgb, number]>;
 type Colour = keyof typeof PALETTE;
 
@@ -47,6 +47,9 @@ export class Rich {
   dim(text: string): string { return `${DIM}${text}${R}`; }
   bold(text: string): string { return `${BOLD}${text}${R}`; }
   cmd(text: string): string { return this.paint("orange", text); }
+  commands(text: string): string {
+    return text.split("`").map((part, i) => i % 2 ? this.cmd(part) : this.dim(part)).join("");
+  }
   pill(text: string, c: Colour): string { return `${this.bg(c)}${this.fg("ink")}${BOLD} ${text} ${R}`; }
 
   codeTint(text: string): string {
@@ -106,8 +109,10 @@ export class Rich {
       let { label, text } = labelled(finding.text);
       const table = this.details(finding.details ?? []);
       if (label === "Out of date" && table.file) text = text.replace(" in your rule files", ` in ${table.file}`);
-      const mark = finding.state === "ok" ? this.paint("ok", "✓") : finding.state === "attention" ? this.paint("warn", "!") : this.dim("◌");
-      const body = finding.state === "background" ? this.dim(text) : text;
+      const running = label === "Deep analysis" && /^(?:started|running|keeps running)\b/u.test(text);
+      const mark = running ? this.paint("orange", "◐") : finding.state === "ok" ? this.paint("ok", "✓")
+        : finding.state === "attention" ? this.paint("warn", "!") : this.dim("◌");
+      const body = finding.state === "background" && !running ? this.dim(text) : text;
       const first = `${MARGIN}${mark} ${pad(this.bold(label), LABEL)}`;
       const wrapped = wrapText(body, Math.max(30, this.width - visible(first) - 1));
       out.push(first + wrapped[0], ...wrapped.slice(1).map(line => `${INDENT}${line}`), ...table.lines);
@@ -125,7 +130,10 @@ export class Rich {
   /** "path:19  `x`: file not found" lines as a table under one file: "19  x  file not found". */
   private details(details: readonly string[]): { file?: string; lines: string[] } {
     const parsed = details.map(d => /^(.+?):(\d+)\s{2}`([^`]+)`: (.+)$/u.exec(d));
-    if (!details.length || parsed.some((m, i) => !m && !details[i]!.startsWith("…"))) return { lines: details.map(d => `${INDENT}${d}`) };
+    if (!details.length || parsed.some((m, i) => !m && !details[i]!.startsWith("…"))) {
+      const width = Math.max(30, this.width - INDENT.length - 1);
+      return { lines: details.flatMap(detail => wrapText(this.codeTint(detail), width).map(line => INDENT + line)) };
+    }
     const files = new Set(parsed.filter(Boolean).map(m => m![1]!));
     const file = files.size === 1 ? [...files][0] : undefined;
     const what = Math.max(...parsed.filter(Boolean).map(m => m![3]!.length));
@@ -156,7 +164,7 @@ export class Rich {
 
   /** The keys a choice takes, on one line: "[Enter] start  [s] skip". */
   keys(keys: ReadonlyArray<readonly [key: string, label: string]>): string {
-    return `${MARGIN}${keys.map(([key, label]) => `${this.paint("orange", `[${key}]`)} ${label}`).join("  ")}`;
+    return `${MARGIN}${keys.map(([key, label]) => `${this.paint("orange", `[${key}]`)} ${label}`).join("   ")}`;
   }
 
   /** The result under a question, on the step margin. */
@@ -173,9 +181,9 @@ export class Rich {
     return [
       ...this.section("FROM NOW ON"),
       // Without the native hook nothing reaches an agent, so this may not promise it.
-      options.hooksOff
-        ? `${MARGIN}${this.paint("warn", "Nothing reaches your agents yet:")} MEX's native hook is missing. Reinstall MEX, then run ${this.cmd("mex install")}.`
-        : `${MARGIN}Notes you save reach every new ${listNames(agents)} session.`,
+      ...(options.hooksOff
+        ? this.text([`${this.paint("warn", "Nothing reaches your agents yet:")} MEX's native hook is missing. Reinstall MEX, then run ${this.cmd("mex install")}.`])
+        : this.text([`Notes you save reach every new ${listNames(agents)} session.`])),
       `${MARGIN}A note the code has made false is held back, never sent.`,
       ...this.text([learning]),
       ...this.section("TRY IT"),

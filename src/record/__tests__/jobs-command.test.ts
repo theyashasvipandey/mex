@@ -35,15 +35,15 @@ describe("mex jobs", () => {
   it("shows the latest run per repo, and keeps the original job number in history", async () => {
     await runJobsList({});
     const text = lines.join("\n");
-    expect(lines[0]).toBe("Background: off. Run waiting jobs here with `mex jobs run`.");
-    expect(text.indexOf("repo-a (/work/repo-a)\n    queued")).toBeLessThan(text.indexOf("repo-b"));
-    expect(text).toContain("waiting: Paused: Claude Code is logged out · batch 2 of 5 · 1 result so far");
-    expect(text).not.toContain(" 3  Test work");
+    expect(lines[0]).toBe("Background: off · run waiting jobs here with mex jobs run");
+    expect(text).toMatch(/repo-a  \/work\/repo-a\n\s+1 \.\. Test work\s+queued[\s\S]+repo-b/u);
+    expect(text).toContain("waiting · Paused: Claude Code is logged out · batch 2 of 5 · 1 result so far");
+    expect(text).not.toMatch(/\b3 ok Test work/u);
     expect(text).not.toContain("12 / 12 parsed");
     expect(text).not.toContain("Additional detail");
     await runJobsList({ all: true, details: true });
     const history = lines.join("\n");
-    expect(history).toContain(" 3  Test work · repo-a (/work/repo-a)\n    done · 12 results");
+    expect(history).toMatch(/repo-a  \/work\/repo-a\n\s+1 \.\. Test work\s+queued\n[^\n]+\n\s+3 ok Test work\s+\d+ h ago · 12 results/u);
     expect(history).toContain("Additional detail about this run.");
   });
   it("prints the same rows as JSON for tools, without internal ids", async () => {
@@ -67,13 +67,26 @@ describe("mex jobs", () => {
     await runJobsList({});
     expect(lines).toEqual(["Background: not started yet.", "No jobs yet."]);
   });
-  it("groups the rich list into repositories and advertises cancellation", () => {
+  it("shows running and queued work before newer ended jobs, and colours commands", () => {
     const writer = openRecord();
     try {
       const items = listJobs({ all: (sql, ...args) => writer.db.prepare(sql).all(...args) as never }, -1, { latest: true });
-      const rendered = renderJobs(items, undefined, { rich: new Rich() }).map(stripVTControlCharacters).join("\n");
+      const [queued, waiting] = items;
+      const running = { ...queued!, position: 5, state: "running" as const };
+      const done = { ...queued!, position: 2, state: "done" as const, finishedAt: "2026-01-03T00:00:00Z", summary: "453 files" };
+      const fresh = { ...done, position: 3, finishedAt: "2026-01-03T00:02:30Z", summary: "12 files" };
+      const rich = new Rich();
+      const lines = renderJobs([queued!, done, fresh, waiting!, running], { enabled: false, running: false }, {
+        rich, now: Date.parse("2026-01-03T00:03:00Z"),
+      });
+      const rendered = lines.map(stripVTControlCharacters).join("\n");
+      expect(lines[0]).toContain(rich.cmd("mex jobs run"));
       expect(rendered).toMatch(/MEX JOBS[\s\S]+repo-a  \/work\/repo-a[\s\S]+repo-b  \/work\/repo-b/u);
-      expect(rendered).toContain("mex cancel stops running jobs in this repo");
+      expect(rendered).toMatch(/5 ◐ Test work\s+running[^\n]*\n\s+1 ◌ Test work\s+queued\n\s+3 ✓ Test work\s+just now · 12 files\n\s+2 ✓ Test work\s+3 min ago · 453 files/u);
+      expect(lines.slice(-3, -1).map(stripVTControlCharacters)).toEqual([
+        "   mex cancel stops running jobs in this repo · mex jobs cancel <n> stops one",
+        "   --all shows history · --details shows notes",
+      ]);
     } finally { writer.close(); }
   });
   it("requires --yes in a script and cancels every live job with it", async () => {

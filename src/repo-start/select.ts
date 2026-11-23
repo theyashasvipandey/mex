@@ -1,5 +1,5 @@
 import { readChoiceLine, readKey } from "./keys.js";
-import { MARGIN, Rich, wrappedRows, wrapText } from "./rich.js";
+import { MARGIN, pad, Rich, visible, wrappedRows, wrapText } from "./rich.js";
 import { screenMode } from "./screen.js";
 import { stripVTControlCharacters } from "node:util";
 
@@ -97,6 +97,9 @@ async function choose<T>(
   const block = decorated ? new TerminalBlock(write, columns) : undefined;
   const read = settings.read ?? (() => !block && options.length >= 10 ? readChoiceLine(input) : readKey(input));
   const rows = settings.rows ?? (() => process.stdout.rows || 24);
+  const labelWidth = !multiple && options.some(option => option.note)
+    ? Math.max(...options.map(option => visible(option.label))) : 0;
+  const numberWidth = String(options.length).length;
   const hint = decorated
     ? settings.hint ?? (multiple ? "↑↓ move · Space keep or drop · Enter save" : "↑↓ choose · Enter confirm")
     : settings.plainHint ?? (multiple ? "Enter saves. Type a number to keep or drop a rule." : `Enter chooses ${enabled[position]! + 1}.`);
@@ -110,16 +113,18 @@ async function choose<T>(
       if (decorated) {
         const pointer = i === focus ? decorated.paint("orange", "›") : " ";
         const box = multiple ? checked.has(i) ? decorated.paint("ok", tick) : decorated.dim(tick) : "";
-        const label = option.disabled ? decorated.dim(option.label) : i === focus ? decorated.bold(option.label) : option.label;
-        const note = option.note ? `  ${decorated.dim(option.note)}` : "";
+        const label = option.disabled ? decorated.paint("muted", option.label) : i === focus ? decorated.bold(option.label) : option.label;
         const indent = `${MARGIN}  ${" ".repeat(tick.length)}`;
-        const wrapped = wrapText(label + note, Math.max(12, Math.min(100, columns() - 1) - indent.length));
+        const note = option.note && (option.disabled ? decorated.paint("muted", option.note) : decorated.dim(option.note));
+        const text = note ? `${pad(label, labelWidth)}  ${note}` : label;
+        const wrapped = wrapText(text, Math.max(12, Math.min(100, columns() - 1) - indent.length));
         lines.push(`${MARGIN}${pointer} ${box}${wrapped[0]}`, ...wrapped.slice(1).map(line => indent + line));
         lines.push(...(option.details ?? []).map(line => indent + line));
-        if (multiple) lines.push("");
+        if (multiple && i < options.length - 1) lines.push("");
       } else {
-        const label = `${option.disabled ? "-" : i + 1}. ${tick.replace("✓", "x")}${option.label}`;
-        lines.push(option.note ? `${label} (${option.note})` : label, ...(option.details ?? []).map(line => `   ${line}`));
+        const number = String(option.disabled ? "-" : i + 1).padStart(numberWidth);
+        const label = option.note ? `${pad(option.label, labelWidth)}  (${option.note})` : option.label;
+        lines.push(`${number}. ${tick.replace("✓", "x")}${label}`, ...(option.details ?? []).map(line => `   ${line}`));
       }
       rowsByOption.push(lines);
     }

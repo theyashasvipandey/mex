@@ -17,7 +17,7 @@ import { select, TerminalBlock } from "./select.js";
 import { DETACH_HINT, renderAnalysisActivity, WATCH_HINT } from "./analysis-screen.js";
 import { readActivity, type DeepActivity } from "../learn-deeper/activity.js";
 import type { ScreenMode } from "./screen.js";
-import { renderFindings, renderNotes } from "./screen.js";
+import { renderFindings, renderNotes, wrap } from "./screen.js";
 import { readSetupSteps, stepFromRow, type SetupStep } from "./steps.js";
 import type { JobRow } from "../record/jobs.js";
 import type { AskQuestion, QuestionOutcome } from "./questions/index.js";
@@ -64,7 +64,7 @@ export async function offerLearnDeeper(context: DeeperContext, confirm?: Confirm
   const { origin, command, revision, PinnedTree } = await import("../learn-deeper/git.js");
   const quiet = context.rich ? (line: string) => {
     if (line.startsWith("Deep analysis not started")) {
-      for (const out of context.rich!.text([context.rich!.codeTint(line)], true)) context.write(out);
+      for (const out of context.rich!.text([context.rich!.commands(line)])) context.write(out);
       return;
     }
     const state = /^Deep analysis:? (?:started|queued|is already)/u.test(line) ? "ok" : /^Deep analysis later/u.test(line) ? "attention" : "background";
@@ -106,14 +106,15 @@ export async function offerLearnDeeper(context: DeeperContext, confirm?: Confirm
     quiet(`Deep analysis: ${empty ? "nothing to analyse in this repo yet" : "needs a GitHub or GitLab remote"}`);
     if (rich) {
       const indent = `${MARGIN}${" ".repeat(17)}`;
-      const width = Math.max(30, (context.mode.width ?? 100) - indent.length - 1);
+      const width = Math.max(30, Math.min(100, context.mode.width ?? 100) - indent.length - 1);
       for (const line of wrapText(`${intro}${empty ? " This repo has none of them:" : ""}`, width)) context.write(indent + rich.dim(line));
       for (const line of details) context.write(`${indent}${rich.paint("bad", "✗")} ${rich.dim(line)}`);
-      context.write(indent + rich.codeTint(next));
+      for (const line of wrapText(rich.commands(next), width)) context.write(indent + line);
     } else {
-      context.write(`${intro}${empty ? " This repo has none of them:" : ""}`);
+      const width = context.mode.width;
+      for (const line of wrap(`${intro}${empty ? " This repo has none of them:" : ""}`, width, 2)) context.write(line);
       for (const detail of details) context.write(`  - ${detail}`);
-      context.write(next);
+      for (const line of wrap(next, width, 2)) context.write(line);
     }
     return undefined;
   }
@@ -139,7 +140,7 @@ export function terminalAsker(context: Pick<DeeperContext, "write" | "rich" | "m
       value: choice.key, label: rich?.codeTint(choice.label) ?? choice.label,
       ...(choice.key === gap.suggested ? { note: "suggested" } : {}),
     }));
-    const body = [...gap.details, ...(gap.title ? [gap.question] : [])];
+    const body = [...gap.details, ...(gap.title && gap.type !== "rule-conflict" ? [gap.question] : [])];
     const indent = `${MARGIN}      `;
     const text = rich
       ? body.flatMap(line => wrapText(rich.codeTint(line), Math.max(20, (context.mode.width ?? 100) - indent.length - 1)).map(part => indent + part))
@@ -247,11 +248,11 @@ export async function watchLearnDeeper(context: DeeperContext, jobId: string, op
       const activity = step.state === "queued" ? null : read(context.location, jobId);
       const status = step.state === "waiting" ? line : undefined;
       const stage = activity ? `${activity.stage}:${status ?? ""}` : `${step.state}:${step.progress?.message.replace(/\d[\d,]*/gu, "") ?? ""}`;
-      const lines = activity ? renderAnalysisActivity(context.root, activity, { rich, status })
-        : rich ? [...rich.section("DEEP ANALYSIS"), ...rich.text([line, rich.codeTint(WATCH_HINT)])] : [`Deep analysis · ${line}`];
+      const lines = activity ? [...(rich ? [""] : []), ...renderAnalysisActivity(context.root, activity, { rich, status })]
+        : rich ? [...rich.section("DEEP ANALYSIS"), ...rich.text([line, rich.commands(WATCH_HINT)])] : [`Deep analysis · ${line}`];
       if (live) live.draw(lines);
       else if (previous !== stage) {
-        for (const line of lines) write(line);
+        for (const line of lines.flatMap(line => wrap(line, context.mode.width, 2))) write(line);
         if (previous === undefined) write(WATCH_HINT);
         previous = stage;
       }
@@ -259,11 +260,12 @@ export async function watchLearnDeeper(context: DeeperContext, jobId: string, op
       if (left || Date.now() - started > (options.capMs ?? 60 * 60_000)) break;
     }
   } finally { stop.abort(); live?.clear(); await leave; }
+  if (rich) write("");
   if (!step || isAnalysisActive(step)) {
     const status = "Deep analysis keeps running in the background";
     if (rich) {
       for (const line of rich.rows([{ state: "background", text: status }])) write(line);
-      write(`${MARGIN}${" ".repeat(17)}${rich.codeTint(DETACH_HINT)}`);
+      write(`${MARGIN}${" ".repeat(17)}${rich.commands(DETACH_HINT)}`);
     } else { write(status); write(DETACH_HINT); }
   } else {
     const ok = step.state === "done" || step.state === "done with gaps";

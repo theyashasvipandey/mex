@@ -146,6 +146,7 @@ describe("answers", () => {
 
   it("saves a rule-file answer as a decision that fires on the out-of-date command", async () => {
     const result = await runSetupQuestions(input({ scan: conflictScan("Run `pnpm test` before a push.", "Run `npm test` before a push."), ask: always("1") }));
+    expect(result.outcomes[0]).toMatchObject({ line: 'Settled: the test command is `npm test` · your agents get it as "you said"' });
     // Sorted paths: AGENTS.md is choice 1 and names `npm test`; CLAUDE.md's `pnpm test` is out of date.
     const entry = saved(result.outcomes);
     expect(entry.mex.kind).toBe("decision");

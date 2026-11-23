@@ -112,9 +112,9 @@ function reviewDetails({ entry, row }: ReviewItem, ascii: boolean, rich?: Rich):
   const source = clean(row.label, ascii);
   const lean = row.lean ? ` · model leans ${row.lean}` : "";
   return [
-    rich ? `${rich.dim("Why:")} ${rich.codeTint(why)}` : `Why: ${why}`,
+    rich ? rich.dim(`Why: ${rich.codeTint(why)}`) : `Why: ${why}`,
     ...(fix ? [`Fix: ${fix.length > 120 ? fix.slice(0, 117) + "..." : fix}`] : []),
-    rich ? `${pr ? rich.link(`PR #${pr[1]}`, ref) : rich.codeTint(ref)}${rich.dim(` · ${source}${lean}`)}`
+    rich ? `${pr ? rich.link(`PR #${pr[1]}`, ref) : rich.codeTint(ref)}${rich.dim(` · ${source}${row.lean ? `  model leans ${row.lean}` : ""}`)}`
       : `Source: ${pr ? `PR #${pr[1]} · ` : ""}${ref}${source ? ` · ${source}` : ""}${lean}`.replace(/·/gu, "-"),
   ];
 }
@@ -164,7 +164,7 @@ export async function reviewLearned(context: ReviewListContext): Promise<{ kept:
     const details = [...reviewDetails(item, context.mode.ascii, rich), ...(replay.get(item.row.entryId) ?? []).slice(0, 1)];
     return {
       value: item, label: rich?.codeTint(claim) ?? claim,
-      details: rich ? details.map(line => rich.dim(line)) : details,
+      details,
       checked: item.row.lean ? item.row.lean === "keep" : item.entry.mex.status === "active",
     };
   }), {
@@ -196,15 +196,16 @@ export async function reviewLearned(context: ReviewListContext): Promise<{ kept:
   queueNativeRebuild(context.root, { local: true });
   const kept = result.kept + (outcome?.keptAutomatically ?? 0);
   const dropped = result.dropped + (outcome?.dropped ?? 0);
-  const saved = `${kept} ${kept === 1 ? "rule" : "rules"} saved · ${dropped} dropped${kept ? " · your agents get them from the next session" : ""}`;
+  const saved = `${kept} ${kept === 1 ? "rule" : "rules"} saved`;
+  const delivery = ` · ${dropped} dropped${kept ? " · your agents get them from the next session" : ""}`;
   const help = "`mex rules --learned` lists them all · `mex expand <id>` shows one with its evidence";
   const ids = [...automatic, ...selected].map(({ entry }) => {
     const claim = clean(entry.mex.one_line, context.mode.ascii);
     return rich ? `  ${rich.dim(entry.mex.id)}  ${rich.codeTint(claim)}` : `  ${entry.mex.id}  ${claim}`;
   });
   if (rich) {
-    for (const line of rich.text([`${rich.paint("ok", "✓")} ${saved}`, ...ids, rich.codeTint(help)])) context.write(line);
-  } else out([saved.replace(/·/gu, "-"), ...ids, help.replace(/·/gu, "-")]);
+    for (const line of rich.text([`${rich.paint("ok", "✓")} ${rich.bold(saved)}${rich.dim(delivery)}`, ...ids, rich.commands(help)])) context.write(line);
+  } else out([saved + delivery.replace(/·/gu, "-"), ...ids, help.replace(/·/gu, "-")]);
   return { ...result, kept, dropped };
 }
 

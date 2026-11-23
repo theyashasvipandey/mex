@@ -44,16 +44,16 @@ const agents: ReadonlyArray<{
   { id: "gemini", name: "Gemini CLI", commands: ["gemini"],
     runner: { usage: "reported", models: "Pro writes the rules, Flash checks them" } },
   { id: "cursor", name: "Cursor", commands: ["agent", "cursor-agent"],
-    runner: { reason: "its CLI can still run configured commands through hooks in Ask mode" } },
+    runner: { reason: "can't be limited to reading yet: its hooks can still run commands" } },
   { id: "antigravity", name: "Antigravity", commands: ["agy"],
     runner: { reason: "its print mode loses output when run in the background (an open Antigravity bug)" } },
   { id: "copilot", name: "Copilot CLI", commands: ["copilot"], hooks: true,
     runner: { usage: "estimated", models: "uses the account's default model" } },
   { id: "opencode", name: "OpenCode", commands: ["opencode"], hooks: true,
-    runner: { reason: "its run permissions do not prevent configured plugins from running" } },
+    runner: { reason: "can't be limited to reading yet: its plugins can still run" } },
   { id: "kiro", name: "Kiro", commands: ["kiro-cli"],
-    runner: { reason: "its headless mode can still run configured hooks" } },
-  { id: "devin", name: "Devin", commands: [], runner: { reason: "there is no supported local Devin CLI" } },
+    runner: { reason: "can't be limited to reading yet: its hooks can still run commands" } },
+  { id: "devin", name: "Devin", commands: [], runner: { reason: "MEX can't run Devin from the terminal yet" } },
 ];
 
 interface DetectionOptions {
@@ -136,7 +136,7 @@ export function detectAgents(options: DetectionOptions & { userHome?: string; in
     return {
       id, name, cli, installed, hooks: hooks ? "supported" : "none", sessions7d: counts.get(id) ?? 0,
       runner: "reason" in runner ? { ok: false, reason: runner.reason }
-        : !cli ? { ok: false, reason: `install the ${name} CLI to run Deep analysis` }
+        : !cli ? { ok: false, reason: `install the ${name} command-line tool to run deep analysis` }
           : { ok: true, best: AGENT_MODELS[id]?.best ?? null, cheap: AGENT_MODELS[id]?.cheap ?? null, ...runner },
     };
   });

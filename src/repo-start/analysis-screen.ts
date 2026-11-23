@@ -2,6 +2,7 @@ import { basename } from "node:path";
 import { stripVTControlCharacters } from "node:util";
 import { readKey } from "./keys.js";
 import { MARGIN, pad, Rich, wrapText } from "./rich.js";
+import { screenMode, wrap } from "./screen.js";
 import { TerminalBlock } from "./select.js";
 import { DEEP_STAGES, type DeepActivity } from "../learn-deeper/activity.js";
 
@@ -22,6 +23,7 @@ export async function confirmAnalysis(options: {
 }): Promise<boolean> {
   const { rich, write, introduction, agent, notices = [], details } = options;
   const read = options.read ?? (() => readKey());
+  const plainWidth = options.width ?? screenMode().width;
   if (rich) {
     if (options.showTitle !== false) for (const line of rich.section("DEEP ANALYSIS")) write(line);
     if (introduction) for (const line of rich.text([introduction])) write(line);
@@ -29,22 +31,21 @@ export async function confirmAnalysis(options: {
     for (const line of rich.text(notices.map(line => rich.codeTint(line)), true)) write(line);
     if (introduction || notices.length) write("");
   } else {
-    if (options.showTitle !== false) write("Deep analysis");
-    if (introduction) write(introduction);
-    if (agent) write(agent);
-    for (const line of notices) write(line);
+    const lines = [options.showTitle !== false ? "Deep analysis" : undefined, introduction, agent, ...notices];
+    for (const line of lines) if (line) for (const part of wrap(line, plainWidth, 2)) write(part);
   }
   const block = rich ? options.block ?? new TerminalBlock() : undefined;
   const table = () => details.flatMap(([label, value]) => {
-    if (!rich) return [`${label}: ${value}`];
-    const width = Math.max(20, (options.width ?? process.stdout.columns ?? 100) - MARGIN.length - 18);
-    return wrapText(rich.codeTint(value), width).map((line, i) => `${MARGIN}${rich.dim(pad(i ? "" : label, 17))}${line}`);
+    if (!rich) return wrap(`${label}: ${value}`, plainWidth, 2);
+    const width = Math.max(20, Math.min(100, options.width ?? process.stdout.columns ?? 100) - MARGIN.length - 18);
+    const text = label === "Afterwards" || label === "Stop it" ? rich.commands(value) : rich.codeTint(value);
+    return wrapText(text, width).map((line, i) => `${MARGIN}${rich.dim(pad(i ? "" : label, 17))}${line}`);
   });
   let open = false;
   try {
     for (;;) {
       const keys: ReadonlyArray<readonly [string, string]> = [["Enter", "proceed"], open ? ["h", "hide details"] : ["d", "details"]];
-      const lines = [...(open ? [...table(), ""] : []), rich?.keys(keys) ?? keys.map(([key, label]) => `[${key}] ${label}`).join("  ")];
+      const lines = [...(open ? [...table(), ""] : []), rich?.keys(keys) ?? keys.map(([key, label]) => `[${key}] ${label}`).join("   ")];
       if (block) block.draw(lines);
       else for (const line of lines) write(line);
       const key = await read();
@@ -66,7 +67,8 @@ const elapsed = (since: string, now: number) => Math.max(0, Math.floor((now - Da
 export function activityCount(activity: DeepActivity): string {
   const amount = activity.total === undefined ? activity.done === undefined ? "" : count(activity.done)
     : `${activity.done === undefined ? "" : `${count(activity.done)} of `}${count(activity.total)}`;
-  return amount && `${amount}${activity.unit ? ` ${clean(activity.unit)}` : ""}`;
+  const unit = activity.total !== undefined && activity.unit === "sources" ? "" : activity.unit;
+  return amount && `${amount}${unit ? ` ${clean(unit)}` : ""}`;
 }
 
 export function renderAnalysisActivity(root: string, activity: DeepActivity, options: {
@@ -87,8 +89,10 @@ export function renderAnalysisActivity(root: string, activity: DeepActivity, opt
   if (!rich) {
     const stage = DEEP_STAGES[activity.stage] ?? "Running";
     const working = current ? `${agent} is working on ${clean(current.subject)}${current.title ? ` ${clean(current.title)}` : ""} (${elapsed(current.startedAt, now)}s)` : "";
-    return [["Deep analysis", repo, agent, summary, [stage, progress].filter(Boolean).join(" "), status, working,
-      recent.length ? `Recent: ${recent.join(", ")}` : ""].filter(Boolean).join(" · ")];
+    const completed = DEEP_STAGES.slice(0, activity.stage).flatMap((label, i) => activity.finished[i] ? [`  ${label} · ${clean(activity.finished[i])}`] : []);
+    return [["Deep analysis", repo, agent, summary].filter(Boolean).join(" · "), ...completed,
+      ...[[stage, progress].filter(Boolean).join(" "), status, working].filter((line): line is string => !!line),
+      ...recent.map(item => `  ${item}`)];
   }
   const done = activity.done, total = activity.total;
   const barLength = done !== undefined && total ? Math.max(0, Math.min(12, Math.round(12 * done / total))) : undefined;
@@ -105,6 +109,6 @@ export function renderAnalysisActivity(root: string, activity: DeepActivity, opt
     ...(status ? rich.text([status], true) : []),
     ...(current ? rich.text([`${rich.cmd(agent)} is working on ${rich.bold(clean(current.subject))}${current.title ? ` ${rich.dim(clean(current.title))}` : ""}  ${rich.dim(`${elapsed(current.startedAt, now)}s`)}`]) : []),
     ...recent.flatMap(item => rich.text([`  ✓ ${item}`], true)),
-    "", ...rich.text([rich.codeTint(WATCH_HINT)]),
+    "", ...rich.text([rich.commands(WATCH_HINT)]),
   ];
 }

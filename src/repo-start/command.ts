@@ -10,6 +10,7 @@ import { existsSync } from "node:fs";
 import { basename, join } from "node:path";
 import { performance } from "node:perf_hooks";
 import { stripVTControlCharacters } from "node:util";
+import { relativeTime } from "../shared/relative-time.js";
 import type { CheckoutRow, RecordWriter } from "../record/index.js";
 import { detectCaller, type Caller } from "./caller.js";
 import { classifyPlace, displayPath, type Place } from "./place.js";
@@ -103,7 +104,7 @@ async function installHooks(env: NodeJS.ProcessEnv): Promise<HookSummary> {
     const { installAgents, AGENT_NAMES } = await import("../install/index.js");
     const result = await installAgents();
     const details = detectAgents({ env, includeSessions: false })
-      .filter(status => status.installed && !result.agents.some(agent => agent === status.id))
+      .filter(status => status.installed && (!status.runner.ok || !result.agents.some(agent => agent === status.id)))
       .map(status => {
         if (!status.runner.ok) return `${status.name} · ${status.runner.reason}`;
         return `${status.name} · deep analysis only${status.hooks === "none" ? " · MEX hooks don't support it yet" : " · run mex install to add hooks"}`;
@@ -322,8 +323,8 @@ export async function runRepoStart(options: RepoStartOptions = {}): Promise<Repo
         writer = undefined;
         const name = basename(displayPath(checkout.path));
         const setup = readFactFile<{ version: number; last_run: string; found?: { recipes?: number } }>(location, projectId, "setup.json");
-        const minutes = setup ? Math.max(0, Math.floor((Date.now() - Date.parse(setup.last_run)) / 60_000)) : undefined;
-        const status = { state: "ok" as const, text: `Set up ${minutes === undefined ? "earlier" : `${minutes} min ago`}` };
+        const age = setup ? relativeTime(setup.last_run) : undefined;
+        const status = { state: "ok" as const, text: `Set up ${age ?? "earlier"}` };
         for (const line of rich ? [...rich.header(name), ...rich.rows([status])] : [...renderHeader({ name }, mode), ...renderFindings([status], mode)]) write(line);
         const activity = readActivity(location, job.jobId);
         if (job.state === "running" && activity) {

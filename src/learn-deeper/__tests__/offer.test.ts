@@ -93,8 +93,8 @@ it("prints the normal estimate and measured source counts through the non-intera
   expect(confirm).toHaveBeenCalledTimes(1);
   const [quote, details] = confirm.mock.calls[0]!;
   expect(quote[0]).toContain("5 pull requests with their reviews and discussions");
-  expect(details).toContainEqual(expect.stringMatching(/^Usage: about 208,534 tokens.*at 312,801/u));
-  expect(details).toContain("What it reads: 5 pull requests with their reviews and discussions, 1 contributor doc, 10 closed issues · last 18 months");
+  expect(details).toContain("Usage: about 208,534 tokens of your plan (estimated) · it pauses and asks at 312,801 tokens");
+  expect(details).toContain("What it reads: 5 pull requests (reviews, discussions, descriptions), 1 contributor doc, 10 closed issues · last 18 months");
 
   const log = vi.spyOn(console, "log").mockImplementation(() => {});
   const { program } = await import("../../cli.js");

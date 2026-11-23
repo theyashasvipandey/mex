@@ -78,7 +78,7 @@ describe("setup v2 on the rich screen", () => {
 
   it("never promises delivery when the hooks are the Node fallback, which delivers nothing", () => {
     const next = plain(rich.next({ agents: ["Claude Code"], hooksOff: true })).join("\n");
-    expect(next).toContain("Nothing reaches your agents yet: MEX's native hook is missing. Reinstall MEX, then run mex install.");
+    expect(next).toContain("Nothing reaches your agents yet: MEX's native hook is missing. Reinstall MEX, then run mex\n   install.");
     expect(next).not.toContain("Notes you save reach");
     const summary = plain(rich.summary({ name: "repo", ms: 1200, commandsSaved: true, findings: [], answers: 2, hooksOff: true }));
     expect(summary).toContain("Your agents get nothing yet: MEX's native hook is missing.");

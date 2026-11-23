@@ -1,4 +1,5 @@
 import { PassThrough } from "node:stream";
+import { stripVTControlCharacters } from "node:util";
 import { describe, expect, it } from "vitest";
 import { Rich, visible } from "./rich.js";
 import { multiSelect, select, TerminalBlock, terminalRows } from "./select.js";
@@ -30,11 +31,15 @@ const choices = [
 describe("terminal selectors", () => {
   it("moves past disabled rows and selects on Enter", async () => {
     const tty = terminal();
-    const answer = select(choices, tty);
+    const answer = select(choices.map(option => ({ ...option, note: `Note for ${option.label}` })), tty);
     await tty.press("\x1b[B");
     await tty.press("\r");
     expect(await answer).toBe("last");
     expect(tty.output()).toContain("›");
+    expect(tty.output()).toContain(tty.rich.paint("muted", "Unavailable"));
+    expect(tty.output()).toContain(tty.rich.paint("muted", "Note for Unavailable"));
+    const firstDraw = stripVTControlCharacters(tty.output()).split("\r\n").slice(0, 3);
+    expect(firstDraw.map(line => line.indexOf("Note for"))).toEqual([18, 18, 18]);
     expect(tty.output()).toContain("\x1b[?25l");
     expect(tty.output()).toMatch(/\x1b\[\?25h$/u);
     expect(tty.input.isRaw).toBe(false);

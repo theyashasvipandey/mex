@@ -13,7 +13,7 @@ import { ownUsageStatus, ownUsageTotals, refreshOwnUsage, usageWindows } from ".
 import { detectCaller } from "../repo-start/caller.js";
 import { confirmAnalysis } from "../repo-start/analysis-screen.js";
 import { listNames, MARGIN, Rich, RICH_MIN_COLUMNS } from "../repo-start/rich.js";
-import { screenMode } from "../repo-start/screen.js";
+import { screenMode, wrap } from "../repo-start/screen.js";
 import { select } from "../repo-start/select.js";
 import { basename } from "node:path";
 import { ForgeClient, hostToken, SourceError } from "./forge.js";
@@ -140,7 +140,10 @@ export async function pickAnalysisAgent(statuses: AgentStatus[], options: {
     ...(read ? { read } : {}),
     ...(rich ? {} : { write: text => { for (const line of text.trimEnd().split("\n")) write(line); } }),
   });
-  if (chosen) write(rich ? `${MARGIN}${rich.bold(title)}  ${rich.paint("ok", "✓")} ${chosen.name}` : `${title} ${chosen.name}`);
+  if (chosen) {
+    write(rich ? `${MARGIN}${rich.bold(title)}  ${rich.paint("ok", "✓")} ${chosen.name}` : `${title} ${chosen.name}`);
+    write("");
+  }
   return available.find(status => status === chosen) ?? null;
 }
 
@@ -155,13 +158,13 @@ function preferredFolders(project: string, checkout: string): string[] {
   finally { hooks?.close(); }
 }
 
-function usageShare(reader: RecordReader, agent: ModelAgent, estimate: number): string {
+function usageShare(reader: RecordReader, agent: ModelAgent, estimate: number): string | undefined {
   const today = new Date(), start = new Date(today.getTime() - 6 * 86_400_000);
   const tokens = ownUsageTotals(reader, start.toISOString(), today.toISOString())
     .filter(row => row.agent === agent).reduce((total, row) => total + tokenCount(row), 0);
   const partial = ownUsageStatus(reader).find(status => status.agent === agent)?.status === "partial";
   return tokens ? `about ${(100 * estimate / tokens).toLocaleString("en-US", { maximumFractionDigits: 1, minimumFractionDigits: 1 })}% of your ${partial ? "usage read so far" : "recorded use"} in the past week`
-    : "recent usage is unavailable, so a share of your plan can't be estimated yet";
+    : undefined;
 }
 
 function refreshUsageForQuote(): void {
@@ -273,19 +276,21 @@ export async function offerLearning(options: OfferOptions): Promise<void> {
       return;
     }
     const name = basename(root);
-    const inventory = [
-      ...(pulls ? [counted(pulls, "pull request with its reviews and discussions", "pull requests with their reviews and discussions")] : []),
+    const otherSources = [
       ...(local.revert.length ? [counted(local.revert.length, "reverted fix", "reverted fixes")] : []),
       ...(local.cause.length ? [counted(local.cause.length, "past fix", "past fixes")] : []),
       ...(docs ? [counted(docs, "contributor doc", "contributor docs")] : []),
       ...(closedIssues ? [counted(closedIssues, "closed issue", "closed issues")] : []),
     ];
-    const introduction = `MEX can read ${name}'${name.endsWith("s") ? "" : "s"} history and learn the rules your team keeps repeating${inventory.length ? `: ${new Intl.ListFormat("en").format(inventory)}` : ""}. It runs in the background through your agent, so you can keep working.`;
+    const inventory = pulls ? [counted(pulls, "pull request with its reviews and discussions", "pull requests with their reviews and discussions"), ...otherSources] : otherSources;
+    const introduction = `MEX can read ${name}'${name.endsWith("s") ? "" : "s"} history and learn the rules your team keeps repeating${pulls ? " in reviews" : ""}${inventory.length ? `: ${new Intl.ListFormat("en").format(inventory)}` : ""}. It runs in the background through your agent, so you can keep working.`;
     const screenWrite = options.screenWrite ?? write;
     const showChoice = !options.agent && !options.confirm;
     if (showChoice) {
       const rich = options.rich;
-      for (const line of rich ? [...rich.section(DEEP_ANALYSIS.toUpperCase()), ...rich.text([introduction]), ""] : [DEEP_ANALYSIS, introduction]) screenWrite(line);
+      const intro = rich ? [...rich.section(DEEP_ANALYSIS.toUpperCase()), ...rich.text([introduction]), ""]
+        : [DEEP_ANALYSIS, ...wrap(introduction, screenMode().width, 0), ""];
+      for (const line of intro) screenWrite(line);
       const picked = await pickAnalysisAgent(agents, { rich, write: screenWrite, preferred });
       if (!picked) {
         write("Deep analysis not started · `mex learn` starts it any time");
@@ -320,10 +325,10 @@ export async function offerLearning(options: OfferOptions): Promise<void> {
     if (planWindow(windows, Date.now()).blocked) notices.push("Your agent's usage window needs to reset before model work can start.");
     const duration = minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ""}`;
     const details = [
-      ["What it reads", `${inventory.join(", ")} · last 18 months`],
+      ["What it reads", `${(pulls ? [`${counted(pulls, "pull request", "pull requests")} (reviews, discussions, descriptions)`, ...otherSources] : otherSources).join(", ")} · last 18 months`],
       ["Agent", `${nameOfAgent} · ${models}`],
       ["Time", `about ${duration} (estimated) · in the background`],
-      ["Usage", `about ${count(estimate)} tokens of your plan (estimated) · it pauses and asks at ${count(ceiling)} tokens · ${share}`],
+      ["Usage", `about ${count(estimate)} tokens of your plan (estimated) · it pauses and asks at ${count(ceiling)} tokens${share ? ` · ${share}` : ""}`],
       ["Afterwards", plan.refresh
         ? "looks for new reviews every 7–14 days when idle, within 3% of your plan · `mex learn --no-weekly` for this run only"
         : "weekly refresh is off for this run"],
