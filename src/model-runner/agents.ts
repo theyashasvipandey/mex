@@ -29,15 +29,15 @@ const agents: ReadonlyArray<{
   { id: "codex", name: "Codex", commands: ["codex"], hooks: true,
     runner: { usage: "reported", models: "gpt-6.1-sol writes the rules, gpt-6-luna checks them" } },
   { id: "gemini", name: "Gemini CLI", commands: ["gemini"],
-    runner: { reason: "its headless plan mode can switch to allowing edits and commands" } },
+    runner: { usage: "reported", models: "Pro writes the rules, Flash checks them" } },
   { id: "cursor", name: "Cursor", commands: ["agent", "cursor-agent"],
-    runner: { reason: "its CLI has no verified way to accept long prompts through standard input" } },
+    runner: { reason: "its CLI can still run configured commands through hooks in Ask mode" } },
   { id: "antigravity", name: "Antigravity", commands: ["agy"],
     runner: { reason: "its print mode loses output when run in the background (an open Antigravity bug)" } },
   { id: "copilot", name: "Copilot CLI", commands: ["copilot"], hooks: true,
-    runner: { reason: "MEX has not enabled this CLI for Deep analysis yet" } },
+    runner: { usage: "estimated", models: "uses the account's default model" } },
   { id: "opencode", name: "OpenCode", commands: ["opencode"], hooks: true,
-    runner: { reason: "MEX has not enabled this CLI for Deep analysis yet" } },
+    runner: { reason: "its run permissions do not prevent configured plugins from running" } },
   { id: "kiro", name: "Kiro", commands: ["kiro-cli"],
     runner: { reason: "its headless mode can still run configured hooks" } },
   { id: "devin", name: "Devin", commands: [], runner: { reason: "there is no supported local Devin CLI" } },
@@ -81,6 +81,10 @@ function sessionCounts(location?: LocationOptions): Map<string, number> {
   } catch { return new Map(); }
   finally { hooks?.close(); }
 }
+
+export const AGENT_NAMES = Object.fromEntries(agents.map(({ id, name }) => [id, name])) as Record<AgentId, string>;
+
+export const LEARNING_AGENTS = ["claude-code", "claude", "codex", "gemini", "copilot"] as const;
 
 export function detectAgents(options: DetectionOptions & { userHome?: string; includeSessions?: boolean } = {}): AgentStatus[] {
   const env = options.env ?? process.env;

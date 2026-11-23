@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { MEANING_PURPOSE } from "../meaning.js";
+import { recordedReview } from "./fixtures/decisions.js";
 import { recordedMeaning } from "./fixtures/meaning.js";
 import { setCheckoutEnabled } from "../../controls/index.js";
 import { buildIndex } from "../../file-index/build.js";
@@ -176,11 +177,12 @@ async function runLearning(f: Fixture, model: typeof runModel, state: ReturnType
   return { job, summary, receipt: raw ? JSON.parse(raw) : undefined };
 }
 
-it("uses one cheap call for an opted-in, three-commit procedure and leaves it unticked", async () => {
+it("uses a cheap call to name an opted-in procedure and asks for confirmation", async () => {
   const f = fixture();
   try {
     await f.index();
     const model = vi.fn<typeof runModel>(async request => {
+      if (request.purpose === "learn-deeper-decide") return modelReply(recordedReview(request.prompt));
       expect(request).toMatchObject({ purpose: "learn-deeper-procedure", setup: "mixed", role: "cheap", projectRoot: f.checkout, automatic: { measuredUsageOnly: true } });
       expect(readdirSync(request.executionDirectory!)).toEqual([]);
       expect(request.prompt).toContain("Update endpoint and client 2");
@@ -194,7 +196,7 @@ it("uses one cheap call for an opted-in, three-commit procedure and leaves it un
     expect(procedureEstimate("codex")).toBeGreaterThan(0);
     setLearningTrial(f.writer, "learning.procedures", "on", f.root);
     const result = await runLearning(f, model, start, [], true);
-    expect(model).toHaveBeenCalledTimes(1);
+    expect(model.mock.calls.map(([request]) => request.purpose)).toEqual(["learn-deeper-procedure", "learn-deeper-decide"]);
     const post = [...snapshotNotes(f.writer, f.project).files.values()].map(parseEntry);
     const entry = post.find(entry => entry.mex.kind === "procedure");
     expect(entry?.mex).toMatchObject({ status: "proposed", source: { label: "Named by a model from 3 commits" },
@@ -266,6 +268,7 @@ it("receipts linter suggestions and alternatives only after the gate saves them"
     const lint = review(1, "Avoid console output in the endpoint. It bypasses the structured log.", "api/endpoint.ts");
     const decision = review(2, "Use the local client. The team ruled out a remote proxy because offline requests must work.", "sdk/client.ts");
     const model = vi.fn<typeof runModel>(async request => {
+      if (request.purpose === "learn-deeper-decide") return modelReply(recordedReview(request.prompt));
       if (request.purpose === "learn-deeper-filter") return modelReply({ results: [
         { id: lint.id, keep: true, category: "correctness", lesson: "Avoid console output at the endpoint." },
         { id: decision.id, keep: true, category: "api-use", lesson: "Use the local client." },

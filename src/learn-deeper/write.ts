@@ -62,7 +62,7 @@ export function evidencePairs(members: readonly Triaged[]): EvidencePair[] {
 
 const numbered = (region: Region) => region.text.split("\n").map((text, i) => `${region.start + i}| ${text}`).join("\n");
 
-function clusterInput(cluster: Cluster, refused: readonly string[] = []): unknown {
+export function clusterInput(cluster: Cluster, refused: readonly string[] = []): unknown {
   const members = writerMembers(cluster);
   const pairs = evidencePairs(members);
   return {
