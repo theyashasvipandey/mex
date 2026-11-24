@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
 import { jsonLines, object } from "../record/usage.js";
+import { codexFeatures } from "./codex-features.js";
 import { buildModelCommand, readOnlyLimit } from "./command.js";
 import { ModelRunError, ModelToolLimitError } from "./errors.js";
 import { selectModel, type ModelAgent, type ModelSelection } from "./models.js";
@@ -87,7 +88,8 @@ export async function runModel(request: ModelRequest): Promise<ModelResult> {
     text = next; hasResult = true;
   }, () => stop("protocol"), MAX_MODEL_STREAM_BYTES);
   try {
-    const invocation = buildModelCommand(request.agent, request.agent === "claude" ? "" : "-", { ...request, access: request.readOnlyTools ? "read" : "text", maxTurns: request.readOnlyTools?.maxTurns });
+    const invocation = buildModelCommand(request.agent, request.agent === "claude" ? "" : "-", { ...request, access: request.readOnlyTools ? "read" : "text", maxTurns: request.readOnlyTools?.maxTurns,
+      codexFeatures: request.agent === "codex" && request.isolatedText && !request.readOnlyTools && !request.__internal ? codexFeatures() : undefined });
     const timeout = request.timeoutMs ?? 5 * 60_000;
     const result = await runModelProcess(request.agent, invocation, resolve(request.projectRoot), {
       prompt: request.prompt, input: request.prompt, purpose: request.purpose,
