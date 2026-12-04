@@ -450,8 +450,14 @@ func SetAsideDamagedHooks(ctx context.Context, path string, now time.Time) (stri
 	}
 	_ = f.Close()
 	defer os.Remove(lock)
+	wasDatabase := sqliteHeader(path)
 	if damaged, err := stillDamaged(ctx, path); err != nil || !damaged {
 		return "", err
+	}
+	// SQLite treats a file shorter than one page as empty, so another call can
+	// write a fresh database over it after the check. That file holds its data now.
+	if !wasDatabase && sqliteHeader(path) {
+		return "", nil
 	}
 	stamp := path + DamagedSuffix + now.UTC().Format("20060102-150405")
 	target := stamp
@@ -473,6 +479,18 @@ func SetAsideDamagedHooks(ctx context.Context, path string, now time.Time) (stri
 		return "", err
 	}
 	return target, nil
+}
+
+// sqliteHeader reports a file that starts with SQLite's 16-byte magic.
+func sqliteHeader(path string) bool {
+	f, err := os.Open(path)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	head := make([]byte, 16)
+	n, _ := f.Read(head)
+	return n == len(head) && string(head) == "SQLite format 3\x00"
 }
 
 func stillDamaged(ctx context.Context, path string) (bool, error) {

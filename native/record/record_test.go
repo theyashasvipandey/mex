@@ -392,7 +392,9 @@ func TestDamagedHooksDatabaseIsSetAsideAndReplaced(t *testing.T) {
 // moves the fresh database another made, so every write that succeeded stays.
 func TestDamagedHooksDatabaseRecoversOnceUnderParallelOpens(t *testing.T) {
 	location := testLocation(t)
-	if err := os.WriteFile(location.Hooks, []byte("junk junk junk junk junk junk junk junk junk junk junk junk junk junk junk junk"), 0o600); err != nil {
+	// Damage at least a page long, as a crash leaves it: SQLite treats a shorter
+	// file as empty, and a caller may write a fresh database over it instead.
+	if err := os.WriteFile(location.Hooks, []byte(strings.Repeat("junk ", 2000)), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	const callers = 8

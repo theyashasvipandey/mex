@@ -105,7 +105,9 @@ describe("graph usage log", () => {
         ["build", "ok"], ["refresh", "ok"], ["warm", "ok"], ["verify", "ok"],
       ]);
       for (const row of logged) {
-        expect(row.cpu_ms).toBeGreaterThan(0);
+        // Windows counts CPU time in 15.6 ms ticks, so a short pass can honestly read 0.
+        expect(row.cpu_ms).toEqual(expect.any(Number));
+        expect(row.cpu_ms).toBeGreaterThanOrEqual(0);
         expect(row.server_rss_mb).toBeGreaterThan(0);
         expect(row.peak_rss_mb).toBeGreaterThan(row.server_rss_mb!);
       }
