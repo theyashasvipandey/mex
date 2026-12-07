@@ -463,4 +463,7 @@ describe("reviewed legacy upgrade", () => {
     expect(result.commit).toBe(commit); expect(result.pr).toBe("https://example.test/pull/2");
     expect(pendingUpgrade(f.options)).toBeUndefined();
   });
-});
+// A full preview is two scratch worktrees, about twenty git starts each.
+// Alone those cases take about 10–13s. With the rest of this folder running,
+// stopping at "local" was still going when the 15s default fired.
+}, 60_000);
