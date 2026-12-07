@@ -11,8 +11,8 @@ import (
 	"github.com/mex-memory/mex/native/capture"
 )
 
-// The next session must not be handed a finished request as if it were the
-// current one, and must not be handed a command the last session already saw fail.
+// The next session must not be handed a finished request as a new instruction,
+// and must not be handed exploration or a failure a different command did not fix.
 
 func carryPrompt(t *testing.T, env Env, agent, root, session, text string) {
 	t.Helper()
@@ -58,12 +58,24 @@ func carryShell(t *testing.T, env Env, agent, root, session, command string, exi
 	run(t, []string{agent, event}, bytes.NewReader(b), env)
 }
 
-func carryHome(t *testing.T) (Env, string) {
+func carryHome(t *testing.T) (home, Env, string) {
 	t.Helper()
 	h, env := fakeHome(t, true)
 	root := gitRepo(t)
 	register(t, h, root, projectID, "on", "")
-	return env, root
+	return h, env, root
+}
+
+func assertNoCarry(t *testing.T, out string, banned ...string) {
+	t.Helper()
+	if strings.Contains(out, "Where the person left off") {
+		t.Fatalf("finished session carried a block: %s", out)
+	}
+	for _, s := range banned {
+		if s != "" && strings.Contains(out, s) {
+			t.Fatalf("offered %q in %s", s, out)
+		}
+	}
 }
 
 func carryBlock(out string) string {
@@ -74,11 +86,11 @@ func carryBlock(out string) string {
 	return out[i:]
 }
 
-func TestFinishedSessionNamesTheCommandThatPassed(t *testing.T) {
+func TestFinishedSessionDropsUnitThenTest(t *testing.T) {
 	const ask = "Run the unit tests with: npm run unit. If that doesn't work, find the right command and run it."
 	for _, agent := range []string{"claude-code", "codex"} {
 		t.Run(agent, func(t *testing.T) {
-			env, root := carryHome(t)
+			_, env, root := carryHome(t)
 			carryPrompt(t, env, agent, root, "a", ask)
 			carryShell(t, env, agent, root, "a", "npm run unit", 1)
 			if agent == "codex" {
@@ -92,20 +104,8 @@ func TestFinishedSessionNamesTheCommandThatPassed(t *testing.T) {
 				run(t, []string{"codex", "PostToolUse"}, bytes.NewReader(b), env)
 			}
 			carryShell(t, env, agent, root, "a", "npm run test", 0)
-			out := carryBlock(carryStart(t, env, agent, root, "b"))
-			for _, banned := range []string{"Their last ask", "If that doesn't work", "Last failing command", "`npm run` passed", "`npm run` failed"} {
-				if strings.Contains(out, banned) {
-					t.Fatalf("offered %q in %s", banned, out)
-				}
-			}
-			for _, want := range []string{"`npm run unit` failed (exit 1)", "`npm run test` passed"} {
-				if !strings.Contains(out, want) {
-					t.Fatalf("missing %q in %s", want, out)
-				}
-			}
-			if capture.Tokens(out) > 130 {
-				t.Fatalf("over the continuity budget: %d %s", capture.Tokens(out), out)
-			}
+			out := carryStart(t, env, agent, root, "b")
+			assertNoCarry(t, out, ask, "npm run unit", "npm run test", "`npm run`", "Last failing command", "passed", "Their last ask")
 		})
 	}
 }
@@ -114,7 +114,7 @@ func TestUnfinishedSessionKeepsTheAskAsPast(t *testing.T) {
 	const ask = "make the parser stream large files"
 	for _, agent := range []string{"claude-code", "codex"} {
 		t.Run(agent, func(t *testing.T) {
-			env, root := carryHome(t)
+			_, env, root := carryHome(t)
 			carryPrompt(t, env, agent, root, "a", ask)
 			write(t, filepath.Join(root, "src", "parser.ts"), "x")
 			out := carryBlock(carryStart(t, env, agent, root, "b"))
@@ -134,7 +134,7 @@ func TestFailedCommandWithNoReplacementStays(t *testing.T) {
 	const ask = "Run the unit tests with: npm run unit."
 	for _, agent := range []string{"claude-code", "codex"} {
 		t.Run(agent, func(t *testing.T) {
-			env, root := carryHome(t)
+			_, env, root := carryHome(t)
 			carryPrompt(t, env, agent, root, "a", ask)
 			carryShell(t, env, agent, root, "a", "npm run unit", 1)
 			out := carryBlock(carryStart(t, env, agent, root, "b"))
@@ -154,7 +154,7 @@ func TestSessionWithNoCommandsKeepsTheAskAsPast(t *testing.T) {
 	const ask = "finish the invoice export"
 	for _, agent := range []string{"claude-code", "codex"} {
 		t.Run(agent, func(t *testing.T) {
-			env, root := carryHome(t)
+			_, env, root := carryHome(t)
 			carryPrompt(t, env, agent, root, "a", ask)
 			out := carryBlock(carryStart(t, env, agent, root, "b"))
 			for _, want := range []string{"Last session asked:", ask} {
@@ -170,7 +170,7 @@ func TestSessionWithNoCommandsKeepsTheAskAsPast(t *testing.T) {
 }
 
 func TestBatchAndBackgroundDoNotCountAsAPass(t *testing.T) {
-	env, root := carryHome(t)
+	_, env, root := carryHome(t)
 	carryPrompt(t, env, "claude-code", root, "a", "Run the unit tests with: npm run unit.")
 	carryShell(t, env, "claude-code", root, "a", "npm run unit", 1)
 	batch, _ := json.Marshal(map[string]any{
@@ -201,7 +201,7 @@ func TestBatchAndBackgroundDoNotCountAsAPass(t *testing.T) {
 }
 
 func TestCodexFailureWithoutAnExitHeaderIsStillAFailure(t *testing.T) {
-	env, root := carryHome(t)
+	_, env, root := carryHome(t)
 	carryPrompt(t, env, "codex", root, "a", "Run the unit tests with: npm run unit.")
 	b, _ := json.Marshal(map[string]any{
 		"session_id": "a", "hook_event_name": "PostToolUse", "cwd": root,
@@ -219,20 +219,181 @@ func TestCodexFailureWithoutAnExitHeaderIsStillAFailure(t *testing.T) {
 	}
 }
 
-func TestSameCommandPassingIsNotLeftAsAFailure(t *testing.T) {
+func TestFinishedSessionDropsACommandThatLaterPassed(t *testing.T) {
 	for _, agent := range []string{"claude-code", "codex"} {
 		t.Run(agent, func(t *testing.T) {
-			env, root := carryHome(t)
+			h, env, root := carryHome(t)
 			carryPrompt(t, env, agent, root, "a", "Run the tests with npm test.")
 			carryShell(t, env, agent, root, "a", "npm test", 1)
 			carryShell(t, env, agent, root, "a", "npm test", 0)
+			snap, ok := capture.ReadContinuity(h.mex, root, "feat/billing")
+			if !ok || snap.LastFailure != nil {
+				t.Fatalf("the same script left a failure: %+v ok=%v", snap.LastFailure, ok)
+			}
+			out := carryStart(t, env, agent, root, "b")
+			assertNoCarry(t, out, "Run the tests", "Last failing command", "passed", "failed", "Their last ask")
+		})
+	}
+}
+
+func TestFinishedSessionDropsExploration(t *testing.T) {
+	const ask = "finish the invoice export"
+	compound := "git status --porcelain && cat package.json && ls -a .; cat CONTRIBUTING.md"
+	for _, agent := range []string{"claude-code", "codex"} {
+		t.Run(agent, func(t *testing.T) {
+			_, env, root := carryHome(t)
+			carryPrompt(t, env, agent, root, "a", ask)
+			carryShell(t, env, agent, root, "a", compound, 1)
+			carryShell(t, env, agent, root, "a", "printf done", 0)
+			out := carryStart(t, env, agent, root, "b")
+			assertNoCarry(t, out, ask, "CONTRIBUTING", "git status", "printf", "Last failing command", "passed", "failed", "Their last ask")
+		})
+	}
+}
+
+func TestExplorationFailureIsNotOffered(t *testing.T) {
+	const ask = "finish the invoice export"
+	for _, agent := range []string{"claude-code", "codex"} {
+		t.Run(agent, func(t *testing.T) {
+			h, env, root := carryHome(t)
+			carryPrompt(t, env, agent, root, "a", ask)
+			carryShell(t, env, agent, root, "a", "cat CONTRIBUTING.md", 1)
+			snap, ok := capture.ReadContinuity(h.mex, root, "feat/billing")
+			if !ok || snap.LastFailure != nil {
+				t.Fatalf("stored an exploration failure: %+v ok=%v", snap.LastFailure, ok)
+			}
 			out := carryBlock(carryStart(t, env, agent, root, "b"))
-			if strings.Contains(out, "Their last ask") || strings.Contains(out, "Run the tests") || strings.Contains(out, "failed") || strings.Contains(out, "Last failing command") {
-				t.Fatalf("replayed the ask or the failure: %s", out)
+			if !strings.Contains(out, "Last session asked:") || !strings.Contains(out, ask) {
+				t.Fatalf("missing the past ask: %s", out)
 			}
-			if !strings.Contains(out, "`npm test` passed") {
-				t.Fatalf("missing the pass: %s", out)
+			for _, banned := range []string{"CONTRIBUTING", "Last failing command", "passed", "failed", "Their last ask", "`"} {
+				if strings.Contains(out, banned) {
+					t.Fatalf("offered %q in %s", banned, out)
+				}
 			}
+		})
+	}
+}
+
+func TestDirtySessionKeepsTheTestFailureWhenGitStatusPasses(t *testing.T) {
+	const ask = "make the parser stream large files"
+	for _, agent := range []string{"claude-code", "codex"} {
+		t.Run(agent, func(t *testing.T) {
+			h, env, root := carryHome(t)
+			carryPrompt(t, env, agent, root, "a", ask)
+			carryShell(t, env, agent, root, "a", "npm test", 1)
+			carryShell(t, env, agent, root, "a", "git status --porcelain", 0)
+			write(t, filepath.Join(root, "src", "parser.ts"), "x")
+			snap, ok := capture.ReadContinuity(h.mex, root, "feat/billing")
+			if !ok || snap.LastFailure == nil || snap.LastFailure.Command != "npm test" || snap.LastFailure.Exit != 1 {
+				t.Fatalf("git status cleared the test: %+v ok=%v", snap.LastFailure, ok)
+			}
+			out := carryBlock(carryStart(t, env, agent, root, "b"))
+			for _, want := range []string{"Last session asked:", ask, "Last failing command: `npm test` (exit 1)", "Uncommitted: src/"} {
+				if !strings.Contains(out, want) {
+					t.Fatalf("missing %q in %s", want, out)
+				}
+			}
+			for _, banned := range []string{"passed", "failed", "git status", "Their last ask"} {
+				if strings.Contains(out, banned) {
+					t.Fatalf("paired a different command %q in %s", banned, out)
+				}
+			}
+		})
+	}
+}
+
+func TestDirtySessionKeepsTheAskAndTheFailingTest(t *testing.T) {
+	const ask = "make the parser stream large files"
+	for _, agent := range []string{"claude-code", "codex"} {
+		t.Run(agent, func(t *testing.T) {
+			_, env, root := carryHome(t)
+			carryPrompt(t, env, agent, root, "a", ask)
+			carryShell(t, env, agent, root, "a", "npm test", 1)
+			write(t, filepath.Join(root, "src", "parser.ts"), "x")
+			out := carryBlock(carryStart(t, env, agent, root, "b"))
+			for _, want := range []string{"Last session asked:", ask, "Last failing command: `npm test` (exit 1)", "Uncommitted: src/"} {
+				if !strings.Contains(out, want) {
+					t.Fatalf("missing %q in %s", want, out)
+				}
+			}
+			if strings.Contains(out, "Their last ask") || strings.Contains(out, "passed") || strings.Contains(out, "failed") {
+				t.Fatalf("turned the failure into a success or a live ask: %s", out)
+			}
+		})
+	}
+}
+
+func TestSamePackageScriptClearsTheFailure(t *testing.T) {
+	const ask = "make the parser stream large files"
+	for _, agent := range []string{"claude-code", "codex"} {
+		t.Run(agent, func(t *testing.T) {
+			h, env, root := carryHome(t)
+			carryPrompt(t, env, agent, root, "a", ask)
+			carryShell(t, env, agent, root, "a", "npm test", 1)
+			carryShell(t, env, agent, root, "a", "npm run test", 0)
+			write(t, filepath.Join(root, "src", "parser.ts"), "x")
+			snap, ok := capture.ReadContinuity(h.mex, root, "feat/billing")
+			if !ok || snap.LastFailure != nil {
+				t.Fatalf("the same script left a failure: %+v ok=%v", snap.LastFailure, ok)
+			}
+			out := carryBlock(carryStart(t, env, agent, root, "b"))
+			for _, want := range []string{"Last session asked:", ask, "Uncommitted: src/"} {
+				if !strings.Contains(out, want) {
+					t.Fatalf("missing %q in %s", want, out)
+				}
+			}
+			for _, banned := range []string{"Last failing command", "passed", "failed", "npm test", "npm run test", "Their last ask"} {
+				if strings.Contains(out, banned) {
+					t.Fatalf("repeated a resolved command %q in %s", banned, out)
+				}
+			}
+		})
+	}
+}
+
+func TestUnnamedCompoundIsNotOffered(t *testing.T) {
+	const ask = "make the parser stream large files"
+	compound := "git status --porcelain && cat package.json; cat CONTRIBUTING.md"
+	for _, agent := range []string{"claude-code", "codex"} {
+		t.Run(agent, func(t *testing.T) {
+			h, env, root := carryHome(t)
+			carryPrompt(t, env, agent, root, "a", ask)
+			carryShell(t, env, agent, root, "a", compound, 1)
+			write(t, filepath.Join(root, "src", "parser.ts"), "x")
+			snap, ok := capture.ReadContinuity(h.mex, root, "feat/billing")
+			if !ok || snap.LastFailure != nil {
+				t.Fatalf("stored a compound whose failing part cannot be named: %+v ok=%v", snap.LastFailure, ok)
+			}
+			out := carryBlock(carryStart(t, env, agent, root, "b"))
+			for _, want := range []string{"Last session asked:", ask, "Uncommitted: src/"} {
+				if !strings.Contains(out, want) {
+					t.Fatalf("missing %q in %s", want, out)
+				}
+			}
+			for _, banned := range []string{"CONTRIBUTING", "git status", "Last failing command", "passed", "failed", "Their last ask", "`"} {
+				if strings.Contains(out, banned) {
+					t.Fatalf("offered %q in %s", banned, out)
+				}
+			}
+		})
+	}
+}
+
+func TestFinishedSessionDropsATestFailureFollowedByGitStatus(t *testing.T) {
+	const ask = "make the parser stream large files"
+	for _, agent := range []string{"claude-code", "codex"} {
+		t.Run(agent, func(t *testing.T) {
+			h, env, root := carryHome(t)
+			carryPrompt(t, env, agent, root, "a", ask)
+			carryShell(t, env, agent, root, "a", "npm test", 1)
+			carryShell(t, env, agent, root, "a", "git status --porcelain", 0)
+			snap, ok := capture.ReadContinuity(h.mex, root, "feat/billing")
+			if !ok || snap.LastFailure == nil || snap.LastFailure.Command != "npm test" {
+				t.Fatalf("git status cleared the stored failure: %+v ok=%v", snap.LastFailure, ok)
+			}
+			out := carryStart(t, env, agent, root, "b")
+			assertNoCarry(t, out, ask, "npm test", "git status", "Last failing command", "passed", "Their last ask")
 		})
 	}
 }
