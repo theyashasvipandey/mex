@@ -1,0 +1,79 @@
+name: probe-longpath
+on:
+  push:
+    branches: [probe/windows-longpath]
+jobs:
+  probe:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.0'
+      - name: facts
+        shell: pwsh
+        run: |
+          git --version
+          "LongPathsEnabled=" + (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' -Name LongPathsEnabled -ErrorAction SilentlyContinue).LongPathsEnabled
+          git config --show-origin --get-all core.longpaths
+          "TEMP=$env:TEMP RUNNER_TEMP=$env:RUNNER_TEMP"
+      - name: ways
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          function Try-Git($label, [string[]]$a) {
+            $out = & git @a 2>&1 | Out-String
+            "[$label] exit=$LASTEXITCODE :: git $($a -join ' ')`n$($out.Trim())`n"
+          }
+          $id = @('-c','user.name=Dev','-c','user.email=dev@example.com','-c','core.longpaths=true')
+          function New-Long($tag) {
+            $d = Join-Path $env:TEMP "probe-$tag\checkout"
+            while ($d.Length -lt 300) { $d = Join-Path $d 'a-folder-name-that-makes-the-root-long' }
+            New-Item -ItemType Directory -Force -Path ("\\?\" + $d) | Out-Null
+            return $d
+          }
+          # A: direct -C on the long path
+          $a = New-Long 'A'; "A len=$($a.Length)"
+          Try-Git 'A init' ($id + @('-C', $a, 'init', '-q', '-b', 'main'))
+          Try-Git 'A commit' ($id + @('-C', $a, 'commit', '--allow-empty', '-qm', 'base'))
+          Try-Git 'A toplevel' ($id + @('-C', $a, 'rev-parse', '--show-toplevel'))
+          Try-Git 'A status' ($id + @('-C', $a, 'status', '--porcelain'))
+          # B: -C on the \\?\ form
+          $b = New-Long 'B'
+          Try-Git 'B init' ($id + @('-C', "\\?\$b", 'init', '-q', '-b', 'main'))
+          Try-Git 'B commit' ($id + @('-C', "\\?\$b", 'commit', '--allow-empty', '-qm', 'base'))
+          Try-Git 'B toplevel' ($id + @('-C', "\\?\$b", 'rev-parse', '--show-toplevel'))
+          # C: junction, core.longpaths on
+          $c = New-Long 'C'; $j = Join-Path $env:TEMP 'jC'
+          cmd /c mklink /J $j $c | Out-Null
+          Try-Git 'C init' ($id + @('-C', $j, 'init', '-q', '-b', 'main'))
+          Try-Git 'C commit' ($id + @('-C', $j, 'commit', '--allow-empty', '-qm', 'base'))
+          Try-Git 'C toplevel' ($id + @('-C', $j, 'rev-parse', '--show-toplevel'))
+          Try-Git 'C status' ($id + @('-C', $j, 'status', '--porcelain'))
+          # D: junction with explicit --git-dir and --work-tree
+          Try-Git 'D commit' ($id + @("--git-dir=$j\.git", "--work-tree=$j", 'commit', '--allow-empty', '-qm', 'two'))
+          Try-Git 'D toplevel' ($id + @("--git-dir=$j\.git", "--work-tree=$j", 'rev-parse', '--show-toplevel'))
+          Try-Git 'D status' ($id + @("--git-dir=$j\.git", "--work-tree=$j", 'status', '--porcelain'))
+          # E: subst drive letter
+          $e = New-Long 'E'
+          subst P: $e
+          Try-Git 'E init' ($id + @('-C', 'P:\', 'init', '-q', '-b', 'main'))
+          Try-Git 'E commit' ($id + @('-C', 'P:\', 'commit', '--allow-empty', '-qm', 'base'))
+          Try-Git 'E toplevel' ($id + @('-C', 'P:\', 'rev-parse', '--show-toplevel'))
+          subst P: /D
+          # F: junction, core.longpaths off
+          $f = New-Long 'F'; $jf = Join-Path $env:TEMP 'jF'
+          cmd /c mklink /J $jf $f | Out-Null
+          Try-Git 'F init' (@('-c','user.name=Dev','-c','user.email=dev@example.com','-C', $jf, 'init', '-q', '-b', 'main'))
+          Try-Git 'F commit' (@('-c','user.name=Dev','-c','user.email=dev@example.com','-C', $jf, 'commit', '--allow-empty', '-qm', 'base'))
+          # G: a repo made through a short path, then reached by its long path
+          $g = New-Long 'G'
+          Try-Git 'G init' ($id + @('-C', $g, 'init', '-q', '-b', 'main'))
+          Try-Git 'G add file' ($id + @('-C', $g, 'commit', '--allow-empty', '-qm', 'base'))
+          Try-Git 'G log' ($id + @('-C', $g, 'log', '--oneline', '-1'))
+      - name: the four tests
+        shell: pwsh
+        working-directory: native
+        run: |
+          go test ./internal/gitpath ./capture ./internal/crossing ./record -run 'LongCheckout' -count=1 -v 2>&1 | Select-String -Pattern 'RUN|PASS|FAIL|SKIP|fatal|_test.go' | ForEach-Object { $_.Line }
+          exit 0
