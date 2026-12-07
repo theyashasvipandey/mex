@@ -1,7 +1,7 @@
 package capture
 
 import (
-	"github.com/mex-memory/mex/native/internal/tokens"
+	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -9,6 +9,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/mex-memory/mex/native/internal/contract"
+	"github.com/mex-memory/mex/native/internal/tokens"
+	"github.com/mex-memory/mex/native/record"
 	"github.com/mex-memory/mex/native/record/place"
 )
 
@@ -135,7 +137,11 @@ func keepContinuity(ev contract.Event, env Env) error {
 	case failure != nil:
 		c.LastFailure = failure
 		c.FailureAt = at.Format(time.RFC3339Nano)
-	case c.LastFailure != nil && c.LastFailure.Command == passed:
+	case passed != "" && c.LastFailure != nil:
+		// A later command that exited 0 settles the failure, even when it is
+		// a different command. The old rule kept the failure unless the same
+		// text passed, so the next session was told to run a command that had
+		// already failed and been replaced.
 		c.LastFailure = nil
 		c.FailureAt = ""
 	default:
@@ -189,16 +195,31 @@ func ContinuityCarry(ev contract.Event, env Env) (Carry, bool) {
 		_ = removeFile(path) // a later commit left the tree clean
 		return Carry{}, false
 	}
-	if c.LastAsk == "" && c.LastFailure == nil && total == 0 && len(c.NextSession) == 0 {
+	// The snapshot only keeps the last unmatched failure. Whether a later
+	// command worked, and in which order, is what the journal stored.
+	commandText, settled := "", false
+	if rows, err := sessionCommands(env, c.Session); err == nil {
+		commandText, settled = commandStory(rows)
+		if commandText == "" && !settled && c.LastFailure != nil {
+			commandText = failingLine(c.LastFailure)
+		}
+	} else if c.LastFailure != nil {
+		commandText, settled = failingLine(c.LastFailure), false
+	}
+	// A settled clean session has nothing left to do, so the ask is left out.
+	// A tree git could not read is not treated as clean. Otherwise the ask
+	// stays, in the past tense, so it is not a new instruction.
+	keepAsk := c.LastAsk != "" && (total > 0 || !gitOK || !settled)
+	if !keepAsk && commandText == "" && total == 0 && len(c.NextSession) == 0 {
 		return Carry{}, false
 	}
 	var b strings.Builder
 	b.WriteString("Where the person left off on " + branch + " (last active " + c.updatedAt.Local().Format("2 Jan") + "; personal, from their own session, not verified):")
-	if c.LastAsk != "" {
-		b.WriteString("\n- Their last ask: \"" + c.LastAsk + "\"")
+	if keepAsk {
+		b.WriteString("\n- Last session asked: \"" + c.LastAsk + "\"")
 	}
-	if c.LastFailure != nil {
-		b.WriteString("\n- Last failing command: `" + c.LastFailure.Command + "` (exit " + strconv.Itoa(c.LastFailure.Exit) + ")")
+	if commandText != "" {
+		b.WriteString("\n- " + commandText)
 	}
 	if total > 0 {
 		b.WriteString("\n- Uncommitted: " + strings.Join(names, ", "))
@@ -218,3 +239,67 @@ func ContinuityCarry(ev contract.Event, env Env) (Carry, bool) {
 
 // Tokens prices the authored continuity prose.
 func Tokens(text string) int { return tokens.Prose(text) }
+
+// continuityCommands is how many of the session's newest command rows the
+// next session reads. Older ones cannot hide a later pass or a standing failure.
+const continuityCommands = 64
+
+// sessionCommands reads the exit codes capture stored for this session.
+// A missing database is not a guess: the caller keeps the snapshot's failure.
+func sessionCommands(env Env, sessionID string) ([]record.JournalEntry, error) {
+	if env.RecordDirectory == "" || sessionID == "" {
+		return nil, errRedirected
+	}
+	info, err := os.Stat(filepath.Join(env.RecordDirectory, "hooks.db"))
+	if err != nil || !info.Mode().IsRegular() || info.Size() < 512 {
+		return nil, errRedirected
+	}
+	h, err := openHooks(env.RecordDirectory)
+	if err != nil {
+		return nil, err
+	}
+	defer h.Close()
+	return h.JournalCommands(sessionID, continuityCommands)
+}
+
+func failingLine(f *Failure) string {
+	return "Last failing command: `" + f.Command + "` (exit " + strconv.Itoa(f.Exit) + ")"
+}
+
+// commandStory is the session's commands in order. A row with no exit code
+// is skipped: the outcome was not recorded, so it is neither a pass nor a fail.
+// settled means the last recorded outcome is a success.
+func commandStory(rows []record.JournalEntry) (text string, settled bool) {
+	var lastFail *Failure
+	var lastPass string
+	saw := false
+	for _, row := range rows {
+		if row.Kind != "command" || row.ExitCode == nil {
+			continue
+		}
+		command := oneLine(row.Text, maxFailCmd)
+		if command == "" {
+			continue
+		}
+		saw = true
+		if *row.ExitCode != 0 {
+			lastFail = &Failure{Command: command, Exit: *row.ExitCode}
+			lastPass = ""
+			continue
+		}
+		lastPass = command
+	}
+	if !saw || lastPass == "" {
+		if lastFail != nil {
+			return failingLine(lastFail), false
+		}
+		return "", false
+	}
+	if lastFail == nil || lastFail.Command == lastPass {
+		if lastFail == nil {
+			return "", true
+		}
+		return "`" + lastPass + "` passed", true
+	}
+	return "`" + lastFail.Command + "` failed (exit " + strconv.Itoa(lastFail.Exit) + "); `" + lastPass + "` passed", true
+}
