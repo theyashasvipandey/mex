@@ -383,10 +383,7 @@ func Handle(ev contract.Event, env Environment) (reply contract.Reply, hookErr e
 		if isEnd {
 			return contract.Reply{PersonLine: strings.Join(res.Notices, " ")}, nil
 		}
-		// Claude Code always sends the summary on PostCompact. Another agent is
-		// scored the same way when its payload includes one. An empty summary
-		// makes no recovery claims.
-		if ev.Kind == contract.PostCompact && (ev.Agent == "claude-code" || strings.TrimSpace(ev.Summary) != "") {
+		if ev.Agent == "claude-code" && ev.Kind == contract.PostCompact {
 			checkCompaction(h, ev, env, res.Epoch.Number)
 		}
 		text, err := lifecycleBlock(h, ev, env, reason, signal, res.Epoch, start)

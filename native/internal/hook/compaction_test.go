@@ -255,7 +255,7 @@ func banText(t *testing.T, out string, parts ...string) {
 }
 
 func TestCompactionDropsAnExplorationFailure(t *testing.T) {
-	for _, agent := range []string{"claude-code", "codex"} {
+	for _, agent := range []string{"claude-code"} {
 		t.Run(agent, func(t *testing.T) {
 			h, env, root := compactHome(t)
 			beginCompact(t, env, agent, root, "s")
@@ -269,7 +269,7 @@ func TestCompactionDropsAnExplorationFailure(t *testing.T) {
 }
 
 func TestCompactionDropsAFailureClearedByTheSameKind(t *testing.T) {
-	for _, agent := range []string{"claude-code", "codex"} {
+	for _, agent := range []string{"claude-code"} {
 		t.Run(agent, func(t *testing.T) {
 			h, env, root := compactHome(t)
 			beginCompact(t, env, agent, root, "s")
@@ -285,7 +285,7 @@ func TestCompactionDropsAFailureClearedByTheSameKind(t *testing.T) {
 }
 
 func TestCompactionKeepsATestFailureWhenGitStatusPasses(t *testing.T) {
-	for _, agent := range []string{"claude-code", "codex"} {
+	for _, agent := range []string{"claude-code"} {
 		t.Run(agent, func(t *testing.T) {
 			h, env, root := compactHome(t)
 			beginCompact(t, env, agent, root, "s")
@@ -305,7 +305,7 @@ func TestCompactionKeepsATestFailureWhenGitStatusPasses(t *testing.T) {
 
 func TestCompactionDropsAnUnnamedChain(t *testing.T) {
 	const command = "git status && cat package.json"
-	for _, agent := range []string{"claude-code", "codex"} {
+	for _, agent := range []string{"claude-code"} {
 		t.Run(agent, func(t *testing.T) {
 			h, env, root := compactHome(t)
 			beginCompact(t, env, agent, root, "s")
@@ -319,7 +319,7 @@ func TestCompactionDropsAnUnnamedChain(t *testing.T) {
 }
 
 func TestCompactionFallbackDropsAStoredExplorationFailure(t *testing.T) {
-	for _, agent := range []string{"claude-code", "codex"} {
+	for _, agent := range []string{"claude-code"} {
 		t.Run(agent, func(t *testing.T) {
 			h, env, root := compactHome(t)
 			beginCompact(t, env, agent, root, "s")
@@ -338,7 +338,7 @@ func TestCompactionFallbackDropsAStoredExplorationFailure(t *testing.T) {
 }
 
 func TestCompactionFallbackDropsAFailureClearedByTheSameKind(t *testing.T) {
-	for _, agent := range []string{"claude-code", "codex"} {
+	for _, agent := range []string{"claude-code"} {
 		t.Run(agent, func(t *testing.T) {
 			h, env, root := compactHome(t)
 			beginCompact(t, env, agent, root, "s")
@@ -366,7 +366,7 @@ func TestCompactionFallbackDropsAFailureClearedByTheSameKind(t *testing.T) {
 }
 
 func TestCompactionFallbackKeepsATestFailure(t *testing.T) {
-	for _, agent := range []string{"claude-code", "codex"} {
+	for _, agent := range []string{"claude-code"} {
 		t.Run(agent, func(t *testing.T) {
 			h, env, root := compactHome(t)
 			beginCompact(t, env, agent, root, "s")
@@ -383,4 +383,54 @@ func TestCompactionFallbackKeepsATestFailure(t *testing.T) {
 			banText(t, out, "CONTRIBUTING", "git status", "passed")
 		})
 	}
+}
+
+// Codex sends no summary. A payload that includes one must still stage
+// nothing, and the compact session start must not add a recovery block.
+// The same journal names npm test for Claude Code.
+func TestCodexPostCompactStagesNothing(t *testing.T) {
+	h, env, root := compactHome(t)
+	const session = "s"
+	beginCompact(t, env, "codex", root, session)
+	carryShell(t, env, "codex", root, session, "npm test", 1)
+	carryShell(t, env, "codex", root, session, "git status", 0)
+	carryShell(t, env, "codex", root, session, "cat CONTRIBUTING.md", 1)
+	requireCommand(t, h, session, "npm test", 1)
+	requireCommand(t, h, session, "git status", 0)
+	requireCommand(t, h, session, "cat CONTRIBUTING.md", 1)
+
+	post := map[string]any{
+		"session_id": session, "cwd": root, "hook_event_name": "PostCompact",
+		"turn_id": "t1", "compact_summary": "The notes were reorganized.",
+	}
+	raw, _ := json.Marshal(post)
+	code, out := run(t, []string{"codex", "PostCompact"}, bytes.NewReader(raw), env)
+	if code != 0 {
+		t.Fatalf("post compact: %d %s", code, out)
+	}
+	banText(t, out, "Last failing command", "npm test", compactAsk, "The compaction summary may have missed")
+	pending := filepath.Join(h.recordDirectory(), "compaction-pending")
+	if _, err := os.Stat(pending); !os.IsNotExist(err) {
+		t.Fatalf("post compact staged a recovery file: %v", err)
+	}
+	db, err := sql.Open("sqlite", filepath.Join(h.recordDirectory(), "hooks.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	var n int
+	if err := db.QueryRow(`SELECT count(*) FROM deliveries WHERE session_id=? AND moment='compaction-check'`, session).Scan(&n); err != nil || n != 0 {
+		t.Fatalf("compaction was scored: %d %v", n, err)
+	}
+
+	start := map[string]any{
+		"session_id": session, "cwd": root, "hook_event_name": "SessionStart",
+		"source": "compact", "turn_id": "t1",
+	}
+	raw, _ = json.Marshal(start)
+	code, out = run(t, []string{"codex", "SessionStart"}, bytes.NewReader(raw), env)
+	if code != 0 {
+		t.Fatalf("compact start: %d %s", code, out)
+	}
+	banText(t, out, "Last failing command", "Last user request", "npm test", compactAsk, "The compaction summary may have missed", "passed")
 }

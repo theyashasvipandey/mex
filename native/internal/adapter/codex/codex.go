@@ -74,9 +74,6 @@ type payload struct {
 	ToolInput      json.RawMessage `json:"tool_input"`
 	ToolResponse   json.RawMessage `json:"tool_response"`
 	StopHookActive bool            `json:"stop_hook_active"`
-	// CompactSummary is set when the host includes one. A payload without it
-	// leaves the summary empty, and compaction then makes no recovery claims.
-	CompactSummary string `json:"compact_summary"`
 }
 
 func (Profile) Parse(nativeEvent string, raw []byte) (contract.Event, error) {
@@ -120,8 +117,6 @@ func (Profile) Parse(nativeEvent string, raw []byte) (contract.Event, error) {
 		if !out.OK {
 			ev.Kind = contract.PostToolFailure
 		}
-	case contract.PostCompact:
-		ev.Summary = p.CompactSummary
 	case contract.Stop:
 		ev.StopActive = p.StopHookActive
 	}

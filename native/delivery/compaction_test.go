@@ -307,7 +307,9 @@ func TestCompactionRepeatsOnlyAStandingFailure(t *testing.T) {
 			ban:  []string{"CONTRIBUTING", "git status", "passed"},
 		},
 	}
-	for _, agent := range []string{"claude-code", "codex"} {
+	// Codex sends no summary, so it is not scored. That path is
+	// TestCodexPostCompactStagesNothing.
+	for _, agent := range []string{"claude-code"} {
 		for _, tc := range cases {
 			t.Run(agent+"/"+tc.name, func(t *testing.T) {
 				out := recoverCompaction(t, agent, tc.rows, tc.fail)
@@ -315,5 +317,76 @@ func TestCompactionRepeatsOnlyAStandingFailure(t *testing.T) {
 				mustLack(t, out, tc.ban...)
 			})
 		}
+	}
+}
+
+// A Codex compact sends no summary. The same journal would name npm test
+// for Claude Code. A summary on the event must not be scored or staged.
+func TestCodexPostCompactStagesNothing(t *testing.T) {
+	one, zero := 1, 0
+	const ask = "Keep the public parser stable."
+	rows := []record.JournalRow{
+		{Kind: "typed", Text: ask},
+		{Kind: "command", Text: "npm test", ExitCode: &one},
+		{Kind: "command", Text: "git status", ExitCode: &zero},
+		{Kind: "command", Text: "cat CONTRIBUTING.md", ExitCode: &one},
+	}
+	f := newFixture(t)
+	f.agent = "codex"
+	f.start("startup")
+	f.now = f.now.Add(time.Second)
+	stamp := f.now.UTC().Format(time.RFC3339Nano)
+	hooks, err := record.OpenHooks(record.Location{Directory: f.dir, Hooks: filepath.Join(f.dir, "hooks.db")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = hooks.AppendJournal(record.Session{SessionID: f.session, Agent: f.agent, ProjectID: f.project, Checkout: f.root}, stamp, rows)
+	hooks.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.now = f.now.Add(time.Second)
+	post := f.event(contract.PostCompact)
+	post.Summary = "The notes were reorganized."
+	mustBeEmpty(t, f.send(post))
+	if capture.CompactionPending(post, f.dir) {
+		t.Fatal("post compact staged a recovery file")
+	}
+	db, err := sqlOpen(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	var n int
+	if err := db.QueryRow(`SELECT count(*) FROM deliveries WHERE moment='compaction-check'`).Scan(&n); err != nil || n != 0 {
+		t.Fatalf("compaction was scored: %d %v", n, err)
+	}
+	out := f.start("compact")
+	mustLack(t, out, "Last failing command", "Last user request", ask, "npm test", "The compaction summary may have missed", "passed", "CONTRIBUTING")
+}
+
+// A recovery file left for this session must stay unread. A Codex compact
+// session start does not open that record, so it adds no recovery block.
+func TestCodexCompactStartAddsNoRecoveryBlock(t *testing.T) {
+	f := newFixture(t)
+	f.agent = "codex"
+	f.start("startup")
+	post := f.event(contract.PostCompact)
+	mustBeEmpty(t, f.send(post))
+	// PostCompact opened epoch 1. The compact start stays on that epoch.
+	block := compactionBlock(post, 1, []keepItem{{"Last failing command", "npm test", false}})
+	if block == "" || !strings.Contains(block, "npm test") {
+		t.Fatalf("planted block was empty: %q", block)
+	}
+	if err := capture.StageCompactionRecovery(post, capture.Env{RecordDirectory: f.dir, Now: f.now}, 1, block); err != nil {
+		t.Fatal(err)
+	}
+	if !capture.CompactionPending(post, f.dir) {
+		t.Fatal("planted recovery was not waiting")
+	}
+	out := f.start("compact")
+	mustLack(t, out, "Last failing command", "npm test", "The compaction summary may have missed")
+	if !capture.CompactionPending(post, f.dir) {
+		t.Fatal("compact start read and cleared a waiting recovery file")
 	}
 }
