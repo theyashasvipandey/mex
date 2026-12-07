@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/mex-memory/mex/native/brief"
+	"github.com/mex-memory/mex/native/capture"
 	"github.com/mex-memory/mex/native/delivery/entries"
 	"github.com/mex-memory/mex/native/index"
 	"github.com/mex-memory/mex/native/internal/contract"
@@ -36,7 +37,10 @@ func lifecycleBlock(h *record.Hooks, ev contract.Event, env Environment, reason 
 		return startBlock(h, ev, env, start)
 	case reason == "compact" && signal == 1:
 		var checked string
-		if ev.Agent == "claude-code" {
+		// Claude Code stages the check on PostCompact and reads it here, including
+		// when that signal has not arrived yet. Another agent reads it only once
+		// a summary was scored and the block is waiting.
+		if ev.Agent == "claude-code" || (env.RecordDirectory != "" && capture.CompactionPending(ev, env.RecordDirectory)) {
 			checked = checkedRecovery(h, ev, env, epoch.Number)
 		}
 		if epoch.Number == 0 {
