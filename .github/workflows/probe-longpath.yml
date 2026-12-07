@@ -19,61 +19,54 @@ jobs:
           git config --show-origin --get-all core.longpaths
           "TEMP=$env:TEMP RUNNER_TEMP=$env:RUNNER_TEMP"
           exit 0
-      - name: ways
+      - name: ways with global longpaths
         continue-on-error: true
         shell: pwsh
         run: |
-          $ErrorActionPreference = 'Continue'
+          $ErrorActionPreference = "Continue"
+          git config --global core.longpaths true
+          git config --global user.name Dev
+          git config --global user.email dev@example.com
           function Try-Git($label, [string[]]$a) {
             $out = & git @a 2>&1 | Out-String
-            "[$label] exit=$LASTEXITCODE :: git $($a -join ' ')`n$($out.Trim())`n"
+            "[$label] exit=$LASTEXITCODE :: git $($a[0..2] -join " ") ...`n$($out.Trim())`n"
           }
-          $id = @('-c','user.name=Dev','-c','user.email=dev@example.com','-c','core.longpaths=true')
           function New-Long($tag) {
-            $d = Join-Path $env:TEMP "probe-$tag\checkout"
-            while ($d.Length -lt 300) { $d = Join-Path $d 'a-folder-name-that-makes-the-root-long' }
-            New-Item -ItemType Directory -Force -Path ("\\?\" + $d) | Out-Null
+            $d = Join-Path $env:TEMP "probe-$tagcheckout"
+            while ($d.Length -lt 300) { $d = Join-Path $d "a-folder-name-that-makes-the-root-long" }
+            New-Item -ItemType Directory -Force -Path ("\?\" + $d) | Out-Null
             return $d
           }
-          # A: direct -C on the long path
-          $a = New-Long 'A'; "A len=$($a.Length)"
-          Try-Git 'A init' ($id + @('-C', $a, 'init', '-q', '-b', 'main'))
-          Try-Git 'A commit' ($id + @('-C', $a, 'commit', '--allow-empty', '-qm', 'base'))
-          Try-Git 'A toplevel' ($id + @('-C', $a, 'rev-parse', '--show-toplevel'))
-          Try-Git 'A status' ($id + @('-C', $a, 'status', '--porcelain'))
-          # B: -C on the \\?\ form
-          $b = New-Long 'B'
-          Try-Git 'B init' ($id + @('-C', "\\?\$b", 'init', '-q', '-b', 'main'))
-          Try-Git 'B commit' ($id + @('-C', "\\?\$b", 'commit', '--allow-empty', '-qm', 'base'))
-          Try-Git 'B toplevel' ($id + @('-C', "\\?\$b", 'rev-parse', '--show-toplevel'))
-          # C: junction, core.longpaths on
-          $c = New-Long 'C'; $j = Join-Path $env:TEMP 'jC'
+          $a = New-Long "A"
+          Try-Git "A init" @("-C", $a, "init", "-q", "-b", "main")
+          Try-Git "A commit" @("-C", $a, "commit", "--allow-empty", "-qm", "base")
+          Try-Git "A toplevel" @("-C", $a, "rev-parse", "--show-toplevel")
+          $c = New-Long "C"; $j = Join-Path $env:TEMP "jC"
           cmd /c mklink /J $j $c | Out-Null
-          Try-Git 'C init' ($id + @('-C', $j, 'init', '-q', '-b', 'main'))
-          Try-Git 'C commit' ($id + @('-C', $j, 'commit', '--allow-empty', '-qm', 'base'))
-          Try-Git 'C toplevel' ($id + @('-C', $j, 'rev-parse', '--show-toplevel'))
-          Try-Git 'C status' ($id + @('-C', $j, 'status', '--porcelain'))
-          # D: junction with explicit --git-dir and --work-tree
-          Try-Git 'D commit' ($id + @("--git-dir=$j\.git", "--work-tree=$j", 'commit', '--allow-empty', '-qm', 'two'))
-          Try-Git 'D toplevel' ($id + @("--git-dir=$j\.git", "--work-tree=$j", 'rev-parse', '--show-toplevel'))
-          Try-Git 'D status' ($id + @("--git-dir=$j\.git", "--work-tree=$j", 'status', '--porcelain'))
-          # E: subst drive letter
-          $e = New-Long 'E'
-          subst P: $e
-          Try-Git 'E init' ($id + @('-C', 'P:\', 'init', '-q', '-b', 'main'))
-          Try-Git 'E commit' ($id + @('-C', 'P:\', 'commit', '--allow-empty', '-qm', 'base'))
-          Try-Git 'E toplevel' ($id + @('-C', 'P:\', 'rev-parse', '--show-toplevel'))
-          subst P: /D
-          # F: junction, core.longpaths off
-          $f = New-Long 'F'; $jf = Join-Path $env:TEMP 'jF'
-          cmd /c mklink /J $jf $f | Out-Null
-          Try-Git 'F init' (@('-c','user.name=Dev','-c','user.email=dev@example.com','-C', $jf, 'init', '-q', '-b', 'main'))
-          Try-Git 'F commit' (@('-c','user.name=Dev','-c','user.email=dev@example.com','-C', $jf, 'commit', '--allow-empty', '-qm', 'base'))
-          # G: a repo made through a short path, then reached by its long path
-          $g = New-Long 'G'
-          Try-Git 'G init' ($id + @('-C', $g, 'init', '-q', '-b', 'main'))
-          Try-Git 'G add file' ($id + @('-C', $g, 'commit', '--allow-empty', '-qm', 'base'))
-          Try-Git 'G log' ($id + @('-C', $g, 'log', '--oneline', '-1'))
+          Try-Git "C init" @("-C", $j, "init", "-q", "-b", "main")
+          Try-Git "C commit" @("-C", $j, "commit", "--allow-empty", "-qm", "base")
+          Try-Git "C toplevel" @("-C", $j, "rev-parse", "--show-toplevel")
+          Try-Git "C status" @("-C", $j, "status", "--porcelain")
+          # H: the long folder as the process working directory, no -C
+          $h = New-Long "H"
+          function Try-Dir($label, $dir, [string[]]$a) {
+            $psi = New-Object System.Diagnostics.ProcessStartInfo "git"
+            foreach ($x in $a) { $psi.ArgumentList.Add($x) }
+            $psi.WorkingDirectory = $dir; $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true; $psi.UseShellExecute = $false
+            try { $p = [System.Diagnostics.Process]::Start($psi); $o = $p.StandardOutput.ReadToEnd() + $p.StandardError.ReadToEnd(); $p.WaitForExit(); "[$label] exit=$($p.ExitCode)`n$($o.Trim())`n" } catch { "[$label] start failed: $($_.Exception.Message)`n" }
+          }
+          Try-Dir "H init" $h @("init", "-q", "-b", "main")
+          Try-Dir "H commit" $h @("commit", "--allow-empty", "-qm", "base")
+          Try-Dir "H toplevel" $h @("rev-parse", "--show-toplevel")
+          # I: a repo made at a short path, then moved under a long parent through rename
+          $short = Join-Path $env:TEMP "s"
+          git init -q -b main $short; git -C $short commit --allow-empty -qm base
+          $longParent = Split-Path (New-Long "I") -Parent
+          Move-Item $short (Join-Path $longParent "repo")
+          $i = Join-Path $longParent "repo"; "I len=$($i.Length)"
+          Try-Git "I toplevel" @("-C", $i, "rev-parse", "--show-toplevel")
+          Try-Dir "I dir toplevel" $i @("rev-parse", "--show-toplevel")
+          Try-Dir "I dir status" $i @("status", "--porcelain")
           exit 0
       - name: the four tests
         continue-on-error: true
