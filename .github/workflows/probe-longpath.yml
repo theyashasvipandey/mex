@@ -11,13 +11,16 @@ jobs:
         with:
           go-version: '1.27.0'
       - name: facts
+        continue-on-error: true
         shell: pwsh
         run: |
           git --version
           "LongPathsEnabled=" + (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' -Name LongPathsEnabled -ErrorAction SilentlyContinue).LongPathsEnabled
           git config --show-origin --get-all core.longpaths
           "TEMP=$env:TEMP RUNNER_TEMP=$env:RUNNER_TEMP"
+          exit 0
       - name: ways
+        continue-on-error: true
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Continue'
@@ -71,7 +74,9 @@ jobs:
           Try-Git 'G init' ($id + @('-C', $g, 'init', '-q', '-b', 'main'))
           Try-Git 'G add file' ($id + @('-C', $g, 'commit', '--allow-empty', '-qm', 'base'))
           Try-Git 'G log' ($id + @('-C', $g, 'log', '--oneline', '-1'))
+          exit 0
       - name: the four tests
+        continue-on-error: true
         shell: pwsh
         working-directory: native
         run: |
