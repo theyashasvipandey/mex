@@ -48,6 +48,14 @@ case variants and subagent prompts are passed through. The handler requires
 a nonempty session ID and a successful durable state/mirror write before
 consuming a prompt. Failure allows the agent to continue normally.
 
+Claude Code in VS Code puts one `<browser_instruction>…</browser_instruction>`
+block of its own (about 4 KB) before the first prompt of a session. The
+Claude Code adapter removes that one block when it reads the prompt, and only
+when it is closed within 16 KiB at the very start. Every reader of the prompt
+then sees what the person typed: session controls, `mex what`, `mex note:`,
+the rule quote, ranking and capture. Any other text, a second block, or an
+unclosed or oversized block is left as it came, so it is never a control.
+
 Both current agent payloads omit typed/pasted provenance. The adapters mark
 prompts typed, so an exact pasted control is indistinguishable from an exact
 typed control. JSON fixtures and separate-process tests prove MEX's behavior;
