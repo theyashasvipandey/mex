@@ -32,6 +32,7 @@ import (
 
 	"github.com/mex-memory/mex/native/delivery/entries"
 	"github.com/mex-memory/mex/native/graph"
+	"github.com/mex-memory/mex/native/index"
 	"github.com/mex-memory/mex/native/index/shift"
 	"github.com/mex-memory/mex/native/internal/contract"
 	"github.com/mex-memory/mex/native/internal/shellparse"
@@ -681,8 +682,8 @@ func scriptOf(words []string) (manager, script string) {
 
 // directTestsFinding: the definitions this turn changed have tests that call
 // them directly, and no test command after the last edit to those files ran
-// the whole suite or named one of those tests. Silent without the file index
-// or the graph, and for files an obligation that fired already covers.
+// the whole suite or named one of those tests. Filename conventions supply
+// a counterpart when there is no direct graph evidence.
 func directTestsFinding(ev contract.Event, env Environment, turn stopTurn, obligations []stopFinding) (stopFinding, bool) {
 	covered := map[string]bool{}
 	for _, f := range obligations {
@@ -690,62 +691,118 @@ func directTestsFinding(ev contract.Event, env Environment, turn stopTurn, oblig
 			covered[rel] = true
 		}
 	}
-	changed := ChangedLines{}
-	var last int64
 	turnChanges := turn.changed
 	if env.Changed != nil {
 		// Direct callers can supply their own exact ranges.
 		turnChanges = ChangedLines{}
+		root, err := place.AbsolutePath(ev.Checkout)
+		if err != nil {
+			return stopFinding{}, false
+		}
 		for file, spans := range env.Changed {
-			if rel, ok := place.RelativeToCheckout(ev.Checkout, file); ok {
+			if rel, ok := place.RelativeToCheckout(root, file); ok {
 				turnChanges[rel] = spans
 			}
 		}
 	}
-	for rel, spans := range turnChanges {
-		id, editedNow := turn.proofEdits[rel]
-		if !editedNow || covered[rel] || graph.TestPath(rel) || len(spans) == 0 ||
-			spans[len(spans)-1].To == math.MaxInt32 {
+	cover := newScriptCover(ev.Checkout)
+	wholeSuite := func(segment string) bool { return commandCoversTests(segment, cover) }
+	changed := ChangedLines{}
+	var sourceFiles []string
+	for rel := range turn.proofEdits {
+		if covered[rel] || graph.TestPath(rel) || shift.DocumentationPath(rel) ||
+			turn.commandOutput(turn.proofEdits[rel], wholeSuite) {
 			continue
 		}
-		changed[rel] = spans
-		last = max(last, id)
+		sourceFiles = append(sourceFiles, rel)
 	}
-	if len(changed) == 0 {
+	sort.Strings(sourceFiles)
+	if len(sourceFiles) > maxChangedFiles {
 		return stopFinding{}, false
 	}
-	// A whole suite, or a command whose script already runs the tests, settles
-	// this without the graph. The script is read; nothing is executed.
-	cover := newScriptCover(ev.Checkout)
-	if turn.ranAfter(last, func(segment string) bool { return commandCoversTests(segment, cover) }) {
-		return stopFinding{}, false
-	}
-	view, ix, done := graphViewIndex(ev, env)
-	if done == nil {
-		return stopFinding{}, false
-	}
-	defer done()
-	symbols := changedDefinitions(view, ix, changed, true)
-	direct, names := directTests(view, symbols)
-	if len(direct) == 0 {
-		return stopFinding{}, false
-	}
-	if turn.ranAfter(last, func(segment string) bool {
-		if commandCoversTests(segment, cover) {
-			return true
+	for _, rel := range sourceFiles {
+		spans := turnChanges[rel]
+		if len(spans) > 0 && spans[len(spans)-1].To != math.MaxInt32 &&
+			!turn.ranAfter(turn.proofEdits[rel], wholeSuite) {
+			changed[rel] = spans
 		}
-		// A script we read and that does not run tests must not match just
-		// because its text names a test file (`eslint src/a.test.ts`).
-		if cover.notTests[segment] {
-			return false
-		}
-		return testCommand(segment) && namesAny(segment, direct)
-	}) {
+	}
+	fallback := ev.Agent == "claude-code" || ev.Agent == "codex"
+	if len(changed) == 0 && !fallback {
 		return stopFinding{}, false
 	}
-	line := fmt.Sprintf("Your edit is near %s. No test run since your last edit included the %s that %s %s directly: %s. Run %s now.",
-		namedFiles(names), pick(len(direct), "test", "tests"), pick(len(direct), "calls", "call"), pick(len(names), "it", "them"),
-		namedFiles(direct), pick(len(direct), "it", "them"))
+	symbols := map[string][]graph.Symbol{}
+	var view graph.View
+	if len(changed) > 0 {
+		var ix *index.Reader
+		var done func()
+		view, ix, done = graphViewIndex(ev, env)
+		if done != nil {
+			defer done()
+			for _, def := range changedDefinitions(view, ix, changed, true) {
+				symbols[def.Path] = append(symbols[def.Path], def)
+			}
+		}
+	}
+	var root *os.Root
+	defer func() {
+		if root != nil {
+			root.Close()
+		}
+	}()
+	var direct, names, conventional []string
+	for _, rel := range sourceFiles {
+		tests, definitions := directTests(view, symbols[rel])
+		fromGraph := len(tests) > 0
+		if !fromGraph {
+			if !fallback || path.Ext(rel) != ".rs" && len(conventionPaths(rel)) == 0 {
+				continue
+			}
+			if root == nil {
+				var err error
+				root, err = os.OpenRoot(ev.Checkout)
+				if err != nil {
+					break
+				}
+			}
+			if info, err := root.Stat(filepath.FromSlash(rel)); err != nil || !info.Mode().IsRegular() {
+				continue
+			}
+			tests = conventionTests(root, rel, turnChanges[rel])
+		}
+		if len(tests) == 0 || turn.ranAfter(turn.proofEdits[rel], func(segment string) bool {
+			if !fromGraph && !conventionRunner(segment, rel) {
+				return false
+			}
+			return wholeSuite(segment) || !cover.notTests[segment] && testCommand(segment) && namesAny(segment, tests)
+		}) {
+			continue
+		}
+		if fromGraph {
+			direct = append(direct, tests...)
+			names = append(names, definitions...)
+		} else {
+			conventional = append(conventional, tests...)
+		}
+	}
+	if len(direct) == 0 && len(conventional) == 0 {
+		return stopFinding{}, false
+	}
+	line := ""
+	if len(direct) > 0 {
+		sort.Strings(direct)
+		sort.Strings(names)
+		direct, names = slices.Compact(direct), slices.Compact(names)
+		line = fmt.Sprintf("Your edit is near %s. No test run since your last edit included the %s that %s %s directly: %s. Run %s now.",
+			namedFiles(names), pick(len(direct), "test", "tests"), pick(len(direct), "calls", "call"), pick(len(names), "it", "them"),
+			namedFiles(direct), pick(len(direct), "it", "them"))
+	}
+	if len(conventional) > 0 {
+		sort.Strings(conventional)
+		conventional = slices.Compact(conventional)
+		line = strings.TrimSpace(line + " Run the matching " + pick(len(conventional), "test", "tests") +
+			" for your edited files: " + namedFiles(conventional) + ".")
+	}
 	return stopFinding{rule: stopTestsRule, line: line}, true
 }
 
