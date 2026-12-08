@@ -62,7 +62,7 @@ func generatedFindings(ev contract.Event, snap *entries.Snapshot, turn stopTurn,
 		if f := fullItem(it); f != nil && f.Entry.OneLine != "" {
 			why = f.Entry.OneLine
 		}
-		out = append(out, stopFinding{rule: e.ID, generated: true, files: edited, line: fmt.Sprintf(
+		out = append(out, stopFinding{rule: e.ID, files: edited, line: fmt.Sprintf(
 			"You edited %s by hand. %s Undo the hand edit, make the change where the file is generated from, and regenerate it. (%s)",
 			namedFiles(edited), why, e.ID)})
 		if len(out) == stopMaxGenerated {

@@ -156,7 +156,7 @@ func TestStopProofThroughTheHook(t *testing.T) {
 				} else if reply.Decision != "block" || !strings.Contains(reply.Reason, stopProofCommand) {
 					t.Fatalf("want a block with reason naming %q, got %s", stopProofCommand, out)
 				}
-				const ask = "MEX · CI check. Run the required command."
+				const ask = "MEX asked the agent to follow up on a check before finishing."
 				if c.agent == "claude-code" || c.agent == "codex" {
 					if !strings.Contains(out, `"systemMessage":"`+ask) || strings.Contains(out, `"additionalContext":"`+ask) {
 						t.Fatalf("the person line was not kept off the model prompt: %s", out)

@@ -28,7 +28,6 @@ import (
 	"sort"
 	"strings"
 	"time"
-	"unicode/utf8"
 
 	"github.com/mex-memory/mex/native/delivery/entries"
 	"github.com/mex-memory/mex/native/graph"
@@ -54,9 +53,8 @@ const (
 // stopFinding is one failed check: the rule it spends from the shared
 // budget, and its line in the reason.
 type stopFinding struct {
-	rule      string
-	line      string
-	generated bool
+	rule string
+	line string
 	// files are the checkout-relative files the finding is about.
 	files []string
 }
@@ -145,13 +143,6 @@ func StopChecks(ev contract.Event, env Environment) (reply contract.Reply) {
 		}
 		if reply.PersonLine == "" {
 			reply.PersonLine = line
-		} else if ev.Agent == "claude-code" || ev.Agent == "codex" {
-			action := strings.TrimPrefix(reply.PersonLine, "MEX · ")
-			line = strings.Join(strings.Fields(line), " ")
-			if utf8.RuneCountInString("MEX · "+line+" "+action) >= 120 {
-				line = "The agent crossed a rule."
-			}
-			reply.PersonLine = "MEX · " + line + " " + action
 		} else {
 			reply.PersonLine += " " + line
 		}
@@ -233,30 +224,14 @@ func StopChecks(ev contract.Event, env Environment) (reply contract.Reply) {
 			noteViolation(env.RecordDirectory, ev.ProjectID, f.rule, env.Now)
 		}
 	}
-	return contract.Reply{Decision: contract.Deny, Reason: stopMessage(found), PersonLine: stopPersonLine(ev.Agent, found)}
+	return contract.Reply{Decision: contract.Deny, Reason: stopMessage(found), PersonLine: stopPersonLine(found)}
 }
 
 // stopPersonLine is the one sentence the person sees. The reason is what the
 // model is sent back with; this line is not that text.
-func stopPersonLine(agent string, found []stopFinding) string {
+func stopPersonLine(found []stopFinding) string {
 	if len(found) == 0 {
 		return ""
-	}
-	if agent == "claude-code" || agent == "codex" {
-		if len(found) > 1 {
-			return fmt.Sprintf("MEX · %d Stop checks need attention. Review the checks.", len(found))
-		}
-		switch found[0].rule {
-		case stopTestsRule:
-			return "MEX · Direct tests. Run the matching tests."
-		case stopLockfileRule:
-			return "MEX · Lockfile. Fix the lockfile."
-		default:
-			if found[0].generated {
-				return "MEX · Generated file. Regenerate the file."
-			}
-			return "MEX · CI check. Run the required command."
-		}
 	}
 	if len(found) != 1 {
 		return fmt.Sprintf("MEX asked the agent to follow up on %d checks before finishing.", len(found))

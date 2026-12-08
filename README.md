@@ -218,7 +218,7 @@ No. MEX reads your rule files, flags lines that look out of date and asks when t
 Nothing is tracked until you run `mex share`, which commits `.mex/learned/*.md`, the generated rule files and `.mex/config.json`, `sources.json` and `native.json` on a new branch. `mex handoff` writes `.mex/handoffs/` for you to commit. Your notes, the code map and MEX's databases live in MEX's home folder, outside the repo. `mex uninstall` removes the generated files and the exclude block.
 
 **How do notes reach the agent?**
-Through the agent's own hooks and rule files. A small native hook runs at session start, on each prompt and around tool calls. It adds a short brief, corrects lines the code has made false, and at the end of a turn runs the Stop checks when capture is on. With capture off, Stop checks stay silent. MEX's generated rule files are rebuilt in the background when a check changes. If the hook fails, the agent's session carries on as if MEX weren't there.
+Through the agent's own hooks and rule files. A small native hook runs at session start, on each prompt and around tool calls. It adds a short brief, corrects lines the code has made false, and at the end of a turn runs the Stop checks. MEX's generated rule files are rebuilt in the background when a check changes. If the hook fails, the agent's session carries on as if MEX weren't there.
 
 **What does MEX use a model for?**
 The first run, `mex note`, `mex check`, `mex recall` and the Stop checks use no model. `mex learn` uses your Claude Code or Codex plan after you start it. Some background jobs, like re-checking a note whose evidence changed, use your agent's smallest model within the 3% cap.
