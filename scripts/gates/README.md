@@ -65,6 +65,11 @@ JSONL recordings. Its manifest pins the data and the expected replies. The
 adapter builds the hook, indexes a fresh copy of the fixture, stores the
 entry verdicts, and feeds the recordings into the agents' hook entry points
 in fresh homes. It replays the recorded tool inputs and results as data.
+Events take the hosts' shapes: Claude Code gets a PostToolUse or
+PostToolUseFailure per call and then the batch, and Codex gets its shell
+calls as `Bash`. Each turn the agent worked in ends in a Stop. When a Stop
+sends the agent back, the next Stop goes out at once, marked as continuing,
+as the host sends it.
 
 Each session runs twice. All replies must match the reviewed expected bytes
 in the same event order. The comparison replaces per-run receipt IDs with a
