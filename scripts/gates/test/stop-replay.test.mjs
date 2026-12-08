@@ -1,0 +1,99 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { applyUnifiedDiff, replaySession } from '../stop-replay.mjs';
+
+test('a unified diff applies at its line, at its only other match, or not at all', () => {
+  assert.equal(applyUnifiedDiff('a\r\nb\r\nc\r\n', '@@ -1,3 +1,3 @@\n a\r\n-b\r\n+B\r\n c\r\n'), 'a\r\nB\r\nc\r\n');
+  assert.equal(applyUnifiedDiff('x\na\nb\n', '@@ -1,2 +1,3 @@\n a\n+new\n b\n'), 'x\na\nnew\nb\n', 'moved by one line');
+  assert.equal(applyUnifiedDiff('a\nb\na\nb\n', '@@ -9,2 +9,2 @@\n a\n-b\n+c\n'), null, 'two places it could go');
+  assert.equal(applyUnifiedDiff('a\n', '@@ -1 +1 @@\n-z\n+y\n'), null);
+  assert.equal(applyUnifiedDiff('', '@@ -0,0 +1,2 @@\n+one\n+two\n'), 'one\ntwo\n');
+  assert.equal(applyUnifiedDiff('1\n2\n3\n4\n5\n6\n', '@@ -1,2 +1,1 @@\n-1\n 2\n@@ -5,2 +4,3 @@\n 5\n+5b\n 6\n'), '2\n3\n4\n5\n5b\n6\n');
+});
+
+function fixture() {
+  const dir = mkdtempSync(join(tmpdir(), 'mex-stop-replay-'));
+  const checkout = join(dir, 'repo');
+  mkdirSync(join(checkout, 'src'), { recursive: true });
+  writeFileSync(join(checkout, 'src', 'a.ts'), 'export const a = 1;\n');
+  writeFileSync(join(dir, 'outside.ts'), 'untouched\n');
+  return { dir, checkout };
+}
+
+const claudeLog = (checkout, outside) => [
+  { type: 'user', cwd: '/old/repo', sessionId: 'sess-1', message: { role: 'user', content: 'Change a.' } },
+  { type: 'assistant', cwd: '/old/repo', message: { id: 'm1', role: 'assistant', model: 'm', stop_reason: 'tool_use', content: [
+    { type: 'tool_use', id: 't1', name: 'Edit', input: { file_path: '/old/repo/src/a.ts', old_string: '= 1', new_string: '= 2' } },
+    { type: 'tool_use', id: 't2', name: 'Write', input: { file_path: outside, content: 'changed\n' } },
+    { type: 'tool_use', id: 't3', name: 'Write', input: { file_path: '/old/repo/src/new.ts', content: 'export {};\n' } },
+  ] } },
+  { type: 'user', cwd: '/old/repo', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content: 'ok' }] },
+    toolUseResult: { filePath: '/old/repo/src/a.ts', originalFile: 'export const a = 1;\n', structuredPatch: [] } },
+  { type: 'user', cwd: '/old/repo', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't2', content: 'ok' }] } },
+  { type: 'user', cwd: '/old/repo', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't3', content: 'ok' }] } },
+  { type: 'assistant', cwd: '/old/repo', message: { id: 'm2', role: 'assistant', model: 'm', stop_reason: 'tool_use', content: [
+    { type: 'tool_use', id: 't4', name: 'Bash', input: { command: 'npm test' } }] } },
+  { type: 'user', cwd: '/old/repo', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't4', content: 'Exit code 1\nboom', is_error: true }] } },
+  { type: 'assistant', cwd: '/old/repo', message: { id: 'm3', role: 'assistant', model: 'm', stop_reason: 'end_turn', content: [{ type: 'text', text: 'Done.' }] } },
+].map((row) => JSON.stringify(row)).join('\n') + '\n';
+
+test('a replay makes each edit before its PostToolUse, lists the send-back, and puts every file back', async () => {
+  const { dir, checkout } = fixture();
+  try {
+    const log = join(dir, 'session.jsonl');
+    writeFileSync(log, claudeLog(checkout, join(dir, 'outside.ts')));
+    const seen = [];
+    const send = async (agent, event, input) => {
+      const a = readFileSync(join(checkout, 'src', 'a.ts'), 'utf8');
+      seen.push([agent, event, input.tool_name ?? '', input.stop_hook_active ?? '', a.includes('= 2'), existsSync(join(checkout, 'src', 'new.ts'))]);
+      const reply = event === 'Stop' && !input.stop_hook_active ? { decision: 'block', reason: 'Run the tests.', systemMessage: 'MEX · asked' } : {};
+      return { reply, ms: 1, code: 0 };
+    };
+    const out = await replaySession(log, { send, checkout, lean: true });
+    assert.deepEqual(seen, [
+      ['claude-code', 'SessionStart', '', '', false, false],
+      ['claude-code', 'UserPromptSubmit', '', '', false, false],
+      ['claude-code', 'PreToolUse', 'Edit', '', false, false],
+      ['claude-code', 'PreToolUse', 'Write', '', false, false],
+      ['claude-code', 'PreToolUse', 'Write', '', false, false],
+      ['claude-code', 'PostToolUse', 'Edit', '', true, false],
+      ['claude-code', 'PostToolUse', 'Write', '', true, false],
+      ['claude-code', 'PostToolUse', 'Write', '', true, true],
+      ['claude-code', 'PreToolUse', 'Bash', '', true, true],
+      ['claude-code', 'PostToolUseFailure', 'Bash', '', true, true],
+      ['claude-code', 'Stop', '', false, true, true],
+      ['claude-code', 'Stop', '', true, true, true],
+      ['claude-code', 'SessionEnd', '', '', true, true],
+    ]);
+    assert.equal(out.session, 'sess-1');
+    assert.equal(out.stops, 1);
+    assert.equal(out.turnsWithEdits, 1);
+    assert.deepEqual(out.sentBack, [{ turn: 1, reason: 'Run the tests.', personLine: 'MEX · asked', repeatSentBack: false,
+      commands: [{ command: 'npm test', exit: 1 }], commandCount: 1, edits: ['src/a.ts', 'src/new.ts'] }]);
+    assert.equal(readFileSync(join(checkout, 'src', 'a.ts'), 'utf8'), 'export const a = 1;\n', 'put back');
+    assert.equal(existsSync(join(checkout, 'src', 'new.ts')), false, 'a new file is removed');
+    assert.equal(readFileSync(join(dir, 'outside.ts'), 'utf8'), 'untouched\n', 'never written outside the checkout');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('files are put back when the hook fails mid-session', async () => {
+  const { dir, checkout } = fixture();
+  try {
+    const log = join(dir, 'session.jsonl');
+    writeFileSync(log, claudeLog(checkout, join(dir, 'outside.ts')));
+    const send = async (_agent, event) => {
+      if (event === 'PreToolUse' && readFileSync(join(checkout, 'src', 'a.ts'), 'utf8').includes('= 2')) throw new Error('hook gone');
+      return { reply: {}, ms: 1, code: 0 };
+    };
+    await assert.rejects(replaySession(log, { send, checkout }), /hook gone/);
+    assert.equal(readFileSync(join(checkout, 'src', 'a.ts'), 'utf8'), 'export const a = 1;\n');
+    assert.equal(existsSync(join(checkout, 'src', 'new.ts')), false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
