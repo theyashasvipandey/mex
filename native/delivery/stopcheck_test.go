@@ -895,3 +895,24 @@ func TestStopNodeTestNamesTheEditedFile(t *testing.T) {
 		})
 	}
 }
+
+func TestStopPersonLineNamesWhatWasAsked(t *testing.T) {
+	cases := []struct {
+		found []stopFinding
+		want  string
+	}{
+		{[]stopFinding{{checkKind: "command", proof: []string{"npm test"}}}, "asked the agent to run npm test before finishing"},
+		{[]stopFinding{{checkKind: "tests", proof: []string{"src/a.test.ts"}}, {checkKind: "lockfile", files: []string{"yarn.lock"}}},
+			"asked the agent to run src/a.test.ts and fix yarn.lock before finishing"},
+		{[]stopFinding{{checkKind: "generated", files: []string{"api.gen.ts"}}}, "asked the agent to regenerate api.gen.ts before finishing"},
+		// A finding without its target still says something true instead of failing.
+		{[]stopFinding{{checkKind: "command", title: "Run the API checks"}}, "asked the agent to follow up on Run the API checks before finishing"},
+		{[]stopFinding{{checkKind: "new"}}, "asked the agent to follow up on a check before finishing"},
+		{nil, ""},
+	}
+	for _, c := range cases {
+		if got := stopPersonLine(c.found); got != c.want {
+			t.Errorf("%+v: got %q, want %q", c.found, got, c.want)
+		}
+	}
+}

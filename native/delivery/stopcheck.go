@@ -245,13 +245,17 @@ func stopPersonLine(found []stopFinding) string {
 	}
 	asks := make([]string, 0, len(found))
 	for _, f := range found {
-		switch f.checkKind {
-		case "command", "tests":
+		switch {
+		case (f.checkKind == "command" || f.checkKind == "tests") && len(f.proof) > 0:
 			asks = append(asks, "run "+f.proof[0])
-		case "lockfile":
+		case f.checkKind == "lockfile" && len(f.files) > 0:
 			asks = append(asks, "fix "+f.files[0])
-		case "generated":
+		case f.checkKind == "generated" && len(f.files) > 0:
 			asks = append(asks, "regenerate "+f.files[0])
+		case f.title != "":
+			asks = append(asks, "follow up on "+f.title)
+		default:
+			asks = append(asks, "follow up on a check")
 		}
 	}
 	return "asked the agent to " + joinOr(asks, "and") + " before finishing"
