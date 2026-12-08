@@ -97,3 +97,24 @@ test('files are put back when the hook fails mid-session', async () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('an edit that no longer fits the file is still listed, with a note, and the file is left alone', async () => {
+  const { dir, checkout } = fixture();
+  try {
+    const log = join(dir, 'session.jsonl');
+    writeFileSync(log, [
+      { type: 'user', cwd: '/old/repo', sessionId: 's2', message: { role: 'user', content: 'Change a.' } },
+      { type: 'assistant', cwd: '/old/repo', message: { id: 'm1', role: 'assistant', model: 'm', stop_reason: 'tool_use', content: [
+        { type: 'tool_use', id: 't1', name: 'Edit', input: { file_path: '/old/repo/src/a.ts', old_string: 'missing', new_string: 'x' } }] } },
+      { type: 'user', cwd: '/old/repo', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content: 'ok' }] } },
+      { type: 'assistant', cwd: '/old/repo', message: { id: 'm2', role: 'assistant', model: 'm', stop_reason: 'end_turn', content: [{ type: 'text', text: 'Done.' }] } },
+    ].map((row) => JSON.stringify(row)).join('\n'));
+    const send = async (_agent, event) => ({ reply: event === 'Stop' ? { decision: 'block', reason: 'r' } : {}, ms: 1, code: 0 });
+    const out = await replaySession(log, { send, checkout });
+    assert.deepEqual(out.sentBack[0].edits, ['src/a.ts']);
+    assert.deepEqual(out.notes, ['edit did not apply: src/a.ts']);
+    assert.equal(readFileSync(join(checkout, 'src', 'a.ts'), 'utf8'), 'export const a = 1;\n');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

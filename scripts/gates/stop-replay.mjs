@@ -108,6 +108,10 @@ class Disk {
     return full;
   }
 
+  rel(full) {
+    return relative(this.checkout, full).replaceAll('\\', '/');
+  }
+
   read(full) {
     return existsSync(full) ? readFileSync(full, 'utf8') : null;
   }
@@ -148,10 +152,10 @@ class Disk {
   }
 
   // Makes one finished edit, as the recorded result says. Returns the
-  // checkout-relative files it changed.
+  // checkout-relative files it edited, including any it could not change.
   apply(tool, input, result) {
     const done = [];
-    const note = (why, path) => this.notes.push(why + ': ' + relative(this.checkout, path).replaceAll('\\', '/'));
+    const note = (why, path) => this.notes.push(why + ': ' + this.rel(path));
     if (tool === 'apply_patch') {
       for (const [path, change] of Object.entries(result?.changes ?? {})) {
         const full = this.inside(path);
@@ -161,13 +165,14 @@ class Disk {
         else {
           const before = this.base(full) ?? '';
           const after = applyUnifiedDiff(before, change.unified_diff ?? '');
-          if (after === null) { note('patch did not apply', full); continue; }
+          // The hook still records the edit; only the file on disk stays as it was.
+          if (after === null) { note('patch did not apply', full); done.push(this.rel(full)); continue; }
           const target = change.move_to ? this.inside(change.move_to) : full;
           if (!target) continue;
           if (target !== full) { this.remove(full); }
           this.write(target, after);
         }
-        done.push(relative(this.checkout, full).replaceAll('\\', '/'));
+        done.push(this.rel(full));
       }
       return done;
     }
@@ -186,9 +191,9 @@ class Disk {
         after = replaceText(after, edit.old_string ?? '', edit.new_string ?? '', edit.replace_all);
       }
     }
-    if (after === null) { note('edit did not apply', full); return done; }
-    this.write(full, after);
-    done.push(relative(this.checkout, full).replaceAll('\\', '/'));
+    if (after === null) note('edit did not apply', full);
+    else this.write(full, after);
+    done.push(this.rel(full));
     return done;
   }
 }
