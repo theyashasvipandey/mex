@@ -258,7 +258,7 @@ func (pr Profile) Render(ev contract.Event, r contract.Reply) ([]byte, []string)
 	var dropped []string
 	if r.ConsumePrompt {
 		if ev.Kind == contract.Prompt && support.ConsumePrompt {
-			b, err := json.Marshal(output{Decision: "block", SystemMessage: r.PersonLine})
+			b, err := json.Marshal(output{Decision: "block", Reason: r.PersonLine})
 			if err != nil {
 				return pr.EmptyReply(""), []string{"consume_prompt"}
 			}

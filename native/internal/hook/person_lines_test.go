@@ -34,9 +34,17 @@ func personHook(t *testing.T, env Env, agent, event, session, root string, extra
 	t.Helper()
 	payload := personPayload(t, event, session, root, extra)
 	code, out := run(t, []string{agent, event}, bytes.NewReader(payload), env)
-	var value struct{ SystemMessage string }
+	var value struct{ SystemMessage, Decision, Reason string }
 	if code != 0 || json.Unmarshal([]byte(out), &value) != nil {
 		t.Fatalf("invalid reply: %d %q", code, out)
+	}
+	field := "systemMessage"
+	if event == "UserPromptSubmit" && value.Decision == "block" {
+		// A consumed prompt never reaches the model; its reason is the person's confirmation.
+		if value.SystemMessage != "" {
+			t.Fatalf("consumed prompt carries a second line: %s", out)
+		}
+		field, value.SystemMessage = "reason", value.Reason
 	}
 	if line := value.SystemMessage; line != "" {
 		if !strings.HasPrefix(line, "MEX · ") || !utf8.ValidString(line) || len(line) >= 120 ||
@@ -45,7 +53,7 @@ func personHook(t *testing.T, env Env, agent, event, session, root string, extra
 		}
 		var fields map[string]json.RawMessage
 		_ = json.Unmarshal([]byte(out), &fields)
-		delete(fields, "systemMessage")
+		delete(fields, field)
 		rest, _ := json.Marshal(fields)
 		if strings.Contains(string(rest), line) {
 			t.Fatalf("person line also in agent reply: %s", out)
@@ -190,8 +198,8 @@ func TestPersonPromptedRepliesUseOnlyThePersonChannel(t *testing.T) {
 			prepareStore(t, h)
 			for _, prompt := range []string{"mex pause", "mex what", "mex resume", "mex what"} {
 				line, out := personHook(t, env, agent, "UserPromptSubmit", "s", root, map[string]any{"prompt": prompt})
-				if line == "" || !strings.Contains(out, `"decision":"block"`) || strings.Contains(out, `"reason"`) ||
-					strings.Contains(out, "additionalContext") {
+				if line == "" || !strings.Contains(out, `"decision":"block"`) || strings.Contains(out, `"systemMessage"`) ||
+					strings.Contains(out, "additionalContext") || strings.Contains(out, "hookSpecificOutput") {
 					t.Fatalf("%s: %s", prompt, out)
 				}
 			}
