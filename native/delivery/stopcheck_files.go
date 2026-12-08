@@ -46,7 +46,8 @@ func generatedFindings(ev contract.Event, snap *entries.Snapshot, turn stopTurn,
 		}
 		var edited []string
 		for rel, id := range turn.lastEdit {
-			if !inScope(it, rel) || regenerated(ev, rel, id, turn) {
+			// A file a command changed without naming it was not edited by hand.
+			if !inScope(it, rel) || turn.rows[turn.editIndex[id]].ShellPart == -1 || regenerated(ev, rel, id, turn) {
 				continue
 			}
 			edited = append(edited, rel)

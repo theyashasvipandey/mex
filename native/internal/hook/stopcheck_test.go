@@ -596,6 +596,39 @@ func TestStopDoesNotClaimConcurrentWritesFromAFailedCall(t *testing.T) {
 	}
 }
 
+func TestStopCountsAFileAScriptChangedDuringTheCall(t *testing.T) {
+	for _, agent := range []string{"claude-code", "codex"} {
+		for _, checked := range []bool{false, true} {
+			t.Run(agent+"/checked="+strconv.FormatBool(checked), func(t *testing.T) {
+				h, env := fakeHome(t, true)
+				root := gitRepo(t)
+				register(t, h, root, projectID, "on", "")
+				const session = "stop-scripted"
+				seedStopProof(t, h, root, agent, session)
+				postShell(t, env, agent, "Bash", root, session, stopProofCommand, 0)
+				ide := filepath.Join(root, "packages", "api", "ide.ts")
+				write(t, ide, "export const draft = true\n")
+				earlier := time.Now().Add(-time.Minute)
+				if err := os.Chtimes(ide, earlier, earlier); err != nil {
+					t.Fatal(err)
+				}
+				write(t, filepath.Join(root, "packages", "api", "fixed.ts"), "export const fixed = true\n")
+				postShell(t, env, agent, "Bash", root, session, "python scripts/fix.py", 0)
+				if checked {
+					postShell(t, env, agent, "Bash", root, session, stopProofCommand, 0)
+				}
+				code, out, stderr := stopShell(t, env, agent, root, session)
+				if code != 0 || stderr != "" || strings.Contains(out, "ide.ts") {
+					t.Fatalf("Stop exit %d or a file from before the call: %s %s", code, out, stderr)
+				}
+				if checked && strings.TrimSpace(out) != "{}" || !checked && !strings.Contains(out, "fixed.ts") {
+					t.Fatalf("checked=%v: %s", checked, out)
+				}
+			})
+		}
+	}
+}
+
 // stopDirectTests plants the test graph the stop hook reads, edits a placed
 // range of parseRoute, and runs npm run check. The reply is the Stop payload.
 func stopDirectTests(t *testing.T, session, script, body string) string {

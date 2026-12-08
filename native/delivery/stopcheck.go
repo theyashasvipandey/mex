@@ -287,7 +287,7 @@ func readTurn(rows []record.JournalEntry, edits []StopEdit) stopTurn {
 	}
 	for i, r := range rows {
 		switch {
-		case r.Kind == "edit" && r.Text != "" && r.ShellPart != -1:
+		case r.Kind == "edit" && r.Text != "":
 			t.editIndex[r.ID] = i
 			t.lastEdit[r.Text] = r.ID
 			if !shift.DocumentationPath(r.Text) {

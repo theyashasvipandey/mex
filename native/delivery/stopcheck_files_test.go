@@ -123,6 +123,7 @@ func TestStopDistinguishesGeneratedOutputFromNamedWrites(t *testing.T) {
 		deny          bool
 	}{
 		{"discovered output", "npm run generate", -1, false},
+		{"output of a script it didn't name", "python scripts/build_api.py", -1, false},
 		{"redirected generator output", "npm run generate > src/gen/api.ts", 1, false},
 		{"in place edit", "sed -i 's/a/b/' src/gen/api.ts", 1, true},
 		{"literal shell write", "cat > src/gen/api.ts <<'EOF'\n// DO NOT EDIT\nEOF\n", 1, true},
