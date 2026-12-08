@@ -48,7 +48,7 @@ func TestSessionPauseTakesTheLockWhenItFreesUp(t *testing.T) {
 	for round, paused := range []bool{true, false, true} {
 		s := Session{SessionID: "s", Agent: "claude-code", ProjectID: "p", Checkout: "/repo", Paused: paused}
 		mirrored := !paused
-		wait := lockFreeOnlyBetween(t, location, 150*time.Millisecond, 178*time.Millisecond)
+		wait := lockFreeFor(t, location, 150*time.Millisecond, 28*time.Millisecond)
 		err := h.SetSessionPaused(s, func(value bool) error { mirrored = value; return nil })
 		wait()
 		if err != nil {
@@ -67,7 +67,7 @@ func TestSessionPauseFailsOpenWhenTheLockStaysTaken(t *testing.T) {
 	location := testLocation(t)
 	h := hookWriter(t, location, hookBudget)
 	held := WriterOperationTimeout + 100*time.Millisecond
-	wait := lockFreeOnlyBetween(t, location, held, held)
+	wait := lockFreeFor(t, location, held, 0)
 	published := false
 	start := time.Now()
 	err := h.SetSessionPaused(Session{SessionID: "s", Agent: "codex", ProjectID: "p", Checkout: "/repo", Paused: true}, func(bool) error { published = true; return nil })

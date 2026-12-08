@@ -210,11 +210,13 @@ func TestOriginalWritesAreOnceAndTransactional(t *testing.T) {
 	}
 }
 
-// lockFreeOnlyBetween holds hooks.db's write lock the way a run of other hook
-// writers does, except for one short window measured from its return. SQLite's
-// own busy wait backs off to 50 and 100 ms sleeps after its first 100 ms and
-// sleeps straight through a window like this; a hook writer must not.
-func lockFreeOnlyBetween(t *testing.T, location Location, from, until time.Duration) (wait func()) {
+// lockFreeFor holds hooks.db's write lock the way a run of other hook writers
+// does, except for one short window: it lets go `after` its return and takes
+// the lock back `window` later. SQLite's own busy wait backs off to 50 and
+// 100 ms sleeps after its first 100 ms and sleeps straight through a window
+// like this; a hook writer must not. The window is timed from the release
+// itself, so a stalled test goroutine can't shrink it.
+func lockFreeFor(t *testing.T, location Location, after, window time.Duration) (wait func()) {
 	t.Helper()
 	db, err := openDatabaseWithBusyTimeout(location.Hooks, false, 0)
 	if err != nil {
@@ -230,12 +232,12 @@ func lockFreeOnlyBetween(t *testing.T, location Location, from, until time.Durat
 	start := time.Now()
 	done := make(chan error, 1)
 	go func() {
-		time.Sleep(time.Until(start.Add(from)))
+		time.Sleep(time.Until(start.Add(after)))
 		if _, err := conn.ExecContext(context.Background(), "COMMIT"); err != nil {
 			done <- err
 			return
 		}
-		time.Sleep(time.Until(start.Add(until)))
+		time.Sleep(window)
 		// The writer under test may hold the lock now; take it back after it.
 		for {
 			_, err := conn.ExecContext(context.Background(), "BEGIN IMMEDIATE")
@@ -287,7 +289,7 @@ func TestLeverUpdateTakesTheLockWhenItFreesUp(t *testing.T) {
 	h := hookWriter(t, location, testBudget)
 	for round := 0; round < 3; round++ {
 		value := fmt.Sprint("saved ", round)
-		wait := lockFreeOnlyBetween(t, location, 150*time.Millisecond, 178*time.Millisecond)
+		wait := lockFreeFor(t, location, 150*time.Millisecond, 28*time.Millisecond)
 		err := h.UpdateLeverState("a", "s", "", time.Now(), false, false, func([]byte, *OutlineGuard) ([]byte, error) { return []byte(value), nil })
 		wait()
 		if err != nil {
@@ -305,7 +307,7 @@ func TestLeverUpdateFailsOpenWhenTheLockStaysTaken(t *testing.T) {
 	location := testLocation(t)
 	h := hookWriter(t, location, hookBudget)
 	held := WriterOperationTimeout + 100*time.Millisecond
-	wait := lockFreeOnlyBetween(t, location, held, held)
+	wait := lockFreeFor(t, location, held, 0)
 	called := false
 	start := time.Now()
 	err := h.UpdateLeverState("a", "s", "", time.Now(), false, false, func([]byte, *OutlineGuard) ([]byte, error) { called = true; return []byte("saved"), nil })
