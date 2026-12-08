@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -123,10 +124,7 @@ func TestPersonEditAndCrossingAreRecordedWhenProofChecksAreOff(t *testing.T) {
 			if strings.Contains(out, "no longer maintained") {
 				t.Fatal(out)
 			}
-			if agent == "claude-code" && (!strings.Contains(line, "stopped an edit") || !strings.Contains(line, "went ahead")) {
-				t.Fatal(out)
-			}
-			if agent == "codex" && line != "" {
+			if !strings.Contains(line, "stopped an edit") || !strings.Contains(line, "went ahead") {
 				t.Fatal(out)
 			}
 			events, lines, err := localrecord.ReadSessionActivity(filepath.Join(h.mex, "hooks.db"), agent, session, real)
@@ -140,7 +138,7 @@ func TestPersonEditAndCrossingAreRecordedWhenProofChecksAreOff(t *testing.T) {
 				}
 			}
 			for _, l := range lines {
-				if (agent == "claude-code") != (l.Moment == "stop") {
+				if l.Moment != "stop" {
 					t.Fatalf("%s: %+v", agent, l)
 				}
 			}
@@ -415,25 +413,149 @@ func TestPersonOutboxSerializesTwoSessions(t *testing.T) {
 	}
 }
 
-func TestPersonCodexQueuesUntilItsFirstConfirmedMoment(t *testing.T) {
+func TestPersonCodexShowsAQueuedEditStopAtItsNextStop(t *testing.T) {
 	env, root, _ := speedBumpRepo(t)
 	edit := map[string]any{"tool_name": "apply_patch", "tool_input": map[string]any{"command": "*** Begin Patch\n*** Update File: apps/api/dates.ts\n@@\n-export {}\n+import m from 'moment'\n+export {}\n*** End Patch"}}
 	const session = "observed"
 	if line, out := personHook(t, env, "codex", "PreToolUse", session, root, edit); line != "" || !strings.Contains(out, "deny") {
 		t.Fatal(out)
 	}
-	surfaces := personDisplay["codex"]
-	personDisplay["codex"] = map[string][]contract.Kind{
-		"cli": surfaces["cli"], "app": {contract.Prompt}, "vs-code": {contract.Prompt},
+	if line, out := personHook(t, env, "codex", "PostToolUse", session, root, map[string]any{
+		"tool_name": "Bash", "tool_input": map[string]any{"command": "ls"}, "tool_response": "a"}); line != "" {
+		t.Fatal(out)
 	}
-	t.Cleanup(func() { personDisplay["codex"] = surfaces })
-	if line, _ := personHook(t, env, "codex", "Stop", session, root, nil); line != "" {
-		t.Fatal(line)
-	}
-	if line, out := personHook(t, env, "codex", "UserPromptSubmit", session, root, map[string]any{"prompt": "Continue"}); !strings.Contains(line, "stopped an edit") {
+	if line, out := personHook(t, env, "codex", "Stop", session, root, nil); !strings.Contains(line, "stopped an edit") {
 		t.Fatal(out)
 	}
 	if line, _ := personHook(t, env, "codex", "UserPromptSubmit", session, root, map[string]any{"prompt": "Continue"}); line != "" {
+		t.Fatal(line)
+	}
+}
+
+func TestPersonDisplayTableBySurface(t *testing.T) {
+	all := []contract.Kind{contract.SessionStart, contract.Prompt, contract.PreTool, contract.PostTool, contract.Stop, contract.PreCompact, contract.SessionEnd}
+	cases := []struct {
+		agent, entrypoint string
+		shown             []contract.Kind
+	}{
+		{"claude-code", "cli", []contract.Kind{contract.SessionStart, contract.Prompt, contract.Stop}},
+		{"claude-code", "claude-desktop", []contract.Kind{contract.Prompt, contract.Stop}},
+		{"claude-code", "claude-vscode", []contract.Kind{contract.Prompt, contract.Stop}},
+		{"claude-code", "", []contract.Kind{contract.Prompt, contract.Stop}},
+		{"claude-code", "sdk-ts", []contract.Kind{contract.Prompt, contract.Stop}},
+		{"claude-code", "cli" + strings.Repeat("x", 4096), []contract.Kind{contract.Prompt, contract.Stop}},
+		// Codex surfaces look alike from a hook; a Claude variable leaking into its env changes nothing.
+		{"codex", "", []contract.Kind{contract.Prompt, contract.Stop}},
+		{"codex", "cli", []contract.Kind{contract.Prompt, contract.Stop}},
+		{"cursor", "cli", nil},
+	}
+	for _, c := range cases {
+		surface := displaySurface(c.agent, func(k string) string {
+			if k == "CLAUDE_CODE_ENTRYPOINT" {
+				return c.entrypoint
+			}
+			return ""
+		})
+		for _, kind := range all {
+			want := slices.Contains(c.shown, kind)
+			if got := showsPersonLine(contract.Event{Agent: c.agent, Kind: kind}, surface); got != want {
+				t.Errorf("%s %.20q %s: shown=%v, want %v", c.agent, c.entrypoint, kind, got, want)
+			}
+			if showsPersonLine(contract.Event{Agent: c.agent, Kind: kind, AgentID: "sub"}, surface) {
+				t.Errorf("%s %.20q %s: subagent line shown", c.agent, c.entrypoint, kind)
+			}
+		}
+	}
+	// Every probed moment stays in the table; tool moments are only unused for queued lines.
+	for _, surface := range []string{"cli", "claude-desktop", "claude-vscode"} {
+		for _, kind := range []contract.Kind{contract.Prompt, contract.PreTool, contract.PostTool, contract.Stop} {
+			if !slices.Contains(personDisplay["claude-code"][surface], kind) {
+				t.Errorf("%s lost %s", surface, kind)
+			}
+		}
+	}
+}
+
+// An errors line queued at a session start reaches the person at the first
+// moment the surface shows, and is marked shown only then.
+func TestPersonErrorsLineWaitsForTheFirstShownMomentOnEachSurface(t *testing.T) {
+	cases := []struct {
+		agent, entrypoint string
+		atStart           bool
+	}{
+		{"claude-code", "cli", true},
+		{"claude-code", "claude-desktop", false},
+		{"claude-code", "claude-vscode", false},
+		{"claude-code", "", false},
+		{"codex", "", false},
+	}
+	for _, c := range cases {
+		t.Run(c.agent+"-"+c.entrypoint, func(t *testing.T) {
+			h, env := fakeHome(t, true)
+			env = withEnv(env, map[string]string{"CLAUDE_CODE_ENTRYPOINT": c.entrypoint})
+			root, err := place.RealPath(repo(t, t.TempDir()))
+			if err != nil {
+				t.Fatal(err)
+			}
+			register(t, h, root, projectID, "on", "")
+			noteHookError(h.mex, c.agent, "Stop", errPanic, "private diagnosis", time.Now().Add(-time.Minute))
+			shownAt := func() string { return loadHookErrors(hookErrorsPath(h.mex)).ShownAt }
+			line, out := personHook(t, env, c.agent, "SessionStart", "s", root, nil)
+			if c.atStart != strings.Contains(line, "1 hook error") || strings.Contains(out, "private diagnosis") {
+				t.Fatalf("session start: %s", out)
+			}
+			if c.atStart != (shownAt() != "") {
+				t.Fatalf("marked shown=%q at a session start the person sees=%v", shownAt(), c.atStart)
+			}
+			line, out = personHook(t, env, c.agent, "UserPromptSubmit", "s", root, map[string]any{"prompt": "private prompt"})
+			if c.atStart == strings.Contains(line, "1 hook error") || shownAt() == "" || strings.Contains(out, "private prompt") {
+				t.Fatalf("first prompt: %s shown=%q", out, shownAt())
+			}
+			if strings.Contains(out, "hook error") && !strings.Contains(out, `"systemMessage":"MEX · 1 hook error`) {
+				t.Fatalf("line outside the person channel: %s", out)
+			}
+			_, lines, err := localrecord.ReadSessionActivity(filepath.Join(h.mex, "hooks.db"), c.agent, "s", root)
+			want := string(contract.Prompt)
+			if c.atStart {
+				want = string(contract.SessionStart)
+			}
+			if err != nil || len(lines) != 1 || lines[0].Kind != "errors" || lines[0].Moment != want {
+				t.Fatalf("lines=%+v err=%v", lines, err)
+			}
+			if line, _ := personHook(t, env, c.agent, "Stop", "s", root, nil); line != "" {
+				t.Fatalf("repeated at stop: %q", line)
+			}
+		})
+	}
+}
+
+// Tool moments never look at the outbox, even with a line waiting and a
+// surface that would show it.
+func TestPersonToolMomentsLeaveTheOutboxAlone(t *testing.T) {
+	h, env := fakeHome(t, true)
+	env = withEnv(env, map[string]string{"CLAUDE_CODE_ENTRYPOINT": "cli"})
+	root, err := place.RealPath(repo(t, t.TempDir()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	register(t, h, root, projectID, "on", "")
+	seedPersonLine(t, h, root, "s", "waiting", "A queued notice", true)
+	db := filepath.Join(h.mex, "hooks.db")
+	aside := filepath.Join(h.mex, "aside.db")
+	if err := os.Rename(db, aside); err != nil {
+		t.Fatal(err)
+	}
+	for _, event := range []string{"PreToolUse", "PostToolUse"} {
+		line, out := personHook(t, env, "claude-code", event, "s", root, map[string]any{
+			"tool_name": "Read", "tool_input": map[string]any{"file_path": filepath.Join(root, "a.ts")}, "tool_response": "x"})
+		if line != "" || exists(db) {
+			t.Fatalf("%s opened the outbox: %s", event, out)
+		}
+	}
+	if err := os.Rename(aside, db); err != nil {
+		t.Fatal(err)
+	}
+	if line, _ := personHook(t, env, "claude-code", "UserPromptSubmit", "s", root, nil); !strings.Contains(line, "A queued notice") {
 		t.Fatal(line)
 	}
 }

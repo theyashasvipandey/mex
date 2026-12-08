@@ -20,19 +20,43 @@ import (
 	"github.com/mex-memory/mex/native/record/place"
 )
 
-// Native payloads identify the host but not its surface. Unknown entries
-// keep unprompted lines queued until a common moment is confirmed.
+// What each host shows the person from a hook's systemMessage, by surface
+// and moment, as seen in live sessions. Claude names its surface in
+// CLAUDE_CODE_ENTRYPOINT; the "" row is for a value MEX has not seen and holds
+// only moments every probed surface shows. Desktop folds lines under a
+// collapsed notice the person can open; that counts as shown. Codex looks the
+// same on every surface from a hook, so it has only the "" row; its terminal
+// also shows tool moments and SessionStart, the latter only with the first
+// prompt. The rollout's first line names the Codex surface, if this ever
+// needs to be finer.
 var personDisplay = map[string]map[string][]contract.Kind{
 	"claude-code": {
-		"terminal": contract.Kinds,
-		"desktop":  {contract.Prompt, contract.Stop},
-		"vs-code":  {contract.Prompt, contract.Stop},
+		"cli":            {contract.SessionStart, contract.Prompt, contract.PreTool, contract.PostTool, contract.Stop},
+		"claude-desktop": {contract.Prompt, contract.PreTool, contract.PostTool, contract.Stop},
+		"claude-vscode":  {contract.Prompt, contract.PreTool, contract.PostTool, contract.Stop},
+		"":               {contract.Prompt, contract.Stop},
 	},
 	"codex": {
-		"cli":     {contract.SessionStart, contract.Prompt, contract.PreCompact, contract.PostCompact, contract.SubagentStart, contract.Stop},
-		"app":     nil,
-		"vs-code": nil,
+		"": {contract.Prompt, contract.Stop},
 	},
+}
+
+// Queued lines wait for a turn boundary. At a tool moment the host already
+// shows the deny itself, the turn's events merge into one line at Stop, and
+// tool hooks stay off hooks.db.
+var outboxMoments = []contract.Kind{contract.SessionStart, contract.Prompt, contract.Stop}
+
+// displaySurface names the surface row for this hook. Only Claude reports
+// one; an unknown, long or missing value uses the common row.
+func displaySurface(agent string, getenv Env) string {
+	if agent != "claude-code" || getenv == nil {
+		return ""
+	}
+	surface := getenv("CLAUDE_CODE_ENTRYPOINT")
+	if _, known := personDisplay[agent][surface]; !known {
+		return ""
+	}
+	return surface
 }
 
 const (
@@ -52,17 +76,9 @@ func managesPersonLines(ev contract.Event) bool {
 	return ok
 }
 
-func showsPersonLine(ev contract.Event) bool {
-	surfaces := personDisplay[ev.Agent]
-	if ev.AgentID != "" || len(surfaces) == 0 {
-		return false
-	}
-	for _, moments := range surfaces {
-		if !slices.Contains(moments, ev.Kind) {
-			return false
-		}
-	}
-	return true
+func showsPersonLine(ev contract.Event, surface string) bool {
+	return ev.AgentID == "" && slices.Contains(outboxMoments, ev.Kind) &&
+		slices.Contains(personDisplay[ev.Agent][surface], ev.Kind)
 }
 
 func plainLineText(text string) string {
@@ -104,6 +120,7 @@ type sessionOutbox struct {
 	ev        contract.Event
 	h         home
 	directory string
+	surface   string
 	now       time.Time
 	events    []localrecord.SessionEvent
 	lines     []localrecord.SessionLine
@@ -187,7 +204,7 @@ func (a *sessionOutbox) render(profile adapter.Profile, reply contract.Reply) ([
 		return render()
 	}
 	hasNew := len(a.lines)+len(a.events) > 0
-	visible := showsPersonLine(a.ev)
+	visible := showsPersonLine(a.ev, a.surface)
 	settle := a.ev.Kind == contract.Stop && a.ev.AgentID == ""
 	if !hasNew && !visible && !settle {
 		return render()

@@ -36,7 +36,7 @@ func recordBumpActivity(ev contract.Event, env Environment, epoch int, stopped, 
 		kind, verb, reason, outcome string
 	}{
 		{stopped, "edit_stop", "stopped an edit", "Edit matched the rule", ""},
-		{crossed, "crossing", "agent went ahead against", "Agent repeated an edit against the rule", "deliberate"},
+		{crossed, "crossing", "the agent went ahead against", "Agent repeated an edit against the rule", "deliberate"},
 	} {
 		if len(change.rules) == 0 {
 			continue
