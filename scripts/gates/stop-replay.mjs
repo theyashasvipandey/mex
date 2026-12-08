@@ -3,7 +3,7 @@
 // can label each one right or wrong. Transcripts are read at run time only.
 // Its output holds commands from those sessions: keep it out of the repo.
 //
-//   node scripts/gates/stop-replay.mjs prepare --repo <repo> --commit <rev> --checkout <new dir> --home <dir>
+//   node scripts/gates/stop-replay.mjs prepare --repo <repo> --commit <rev> --checkout <new dir> --home <dir> [--mark-upgraded]
 //   node scripts/gates/stop-replay.mjs run --hook <exe> --home <dir> --checkout <dir> --out <file.json> [--lean] <transcript>...
 //
 // prepare adds a detached worktree of <repo> at <rev> and turns MEX on there
@@ -27,7 +27,7 @@ function options(argv) {
   const out = { files: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === '--lean') out.lean = true;
+    if (a === '--lean' || a === '--mark-upgraded') out[a.slice(2)] = true;
     else if (a.startsWith('--')) out[a.slice(2)] = argv[++i];
     else out.files.push(a);
   }
@@ -320,7 +320,7 @@ export async function replaySession(file, { send, checkout, lean = false }) {
 
 // ── Setup ──
 
-async function prepare({ repo, commit, checkout, home, wait = '30' }) {
+async function prepare({ repo, commit, checkout, home, wait = '30', 'mark-upgraded': upgraded }) {
   if (!repo || !commit || !checkout || !home) throw new Error('prepare needs --repo, --commit, --checkout and --home');
   const env = homeEnv(resolve(home));
   // Setup in a linked worktree writes the repository's shared exclude file.
@@ -329,10 +329,19 @@ async function prepare({ repo, commit, checkout, home, wait = '30' }) {
   const exclude = join(common, 'info', 'exclude');
   const before = existsSync(exclude) ? readFileSync(exclude) : null;
   try {
-    execFileSync('git', ['-C', repo, 'worktree', 'add', '--detach', resolve(checkout), commit], { stdio: 'inherit' });
+    if (!existsSync(checkout)) execFileSync('git', ['-C', repo, 'worktree', 'add', '--detach', resolve(checkout), commit], { stdio: 'inherit' });
+    // A repo that still carries MEX 0.8 files asks for `mex upgrade`, which
+    // would make a branch in the owner's repository. In the scratch worktree
+    // only, the config can say the upgrade is done instead.
+    const config = join(resolve(checkout), '.mex', 'config.json');
+    if (upgraded && existsSync(config)) {
+      const data = JSON.parse(readFileSync(config, 'utf8'));
+      writeFileSync(config, JSON.stringify({ ...data, upgrade: { from: '0.8' } }, null, 2) + '\n');
+    }
     const result = await runProcess(process.execPath, [join(root, 'dist', 'cli.js'), 'setup'], { cwd: resolve(checkout), env, timeoutMs: 20 * 60_000 });
     process.stdout.write(result.stdout);
     if (result.code !== 0) throw new Error('setup exited ' + (result.reason ?? result.code));
+    if (/has MEX 0\.8 files/.test(result.stdout)) throw new Error('Setup stopped at the 0.8 upgrade question. Run prepare again with --mark-upgraded.');
   } finally {
     if (before === null) { if (existsSync(exclude)) unlinkSync(exclude); }
     else writeFileSync(exclude, before);
@@ -345,7 +354,14 @@ async function prepare({ repo, commit, checkout, home, wait = '30' }) {
       const dir = join(projects, p, 'index', 'graph-checkouts');
       return existsSync(dir) && readdirSync(dir).length > 0;
     });
-    if (ready) { console.log('Code map ready.'); return; }
+    if (ready) {
+      // As in the gate replay: the hook's background jobs stay off, so
+      // nothing outside the replay changes the record while it runs.
+      const launcher = join(resolve(home), '.mex', 'bin', 'launcher.json');
+      if (existsSync(launcher)) unlinkSync(launcher);
+      console.log('Code map ready.');
+      return;
+    }
     await new Promise((done) => setTimeout(done, 10_000));
   }
   console.log('The code map is not ready yet; direct-test checks stay silent until it is.');
