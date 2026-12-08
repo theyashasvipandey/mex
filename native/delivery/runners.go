@@ -22,7 +22,7 @@ func directTestRunner(words []string) bool {
 	b := baseName(words[0])
 	switch b {
 	case "go":
-		return len(words) > 1 && words[1] == "test" && !wordsContain(words, "-c") && !wordsContain(words, "-list")
+		return len(words) > 1 && words[1] == "test" && !wordsContain(words, "-c") && !goListsTests(words)
 	case "richgo":
 		return len(words) > 1 && words[1] == "test"
 	case "gotestsum":
@@ -1421,6 +1421,17 @@ func taskLeaf(task string) string {
 func argsHave(words []string, name string) bool {
 	for _, w := range words {
 		if strings.HasSuffix(baseName(w), name) {
+			return true
+		}
+	}
+	return false
+}
+
+// goListsTests: -list prints matching test names without running them.
+func goListsTests(words []string) bool {
+	for _, w := range words {
+		flag := strings.TrimPrefix(strings.TrimPrefix(w, "-"), "-")
+		if flag != w && (flag == "list" || strings.HasPrefix(flag, "list=")) {
 			return true
 		}
 	}
