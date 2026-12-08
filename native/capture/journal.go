@@ -416,6 +416,7 @@ func commandRow(ev contract.Event, t *contract.Tool) (record.JournalRow, bool) {
 	}
 	row := record.JournalRow{Kind: "command", Text: boundCommand(Redact(strings.TrimSpace(t.Input.Command))), ExitCode: exit}
 	if stopEvidence(ev) && t.Output != nil {
+		row.ShellObserved = true
 		row.ShellIncomplete = t.Output.Interrupted || t.Output.Background
 		if !row.ShellIncomplete {
 			row.ShellExit = hostExit
@@ -684,12 +685,11 @@ func SessionStart(ev contract.Event, env Env) error {
 	return err
 }
 
-// Hook is the capture step of one hook call: prune at session start, save the
-// journal rows, and keep the continuity and strict-hint state. It never fails
-// the call.
-func Hook(ev contract.Event, env Env) {
+// Hook prunes at session start, saves journal rows, and keeps continuity and
+// strict-hint state. A journal error lets Stop abstain on an incomplete turn.
+func Hook(ev contract.Event, env Env) error {
 	if ev.SessionID == "" || ev.ProjectID == "" || env.RecordDirectory == "" {
-		return
+		return nil
 	}
 	if ev.Kind == contract.SessionStart {
 		_ = SessionStart(ev, env)
@@ -698,7 +698,7 @@ func Hook(ev contract.Event, env Env) {
 			pruneCompactionRecovery(env)
 		}
 	}
-	_ = Save(ev, env)
+	saveErr := Save(ev, env)
 	_ = filterMetadata(ev, env)
 	_ = keepContinuity(ev, env)
 	_ = track(ev, env, func(session, entryID string) bool {
@@ -710,6 +710,7 @@ func Hook(ev contract.Event, env Env) {
 		given, err := h.Delivered(session, entryID)
 		return err != nil || given
 	})
+	return saveErr
 }
 
 // prunePending drops strict-rule state left by sessions that ended mid-pair.

@@ -24,9 +24,11 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/mex-memory/mex/native/delivery/entries"
 	"github.com/mex-memory/mex/native/graph"
@@ -38,9 +40,8 @@ import (
 )
 
 const (
-	// stopJournalRows bounds the journal rows one stop reads. A longer turn
-	// is read in parts: the rows past the bound are read at the next stop.
-	stopJournalRows = 2048
+	// A Stop needs a complete turn to tell whether a check is missing.
+	stopJournalRows = 4096
 	// stopMaxObligations bounds the CI obligations one reason names.
 	stopMaxObligations = 4
 	// stopMaxNamed bounds the files or tests one line names.
@@ -52,15 +53,19 @@ const (
 // stopFinding is one failed check: the rule it spends from the shared
 // budget, and its line in the reason.
 type stopFinding struct {
-	rule string
-	line string
+	rule      string
+	line      string
+	generated bool
 	// files are the checkout-relative files the finding is about.
 	files []string
 }
 
 // stopTurn is what the journal says happened since the last stop.
 type stopTurn struct {
-	rows []record.JournalEntry
+	rows      []record.JournalEntry
+	editIndex map[int64]int
+	parsed    map[int64]stopCommand
+	shellCall map[int64]int64
 	// lastEdit is each edited file's last edit row id, and lastEditAt the
 	// time that row was written, after the edit.
 	lastEdit   map[string]int64
@@ -77,7 +82,7 @@ type stopTurn struct {
 // StopChecks decides one stop event. The caller passes only events from
 // agents whose profile can send the agent back at Stop.
 func StopChecks(ev contract.Event, env Environment) (reply contract.Reply) {
-	if ev.Kind != contract.Stop || ev.SessionID == "" || ev.AgentID != "" || ev.ProjectID == "" || ev.Checkout == "" || env.RecordDirectory == "" {
+	if env.CaptureDisabled || ev.Kind != contract.Stop || ev.SessionID == "" || ev.AgentID != "" || ev.ProjectID == "" || ev.Checkout == "" || env.RecordDirectory == "" {
 		return contract.Reply{}
 	}
 	// No record yet means no journal: a stop never creates one.
@@ -96,20 +101,30 @@ func StopChecks(ev contract.Event, env Environment) (reply contract.Reply) {
 	// once.
 	cursorFile := stopCursorPath(env.RecordDirectory, ev)
 	cursor := loadStopCursor(cursorFile)
-	rows, err := h.JournalAfter(ev.SessionID, cursor.Last, stopJournalRows)
-	if err != nil || len(rows) == 0 {
+	previousStop, _ := time.Parse(time.RFC3339Nano, cursor.At)
+	gap := env.StopCaptureGap.After(previousStop)
+	rows, err := h.StopJournalAfter(ev.SessionID, cursor.Last, stopJournalRows)
+	if err != nil || len(rows) == 0 && !gap {
 		return contract.Reply{}
 	}
 	now := env.Now
 	if now.IsZero() {
 		now = time.Now()
 	}
-	if saveStopCursor(cursorFile, stopCursor{Last: rows[len(rows)-1].ID, At: now.UTC().Format(time.RFC3339Nano)}) != nil {
+	last := cursor.Last
+	if len(rows) > 0 {
+		last = rows[0].ID
+	}
+	if saveStopCursor(cursorFile, stopCursor{Last: last, At: now.UTC().Format(time.RFC3339Nano)}) != nil {
 		return contract.Reply{} // without a cursor the next stop could read this turn again
 	}
+	if ev.StopActive || gap || len(rows) > stopJournalRows {
+		return contract.Reply{}
+	}
+	slices.Reverse(rows)
 	turn := readTurn(rows, env.StopEdits)
-	if (len(turn.lastEdit) == 0 && !turn.commands) || ev.StopActive {
-		return contract.Reply{} // a turn that changed nothing, or a stop already sent back
+	if len(turn.lastEdit) == 0 && !turn.commands {
+		return contract.Reply{}
 	}
 	turn.since = turnStart(h, ev, cursor)
 
@@ -129,6 +144,13 @@ func StopChecks(ev contract.Event, env Environment) (reply contract.Reply) {
 		}
 		if reply.PersonLine == "" {
 			reply.PersonLine = line
+		} else if ev.Agent == "claude-code" || ev.Agent == "codex" {
+			action := strings.TrimPrefix(reply.PersonLine, "MEX · ")
+			line = strings.Join(strings.Fields(line), " ")
+			if utf8.RuneCountInString("MEX · "+line+" "+action) >= 120 {
+				line = "The agent crossed a rule."
+			}
+			reply.PersonLine = "MEX · " + line + " " + action
 		} else {
 			reply.PersonLine += " " + line
 		}
@@ -210,14 +232,30 @@ func StopChecks(ev contract.Event, env Environment) (reply contract.Reply) {
 			noteViolation(env.RecordDirectory, ev.ProjectID, f.rule, env.Now)
 		}
 	}
-	return contract.Reply{Decision: contract.Deny, Reason: stopMessage(found), PersonLine: stopPersonLine(found)}
+	return contract.Reply{Decision: contract.Deny, Reason: stopMessage(found), PersonLine: stopPersonLine(ev.Agent, found)}
 }
 
 // stopPersonLine is the one sentence the person sees. The reason is what the
 // model is sent back with; this line is not that text.
-func stopPersonLine(found []stopFinding) string {
+func stopPersonLine(agent string, found []stopFinding) string {
 	if len(found) == 0 {
 		return ""
+	}
+	if agent == "claude-code" || agent == "codex" {
+		if len(found) > 1 {
+			return fmt.Sprintf("MEX · %d Stop checks need attention. Review the checks.", len(found))
+		}
+		switch found[0].rule {
+		case stopTestsRule:
+			return "MEX · Direct tests. Run the matching tests."
+		case stopLockfileRule:
+			return "MEX · Lockfile. Fix the lockfile."
+		default:
+			if found[0].generated {
+				return "MEX · Generated file. Regenerate the file."
+			}
+			return "MEX · CI check. Run the required command."
+		}
 	}
 	if len(found) != 1 {
 		return fmt.Sprintf("MEX asked the agent to follow up on %d checks before finishing.", len(found))
@@ -241,11 +279,27 @@ type StopEdit struct {
 	Placed        bool          `json:"placed,omitempty"`
 	Documentation bool          `json:"documentation,omitempty"`
 	Whole         bool          `json:"whole,omitempty"`
+	// Shell spans already use the worktree's line numbers.
+	ShellSpans []LineSpan `json:"shell_spans,omitempty"`
 }
 
 func readTurn(rows []record.JournalEntry, edits []StopEdit) stopTurn {
 	t := stopTurn{rows: rows, lastEdit: map[string]int64{}, lastEditAt: map[string]time.Time{},
-		proofEdits: map[string]int64{}, changed: ChangedLines{}}
+		proofEdits: map[string]int64{}, changed: ChangedLines{}, editIndex: map[int64]int{},
+		parsed: map[int64]stopCommand{}, shellCall: map[int64]int64{}}
+	var commandID int64
+	for i := len(rows) - 1; i >= 0; i-- {
+		switch row := rows[i]; {
+		case row.Kind == "command":
+			commandID = row.ID
+		case row.ShellPart > 0 && commandID != 0:
+			t.shellCall[row.ID] = commandID
+		case row.ShellPart == -1:
+			// Discoveries, if any, are between the named edits and command.
+		default:
+			commandID = 0
+		}
+	}
 	byTool := make(map[[2]string]StopEdit, len(edits))
 	for _, edit := range edits {
 		key := [2]string{edit.Path, edit.At}
@@ -255,16 +309,34 @@ func readTurn(rows []record.JournalEntry, edits []StopEdit) stopTurn {
 			byTool[key] = edit
 		}
 	}
-	for _, r := range rows {
+	for i, r := range rows {
 		switch {
-		case r.Kind == "edit" && r.Text != "":
+		case r.Kind == "edit" && r.Text != "" && r.ShellPart != -1:
+			t.editIndex[r.ID] = i
 			t.lastEdit[r.Text] = r.ID
 			if !shift.DocumentationPath(r.Text) {
+				generated := false
+				if commandID := t.shellCall[r.ID]; commandID != 0 {
+					// Writes and their command are appended in one transaction.
+					for _, command := range rows[i+1 : min(i+66, len(rows))] {
+						if command.ID == commandID {
+							generated = t.command(command).generatedAt(r)
+							break
+						}
+					}
+				}
 				edit, known := byTool[[2]string{r.Text, r.TS}]
-				if !known || !edit.Documentation && (edit.Placed || edit.Whole) {
+				if generated {
+					delete(t.proofEdits, r.Text)
+					delete(t.changed, r.Text)
+				} else if !known || !edit.Documentation && (edit.Placed || edit.Whole || r.ShellPart > 0) {
 					t.proofEdits[r.Text] = r.ID
 				}
-				t.changed.apply(r.Text, edit.Ranges, edit.Placed, !edit.Documentation, true)
+				if r.ShellPart > 0 && len(edit.ShellSpans) > 0 {
+					t.changed.RecordWorktreeDiff(ChangedLines{r.Text: edit.ShellSpans})
+				} else {
+					t.changed.apply(r.Text, edit.Ranges, edit.Placed, !edit.Documentation, true)
+				}
 			}
 			if at, err := time.Parse(time.RFC3339Nano, r.TS); err == nil {
 				t.lastEditAt[r.Text] = at
@@ -296,23 +368,80 @@ func turnStart(h *record.Hooks, ev contract.Event, cursor stopCursor) time.Time 
 // is the command's non-zero status does not count. When the order cannot
 // be known, the command covers the edit, so Stop does not send the agent back.
 func (t stopTurn) ranAfter(after int64, match func(segment string) bool) bool {
-	var editTS string
-	for _, r := range t.rows {
-		if r.ID == after {
-			editTS = r.TS
-			break
-		}
+	index, found := t.editIndex[after]
+	if !found {
+		return false
 	}
-	for _, r := range t.rows {
-		if r.ID <= after || r.Kind != "command" {
+	for _, r := range t.rows[index+1:] {
+		if r.Kind != "command" {
 			continue
 		}
-		same := editTS != "" && r.TS == editTS
-		if commandCoversEdit(r.Text, r.ExitCode, same, match) {
+		if t.coveredBy(t.rows[index], r, match) {
 			return true
 		}
 	}
 	return false
+}
+
+func (t stopTurn) coveredBy(edit, command record.JournalEntry, match func(string) bool) bool {
+	if command.ID <= edit.ID {
+		return false
+	}
+	part := 0
+	if t.shellCall[edit.ID] == command.ID {
+		part = edit.ShellPart
+	}
+	return t.command(command).covers(part, edit.ShellPart == 0 && edit.TS != "" && command.TS == edit.TS, match)
+}
+
+func (t stopTurn) commandOutput(editID int64, match func(string) bool) bool {
+	index := t.editIndex[editID]
+	edit := t.rows[index]
+	commandID := t.shellCall[editID]
+	if commandID == 0 || !edit.ShellOutput {
+		return false
+	}
+	for _, command := range t.rows[index+1:] {
+		if command.ID == commandID {
+			return t.command(command).ranInUnit(edit.ShellPart, match)
+		}
+	}
+	return false
+}
+
+func (c stopCommand) ranInUnit(part int, match func(string) bool) bool {
+	if part <= 0 || part > len(c.parts) {
+		return false
+	}
+	unit := c.status[part-1].Unit
+	for i, p := range c.parts[:part] {
+		if c.status[i].Unit == unit && c.status[i].Ran && match(shellparse.WithoutRedirects(p.Text)) {
+			return true
+		}
+	}
+	return false
+}
+
+type stopCommand struct {
+	parts  []shellparse.Part
+	status []shellparse.PartStatus
+}
+
+func (t stopTurn) command(r record.JournalEntry) stopCommand {
+	if r.ShellIncomplete {
+		return stopCommand{}
+	}
+	if c, known := t.parsed[r.ID]; known {
+		return c
+	}
+	parts := shellparse.OrderedParts(r.Text)
+	exit := r.ShellExit
+	if exit == nil && r.RunnerPart == 0 && !r.ShellObserved {
+		exit = r.ExitCode
+	}
+	c := stopCommand{parts: parts, status: shellparse.PartStatuses(parts, exit, r.RunnerPart)}
+	t.parsed[r.ID] = c
+	return c
 }
 
 // commandAfter reports a command row after the edit, whatever it ran and
@@ -327,49 +456,32 @@ func (t stopTurn) commandAfter(after int64) bool {
 	return false
 }
 
-// commandCoversEdit reports that command ran match after the edit.
-// same is true when the edit and the command are one shell call.
-func commandCoversEdit(command string, exit *int, same bool, match func(segment string) bool) bool {
-	parts := shellparse.CommandParts(command)
-	if len(parts) > 0 && strings.TrimSpace(parts[0]) == shellparse.TruncatedPart {
+func (c stopCommand) covers(writePart int, legacySame bool, match func(segment string) bool) bool {
+	if len(c.parts) > 0 && c.parts[0].Text == shellparse.TruncatedPart {
 		return true
 	}
-	failedLast := exit != nil && *exit != 0
-	lastCheck := -1
-	for i, part := range parts {
-		if !match(part) {
+	firstWriter := len(c.parts)
+	if legacySame {
+		// Old journal rows can only tell where the first possible write was.
+		for i, part := range c.parts {
+			if c.status[i].Ran && contentWriter(part.Text, match) {
+				firstWriter = i
+				break
+			}
+		}
+	}
+	for i, part := range c.parts {
+		if !c.status[i].CouldPass || !match(shellparse.WithoutRedirects(part.Text)) {
 			continue
 		}
-		// Only the last part's status is the shell's. An earlier check
-		// separated by ';' can have failed without the hook seeing it.
-		if failedLast && i == len(parts)-1 {
+		if writePart > 0 && (writePart > len(c.parts) || c.status[i].Unit <= c.status[writePart-1].Unit) {
 			continue
 		}
-		lastCheck = i
-	}
-	if !same {
-		return lastCheck >= 0
-	}
-	if lastCheck < 0 {
-		return false
-	}
-	firstWriter, lastWriter := -1, -1
-	for i, part := range parts {
-		if !contentWriter(part, match) {
-			continue
+		if !legacySame || firstWriter == len(c.parts) || c.status[i].Unit >= c.status[firstWriter].Unit {
+			return true
 		}
-		if firstWriter < 0 {
-			firstWriter = i
-		}
-		lastWriter = i
 	}
-	if lastWriter < 0 || lastCheck > lastWriter {
-		return true
-	}
-	if lastCheck < firstWriter {
-		return false
-	}
-	return true
+	return false
 }
 
 // contentWriter is a part that can change a repo file. The check itself,
@@ -401,25 +513,36 @@ func obligationFindings(snap *entries.Snapshot, turn stopTurn, state *bumpState,
 		if len(commands) == 0 {
 			continue
 		}
-		var last int64
 		var edited []string
-		for rel, id := range turn.proofEdits {
+		for rel := range turn.proofEdits {
 			if inScope(it, rel) {
 				edited = append(edited, rel)
-				last = max(last, id)
 			}
 		}
 		if len(edited) == 0 {
 			continue
 		}
-		if turn.ranAfter(last, func(segment string) bool {
+		matches := func(segment string) bool {
 			for _, c := range commands {
 				if sameCommand(segment, c) {
 					return true
 				}
 			}
 			return false
-		}) {
+		}
+		var latest record.JournalEntry
+		for i := len(turn.rows) - 1; i >= 0; i-- {
+			row := turn.rows[i]
+			if row.Kind == "command" && turn.command(row).covers(0, false, matches) {
+				latest = row
+				break
+			}
+		}
+		edited = slices.DeleteFunc(edited, func(rel string) bool {
+			id := turn.proofEdits[rel]
+			return turn.commandOutput(id, matches) || turn.coveredBy(turn.rows[turn.editIndex[id]], latest, matches)
+		})
+		if len(edited) == 0 {
 			continue
 		}
 		sort.Strings(edited)

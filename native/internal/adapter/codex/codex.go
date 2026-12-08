@@ -241,7 +241,7 @@ func responseOutput(raw json.RawMessage) contract.ToolOutput {
 	line, rest, _ := strings.Cut(header, "\n")
 	var duration time.Duration
 	if elapsed, found := strings.CutPrefix(strings.TrimSpace(line), "Wall time: "); found &&
-		strings.HasPrefix(strings.ReplaceAll(rest, "\r\n", "\n"), "Output:\n") {
+		(strings.HasPrefix(rest, "Output:\n") || strings.HasPrefix(rest, "Output:\r\n")) {
 		value := strings.TrimSuffix(strings.TrimSuffix(elapsed, " seconds"), " second")
 		duration, _ = time.ParseDuration(value + "s")
 		if duration > 24*time.Hour {

@@ -57,6 +57,7 @@ type JournalRow struct {
 	RunnerPart      int
 	ShellExit       *int // host status before the pipeline correction
 	ShellIncomplete bool // the host says the shell was interrupted or moved to the background
+	ShellObserved   bool // the host status was recorded separately from the continuity status
 }
 
 // JournalEntry is a stored row.
@@ -77,7 +78,7 @@ func validJournalRow(r JournalRow) bool {
 		return false
 	}
 	if r.ShellPart < -2 || r.ShellPart != 0 && r.Kind != "edit" || r.ShellOutput && r.ShellPart <= 0 ||
-		(r.RunnerPart != 0 || r.ShellExit != nil || r.ShellIncomplete) && r.Kind != "command" {
+		(r.RunnerPart != 0 || r.ShellExit != nil || r.ShellIncomplete || r.ShellObserved) && r.Kind != "command" {
 		return false
 	}
 	switch r.Kind {
@@ -128,8 +129,8 @@ func (hooks *Hooks) AppendJournal(session Session, ts string, rows []JournalRow)
 		if r.CallID != "" {
 			callID = r.CallID
 		}
-		res, err := conn.ExecContext(ctx, `INSERT INTO journal(session_id,ts,kind,text,exit_code,marks,call_id,shell_part,shell_output,runner_part,shell_exit,shell_incomplete) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`,
-			session.SessionID, ts, r.Kind, r.Text, code, r.Marks, callID, r.ShellPart, r.ShellOutput, r.RunnerPart, r.ShellExit, r.ShellIncomplete)
+		res, err := conn.ExecContext(ctx, `INSERT INTO journal(session_id,ts,kind,text,exit_code,marks,call_id,shell_part,shell_output,runner_part,shell_exit,shell_incomplete,shell_observed) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+			session.SessionID, ts, r.Kind, r.Text, code, r.Marks, callID, r.ShellPart, r.ShellOutput, r.RunnerPart, r.ShellExit, r.ShellIncomplete, r.ShellObserved)
 		if err != nil {
 			return err
 		}
@@ -308,9 +309,9 @@ func (hooks *Hooks) StopJournalAfter(sessionID string, after int64, limit int) (
 func (hooks *Hooks) journalAfter(sessionID string, after int64, limit int, newest bool) ([]JournalEntry, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), hooks.budget.reader)
 	defer cancel()
-	query := `SELECT id,ts,kind,substr(text,1,8192),exit_code,marks,shell_part,shell_output,runner_part,shell_exit,shell_incomplete FROM journal WHERE session_id=? AND id>? ORDER BY id LIMIT ?`
+	query := `SELECT id,ts,kind,substr(text,1,8192),exit_code,marks,shell_part,shell_output,runner_part,shell_exit,shell_incomplete,shell_observed FROM journal WHERE session_id=? AND id>? ORDER BY id LIMIT ?`
 	if newest {
-		query = `SELECT id,ts,kind,CASE WHEN kind!='typed' THEN substr(text,1,8192) ELSE '' END,exit_code,marks,shell_part,shell_output,runner_part,shell_exit,shell_incomplete
+		query = `SELECT id,ts,kind,CASE WHEN kind!='typed' THEN substr(text,1,8192) ELSE '' END,exit_code,marks,shell_part,shell_output,runner_part,shell_exit,shell_incomplete,shell_observed
 			FROM journal WHERE session_id=? AND id>? ORDER BY id DESC LIMIT ?`
 	}
 	rows, err := hooks.db.QueryContext(ctx, query, sessionID, after, limit)
@@ -322,7 +323,7 @@ func (hooks *Hooks) journalAfter(sessionID string, after int64, limit int, newes
 	for rows.Next() {
 		e := JournalEntry{SessionID: sessionID}
 		var code, shellCode sql.NullInt64
-		if err := rows.Scan(&e.ID, &e.TS, &e.Kind, &e.Text, &code, &e.Marks, &e.ShellPart, &e.ShellOutput, &e.RunnerPart, &shellCode, &e.ShellIncomplete); err != nil {
+		if err := rows.Scan(&e.ID, &e.TS, &e.Kind, &e.Text, &code, &e.Marks, &e.ShellPart, &e.ShellOutput, &e.RunnerPart, &shellCode, &e.ShellIncomplete, &e.ShellObserved); err != nil {
 			return nil, err
 		}
 		if code.Valid {
