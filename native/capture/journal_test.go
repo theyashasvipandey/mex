@@ -376,12 +376,28 @@ func TestUnnamedShellWriteIsJournaledFromGit(t *testing.T) {
 		}
 		return strings.Join(parts, "|")
 	}
-	env := Env{Now: time.Now().Add(time.Minute)}
+	env := Env{Now: time.Now()}
+	ok.Duration = 30 * time.Second
 	wrote := shell(contract.PostTool, "claude-code", "node scripts/fix.js", ok)
 	wrote.Checkout = root
 	wrote.Cwd = root
 	if got := text(wrote, env); got != "edit:core/order.js|command:node scripts/fix.js" {
 		t.Fatalf("unnamed write: %q", got)
+	}
+	rows := Rows(wrote, env)
+	if len(rows) != 2 || rows[0].ShellPart != -1 {
+		t.Fatalf("dirty file must carry discovered origin: %+v", rows)
+	}
+	if got := text(wrote, Env{Now: env.Now.Add(time.Minute)}); strings.Contains(got, "edit:") {
+		t.Fatalf("a file written before the call was attributed: %q", got)
+	}
+	code := 1
+	failed := wrote
+	tool := *wrote.Tool
+	tool.Output = &contract.ToolOutput{ExitCode: &code, Duration: ok.Duration}
+	failed.Kind, failed.Tool = contract.PostToolFailure, &tool
+	if got := text(failed, env); strings.Contains(got, "edit:") {
+		t.Fatalf("a failed call claimed a dirty file it didn't name: %q", got)
 	}
 	before := GitCalls()
 	logged := shell(contract.PostTool, "claude-code", "git log -1", ok)
