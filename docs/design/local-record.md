@@ -1082,9 +1082,12 @@ Explicit controls have their own reply. Activity uses one merged line per
 turn and a session cap. Unprompted information has a separate one-per-session
 budget. Checkout notices can wait for a later session in that checkout.
 
-Unprompted lines wait for a moment known to display them on the host.
-Without a surface identifier, Claude Code uses Prompt and Stop. Unverified
-Codex surfaces keep lines in the outbox. A successful full stdout write
+Queued lines wait for a session start, prompt or Stop that the host shows.
+Claude Code names its surface in `CLAUDE_CODE_ENTRYPOINT`: the terminal
+(`cli`) shows session start lines; the desktop app and VS Code hide them
+and show the prompt and Stop. An unknown surface and every Codex surface use
+the prompt and Stop. Tool hooks never read the outbox. The table is
+`personDisplay` in `native/internal/hook/person_lines.go`. A successful full stdout write
 records a receipt. A short write leaves the line pending. A short notice
 about a proposed rule change leaves the exact diff for Review.
 
