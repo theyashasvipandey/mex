@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { applyUnifiedDiff, replaySession } from '../stop-replay.mjs';
@@ -114,6 +115,39 @@ test('an edit that no longer fits the file is still listed, with a note, and the
     assert.deepEqual(out.sentBack[0].edits, ['src/a.ts']);
     assert.deepEqual(out.notes, ['edit did not apply: src/a.ts']);
     assert.equal(readFileSync(join(checkout, 'src', 'a.ts'), 'utf8'), 'export const a = 1;\n');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a Claude Code edit without its original text starts from its branch as it was when the session began', async () => {
+  const { dir, checkout } = fixture();
+  try {
+    const git = (args, date) => execFileSync('git', ['-C', checkout, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...args],
+      { stdio: 'ignore', env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date } });
+    git(['init', '-q', '-b', 'work']);
+    writeFileSync(join(checkout, 'src', 'a.ts'), 'export const a = "then";\n');
+    git(['add', '.']);
+    git(['commit', '-q', '-m', 'then'], '2026-11-01T00:00:00Z');
+    writeFileSync(join(checkout, 'src', 'a.ts'), 'export const a = "now";\n');
+    git(['commit', '-q', '-am', 'now'], '2026-11-03T00:00:00Z');
+    const log = join(dir, 'session.jsonl');
+    writeFileSync(log, [
+      { type: 'user', cwd: '/old/repo', gitBranch: 'work', timestamp: '2026-11-02T00:00:00Z', sessionId: 's3', message: { role: 'user', content: 'Go.' } },
+      { type: 'assistant', cwd: '/old/repo', message: { id: 'm1', role: 'assistant', model: 'm', stop_reason: 'tool_use', content: [
+        { type: 'tool_use', id: 't1', name: 'Edit', input: { file_path: '/old/repo/src/a.ts', old_string: '"then"', new_string: '"edited"' } }] } },
+      { type: 'user', cwd: '/old/repo', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content: 'ok' }] },
+        toolUseResult: { filePath: '/old/repo/src/a.ts', originalFile: null, structuredPatch: [] } },
+    ].map((row) => JSON.stringify(row)).join('\n'));
+    let seen = '';
+    const send = async (_agent, event, input) => {
+      if (event === 'PostToolUse') seen = readFileSync(join(checkout, 'src', 'a.ts'), 'utf8');
+      return { reply: {}, ms: 1, code: 0 };
+    };
+    const out = await replaySession(log, { send, checkout });
+    assert.equal(seen, 'export const a = "edited";\n');
+    assert.deepEqual(out.notes, []);
+    assert.equal(readFileSync(join(checkout, 'src', 'a.ts'), 'utf8'), 'export const a = "now";\n', 'put back');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

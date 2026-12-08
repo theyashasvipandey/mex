@@ -231,6 +231,17 @@ async function hook(binary, agent, event, input, env, cwd) {
   return { reply, ms, code: result.code, reason: result.reason };
 }
 
+function branchCommit(checkout, branch, before) {
+  for (const ref of [branch, 'origin/' + branch]) {
+    try {
+      const sha = execFileSync('git', ['-C', checkout, 'rev-list', '-1', '--before=' + before, ref, '--'],
+        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+      if (sha) return sha;
+    } catch { /* The branch is gone here. */ }
+  }
+  return null;
+}
+
 /**
  * Replays one saved session. send(agent, event, input) returns the hook's
  * reply and the time it took. Every file the session changed in the
@@ -242,14 +253,19 @@ export async function replaySession(file, { send, checkout, lean = false }) {
   const agent = codex ? 'codex' : 'claude-code';
   const meta = codex ? records.find((row) => row.type === 'session_meta')?.payload : null;
   const session = String(meta?.id ?? records.find((row) => row.sessionId)?.sessionId ?? basename(file, '.jsonl'));
-  const commit = meta?.git?.commit_hash ?? null;
+  // A Codex rollout names its commit. A Claude Code transcript names only
+  // its branch: take that branch's last commit before the session began.
+  const started = records.find((row) => row.timestamp)?.timestamp;
+  const branch = records.find((row) => row.gitBranch)?.gitBranch;
+  const commit = meta?.git?.commit_hash ?? (branch && started ? branchCommit(checkout, branch, started) : null);
   let known = commit;
   if (commit) {
     try { execFileSync('git', ['-C', checkout, 'cat-file', '-e', commit + '^{commit}'], { stdio: 'ignore' }); }
     catch { known = null; }
   }
   const disk = new Disk(checkout, known);
-  const out = { file, agent, session, commit, base: known ? 'session commit for touched files' : codex ? 'checkout (session commit missing)' : 'recorded original file text',
+  const out = { file, agent, session, commit, base: (codex ? '' : 'recorded original file text, else ')
+    + (known ? 'the session commit for each touched file' : "the checkout's file"),
     events: 0, turns: 0, turnsWithEdits: 0, stops: 0, sentBack: [], denied: [], broken: 0, notes: disk.notes, ms: [] };
   let events;
   try { events = replayEvents(records, { agent, log: file, checkout, session }); }
