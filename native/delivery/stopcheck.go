@@ -52,8 +52,10 @@ const (
 // stopFinding is one failed check: the rule it spends from the shared
 // budget, and its line in the reason.
 type stopFinding struct {
-	rule string
-	line string
+	rule             string
+	line             string
+	title, checkKind string
+	proof            []string
 	// files are the checkout-relative files the finding is about.
 	files []string
 }
@@ -120,6 +122,9 @@ func StopChecks(ev contract.Event, env Environment) (reply contract.Reply) {
 	budgetFile := bumpStatePath(env.RecordDirectory, ev)
 	state := loadBumpState(budgetFile, epoch.Number)
 	defer func() {
+		if env.SessionActivity != nil {
+			return
+		}
 		line := state.takeCrossingLine()
 		if line == "" {
 			return
@@ -205,20 +210,20 @@ func StopChecks(ev contract.Event, env Environment) (reply contract.Reply) {
 	if state.save(budgetFile) != nil {
 		return contract.Reply{} // without a record it could send back twice
 	}
+	recordStopActivity(ev, env, epoch.Number, found)
 	for _, f := range found {
 		if strings.HasPrefix(f.rule, "mx_") {
 			noteViolation(env.RecordDirectory, ev.ProjectID, f.rule, env.Now)
 		}
 	}
-	return contract.Reply{Decision: contract.Deny, Reason: stopMessage(found), PersonLine: stopPersonLine(found)}
+	line := stopPersonLine(found)
+	if ev.Agent != "claude-code" && ev.Agent != "codex" {
+		line = previousStopPersonLine(found)
+	}
+	return contract.Reply{Decision: contract.Deny, Reason: stopMessage(found), PersonLine: line}
 }
 
-// stopPersonLine is the one sentence the person sees. The reason is what the
-// model is sent back with; this line is not that text.
-func stopPersonLine(found []stopFinding) string {
-	if len(found) == 0 {
-		return ""
-	}
+func previousStopPersonLine(found []stopFinding) string {
 	if len(found) != 1 {
 		return fmt.Sprintf("MEX asked the agent to follow up on %d checks before finishing.", len(found))
 	}
@@ -230,6 +235,26 @@ func stopPersonLine(found []stopFinding) string {
 	default:
 		return "MEX asked the agent to follow up on a check before finishing."
 	}
+}
+
+// stopPersonLine is the one sentence the person sees. The reason is what the
+// model is sent back with; this line is not that text.
+func stopPersonLine(found []stopFinding) string {
+	if len(found) == 0 {
+		return ""
+	}
+	asks := make([]string, 0, len(found))
+	for _, f := range found {
+		switch f.checkKind {
+		case "command", "tests":
+			asks = append(asks, "run "+f.proof[0])
+		case "lockfile":
+			asks = append(asks, "fix "+f.files[0])
+		case "generated":
+			asks = append(asks, "regenerate "+f.files[0])
+		}
+	}
+	return "asked the agent to " + joinOr(asks, "and") + " before finishing"
 }
 
 // readTurn indexes a turn's edit rows. Commands are matched in order later.
@@ -426,7 +451,7 @@ func obligationFindings(snap *entries.Snapshot, turn stopTurn, state *bumpState,
 		if broadLearned(e) || !supported(it, edited[0]) {
 			continue
 		}
-		out = append(out, stopFinding{rule: e.ID, files: edited, line: obligationLine(e, edited, commands)})
+		out = append(out, stopFinding{rule: e.ID, files: edited, title: e.OneLine, checkKind: "command", proof: commands, line: obligationLine(e, edited, commands)})
 		if len(out) == stopMaxObligations {
 			break
 		}
@@ -623,7 +648,7 @@ func directTestsFinding(ev contract.Event, env Environment, turn stopTurn, oblig
 	line := fmt.Sprintf("Your edit is near %s. No test run since your last edit included the %s that %s %s directly: %s. Run %s now.",
 		namedFiles(names), pick(len(direct), "test", "tests"), pick(len(direct), "calls", "call"), pick(len(names), "it", "them"),
 		namedFiles(direct), pick(len(direct), "it", "them"))
-	return stopFinding{rule: stopTestsRule, line: line}, true
+	return stopFinding{rule: stopTestsRule, title: "Direct tests", checkKind: "tests", proof: direct, files: direct, line: line}, true
 }
 
 // namesAny reports a command word naming one of the test files: the path,

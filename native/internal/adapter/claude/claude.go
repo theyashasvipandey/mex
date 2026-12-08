@@ -290,7 +290,7 @@ func (pr Profile) Render(ev contract.Event, r contract.Reply) ([]byte, []string)
 	if r.ConsumePrompt {
 		if ev.Kind == contract.Prompt && support.ConsumePrompt {
 			// Consumed controls carry only a confirmation for the person.
-			b, err := json.Marshal(output{Decision: "block", Reason: r.PersonLine})
+			b, err := json.Marshal(output{Decision: "block", SystemMessage: r.PersonLine})
 			if err != nil {
 				return pr.EmptyReply(support.NativeEvent), []string{"consume_prompt"}
 			}

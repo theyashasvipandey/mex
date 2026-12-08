@@ -1,0 +1,472 @@
+package hook
+
+import (
+	"bytes"
+	"database/sql"
+	"encoding/json"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+	"unicode/utf8"
+
+	"github.com/mex-memory/mex/native/internal/contract"
+	localrecord "github.com/mex-memory/mex/native/record"
+	"github.com/mex-memory/mex/native/record/place"
+)
+
+func personPayload(t *testing.T, event, session, root string, extra map[string]any) []byte {
+	t.Helper()
+	data := map[string]any{"hook_event_name": event, "source": "startup", "session_id": session, "cwd": root}
+	for key, value := range extra {
+		data[key] = value
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return encoded
+}
+
+func personHook(t *testing.T, env Env, agent, event, session, root string, extra map[string]any) (string, string) {
+	t.Helper()
+	payload := personPayload(t, event, session, root, extra)
+	code, out := run(t, []string{agent, event}, bytes.NewReader(payload), env)
+	var value struct{ SystemMessage string }
+	if code != 0 || json.Unmarshal([]byte(out), &value) != nil {
+		t.Fatalf("invalid reply: %d %q", code, out)
+	}
+	if line := value.SystemMessage; line != "" {
+		if !strings.HasPrefix(line, "MEX · ") || !utf8.ValidString(line) || len(line) >= 120 ||
+			strings.ContainsAny(line, "\r\n\u0085\u2028\u2029") || strings.Count(line, " · ") < 2 {
+			t.Fatalf("invalid person line %q", line)
+		}
+		var fields map[string]json.RawMessage
+		_ = json.Unmarshal([]byte(out), &fields)
+		delete(fields, "systemMessage")
+		rest, _ := json.Marshal(fields)
+		if strings.Contains(string(rest), line) {
+			t.Fatalf("person line also in agent reply: %s", out)
+		}
+	}
+	return value.SystemMessage, out
+}
+
+type shortPersonOutput struct{}
+
+func (shortPersonOutput) Write(p []byte) (int, error) { return len(p) - 1, nil }
+
+func TestPersonErrorsWaitForVisibleAndCompleteReply(t *testing.T) {
+	h, env := fakeHome(t, true)
+	root := repo(t, t.TempDir())
+	register(t, h, root, projectID, "on", "")
+	noteHookError(h.mex, "claude-code", "Stop", errPanic, "private diagnosis", time.Now().Add(-time.Minute))
+	if line, _ := personHook(t, env, "claude-code", "SessionStart", "first", root, nil); line != "" {
+		t.Fatal(line)
+	}
+	const event = "UserPromptSubmit"
+	payload := personPayload(t, event, "first", root, map[string]any{"prompt": "private prompt"})
+	Run([]string{"claude-code", event}, bytes.NewReader(payload), shortPersonOutput{}, io.Discard, env)
+	if got := loadHookErrors(hookErrorsPath(h.mex)).ShownAt; got != "" {
+		t.Fatalf("marked on a short write: %s", got)
+	}
+	line, out := personHook(t, env, "claude-code", event, "first", root, map[string]any{"prompt": "private prompt"})
+	if !strings.Contains(line, "1 hook error") || strings.Contains(out, "private diagnosis") || strings.Contains(out, "private prompt") {
+		t.Fatal(out)
+	}
+	if got := loadHookErrors(hookErrorsPath(h.mex)).ShownAt; got == "" {
+		t.Fatal("complete output had no receipt")
+	}
+	for _, session := range []string{"first", "again"} {
+		personHook(t, env, "claude-code", "SessionStart", session, root, nil)
+		if line, _ := personHook(t, env, "claude-code", event, session, root, nil); line != "" {
+			t.Fatal(line)
+		}
+	}
+}
+
+func TestPersonEditAndCrossingAreRecordedWhenProofChecksAreOff(t *testing.T) {
+	for _, agent := range []string{"claude-code", "codex"} {
+		t.Run(agent, func(t *testing.T) {
+			env, root, file := speedBumpRepo(t)
+			h := homeFrom(env)
+			real, err := place.RealPath(root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			const session = "activity"
+			edit := map[string]any{"tool_name": "Edit", "tool_input": map[string]any{
+				"file_path": file, "old_string": "export {}", "new_string": "import m from 'moment'\nexport {}"}}
+			if agent == "codex" {
+				edit = map[string]any{"tool_name": "apply_patch", "tool_input": map[string]any{"command": "*** Begin Patch\n*** Update File: apps/api/dates.ts\n@@\n-export {}\n+import m from 'moment'\n+export {}\n*** End Patch"}}
+			}
+			line, out := personHook(t, env, agent, "PreToolUse", session, root, edit)
+			if line != "" || !strings.Contains(out, "deny") {
+				t.Fatal(out)
+			}
+			line, out = personHook(t, env, agent, "PreToolUse", session, root, edit)
+			if line != "" || strings.Contains(out, "deny") {
+				t.Fatal(out)
+			}
+			quiet := withEnv(env, map[string]string{"MEX_STOP_CHECKS": "0", "MEX_RAW": "1"})
+			line, out = personHook(t, quiet, agent, "Stop", session, root, nil)
+			if strings.Contains(out, "no longer maintained") {
+				t.Fatal(out)
+			}
+			if agent == "claude-code" && (!strings.Contains(line, "stopped an edit") || !strings.Contains(line, "went ahead")) {
+				t.Fatal(out)
+			}
+			if agent == "codex" && line != "" {
+				t.Fatal(out)
+			}
+			events, lines, err := localrecord.ReadSessionActivity(filepath.Join(h.mex, "hooks.db"), agent, session, real)
+			if err != nil || len(events) != 2 || len(lines) != 2 {
+				t.Fatalf("events=%v lines=%v err=%v", events, lines, err)
+			}
+			for _, e := range events {
+				if e.Outcome != "deliberate" || e.RuleID != "mx_dates1" || len(e.Files) != 1 || e.CheckKind != "anti" ||
+					strings.Contains(e.Title+e.Reason, "no longer maintained") {
+					t.Fatalf("%+v", e)
+				}
+			}
+			for _, l := range lines {
+				if (agent == "claude-code") != (l.Moment == "stop") {
+					t.Fatalf("%s: %+v", agent, l)
+				}
+			}
+			if line, _ := personHook(t, quiet, agent, "Stop", session, root, nil); line != "" {
+				t.Fatal(line)
+			}
+		})
+	}
+}
+
+func TestPersonStopAsksForACommandAndRecordsWhetherItRan(t *testing.T) {
+	for _, agent := range []string{"claude-code", "codex"} {
+		t.Run(agent, func(t *testing.T) {
+			h, env := fakeHome(t, true)
+			root, err := place.RealPath(repo(t, t.TempDir()))
+			if err != nil {
+				t.Fatal(err)
+			}
+			register(t, h, root, projectID, "on", "")
+			seedStopProof(t, h, root, agent, "proof")
+			line, out := personHook(t, env, agent, "Stop", "proof", root, nil)
+			if !strings.Contains(out, stopProofCommand) || agent == "claude-code" && !strings.Contains(line, stopProofCommand) {
+				t.Fatal(out)
+			}
+			loc := hooksLocation(h, h.mex)
+			tool := "Bash"
+			if agent == "codex" {
+				tool = "command_execution"
+			}
+			if code, _, stderr := postShell(t, env, agent, tool, root, "proof", stopProofCommand, 1); code != 0 || stderr != "" {
+				t.Fatalf("post-tool exit=%d stderr=%q", code, stderr)
+			}
+			if line, _ := personHook(t, env, agent, "Stop", "proof", root, map[string]any{"stop_hook_active": true}); line != "" {
+				t.Fatal(line)
+			}
+			events, _, err := localrecord.ReadSessionActivity(loc.Hooks, agent, "proof", root)
+			if err != nil || len(events) != 2 || events[0].Kind != "followup_asked" || events[1].Kind != "stop_send_back" {
+				t.Fatalf("%+v %v", events, err)
+			}
+			for _, e := range events {
+				if e.Outcome != "followed" || e.CheckKind != "command" || len(e.Proof) != 1 || e.Proof[0] != stopProofCommand {
+					t.Fatalf("%+v", e)
+				}
+			}
+		})
+	}
+}
+
+func TestPersonPromptedRepliesUseOnlyThePersonChannel(t *testing.T) {
+	for _, agent := range []string{"claude-code", "codex"} {
+		t.Run(agent, func(t *testing.T) {
+			h, env := fakeHome(t, true)
+			root := repo(t, t.TempDir())
+			register(t, h, root, projectID, "on", "")
+			prepareStore(t, h)
+			for _, prompt := range []string{"mex pause", "mex what", "mex resume", "mex what"} {
+				line, out := personHook(t, env, agent, "UserPromptSubmit", "s", root, map[string]any{"prompt": prompt})
+				if line == "" || !strings.Contains(out, `"decision":"block"`) || strings.Contains(out, `"reason"`) ||
+					strings.Contains(out, "additionalContext") {
+					t.Fatalf("%s: %s", prompt, out)
+				}
+			}
+		})
+	}
+}
+
+func TestPersonNoPreToolOpenWhenOutboxIsEmpty(t *testing.T) {
+	for _, agent := range []string{"claude-code", "codex"} {
+		t.Run(agent, func(t *testing.T) {
+			h, env := fakeHome(t, true)
+			root := repo(t, t.TempDir())
+			register(t, h, root, projectID, "on", "")
+			const event = "PreToolUse"
+			line, out := personHook(t, env, agent, event, "s", root, map[string]any{
+				"tool_name": "Read", "tool_input": map[string]any{"file_path": filepath.Join(root, "a.ts")}})
+			if line != "" || out != "{}\n" || exists(filepath.Join(h.mex, "hooks.db")) {
+				t.Fatalf("quiet pretool: %s", out)
+			}
+		})
+	}
+}
+
+func TestPersonComposerKeepsUnicodeOnOneRowAndTheNextStep(t *testing.T) {
+	line := personLine("rule\nname\rwith\u2028unexpected\u2029breaks\u202e\x00 "+strings.Repeat("界", 60), "mex what")
+	if !utf8.ValidString(line) || len(line) >= 120 || !strings.HasSuffix(line, " · mex what") ||
+		strings.ContainsAny(line, "\r\n\u2028\u2029\u202e\x00") {
+		t.Fatal(line)
+	}
+}
+
+func TestPersonSessionBudgetCarriesOnlyUnshownInformation(t *testing.T) {
+	h, env := fakeHome(t, true)
+	root, err := place.RealPath(repo(t, t.TempDir()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	register(t, h, root, projectID, "on", "")
+	loc := hooksLocation(h, h.mex)
+	if err = localrecord.PrepareHooks(loc); err != nil {
+		t.Fatal(err)
+	}
+	first := sessionOutbox{ev: contract.Event{Agent: "claude-code", SessionID: "first", Checkout: root, ProjectID: projectID}, h: h, directory: h.mex, now: time.Now()}
+	first.info("lower", "info", "Lower priority", "mex report", ledgerLinePriority, true, "")
+	first.info("higher", "info", "Higher priority", "mex doctor", errorLinePriority, true, "")
+	if err := os.MkdirAll(filepath.Join(h.mex, "person-outbox"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	hooks, err := localrecord.OpenHooks(loc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	base := filepath.Join(h.mex, "person-outbox")
+	if !first.save(hooks, filepath.Join(base, first.identity()), filepath.Join(base, "repo-"+place.ShortHash(root))) {
+		t.Fatal("could not seed pending notices")
+	}
+	hooks.Close()
+	if line, _ := personHook(t, env, "claude-code", "UserPromptSubmit", "first", root, nil); !strings.Contains(line, "Higher") {
+		t.Fatal(line)
+	}
+	if line, _ := personHook(t, env, "claude-code", "Stop", "first", root, nil); line != "" {
+		t.Fatal(line)
+	}
+	if line, _ := personHook(t, env, "claude-code", "UserPromptSubmit", "second", root, nil); !strings.Contains(line, "Lower") {
+		t.Fatal(line)
+	}
+	if line, _ := personHook(t, env, "claude-code", "UserPromptSubmit", "third", root, nil); line != "" {
+		t.Fatal(line)
+	}
+}
+
+func seedPersonLine(t *testing.T, h home, root, session, key, text string, info bool) {
+	t.Helper()
+	outbox := sessionOutbox{ev: contract.Event{Agent: "claude-code", SessionID: session, Checkout: root, ProjectID: projectID}, h: h, directory: h.mex, now: time.Now()}
+	if info {
+		outbox.info(key, "info", text, "mex report", ledgerLinePriority, true, "")
+	} else {
+		outbox.lines = append(outbox.lines, localrecord.SessionLine{Key: key, Kind: "event", Text: text})
+	}
+	base := filepath.Join(h.mex, "person-outbox")
+	if err := os.MkdirAll(base, 0700); err != nil {
+		t.Fatal(err)
+	}
+	hooks, err := localrecord.OpenHooks(hooksLocation(h, h.mex))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer hooks.Close()
+	if !outbox.save(hooks, filepath.Join(base, outbox.identity()), filepath.Join(base, "repo-"+place.ShortHash(root))) {
+		t.Fatal("could not seed the outbox")
+	}
+}
+
+func TestPersonEventCapAndTurnBudget(t *testing.T) {
+	h, env := fakeHome(t, true)
+	root, err := place.RealPath(repo(t, t.TempDir()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	register(t, h, root, projectID, "on", "")
+	const session = "budget"
+	prompt := func() string {
+		line, _ := personHook(t, env, "claude-code", "UserPromptSubmit", session, root, map[string]any{"prompt": "continue"})
+		return line
+	}
+	stop := func() string {
+		line, _ := personHook(t, env, "claude-code", "Stop", session, root, nil)
+		return line
+	}
+	if got := prompt(); got != "" {
+		t.Fatal(got)
+	}
+	seedPersonLine(t, h, root, session, "event1", "First decision", false)
+	if got := stop(); !strings.Contains(got, "First decision") {
+		t.Fatal(got)
+	}
+	seedPersonLine(t, h, root, session, "event2", "Second decision", false)
+	if got := stop(); got != "" {
+		t.Fatalf("second line in the same turn: %q", got)
+	}
+	if got := prompt(); !strings.Contains(got, "Second decision") {
+		t.Fatal(got)
+	}
+	seedPersonLine(t, h, root, session, "event3", "Third decision", false)
+	if got := prompt(); !strings.Contains(got, "Third decision") {
+		t.Fatal(got)
+	}
+	seedPersonLine(t, h, root, session, "event4", "Fourth decision", false)
+	if got := prompt(); !strings.Contains(got, "More session activity") {
+		t.Fatal(got)
+	}
+	seedPersonLine(t, h, root, session, "event5", "Fifth decision", false)
+	if got := prompt(); got != "" {
+		t.Fatalf("over cap: %q", got)
+	}
+	if got, _ := personHook(t, env, "claude-code", "UserPromptSubmit", session, root, map[string]any{"prompt": "mex what"}); got == "" {
+		t.Fatal("explicit answer was capped")
+	}
+}
+
+type personWriter func([]byte) (int, error)
+
+func (w personWriter) Write(b []byte) (int, error) { return w(b) }
+
+func TestPersonOutboxRecoversWhenDatabaseLocksAfterOutput(t *testing.T) {
+	h, env := fakeHome(t, true)
+	root, err := place.RealPath(repo(t, t.TempDir()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	register(t, h, root, projectID, "on", "")
+	seedPersonLine(t, h, root, "s", "locked", "A queued notice", true)
+	db, err := sql.Open("sqlite", filepath.Join(h.mex, "hooks.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	db.SetMaxOpenConns(1)
+	prompt := "UserPromptSubmit"
+	args := []string{"claude-code", prompt}
+	payload := personPayload(t, prompt, "s", root, map[string]any{"prompt": "continue"})
+	var line string
+	writer := personWriter(func(b []byte) (int, error) {
+		line = string(b)
+		if _, err := db.Exec("BEGIN IMMEDIATE"); err != nil {
+			t.Fatal(err)
+		}
+		return len(b), nil
+	})
+	if code := Run(args, bytes.NewReader(payload), writer, io.Discard, env); code != 0 || !strings.Contains(line, "A queued notice") {
+		t.Fatalf("code=%d stdout=%s", code, line)
+	}
+	if _, err = db.Exec("ROLLBACK"); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := personHook(t, env, "claude-code", prompt, "s", root, nil); got != "" {
+		t.Fatalf("repeated after recovering receipt: %q", got)
+	}
+	_, lines, err := localrecord.ReadSessionActivity(filepath.Join(h.mex, "hooks.db"), "claude-code", "s", root)
+	if err != nil || len(lines) != 1 || lines[0].ShownAt == "" {
+		t.Fatalf("receipt=%v %v", lines, err)
+	}
+}
+
+func TestPersonOutboxSerializesTwoSessions(t *testing.T) {
+	h, env := fakeHome(t, true)
+	root, err := place.RealPath(repo(t, t.TempDir()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	register(t, h, root, projectID, "on", "")
+	seedPersonLine(t, h, root, "one", "shared", "One shared notice", true)
+	prompt := "UserPromptSubmit"
+	payload := personPayload(t, prompt, "one", root, map[string]any{"prompt": "continue"})
+	entered, release, done := make(chan string, 1), make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(done)
+		Run([]string{"claude-code", prompt}, bytes.NewReader(payload), personWriter(func(b []byte) (int, error) {
+			entered <- string(b)
+			<-release
+			return len(b), nil
+		}), io.Discard, env)
+	}()
+	out := <-entered
+	got, _ := personHook(t, env, "claude-code", prompt, "two", root, nil)
+	close(release)
+	<-done
+	if !strings.Contains(out, "One shared notice") || got != "" {
+		t.Fatalf("one=%q two=%q", out, got)
+	}
+	if got, _ := personHook(t, env, "claude-code", prompt, "two", root, nil); got != "" {
+		t.Fatalf("repeated after receipt: %q", got)
+	}
+}
+
+func TestPersonCodexQueuesUntilItsFirstConfirmedMoment(t *testing.T) {
+	env, root, _ := speedBumpRepo(t)
+	edit := map[string]any{"tool_name": "apply_patch", "tool_input": map[string]any{"command": "*** Begin Patch\n*** Update File: apps/api/dates.ts\n@@\n-export {}\n+import m from 'moment'\n+export {}\n*** End Patch"}}
+	const session = "observed"
+	if line, out := personHook(t, env, "codex", "PreToolUse", session, root, edit); line != "" || !strings.Contains(out, "deny") {
+		t.Fatal(out)
+	}
+	surfaces := personDisplay["codex"]
+	personDisplay["codex"] = map[string][]contract.Kind{
+		"cli": surfaces["cli"], "app": {contract.Prompt}, "vs-code": {contract.Prompt},
+	}
+	t.Cleanup(func() { personDisplay["codex"] = surfaces })
+	if line, _ := personHook(t, env, "codex", "Stop", session, root, nil); line != "" {
+		t.Fatal(line)
+	}
+	if line, out := personHook(t, env, "codex", "UserPromptSubmit", session, root, map[string]any{"prompt": "Continue"}); !strings.Contains(line, "stopped an edit") {
+		t.Fatal(out)
+	}
+	if line, _ := personHook(t, env, "codex", "UserPromptSubmit", session, root, map[string]any{"prompt": "Continue"}); line != "" {
+		t.Fatal(line)
+	}
+}
+
+func TestPersonRoutesLedgerAndDeliveryNoticesByPriority(t *testing.T) {
+	h, env := fakeHome(t, true)
+	root, err := place.RealPath(repo(t, t.TempDir()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	register(t, h, root, projectID, "on", "")
+	prepareStore(t, h)
+	env = withEnv(env, map[string]string{"MEX_LEVERS": "on"})
+	write(t, filepath.Join(h.mex, "ledger-off.shell-trim"), "1\n")
+	db, err := sql.Open("sqlite", filepath.Join(h.mex, "hooks.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	if _, err = db.Exec(`INSERT INTO surface_gates(project_id,surface,state) VALUES (?,'search-span','off')`, projectID); err != nil {
+		t.Fatal(err)
+	}
+	announced := func() int {
+		t.Helper()
+		var bit int
+		if err := db.QueryRow("SELECT announced FROM surface_gates WHERE project_id=?", projectID).Scan(&bit); err != nil {
+			t.Fatal(err)
+		}
+		return bit
+	}
+	if line, _ := personHook(t, env, "claude-code", "SessionStart", "one", root, nil); line != "" || announced() != 0 {
+		t.Fatalf("hidden delivery notice: %q", line)
+	}
+	if line, _ := personHook(t, env, "claude-code", "UserPromptSubmit", "one", root, nil); !strings.Contains(line, "search-span turned off") || announced() != 1 {
+		t.Fatalf("delivery notice or receipt missing: %q", line)
+	}
+	if line, _ := personHook(t, env, "claude-code", "Stop", "one", root, nil); line != "" {
+		t.Fatal(line)
+	}
+	personHook(t, env, "claude-code", "SessionStart", "two", root, nil)
+	if line, _ := personHook(t, env, "claude-code", "UserPromptSubmit", "two", root, nil); !strings.Contains(line, "shell output trimming") || !strings.HasSuffix(line, " · mex on --lever shell-trim") {
+		t.Fatalf("ledger notice missing: %q", line)
+	}
+}

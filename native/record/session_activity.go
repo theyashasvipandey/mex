@@ -59,6 +59,19 @@ func (h *Hooks) SaveSessionActivity(session Session, now time.Time, events []Ses
 		if l.Key == "" || l.Text == "" {
 			continue
 		}
+		if l.Kind == "compact" || l.Kind == "ledger" {
+			var ids []string
+			if json.Unmarshal([]byte(l.Receipt), &ids) == nil && len(ids) == 1 {
+				var shown bool
+				err = conn.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM notices_shown WHERE notice_id=?)", ids[0]).Scan(&shown)
+				if err != nil {
+					return err
+				}
+				if shown {
+					continue
+				}
+			}
+		}
 		_, err = conn.ExecContext(ctx, `INSERT OR IGNORE INTO session_outbox
 			(session_id,agent,checkout,source_key,kind,priority,prompted,transferable,text,created,receipt)
 			VALUES (?,?,?,?,?,?,?,?,?,?,?)`, session.SessionID, session.Agent, session.Checkout,
@@ -97,32 +110,22 @@ func (h *Hooks) SessionLineBudget(session Session, turn string) (infos, events i
 // CompleteSessionLines runs only after the rendered reply reached stdout.
 // The caller serializes selection and completion across shim processes.
 func (h *Hooks) CompleteSessionLines(session Session, lines []SessionLine, text, moment string, now time.Time) error {
-	ctx, cancel := context.WithTimeout(context.Background(), h.budget.writer)
-	defer cancel()
-	conn, err := h.db.Conn(ctx)
+	ids := make([]int64, 0, len(lines))
+	for _, line := range lines {
+		ids = append(ids, line.ID)
+	}
+	data, err := json.Marshal(ids)
 	if err != nil {
 		return err
 	}
-	defer conn.Close()
-	if err = h.retryStatement(ctx, conn, "BEGIN IMMEDIATE"); err != nil {
-		return err
+	ctx, cancel := context.WithTimeout(context.Background(), h.budget.writer)
+	defer cancel()
+	const eligible = " WHERE id IN (SELECT value FROM json_each(?)) AND shown_at IS NULL AND dismissed=0"
+	if text == "" {
+		return h.write(ctx, "UPDATE session_outbox SET dismissed=1"+eligible, string(data))
 	}
-	defer func() { _, _ = conn.ExecContext(context.Background(), "ROLLBACK") }()
-	at := now.UTC().Format(time.RFC3339Nano)
-	for _, l := range lines {
-		dismissed := text == ""
-		if dismissed {
-			_, err = conn.ExecContext(ctx, "UPDATE session_outbox SET dismissed=1 WHERE id=? AND shown_at IS NULL", l.ID)
-		} else {
-			_, err = conn.ExecContext(ctx, `UPDATE session_outbox SET shown_at=?,shown_session=?,shown_agent=?,shown_text=?,moment=?
-				WHERE id=? AND shown_at IS NULL`, at, session.SessionID, session.Agent, text, moment, l.ID)
-		}
-		if err != nil {
-			return err
-		}
-	}
-	_, err = conn.ExecContext(ctx, "COMMIT")
-	return err
+	return h.write(ctx, "UPDATE session_outbox SET shown_at=?,shown_session=?,shown_agent=?,shown_text=?,moment=?"+eligible,
+		now.UTC().Format(time.RFC3339Nano), session.SessionID, session.Agent, text, moment, string(data))
 }
 
 func (h *Hooks) AlreadyShowedLine(session Session, kind, text string) (bool, error) {
@@ -156,7 +159,7 @@ func (h *Hooks) UnsettledSessionEvents(session Session) ([]SessionEvent, error) 
 	ctx, cancel := context.WithTimeout(context.Background(), h.budget.reader)
 	defer cancel()
 	rows, err := h.db.QueryContext(ctx, "SELECT "+sessionEventColumns+` FROM session_events
-		WHERE agent=? AND session_id=? AND checkout=? AND outcome IS NULL AND agent_id='' ORDER BY id LIMIT ?`,
+		WHERE agent=? AND session_id=? AND checkout=? AND outcome IS NULL ORDER BY id LIMIT ?`,
 		session.Agent, session.SessionID, session.Checkout, sessionActivityLimit)
 	return scanSessionEvents(rows, err)
 }

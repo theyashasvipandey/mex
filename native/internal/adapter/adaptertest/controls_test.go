@@ -17,7 +17,7 @@ func TestConsumedPromptHasOnlyPersonConfirmation(t *testing.T) {
 			ConsumePrompt: true, PersonLine: "MEX is paused for this session.", Context: "must not reach model", Decision: contract.Deny,
 		})
 		var value map[string]any
-		if json.Unmarshal(out, &value) != nil || len(value) != 2 || value["decision"] != "block" || value["reason"] != "MEX is paused for this session." || len(dropped) != 0 {
+		if json.Unmarshal(out, &value) != nil || len(value) != 2 || value["decision"] != "block" || value["systemMessage"] != "MEX is paused for this session." || len(dropped) != 0 {
 			t.Fatalf("%s: %s dropped=%v", agent, out, dropped)
 		}
 		out, dropped = p.Render(contract.Event{Kind: contract.SessionStart}, contract.Reply{ConsumePrompt: true})
