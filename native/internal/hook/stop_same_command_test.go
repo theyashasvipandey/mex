@@ -82,6 +82,7 @@ CI runs npm run check.
 		{name: "npm lifecycle headers separate a failed check from a passing script", command: "echo x > core/order.js; npm run check; npm run lint", output: "\n> app@1.0.0 check\n> vitest run\n\nTests  1 failed\n\n> app@1.0.0 lint\n> eslint .\n", back: true},
 		{name: "npm lifecycle headers keep a passing check separate from a failed script", command: "echo x > core/order.js; npm run check; npm run lint", output: "\n> app@1.0.0 check\n> vitest run\n\nTests  2 passed\n\n> app@1.0.0 lint\n> eslint .\n\nnpm error script failed", exit: 1},
 		{name: "unique npm error before a second runner", command: "echo x > core/order.js; npm run check; npx vitest run x", output: "npm error script failed\nTests  2 passed", back: true},
+		{name: "failed npm check skips the second runner", command: "echo x > core/order.js; npm run check && npx vitest run x", output: "npm error script failed", exit: 1, back: true},
 		{name: "anonymous summary between different commands", command: "echo x > core/order.js; npm run check; npx vitest run x", output: "Tests  1 failed"},
 		{name: "sed then check", command: "sed -i 's/a/b/' core/order.js; npm run check", exit: 0},
 		{name: "check then sed", command: "npm run check; sed -i 's/a/b/' core/order.js", exit: 0, back: true},

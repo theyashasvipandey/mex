@@ -97,12 +97,16 @@ func summaryParts(command, output string) []int {
 	if output == "" {
 		return nil
 	}
+	parts := shellparse.OrderedParts(command)
+	if len(parts) == 0 || parts[0].Text == shellparse.TruncatedPart {
+		return nil
+	}
 	type source struct {
 		part           int
 		family, script string
 	}
 	var candidates []source
-	for i, part := range shellparse.OrderedParts(command) {
+	for i, part := range parts {
 		text := shellparse.WithoutRedirects(part.Text)
 		words := shellparse.Words(text)
 		if len(words) == 0 || strings.HasPrefix(text, "#") || shellparse.ProvenReadOnly(text) {
@@ -141,7 +145,7 @@ func summaryParts(command, output string) []int {
 		}
 		scripts[c.script] = c.part
 	}
-	for _, p := range shellparse.OrderedParts(command) {
+	for _, p := range parts {
 		if p.Pipeline() || p.Before == "&" {
 			scripts = nil
 			break
@@ -155,15 +159,26 @@ func summaryParts(command, output string) []int {
 	}
 	if scripts != nil {
 		part := 0
+		lastPart := 0
 		start := 0
+		labelled := make(map[int]bool)
 		for offset := 0; offset < len(output); {
 			line, _, newline := strings.Cut(output[offset:], "\n")
 			fields := strings.Fields(line)
 			if len(fields) == 3 && fields[0] == ">" && strings.LastIndex(fields[1], "@") > 0 {
-				if verdict := runnerSummary(output[start:offset]); verdict != nil {
-					save(part, *verdict != 0)
+				if verdict := runnerSummary(output[start:offset]); verdict != nil && part != 0 {
+					labelled[part] = *verdict != 0
 				}
 				part = scripts[fields[2]]
+				if part != 0 {
+					if part <= lastPart {
+						// A nested script can emit the same banner as a later
+						// top-level command. The blocks then have no unique owner.
+						labelled = nil
+						break
+					}
+					lastPart = part
+				}
 				start = offset + len(line) + 1
 			}
 			if !newline {
@@ -171,10 +186,13 @@ func summaryParts(command, output string) []int {
 			}
 			offset += len(line) + 1
 		}
-		if start <= len(output) {
+		if labelled != nil && start <= len(output) {
 			if verdict := runnerSummary(output[start:]); verdict != nil {
 				save(part, *verdict != 0)
 			}
+		}
+		for part, failed := range labelled {
+			save(part, failed)
 		}
 	}
 	for _, family := range []string{"npm", "node", "js-test", "pytest", "go", "cargo", "tsc", "eslint"} {
@@ -225,8 +243,12 @@ func summaryFamily(words []string) (family, script string) {
 		return "js-test", ""
 	case "py.test", "pytest":
 		return "pytest", ""
-	case "go", "cargo", "tsc", "eslint":
+	case "tsc", "eslint":
 		return program, ""
+	case "go", "cargo":
+		if len(words) > 1 && words[1] == "test" {
+			return program, ""
+		}
 	case "node", "nodejs", "python", "python3", "py":
 		for _, word := range words[1:] {
 			switch programBase(word) {

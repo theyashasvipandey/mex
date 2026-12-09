@@ -83,9 +83,11 @@ func TestSummaryPartsAttributeChecks(t *testing.T) {
 		{"a custom script is its own source", "./scripts/ci.sh | tail", "Tests  1 failed\n", []int{-1}},
 		{"two checks stay unknown", "npm test; npm run lint", "Tests  1 failed\n", nil},
 		{"a script beside a check stays unknown", "./scripts/ci.sh; npm test | tail", "Tests  1 failed\n", nil},
-		{"distinct direct reporters", "go test ./...; pytest", "FAIL\nok app/a 0.1s\n==== 2 passed in 0.12s ====\n", []int{1, 2}},
+		{"a discarded head could be the source", "# [command truncated]\nnpm test", "Tests  1 failed\n", nil},
+		{"distinct direct reporters", "go test ./...; pytest", "ok app/a 0.1s\nFAIL\n==== 2 passed in 0.12s ====\n", []int{-1, 2}},
 		{"distinct npm lifecycle blocks", "npm test; npm run lint", "> app@1.0.0 test\n> vitest\nTests  2 failed\n> app@1.0.0 lint\n> eslint .\n✖ 1 problem\n", []int{-1, -2}},
 		{"could be either repeated script", "npm test; npm test", "> app@1.0.0 test\n> vitest\nTests  1 failed\n", nil},
+		{"nested script repeats a later banner", "npm test; npm run lint", "> app@1.0.0 test\n> app@1.0.0 lint\nTests  1 failed\n> app@1.0.0 lint\n", nil},
 		{"background script may interleave", "npm test & npm run lint", "> app@1.0.0 test\nTests  1 failed\n", nil},
 		{"transformed pipeline summary is ambiguous", "npm test | npm run lint", "> app@1.0.0 test\nTests  1 failed\n", nil},
 	}
