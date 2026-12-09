@@ -147,3 +147,43 @@ func TestStopCountsASubagentsRunAfterTheSendBack(t *testing.T) {
 		})
 	}
 }
+
+// The send-back names who made the edit: "Your subagent edited" when only a
+// subagent edited the file this turn, "You edited" when the main agent did
+// too, in either order. The person's line is the same either way.
+func TestStopReasonNamesTheSubagentWhenOnlyItEdited(t *testing.T) {
+	const sub = "a92f9967819918727"
+	for _, agent := range []string{"claude-code", "codex"} {
+		for _, c := range []struct {
+			name    string
+			editors []string
+			want    string
+		}{
+			{"subagent only", []string{sub}, "Your subagent edited `packages/api/src/routes.ts`"},
+			{"main then subagent", []string{"", sub}, "You edited `packages/api/src/routes.ts`"},
+			{"subagent then main", []string{sub, ""}, "You edited `packages/api/src/routes.ts`"},
+			{"main only", []string{""}, "You edited `packages/api/src/routes.ts`"},
+		} {
+			t.Run(agent+"/"+c.name, func(t *testing.T) {
+				_, env, root := subagentRepo(t, agent)
+				const session = "who"
+				for _, id := range c.editors {
+					subagentEdit(t, env, agent, session, root, id)
+				}
+				line, out := personHook(t, env, agent, "Stop", session, root, nil)
+				if !strings.Contains(out, c.want) {
+					t.Fatalf("reason does not say %q: %s", c.want, out)
+				}
+				if strings.Contains(out, "Your subagent") != (c.name == "subagent only") {
+					t.Fatalf("wrong editor named: %s", out)
+				}
+				if c.name == "subagent only" && (strings.Contains(out, "You edited") || !strings.Contains(out, "since the subagent's last edit")) {
+					t.Fatalf("subagent's edit read as the main agent's: %s", out)
+				}
+				if want := "MEX · asked the agent to run " + stopProofCommand; !strings.HasPrefix(line, want) {
+					t.Fatalf("person line changed: %q", line)
+				}
+			})
+		}
+	}
+}
