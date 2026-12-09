@@ -410,6 +410,14 @@ func readCommand(segment, dir, checkout string) commandShape {
 	} else {
 		switch b {
 		case "go":
+			if len(args) > 2 && args[0] == "-C" {
+				// `go -C native test ./...` names packages from native.
+				folder, ok := checkoutFolder(dir, args[1])
+				if !ok {
+					return commandShape{opaque: true}
+				}
+				dir, args = folder, args[2:]
+			}
 			sub := firstPlain(args)
 			s.tool, s.runner = "go", "go "+sub
 			switch sub {

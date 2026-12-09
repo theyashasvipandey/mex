@@ -648,6 +648,21 @@ func TestSameCommand(t *testing.T) {
 	}
 }
 
+// Codex ran `go -C native test ./pattern ./delivery` after its last Go edit.
+func TestNamesAnyGoPackagesFromAnotherFolder(t *testing.T) {
+	tests := []string{"native/delivery/moments_test.go"}
+	for segment, want := range map[string]bool{
+		"go -C native test ./pattern ./delivery ./internal/hook": true,
+		"go test ./delivery":                true,
+		"go test ./pattern":                 false,
+		"go -C native test ./internal/hook": false,
+	} {
+		if got := testCommand(segment) && namesAny(segment, tests); got != want {
+			t.Errorf("%q = %v, want %v", segment, got, want)
+		}
+	}
+}
+
 func TestNamesAnyTestFile(t *testing.T) {
 	tests := []string{"packages/api/test/routes.test.ts"}
 	for segment, want := range map[string]bool{
@@ -660,6 +675,10 @@ func TestNamesAnyTestFile(t *testing.T) {
 		"vitest packages/api/test/":               true,
 		"vitest packages/web":                     false,
 		"vitest --run":                            false,
+		// A folder named from where the command ran.
+		"vitest ./api/test": true,
+		"vitest ./web/test": false,
+		"vitest test":       false,
 	} {
 		if got := namesAny(segment, tests); got != want {
 			t.Errorf("namesAny(%q) = %v, want %v", segment, got, want)

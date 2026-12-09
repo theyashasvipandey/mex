@@ -22,6 +22,10 @@ func directTestRunner(words []string) bool {
 	b := baseName(words[0])
 	switch b {
 	case "go":
+		// `go -C native test` runs in another folder; the subcommand follows.
+		if len(words) > 3 && words[1] == "-C" {
+			words = append([]string{words[0]}, words[3:]...)
+		}
 		return len(words) > 1 && words[1] == "test" && !wordsContain(words, "-c") && !goListsTests(words)
 	case "richgo":
 		return len(words) > 1 && words[1] == "test"

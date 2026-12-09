@@ -167,6 +167,9 @@ func TestStopObligationFolderCommands(t *testing.T) {
 			asks: []string{"cd native && go test -count=1 ./..."}},
 		{name: "another package's tests", rows: []record.JournalRow{edit("native/record/db.go"), ran("go test ./delivery"), ran("gofmt -l ."), ran("go vet ./...")},
 			asks: []string{"cd native && go test -count=1 ./..."}},
+		{name: "go -C from the root", rows: []record.JournalRow{edit("native/record/db.go"), ran("go -C native test ./record ./delivery"), ran("gofmt -l native"), ran("go -C native vet ./...")}},
+		{name: "go -C on another package", rows: []record.JournalRow{edit("native/record/db.go"), ran("go -C native test ./delivery"), ran("gofmt -l native"), ran("go -C native vet ./...")},
+			asks: []string{"cd native && go test -count=1 ./..."}},
 	})
 }
 

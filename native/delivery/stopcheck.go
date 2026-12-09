@@ -750,17 +750,26 @@ func namesAny(segment string, tests []string) bool {
 	if len(words) < 2 {
 		return false
 	}
-	for _, w := range words[1:] {
-		w = argWord(w)
+	for i := 1; i < len(words); i++ {
+		w := argWord(words[i])
+		if w == "-C" {
+			i++ // the folder the command runs in, not a test it names
+			continue
+		}
 		if strings.HasPrefix(w, "-") || w == "" {
 			continue
 		}
+		slashed := strings.Contains(strings.ReplaceAll(w, "\\", "/"), "/")
 		w = strings.TrimPrefix(path.Clean(strings.ReplaceAll(w, "\\", "/")), "./")
 		if w == "." || w == "" {
 			continue
 		}
+		// A folder named from where the command ran (`go -C native test
+		// ./delivery`, `cd native && go test ./delivery`) holds the test too.
+		folder := slashed && path.Ext(w) == "" && !strings.ContainsAny(w, "*?")
 		for _, t := range tests {
-			if t == w || strings.HasSuffix(t, "/"+w) || strings.HasPrefix(t, strings.TrimSuffix(w, "/")+"/") || path.Base(t) == w {
+			if t == w || strings.HasSuffix(t, "/"+w) || strings.HasPrefix(t, strings.TrimSuffix(w, "/")+"/") || path.Base(t) == w ||
+				folder && strings.Contains("/"+path.Dir(t)+"/", "/"+strings.TrimSuffix(w, "/")+"/") {
 				return true
 			}
 		}
