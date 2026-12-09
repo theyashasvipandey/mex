@@ -980,6 +980,15 @@ subagents. Only batch read-risk scans load it. When full, new reads stay whole.
 State pruning removes the corresponding originals; clear and context-changing
 compaction remove the session originals.
 
+## Generated files at Stop
+
+A named write to a generated file can prompt a follow-up. If a generator
+runs later in the same shell call, Stop checks the output path when the
+command identifies it. An opaque generator could have rewritten the file
+after the edit. The hook gets a single snapshot after that call, so it
+keeps quiet in that case. A generator in a later call needs evidence that
+the file changed after the edit.
+
 ## Required files at Stop
 
 A procedure, rule or decision can name a checkout-relative path or glob on

@@ -47,7 +47,7 @@ func generatedFindings(ev contract.Event, snap *entries.Snapshot, turn stopTurn,
 		var edited []string
 		for rel, id := range turn.lastEdit {
 			// A file a command changed without naming it was not edited by hand.
-			if !inScope(it, rel) || turn.rows[turn.editIndex[id]].ShellPart == -1 || regenerated(ev, rel, id, turn) {
+			if !inScope(it, rel) || turn.rows[turn.editIndex[id]].ShellPart == -1 || generatedEditResolved(ev, rel, id, turn) {
 				continue
 			}
 			edited = append(edited, rel)
@@ -74,10 +74,9 @@ func generatedFindings(ev contract.Event, snap *entries.Snapshot, turn stopTurn,
 	return out
 }
 
-// regenerated: a command ran after the file's last hand edit, and the file
-// is now newer than that edit or gone. The edit row is written after the
-// edit, so a file newer than it was written again later.
-func regenerated(ev contract.Event, rel string, editID int64, turn stopTurn) bool {
+// generatedEditResolved is true when the hand edit was removed or the file
+// may have been regenerated. The latter is enough to keep Stop quiet.
+func generatedEditResolved(ev contract.Event, rel string, editID int64, turn stopTurn) bool {
 	if !turn.commandAfter(editID) {
 		return false
 	}
@@ -103,17 +102,44 @@ func regenerated(ev contract.Event, rel string, editID int64, turn stopTurn) boo
 		if writePart > 0 && cmd.generatedAt(edit) {
 			return true // the generator's own named output
 		}
-		// The edit row is stamped when the command returns, so a generator
-		// later in that same command cannot leave a newer mtime. A generator
-		// in a later command still has to show a newer file.
-		if writePart > 0 && cmd.covers(writePart, false, generatorCommand) {
+		mayGenerate := func(part string) bool { return generatorMayWrite(part, rel) }
+		// The hook timestamps the entire shell call when it returns. If a
+		// later generator in that call has unknown outputs, the final file
+		// and command cannot tell whether the hand edit survived.
+		if writePart > 0 && cmd.covers(writePart, false, mayGenerate) {
 			return true
 		}
-		if err == nil && ok && info.ModTime().After(at) && cmd.covers(writePart, false, generatorCommand) {
+		if err == nil && ok && info.ModTime().After(at) && cmd.covers(writePart, false, mayGenerate) {
 			return true
 		}
 	}
 	return false
+}
+
+func generatorMayWrite(segment, rel string) bool {
+	if !generatorCommand(segment) {
+		return false
+	}
+	words := commandWords(segment)
+	if baseName(words[0]) != "protoc" {
+		return true
+	}
+	// The descriptor-only invocation has one explicit output. Plugin
+	// outputs, response files and shell substitutions can add other paths.
+	output := ""
+	for _, word := range words[1:] {
+		if strings.HasPrefix(word, "--descriptor_set_out=") && output == "" {
+			output = strings.TrimPrefix(word, "--descriptor_set_out=")
+		} else if !strings.HasSuffix(word, ".proto") || strings.HasPrefix(word, "-") {
+			return true
+		}
+		if strings.ContainsAny(word, "$%*?[]{}<>|&;`") || strings.HasPrefix(word, "@") {
+			return true
+		}
+	}
+	// A different basename rules it out even if the tool ran in a
+	// subdirectory the Stop payload does not identify.
+	return output == "" || strings.EqualFold(path.Base(strings.ReplaceAll(output, "\\", "/")), path.Base(rel))
 }
 
 func (c stopCommand) generatedAt(edit record.JournalEntry) bool {
