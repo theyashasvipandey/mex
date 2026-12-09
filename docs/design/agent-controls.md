@@ -82,12 +82,25 @@ then sees what the person typed: session controls, `mex what`, `mex note:`,
 the rule quote, ranking and capture. Any other text, a second block, or an
 unclosed or oversized block is left as it came, so it is never a control.
 
-When a background subagent finishes, Claude Code sends its result as a
-prompt that starts with a `<task-notification>` block naming the task. The
-adapter marks that prompt not typed: it is the agent's text, so it is never
-quoted back as what the person said, never a control, never a prompt moment,
-and capture records it as pasted. No similar injected prompt is known for
-Codex; it has not been checked against a live Codex subagent run.
+Claude Code also writes some prompts itself and sends them like the person's.
+The adapter marks these not typed, by how the prompt starts: it is the host's or
+an agent's text, so it is never quoted back as what the person said, never a
+control, never a prompt moment, and capture records it as pasted. The shapes,
+taken from real sessions' prompts:
+
+- a background task's result: a `<task-notification>` block naming the task;
+- a subagent's hand-back, or another session's message: the line
+  `Another Claude session sent a message:` followed by an `<agent-message>` or
+  `<cross-session-message>` block;
+- `[Cross-session idle notice]` with the host's "This is an automated notice";
+- the turn that resumes work after a usage limit resets ("Your … usage limit
+  has reset. Continue the task you were working on when the limit was reached").
+
+Only the start of the prompt is checked, so a person who quotes one of these
+mid-prompt is still the person speaking. Codex's own injected text (its
+environment and instruction blocks, and the prompt a Stop hook continues with)
+never reaches its prompt hook: a probe saw no UserPromptSubmit for a Stop
+continuation. No subagent hand-back prompt is known for Codex.
 
 Both current agent payloads omit typed/pasted provenance. The adapters mark
 prompts typed, so an exact pasted control is indistinguishable from an exact
