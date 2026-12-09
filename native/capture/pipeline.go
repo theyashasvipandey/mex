@@ -108,7 +108,7 @@ func summaryParts(command, output string) []int {
 	var candidates []source
 	for i, part := range parts {
 		text := shellparse.WithoutRedirects(part.Text)
-		words := shellparse.Words(text)
+		words := shellparse.InvocationWords(part.Text)
 		if len(words) == 0 || strings.HasPrefix(text, "#") || shellparse.ProvenReadOnly(text) {
 			continue
 		}
@@ -232,13 +232,7 @@ func signedPart(part int, failed bool) int {
 func summaryFamily(words []string) (family, script string) {
 	switch program := programBase(words[0]); program {
 	case "npm":
-		if len(words) >= 2 && words[1] == "test" {
-			return "npm", "test"
-		}
-		if len(words) >= 3 && (words[1] == "run" || words[1] == "run-script") && !strings.HasPrefix(words[2], "-") {
-			return "npm", words[2]
-		}
-		return "npm", ""
+		return "npm", npmLifecycleName(words[1:])
 	case "vitest", "jest":
 		return "js-test", ""
 	case "py.test", "pytest":
@@ -262,6 +256,29 @@ func summaryFamily(words []string) (family, script string) {
 		}
 	}
 	return "", ""
+}
+
+func npmLifecycleName(args []string) string {
+	run := false
+	for len(args) > 0 {
+		arg := args[0]
+		args = args[1:]
+		switch {
+		case arg == "-w" || arg == "--workspace" || arg == "--prefix":
+			if len(args) == 0 {
+				return ""
+			}
+			args = args[1:]
+		case strings.HasPrefix(arg, "--workspace=") || strings.HasPrefix(arg, "--prefix="):
+		case !run && (arg == "run" || arg == "run-script"):
+			run = true
+		case arg == "test" || run && !strings.HasPrefix(arg, "-"):
+			return arg
+		default:
+			return ""
+		}
+	}
+	return ""
 }
 
 // summaryCandidate reports a part that can print a runner summary. File tools

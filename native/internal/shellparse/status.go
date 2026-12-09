@@ -109,7 +109,7 @@ func PartStatuses(parts []Part, exit *int, runners ...int) []PartStatus {
 // CheckLike identifies common check invocations whose redirected output is a
 // transcript of the check. This only classifies capture, never CI coverage.
 func CheckLike(text string) bool {
-	words := skipAssign(Words(WithoutRedirects(text)))
+	words := InvocationWords(text)
 	for len(words) > 1 {
 		switch strings.ToLower(baseName(words[0])) {
 		case "npx", "command":
@@ -139,4 +139,10 @@ program:
 		}
 	}
 	return false
+}
+
+// InvocationWords returns the program and arguments without shell assignments
+// or output redirections.
+func InvocationWords(text string) []string {
+	return skipAssign(Words(WithoutRedirects(text)))
 }
