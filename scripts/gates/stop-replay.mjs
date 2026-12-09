@@ -282,7 +282,7 @@ export async function replaySession(file, { send, checkout, lean = false, suffix
   const disk = new Disk(checkout, known);
   const out = { file, agent, session, commit, base: (codex ? '' : 'recorded original file text, else ')
     + (known ? 'the session commit for each touched file' : "the checkout's file"),
-    events: 0, turns: 0, turnsWithEdits: 0, subagentTurns: 0, stops: 0, sentBack: [], denied: [], broken: 0, notes: disk.notes, ms: [] };
+    events: 0, turns: 0, turnsWithEdits: 0, subagentTurns: 0, stops: 0, sentBack: [], quiet: [], denied: [], broken: 0, notes: disk.notes, ms: [] };
   const subagents = codex ? [] : subagentsOf(file);
   out.subagents = subagents.length;
   let events;
@@ -332,6 +332,10 @@ export async function replaySession(file, { send, checkout, lean = false, suffix
         const reason = sent.reply.reason ?? sent.reply.hookSpecificOutput?.additionalContext ?? '';
         out.sentBack.push({ turn: out.turns, reason, personLine: sent.reply.systemMessage ?? '',
           commands: turn.commands.slice(-40), commandCount: turn.commands.length, edits: turn.edits, subagentEdits: turn.subagentEdits });
+      } else if (turn.edits.length) {
+        // A turn with edits and no send-back, to look for a check that should have fired.
+        out.quiet.push({ turn: out.turns, commands: turn.commands.slice(-40), commandCount: turn.commands.length,
+          edits: turn.edits, subagentEdits: turn.subagentEdits });
       }
       turn = fresh();
       return sent.reply;

@@ -233,6 +233,7 @@ test("a subagent's edit reaches the main agent's next Stop, under the main sessi
     assert.equal(out.stops, 2);
     assert.equal(out.turnsWithEdits, 1);
     assert.equal(out.subagentTurns, 1);
+    assert.deepEqual(out.quiet, [], 'the first turn had no edits');
     assert.deepEqual(out.sentBack, [{ turn: 2, reason: 'Run the tests.', personLine: '', repeatSentBack: false,
       commands: [{ command: 'npm run lint', exit: 0, subagent: 'a9' }], commandCount: 1, edits: ['src/a.ts'], subagentEdits: ['src/a.ts'] }],
     'listed with the turn whose Stop checks it, although the host prompt started that turn');
@@ -248,7 +249,10 @@ test('a session without subagents has none, and a subagent without its meta file
     const plain = join(dir, 'session.jsonl');
     writeFileSync(plain, claudeLog(checkout, join(dir, 'outside.ts')));
     const send = async () => ({ reply: {}, ms: 1, code: 0 });
-    assert.equal((await replaySession(plain, { send, checkout })).subagents, 0);
+    const quiet = await replaySession(plain, { send, checkout });
+    assert.equal(quiet.subagents, 0);
+    assert.deepEqual(quiet.quiet, [{ turn: 1, commands: [{ command: 'npm test', exit: 1 }], commandCount: 1,
+      edits: ['src/a.ts', 'src/new.ts'], subagentEdits: [] }], 'a turn with edits and no send-back is listed too');
     const types = new Set();
     const out = await replaySession(subagentSession(dir, { meta: false }), { checkout, send: async (_agent, _event, input) => {
       if (input.agent_id) types.add(input.agent_type);
