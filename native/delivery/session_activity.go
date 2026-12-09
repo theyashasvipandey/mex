@@ -2,8 +2,6 @@ package delivery
 
 import (
 	"fmt"
-	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 	"time"
@@ -163,16 +161,6 @@ func SettleSessionActivity(ev contract.Event, h *record.Hooks, events []record.S
 
 func followedStop(ev contract.Event, e record.SessionEvent, rows []record.JournalEntry) bool {
 	switch e.CheckKind {
-	case "lockfile":
-		return len(e.Files) > 0 && !slices.ContainsFunc(e.Files, func(file string) bool {
-			_, err := os.Stat(filepath.Join(ev.Checkout, filepath.FromSlash(file)))
-			return !os.IsNotExist(err)
-		})
-	case "generated":
-		return hasLaterCommand(rows, e.Created) && len(e.Files) > 0 && !slices.ContainsFunc(e.Files, func(file string) bool {
-			info, err := os.Stat(filepath.Join(ev.Checkout, filepath.FromSlash(file)))
-			return !os.IsNotExist(err) && (err != nil || !info.ModTime().After(e.Created))
-		})
 	case "follow":
 		return followSatisfied(ev, e, rows)
 	}
@@ -210,10 +198,6 @@ func followedStop(ev contract.Event, e record.SessionEvent, rows []record.Journa
 		}
 	}
 	return false
-}
-
-func hasLaterCommand(rows []record.JournalEntry, since time.Time) bool {
-	return slices.ContainsFunc(rows, func(row record.JournalEntry) bool { return afterSessionEvent(row, since) })
 }
 
 func afterSessionEvent(row record.JournalEntry, since time.Time) bool {

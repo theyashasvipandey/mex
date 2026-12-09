@@ -34,13 +34,13 @@ func TestWhatRowsNameTitlesAndFitOneRow(t *testing.T) {
 	}
 	items = append(items, WhatItem{ID: "mx_y", Title: "Run unit tests", Kind: "recipe", Action: "given"})
 	s := WhatSummary{Items: items, Events: []WhatEvent{
-		{Kind: "stop_send_back", Rule: "r", CheckKind: "lockfile", Files: []string{"package-lock.json"}, Outcome: "missed"},
-		{Kind: "followup_asked", Rule: "r", CheckKind: "lockfile", Files: []string{"package-lock.json"}, Outcome: "missed"},
+		{Kind: "stop_send_back", Rule: "r", CheckKind: "command", Files: []string{"src/a.ts"}, Proof: []string{"npm test"}, Outcome: "missed"},
+		{Kind: "followup_asked", Rule: "r", CheckKind: "command", Files: []string{"src/a.ts"}, Proof: []string{"npm test"}, Outcome: "missed"},
 		{Kind: "followup_asked", Rule: "other", Title: "Check the migration", Epoch: 1},
 	}}
 	rows := s.Overview()
 	want := []string{"Gave 13 (1 recipe, 12 team rules): Keep the cache warm before deploys, ",
-		"Sent the agent back 1 time at Stop: fix package-lock.json (not done)",
+		"Sent the agent back 1 time at Stop: run npm test (not done)",
 		"Asked for 1 follow-up: follow up on Check the migration"}
 	if len(rows) != 3 || !strings.HasPrefix(rows[0], want[0]) || !strings.HasSuffix(rows[0], "more") || rows[1] != want[1] || rows[2] != want[2] {
 		t.Fatalf("%q", rows)

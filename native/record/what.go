@@ -266,10 +266,6 @@ func (e WhatEvent) Ask() string {
 	switch {
 	case (e.CheckKind == "command" || e.CheckKind == "tests") && len(e.Proof) > 0:
 		return "run " + e.Proof[0]
-	case e.CheckKind == "lockfile" && len(e.Files) > 0:
-		return "fix " + e.Files[0]
-	case e.CheckKind == "generated" && len(e.Files) > 0:
-		return "regenerate " + e.Files[0]
 	case e.CheckKind == "follow" && len(e.Proof) > 0:
 		return "add " + strings.Join(e.Proof, " and ")
 	case e.Title != "":

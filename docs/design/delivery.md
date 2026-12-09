@@ -333,7 +333,7 @@ or migrating storage:
   14 and later);
 - session activity (hooks schema 17 and later): edits stopped, rules the agent
   went ahead against, send-backs at Stop with the command or file asked for
-  and whether the agent did it, and follow-ups asked for. A send-back records
+  and whether the agent did it or skipped it, and follow-ups asked for. A send-back records
   its follow-up too; the overview says it once.
 
 An older record simply has fewer parts. Zero parts are left out.
@@ -1041,14 +1041,27 @@ or a path outside the checkout cannot be judged, so it never sends the agent
 back. The journal keeps no shell folder, so a run's paths count from the
 root, from the command's folder, or from a folder the run moved to.
 
-## Generated files at Stop
+## What Stop sends the agent back for
 
-A named write to a generated file can prompt a follow-up. If a generator
-runs later in the same shell call, Stop checks the output path when the
-command identifies it. An opaque generator could have rewritten the file
-after the edit. The hook gets a single snapshot after that call, so it
-keeps quiet in that case. A generator in a later call needs evidence that
-the file changed after the edit.
+Stop sends the agent back for three kinds of chore: tests that cover an
+edit, CI commands, and required files (a changeset, a file a pull request
+template names). Those are the chores agents were measured skipping: without
+MEX, agents left out every changeset and often the tests.
+
+Two other checks were removed, because agents were not seen getting them
+wrong and a wrong send-back costs the person's trust:
+
+- A hand-edited generated file is a hint at the edit instead. The
+  generated-file pitfall reaches the agent after an Edit, Write or
+  `apply_patch` of the file, and after a shell write that names it (`sed -i`,
+  a redirect), on Claude Code and Codex. No measured session edited a
+  generated file by hand.
+- A lockfile gets no check and no hint. No measured session left the wrong
+  one, and npm, pnpm and yarn keep the lockfile right when the agent
+  installs with them.
+
+A file a generator wrote in the turn is not an edit the tests or CI checks
+ask about; the edit to what it is generated from is.
 
 ## Required files at Stop
 

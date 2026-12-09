@@ -215,7 +215,6 @@ func StopChecks(ev contract.Event, env Environment) (reply contract.Reply) {
 				item := fullItem(it)
 				return item != nil && shape(candidate{item: item, rel: rel}, held, senv).action == "given"
 			}
-			found = append(found, generatedFindings(ev, &snap, turn, state, broadLearned, supported, fullItem)...)
 			found = append(found, obligationFindings(&snap, turn, state, broadLearned, supported, newEditTests(ev, env, turn), ev.Checkout)...)
 			found = append(found, followFindings(ev, &snap, turn, state, broadLearned, supported, since)...)
 		}
@@ -223,11 +222,6 @@ func StopChecks(ev contract.Event, env Environment) (reply contract.Reply) {
 			if f, ok := directTestsFinding(ev, env, turn, found); ok {
 				found = append(found, f)
 			}
-		}
-	}
-	if !state.Stopped[stopLockfileRule] {
-		if f, ok := lockfileFinding(ev, env, turn, since); ok {
-			found = append(found, f)
 		}
 	}
 	if len(found) == 0 {
@@ -280,8 +274,6 @@ func previousStopPersonLine(found []stopFinding) string {
 	switch found[0].rule {
 	case stopTestsRule:
 		return "MEX asked the agent to run the tests before finishing."
-	case stopLockfileRule:
-		return "MEX asked the agent to fix the lockfile before finishing."
 	default:
 		return "MEX asked the agent to follow up on a check before finishing."
 	}
@@ -298,10 +290,6 @@ func stopPersonLine(found []stopFinding) string {
 		switch {
 		case (f.checkKind == "command" || f.checkKind == "tests") && len(f.proof) > 0:
 			asks = append(asks, "run "+f.proof[0])
-		case f.checkKind == "lockfile" && len(f.files) > 0:
-			asks = append(asks, "fix "+f.files[0])
-		case f.checkKind == "generated" && len(f.files) > 0:
-			asks = append(asks, "regenerate "+f.files[0])
 		case f.checkKind == "follow" && len(f.proof) > 0:
 			asks = append(asks, "add "+joinOr(f.proof, "and"))
 		case f.title != "":
@@ -497,16 +485,6 @@ func (t stopTurn) command(r record.JournalEntry) stopCommand {
 	c := stopCommand{parts: parts, status: shellparse.PartStatuses(parts, exit, r.RunnerVerdicts()...)}
 	t.parsed[r.ID] = c
 	return c
-}
-
-// commandAfter reports whether there's a command row after the edit.
-func (t stopTurn) commandAfter(after int64) bool {
-	for _, r := range t.rows {
-		if r.ID > after && r.Kind == "command" {
-			return true
-		}
-	}
-	return false
 }
 
 func (c stopCommand) covers(writePart int, legacySame bool, match func(segment string) bool) bool {
