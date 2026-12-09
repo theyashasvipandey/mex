@@ -305,7 +305,7 @@ func stopPersonLine(found []stopFinding) string {
 		case f.checkKind == "follow" && len(f.proof) > 0:
 			asks = append(asks, "add "+joinOr(f.proof, "and"))
 		case f.title != "":
-			asks = append(asks, "follow up on "+f.title)
+			asks = append(asks, "follow up on "+QuotedTitle(f.title, 60))
 		default:
 			asks = append(asks, "follow up on a check")
 		}

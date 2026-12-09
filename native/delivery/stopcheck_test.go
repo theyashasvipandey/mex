@@ -1031,7 +1031,10 @@ func TestStopPersonLineNamesWhatWasAsked(t *testing.T) {
 			"asked the agent to run src/a.test.ts and fix yarn.lock before finishing"},
 		{[]stopFinding{{checkKind: "generated", files: []string{"api.gen.ts"}}}, "asked the agent to regenerate api.gen.ts before finishing"},
 		// A finding without its target still says something true instead of failing.
-		{[]stopFinding{{checkKind: "command", title: "Run the API checks"}}, "asked the agent to follow up on Run the API checks before finishing"},
+		{[]stopFinding{{checkKind: "command", title: "Run the API checks."}}, `asked the agent to follow up on "Run the API checks" before finishing`},
+		{[]stopFinding{{checkKind: "follow", proof: []string{".changeset/*.md"}}}, "asked the agent to add .changeset/*.md before finishing"},
+		{[]stopFinding{{checkKind: "command", title: "Run every check the API package lists in its contributing guide before you open a pull request."}},
+			`asked the agent to follow up on "Run every check the API package lists in its contributi…" before finishing`},
 		{[]stopFinding{{checkKind: "new"}}, "asked the agent to follow up on a check before finishing"},
 		{nil, ""},
 	}
