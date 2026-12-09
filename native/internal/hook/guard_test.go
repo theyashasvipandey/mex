@@ -275,3 +275,37 @@ func TestABusySessionEndIsNotAHookError(t *testing.T) {
 		})
 	}
 }
+
+// The one thing a busy session end lost that nothing asks for later is the
+// session's ledger request. It is staged before delivery now, so a session
+// end out of time still leaves it for the background. What must not happen:
+// any other event staging one.
+func TestABusySessionEndStillStagesItsLedger(t *testing.T) {
+	for _, agent := range []string{"claude-code", "codex"} {
+		t.Run(agent, func(t *testing.T) {
+			h, env := fakeHome(t, true)
+			root, err := place.RealPath(repo(t, t.TempDir()))
+			if err != nil {
+				t.Fatal(err)
+			}
+			register(t, h, root, projectID, "on", "")
+			if code, out := run(t, []string{agent, "SessionStart"}, bytes.NewReader(personPayload(t, "SessionStart", "s1", root, nil)), env); code != 0 || !json.Valid([]byte(out)) {
+				t.Fatalf("reply %d %s", code, out)
+			}
+			if entries, _ := os.ReadDir(filepath.Join(h.mex, "ledger-pending")); len(entries) != 0 {
+				t.Fatalf("a session start staged a ledger request: %d", len(entries))
+			}
+			testHookGiveUp = func(string, string) time.Duration { return -time.Millisecond }
+			t.Cleanup(func() { testHookGiveUp = nil })
+			if code, _ := run(t, []string{agent, "SessionEnd"}, bytes.NewReader(personPayload(t, "SessionEnd", "s1", root, nil)), env); code != 0 {
+				t.Fatalf("exit %d", code)
+			}
+			if entries, _ := os.ReadDir(filepath.Join(h.mex, "ledger-pending")); len(entries) != 1 {
+				t.Fatalf("ledger requests after a busy session end: %d", len(entries))
+			}
+			if e := loadHookErrors(hookErrorsPath(h.mex)); len(e.Recent) != 0 {
+				t.Fatalf("recorded %+v", e.Recent)
+			}
+		})
+	}
+}
