@@ -201,7 +201,7 @@ func parseObligationCommand(run, checkout string) checkCommand {
 		c.opaque = true
 		return c
 	}
-	shape := readCommand(c.bare, c.dir, checkout)
+	shape := readCommand(c.bare, c.dir, checkout, true)
 	if shape.opaque {
 		c.opaque = true
 		return c
@@ -269,7 +269,7 @@ func (c checkCommand) settledBy(segment, rel string, tests *editTests) bool {
 	if sameCommand(segment, c.bare) || sameCommand(segment, c.run) {
 		return true
 	}
-	s := readCommand(segment, "", c.checkout)
+	s := readCommand(segment, "", c.checkout, false)
 	if s.opaque || s.runner == "" {
 		return false
 	}
@@ -395,7 +395,7 @@ type commandShape struct {
 
 // readCommand names a command's runner, kind, toolchain and the paths it
 // names, relative to the checkout. dir is the folder it runs in.
-func readCommand(segment, dir, checkout string) commandShape {
+func readCommand(segment, dir, checkout string, strict bool) commandShape {
 	words := unwrapRunners(commandWords(segment))
 	if len(words) == 0 || isEcho(words[0]) {
 		return commandShape{}
@@ -526,8 +526,10 @@ func readCommand(segment, dir, checkout string) commandShape {
 		}
 		p, folder, ok := commandPath(dir, w)
 		if !ok {
-			if strings.ContainsAny(w, "$%`") || filepath.IsAbs(w) || strings.HasPrefix(w, "..") {
-				// A path outside the checkout or one only the shell knows.
+			if strict && (strings.ContainsAny(w, "$%`") || filepath.IsAbs(w) || strings.HasPrefix(w, "..")) {
+				// A saved command with a path outside the checkout or one only
+				// the shell knows can't be judged. In a run the agent made,
+				// such a word (a log file, a variable) names nothing to check.
 				return commandShape{opaque: true}
 			}
 			continue
@@ -580,7 +582,7 @@ func scriptTools(cover *scriptCover, dir, script string, depth int) []string {
 			}
 			found = scriptTools(cover, pkgDir, inner, depth+1)
 		} else {
-			found = readCommand(segment, dir, "").tools
+			found = readCommand(segment, dir, "", true).tools
 		}
 		if len(found) == 0 {
 			return nil
