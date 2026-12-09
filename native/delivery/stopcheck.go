@@ -113,7 +113,8 @@ func StopChecks(ev contract.Event, env Environment) (reply contract.Reply) {
 		env.fail("stop-check", err)
 		return contract.Reply{}
 	}
-	if len(rows) == 0 && !gap {
+	subRows, subSeen := newSubagentRows(env.SubagentRows, cursor.Subagents)
+	if len(rows) == 0 && len(subRows) == 0 && !gap {
 		return contract.Reply{}
 	}
 	now := env.Now
@@ -124,14 +125,15 @@ func StopChecks(ev contract.Event, env Environment) (reply contract.Reply) {
 	if len(rows) > 0 {
 		last = rows[0].ID
 	}
-	if err := saveStopCursor(cursorFile, stopCursor{Last: last, At: now.UTC().Format(time.RFC3339Nano)}); err != nil {
+	if err := saveStopCursor(cursorFile, stopCursor{Last: last, At: now.UTC().Format(time.RFC3339Nano), Subagents: subSeen}); err != nil {
 		env.fail("stop-check", err)
 		return contract.Reply{} // without a cursor the next stop could read this turn again
 	}
-	if ev.StopActive || gap || len(rows) > stopJournalRows {
+	if ev.StopActive || gap || len(rows)+len(subRows) > stopJournalRows {
 		return contract.Reply{}
 	}
 	slices.Reverse(rows)
+	rows = withSubagentRows(rows, subRows)
 	turn := readTurn(rows, env.StopEdits)
 	if len(turn.lastEdit) == 0 && !turn.commands {
 		return contract.Reply{}
@@ -834,6 +836,8 @@ func pick(n int, one, many string) string {
 type stopCursor struct {
 	Last int64  `json:"last"`
 	At   string `json:"at,omitempty"`
+	// Subagents is the last row each subagent's file has had read.
+	Subagents map[string]int64 `json:"subagents,omitempty"`
 }
 
 func stopCursorPath(recordDirectory string, ev contract.Event) string {
@@ -865,7 +869,7 @@ func PruneStopCursors(recordDirectory string, now time.Time) {
 
 func loadStopCursor(file string) stopCursor {
 	var c stopCursor
-	if data, err := os.ReadFile(file); err == nil && len(data) < 4096 {
+	if data, err := os.ReadFile(file); err == nil && len(data) < 16<<10 {
 		_ = json.Unmarshal(data, &c)
 	}
 	c.Last = max(c.Last, 0)

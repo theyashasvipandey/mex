@@ -1060,6 +1060,18 @@ wrong and a wrong send-back costs the person's trust:
   one, and npm, pnpm and yarn keep the lockfile right when the agent
   installs with them.
 
+A subagent's edits and commands are checked at the main agent's Stop. They
+never enter the journal, so a subagent's failure is never the person's last
+failing command: the hook keeps them in the subagent's edit file, under a
+lock so parallel tool calls lose none. The main Stop reads every subagent
+row it has not read yet, merged with its own turn by time. The main agent
+owns the result, so the send-back goes to it, once per rule; a background
+subagent's work is checked at the first main Stop after its rows were
+written, which is the one after its result comes back. A subagent that ran
+the tests after its edit counts, and so does one the main agent sends to do
+a chore after a send-back. MEX installs no SubagentStop check: one owner, one
+nudge, and the subagent gets the hints at its edits instead.
+
 A file a generator wrote in the turn is not an edit the tests or CI checks
 ask about; the edit to what it is generated from is.
 

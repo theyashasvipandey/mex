@@ -117,7 +117,8 @@ func QuotedTitle(title string, room int) string {
 
 // SettleSessionActivity observes evidence already captured by hooks. It runs
 // even when proof checks are disabled and never executes the requested action.
-func SettleSessionActivity(ev contract.Event, h *record.Hooks, events []record.SessionEvent, now time.Time) error {
+// A subagent the main agent sent can do the chore too: its commands count.
+func SettleSessionActivity(ev contract.Event, h *record.Hooks, events []record.SessionEvent, subagents []SubagentRow, now time.Time) error {
 	if len(events) == 0 {
 		return nil
 	}
@@ -131,6 +132,12 @@ func SettleSessionActivity(ev contract.Event, h *record.Hooks, events []record.S
 	rows, err := h.SessionActivityEvidence(session, since, now)
 	if err != nil {
 		return err
+	}
+	for _, r := range subagents {
+		at, err := time.Parse(time.RFC3339Nano, r.TS)
+		if err == nil && r.Row.Kind == "command" && at.After(since) && at.Before(now) {
+			rows = append(rows, record.JournalEntry{TS: r.TS, JournalRow: r.Row})
+		}
 	}
 	changes, err := h.SessionCrossings(session, since, now)
 	if err != nil {
