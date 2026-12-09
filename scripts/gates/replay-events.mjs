@@ -49,13 +49,35 @@ const clock = (row, last) => {
   return Number.isFinite(at) ? Math.max(last, at) : last;
 };
 
+// A call Claude Code turned down before it ran gets no PostToolUseFailure.
+// Input it rejects as invalid gets no hook at all; a denial (by the person,
+// a permission rule, auto mode, a safety check or a PreToolUse hook) comes
+// after PreToolUse. These are the host's own words for them.
+const invalid = /^<tool_use_error>/;
+const denied = /^(?:Permission to use .+ has been denied|Permission for this action was denied|The server-side auto mode classifier gave no verdict|Claude Code can't be sure it read this command|The user doesn't want to proceed with this tool use|Claude requested permissions to|Dangerous \S+ operation detected|This command could not be checked for dangerous|PreToolUse:\S+ hook (?:blocking )?error)/;
+
+/** The calls in a transcript that never ran: id → 'invalid' or 'denied'. */
+function turnedDown(records) {
+  const out = new Map();
+  for (const row of records) {
+    if (row.type !== 'user' || !Array.isArray(row.message?.content)) continue;
+    for (const block of row.message.content) {
+      if (block.type !== 'tool_result' || !block.is_error) continue;
+      const output = text(block.content).trimStart();
+      if (invalid.test(output)) out.set(block.tool_use_id, 'invalid');
+      else if (denied.test(output)) out.set(block.tool_use_id, 'denied');
+    }
+  }
+  return out;
+}
+
 // The tool events one Claude Code row sends: a PreToolUse per call in an
 // assistant row; per result in a user row a PostToolUse or
 // PostToolUseFailure, then the batch.
-function claudeTools(row, calls, { root, checkout, emit }) {
+function claudeTools(row, calls, { root, checkout, emit, rejected = new Map() }) {
   const content = row.message?.content;
   if (row.type === 'assistant' && Array.isArray(content)) {
-    for (const block of content.filter((item) => item.type === 'tool_use')) {
+    for (const block of content.filter((item) => item.type === 'tool_use' && rejected.get(item.id) !== 'invalid')) {
       const input = { ...block.input };
       for (const key of ['file_path', 'path', 'notebook_path']) {
         if (typeof input[key] === 'string') input[key] = remap(input[key], root, checkout);
@@ -78,6 +100,7 @@ function claudeTools(row, calls, { root, checkout, emit }) {
     const tool = calls.get(block.tool_use_id);
     calls.delete(block.tool_use_id);
     const output = text(block.content);
+    if (rejected.has(block.tool_use_id)) continue;
     if (block.is_error) {
       emit('PostToolUseFailure', { ...tool, error: output, is_interrupt: false }, null);
     } else {
@@ -239,7 +262,7 @@ export function replayEvents(records, { agent, log, checkout, session, checkout_
     const timed = (list, extra = {}) => (event, data, result) => list.push({ ...item(event, { ...data, ...extra }, result), at: now });
     const main = events.splice(0).map((start) => ({ ...start, at: now }));
     const add = timed(main);
-    const tools = { root, checkout, emit: add };
+    const tools = { root, checkout, emit: add, rejected: turnedDown(records) };
     let ended = null;
     for (const row of records) {
       if (row.isSidechain) continue;
@@ -283,13 +306,14 @@ export function replayEvents(records, { agent, log, checkout, session, checkout_
       const list = [];
       const subAdd = timed(list, { agent_id: sub.id, ...(sub.type ? { agent_type: sub.type } : {}) });
       const subCalls = new Map();
+      const rejected = turnedDown(sub.records);
       // A subagent has no prompt or Stop hook here: its task is the main
       // agent's tool call, and its end is SubagentStop, which MEX doesn't use.
       now = clock(sub.records.find((row) => row.timestamp), -Infinity);
       subAdd('SubagentStart', {});
       for (const row of sub.records) {
         now = clock(row, now);
-        claudeTools(row, subCalls, { root, checkout, emit: subAdd });
+        claudeTools(row, subCalls, { root, checkout, emit: subAdd, rejected });
       }
       lists.push(list);
     }

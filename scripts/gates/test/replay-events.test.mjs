@@ -250,3 +250,24 @@ test('a command that names the recorded checkout names the replay checkout, in t
   assert.equal(exec.workdir, '/work/repo');
   assert.deepEqual(shell.command, ['bash', '-lc', 'ls /work/repo/src /old/repository']);
 });
+
+test('a call turned down before it ran gets no PostToolUseFailure, and invalid input no hook at all', () => {
+  const calls = [
+    ['t1', 'Bash', 'Permission to use Bash has been denied. IMPORTANT: You *may* attempt this another way.'],
+    ['t2', 'Edit', '<tool_use_error>String to replace not found in file.</tool_use_error>'],
+    ['t3', 'Edit', 'PreToolUse:Edit hook error: stopped this edit once.'],
+    ['t4', 'Bash', 'Claude Code can\'t be sure it read this command the way the shell will.'],
+    ['t5', 'Bash', 'Exit code 1\nfailed'],
+  ];
+  const rows = (side) => [
+    assistant('m1', calls.map(([id, name]) => call(id, name, { command: 'npm test', file_path: '/old/repo/a.ts' })), 'tool_use', side),
+    ...calls.map(([id, , output]) => user([result(id, output, true)], side)),
+  ];
+  const events = replayEvents([user('Go.'), ...rows({})], claudeOptions);
+  assert.deepEqual(names(events), ['SessionStart', 'UserPromptSubmit', 'PreToolUse:Bash', 'PreToolUse:Edit', 'PreToolUse:Bash', 'PreToolUse:Bash',
+    'PostToolUseFailure:Bash', 'Stop(false)', 'SessionEnd']);
+  assert.deepEqual(events.filter(({ event }) => event === 'PreToolUse').map(({ input }) => input.tool_use_id), ['t1', 't3', 't4', 't5']);
+  const sub = replayEvents([user('Go.')], { ...claudeOptions, subagents: [{ id: 'a1', records: rows({ isSidechain: true }) }] });
+  assert.deepEqual(tag(sub).slice(2, -1), ['SubagentStart@a1', 'PreToolUse:Bash@a1', 'PreToolUse:Edit@a1', 'PreToolUse:Bash@a1', 'PreToolUse:Bash@a1',
+    'PostToolUseFailure:Bash@a1'], 'the same in a subagent');
+});
