@@ -39,3 +39,17 @@ func TestWhatPromptHasNoModelContext(t *testing.T) {
 		t.Fatal(summary, err)
 	}
 }
+
+func TestWhatPersonLineUsesSingularAndPlural(t *testing.T) {
+	for _, tc := range []struct {
+		summary localrecord.WhatSummary
+		want    string
+	}{
+		{localrecord.WhatSummary{Gave: 1, Withheld: 1, Replaced: 1}, "This session gave 1 item, withheld 1 and shortened 1 output"},
+		{localrecord.WhatSummary{Partial: true, Gave: 0, Withheld: 2, Replaced: 3}, "This session gave at least 0 items, withheld at least 2 and shortened at least 3 outputs"},
+	} {
+		if got := whatPersonLine(tc.summary); got != tc.want {
+			t.Fatalf("got %q, want %q", got, tc.want)
+		}
+	}
+}

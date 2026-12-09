@@ -167,6 +167,14 @@ func whatPersonLine(summary localrecord.WhatSummary) string {
 	if summary.Partial {
 		qualifier = "at least "
 	}
-	return fmt.Sprintf("This session gave %s%d items, withheld %s%d and shortened %s%d outputs",
-		qualifier, summary.Gave, qualifier, summary.Withheld, qualifier, summary.Replaced)
+	return fmt.Sprintf("This session gave %s%d %s, withheld %s%d and shortened %s%d %s",
+		qualifier, summary.Gave, countNoun(summary.Gave, "item", "items"), qualifier, summary.Withheld,
+		qualifier, summary.Replaced, countNoun(summary.Replaced, "output", "outputs"))
+}
+
+func countNoun(count int, one, many string) string {
+	if count == 1 {
+		return one
+	}
+	return many
 }
