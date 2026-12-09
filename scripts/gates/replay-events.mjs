@@ -9,6 +9,77 @@ const codexShell = new Set(['exec_command', 'shell', 'local_shell', 'Bash']);
 const interrupted = /^\[Request interrupted by user/;
 // Claude Code adds this after a Stop hook sends the agent back.
 const stopFeedback = /^Stop hook feedback:/;
+// Claude Code writes these prompts itself and sends them to the prompt hook
+// like the person's: a background task's or subagent's result, another
+// session's message, the turn after a usage limit resets. Older transcripts
+// carry no origin, only the text.
+const hostKinds = new Set(['task-notification', 'peer', 'auto-continuation']);
+const hostPrompt = (row, prompt) => hostKinds.has(row.origin?.kind)
+  || /^<task-notification>\s*<task-id>/.test(prompt)
+  || /^Another Claude session sent a message:\s*<(?:agent|cross-session)-message from=/.test(prompt);
+
+// A row's time, never earlier than the rows before it in the same transcript:
+// Claude Code writes a few rows out of order, and they keep their place.
+const clock = (row, last) => {
+  const at = Date.parse(row?.timestamp ?? '');
+  return Number.isFinite(at) ? Math.max(last, at) : last;
+};
+
+// The tool events one Claude Code row sends: a PreToolUse per call in an
+// assistant row; per result in a user row a PostToolUse or
+// PostToolUseFailure, then the batch.
+function claudeTools(row, calls, { root, checkout, emit }) {
+  const content = row.message?.content;
+  if (row.type === 'assistant' && Array.isArray(content)) {
+    for (const block of content.filter((item) => item.type === 'tool_use')) {
+      const input = { ...block.input };
+      for (const key of ['file_path', 'path', 'notebook_path']) {
+        if (typeof input[key] === 'string') input[key] = remap(input[key], root, checkout);
+      }
+      const tool = { tool_name: block.name, tool_input: input, tool_use_id: block.id };
+      calls.set(block.id, tool);
+      emit('PreToolUse', tool);
+    }
+    return;
+  }
+  if (row.type !== 'user' || !Array.isArray(content)) return;
+  const results = content.filter((block) => block.type === 'tool_result');
+  // The structured result belongs to a row's only tool result.
+  const recorded = results.length === 1 && row.toolUseResult && typeof row.toolUseResult === 'object'
+    && !Array.isArray(row.toolUseResult) ? row.toolUseResult : null;
+  const batch = [];
+  for (const block of results) {
+    if (!calls.has(block.tool_use_id)) continue;
+    const tool = calls.get(block.tool_use_id);
+    calls.delete(block.tool_use_id);
+    const output = text(block.content);
+    if (block.is_error) {
+      emit('PostToolUseFailure', { ...tool, error: output, is_interrupt: false }, null);
+    } else {
+      // PostToolUse carries the tool's structured result, PostToolBatch
+      // the text the model saw.
+      emit('PostToolUse', { ...tool, tool_response: recorded ?? output }, recorded ?? output);
+      batch.push({ ...tool, tool_response: output });
+    }
+  }
+  if (batch.length) emit('PostToolBatch', { tool_calls: batch });
+}
+
+// Merges event lists that are each in time order. On a tie the earlier list
+// goes first, so the main agent's event precedes its subagent's.
+function byTime(lists) {
+  const next = lists.map(() => 0);
+  const out = [];
+  for (;;) {
+    let pick = -1;
+    for (let i = 0; i < lists.length; i++) {
+      if (next[i] < lists[i].length && (pick < 0 || lists[i][next[i]].at < lists[pick][next[pick]].at)) pick = i;
+    }
+    if (pick < 0) return out;
+    const { at: _at, ...item } = lists[pick][next[pick]++];
+    out.push(item);
+  }
+}
 
 // The apply_patch input Codex sends its hook, rebuilt from a recorded file
 // change. Hunks are placed by their context lines, as in a real patch.
@@ -39,8 +110,13 @@ function codexPatch(changes) {
  * its host sent, in order. Each item is { event, input }. A finished tool
  * call also carries `result`, the recorded result, for a caller that replays
  * the file changes. A Stop goes where the main agent finished a turn.
+ *
+ * `subagents` are a Claude Code session's subagent transcripts, each
+ * { id, type, records }. Their tool calls go in by time among the main
+ * agent's events, under the main session with the subagent's agent_id and
+ * agent_type, after a SubagentStart, as Claude Code sends them.
  */
-export function replayEvents(records, { agent, log, checkout, session, checkout_root: oldRoot }) {
+export function replayEvents(records, { agent, log, checkout, session, checkout_root: oldRoot, subagents = [] }) {
   const codex = agent === 'codex';
   const root = oldRoot ?? (codex ? records.find((row) => row.type === 'session_meta')?.payload?.cwd
     : records.find((row) => row.cwd)?.cwd);
@@ -48,16 +124,17 @@ export function replayEvents(records, { agent, log, checkout, session, checkout_
   const model = codex ? records.find((row) => row.type === 'turn_context' && row.payload?.model)?.payload.model
     : records.find((row) => row.type === 'assistant' && row.message?.model !== '<synthetic>' && row.message?.model)?.message.model;
   const events = [];
-  const emit = (event, data, result) => events.push({ event, input: {
+  const item = (event, data, result) => ({ event, input: {
     hook_event_name: event, session_id: session, transcript_path: log, cwd: checkout, model, ...data,
   }, ...(result === undefined ? {} : { result }) });
+  const emit = (event, data, result) => events.push(item(event, data, result));
   // A turn the agent worked in ends in one Stop. After a recorded send-back
   // the host marks the agent's next Stop in that turn as continuing.
   let busy = false;
   let continuing = false;
-  const stop = () => {
+  const stop = (send = emit) => {
     if (!busy) return;
-    emit('Stop', { stop_hook_active: continuing });
+    send('Stop', { stop_hook_active: continuing });
     busy = false;
     continuing = false;
   };
@@ -128,28 +205,27 @@ export function replayEvents(records, { agent, log, checkout, session, checkout_
     }
     stop();
   } else {
+    // Each event keeps its row's time, to place subagents' events among them.
+    let now = -Infinity;
+    const timed = (list, extra = {}) => (event, data, result) => list.push({ ...item(event, { ...data, ...extra }, result), at: now });
+    const main = events.splice(0).map((start) => ({ ...start, at: now }));
+    const add = timed(main);
+    const tools = { root, checkout, emit: add };
     let ended = null;
     for (const row of records) {
       if (row.isSidechain) continue;
-      if (row.type === 'system' && row.subtype === 'compact_boundary') emit('PostCompact', { trigger: row.compactMetadata?.trigger ?? 'auto' });
+      now = clock(row, now);
+      if (row.type === 'system' && row.subtype === 'compact_boundary') add('PostCompact', { trigger: row.compactMetadata?.trigger ?? 'auto' });
       const content = row.message?.content;
       if (row.type === 'assistant' && Array.isArray(content)) {
         // Claude Code writes a message as one row per block: a finished
         // message's later rows are not new work.
         if (row.message.id === undefined || row.message.id !== ended) busy = true;
-        for (const block of content.filter((item) => item.type === 'tool_use')) {
-          const input = { ...block.input };
-          for (const key of ['file_path', 'path', 'notebook_path']) {
-            if (typeof input[key] === 'string') input[key] = remap(input[key], root, checkout);
-          }
-          const tool = { tool_name: block.name, tool_input: input, tool_use_id: block.id };
-          calls.set(block.id, tool);
-          emit('PreToolUse', tool);
-        }
+        claudeTools(row, calls, tools);
         const id = row.message.id;
         if (['end_turn', 'stop_sequence'].includes(row.message.stop_reason) && (id === undefined || id !== ended)) {
           ended = id;
-          stop();
+          stop(add);
         }
       }
       if (row.type !== 'user' || row.isCompactSummary) continue;
@@ -164,33 +240,31 @@ export function replayEvents(records, { agent, log, checkout, session, checkout_
         continuing = true;
         continue;
       }
-      if (prompt && !row.isMeta && !prompt.startsWith('<')) {
-        stop();
-        emit('UserPromptSubmit', { prompt });
+      if (prompt && ((!row.isMeta && !prompt.startsWith('<')) || hostPrompt(row, prompt))) {
+        stop(add);
+        add('UserPromptSubmit', { prompt });
       }
-      const results = (Array.isArray(content) ? content : []).filter((block) => block.type === 'tool_result');
-      // The structured result belongs to a row's only tool result.
-      const recorded = results.length === 1 && row.toolUseResult && typeof row.toolUseResult === 'object'
-        && !Array.isArray(row.toolUseResult) ? row.toolUseResult : null;
-      const batch = [];
-      for (const block of results) {
-        if (!calls.has(block.tool_use_id)) continue;
-        const tool = calls.get(block.tool_use_id);
-        calls.delete(block.tool_use_id);
-        const output = text(block.content);
-        if (block.is_error) {
-          emit('PostToolUseFailure', { ...tool, error: output, is_interrupt: false }, null);
-        } else {
-          // PostToolUse carries the tool's structured result, PostToolBatch
-          // the text the model saw.
-          emit('PostToolUse', { ...tool, tool_response: recorded ?? output }, recorded ?? output);
-          batch.push({ ...tool, tool_response: output });
-        }
-      }
-      if (batch.length) emit('PostToolBatch', { tool_calls: batch });
+      claudeTools(row, calls, tools);
     }
-    stop();
-    emit('SessionEnd', { reason: 'other' });
+    now = Infinity;
+    stop(add);
+    add('SessionEnd', { reason: 'other' });
+    const lists = [main];
+    for (const sub of subagents) {
+      const list = [];
+      const subAdd = timed(list, { agent_id: sub.id, ...(sub.type ? { agent_type: sub.type } : {}) });
+      const subCalls = new Map();
+      // A subagent has no prompt or Stop hook here: its task is the main
+      // agent's tool call, and its end is SubagentStop, which MEX doesn't use.
+      now = clock(sub.records.find((row) => row.timestamp), -Infinity);
+      subAdd('SubagentStart', {});
+      for (const row of sub.records) {
+        now = clock(row, now);
+        claudeTools(row, subCalls, { root, checkout, emit: subAdd });
+      }
+      lists.push(list);
+    }
+    events.push(...byTime(lists));
   }
   return events;
 }

@@ -73,7 +73,7 @@ test('a replay makes each edit before its PostToolUse, lists the send-back, and 
     assert.equal(out.stops, 1);
     assert.equal(out.turnsWithEdits, 1);
     assert.deepEqual(out.sentBack, [{ turn: 1, reason: 'Run the tests.', personLine: 'MEX · asked', repeatSentBack: false,
-      commands: [{ command: 'npm test', exit: 1 }], commandCount: 1, edits: ['src/a.ts', 'src/new.ts'] }]);
+      commands: [{ command: 'npm test', exit: 1 }], commandCount: 1, edits: ['src/a.ts', 'src/new.ts'], subagentEdits: [] }]);
     assert.equal(readFileSync(join(checkout, 'src', 'a.ts'), 'utf8'), 'export const a = 1;\n', 'put back');
     assert.equal(existsSync(join(checkout, 'src', 'new.ts')), false, 'a new file is removed');
     assert.equal(readFileSync(join(dir, 'outside.ts'), 'utf8'), 'untouched\n', 'never written outside the checkout');
@@ -163,6 +163,99 @@ test('a suffix replays a session again under its own session id', async () => {
     const out = await replaySession(log, { send, checkout, suffix: 'r2' });
     assert.equal(out.session, 'sess-1-r2');
     assert.deepEqual([...ids], ['sess-1-r2']);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// A Claude Code session whose background subagent edits a.ts after the main
+// agent's first Stop and runs a command; its result comes back as the host's
+// prompt, and the main agent stops again.
+function subagentSession(dir, { meta = true } = {}) {
+  const at = (second) => `2026-11-15T12:00:${String(second).padStart(2, '0')}.000Z`;
+  const rows = (list) => list.map((row) => JSON.stringify(row)).join('\n') + '\n';
+  const log = join(dir, 'sess-9.jsonl');
+  writeFileSync(log, rows([
+    { type: 'user', cwd: '/old/repo', sessionId: 'sess-9', timestamp: at(1), message: { role: 'user', content: 'Have a subagent change a.' } },
+    { type: 'assistant', cwd: '/old/repo', timestamp: at(2), message: { id: 'm1', role: 'assistant', model: 'm', stop_reason: 'tool_use', content: [
+      { type: 'tool_use', id: 't1', name: 'Agent', input: { prompt: 'Change a.', subagent_type: 'general-purpose', run_in_background: true } }] } },
+    { type: 'user', cwd: '/old/repo', timestamp: at(3), message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content: 'Async agent launched.' }] } },
+    { type: 'assistant', cwd: '/old/repo', timestamp: at(3), message: { id: 'm2', role: 'assistant', model: 'm', stop_reason: 'end_turn', content: [{ type: 'text', text: 'Started.' }] } },
+    { type: 'user', cwd: '/old/repo', timestamp: at(9), origin: { kind: 'task-notification' }, promptSource: 'system',
+      message: { role: 'user', content: '<task-notification>\n<task-id>a9</task-id>\n<status>completed</status>\n</task-notification>' } },
+    { type: 'assistant', cwd: '/old/repo', timestamp: at(10), message: { id: 'm3', role: 'assistant', model: 'm', stop_reason: 'end_turn', content: [{ type: 'text', text: 'Done.' }] } },
+  ]));
+  const subs = join(dir, 'sess-9', 'subagents');
+  mkdirSync(subs, { recursive: true });
+  const side = { isSidechain: true, agentId: 'a9', cwd: '/old/repo', sessionId: 'sess-9' };
+  writeFileSync(join(subs, 'agent-a9.jsonl'), rows([
+    { ...side, type: 'user', timestamp: at(4), message: { role: 'user', content: 'Change a.' } },
+    { ...side, type: 'assistant', timestamp: at(5), message: { id: 's1', role: 'assistant', model: 'm', stop_reason: 'tool_use', content: [
+      { type: 'tool_use', id: 'u1', name: 'Edit', input: { file_path: '/old/repo/src/a.ts', old_string: '= 1', new_string: '= 2' } }] } },
+    { ...side, type: 'user', timestamp: at(6), message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'u1', content: 'ok' }] },
+      toolUseResult: { filePath: '/old/repo/src/a.ts', originalFile: 'export const a = 1;\n' } },
+    { ...side, type: 'assistant', timestamp: at(7), message: { id: 's2', role: 'assistant', model: 'm', stop_reason: 'tool_use', content: [
+      { type: 'tool_use', id: 'u2', name: 'Bash', input: { command: 'npm run lint' } }] } },
+    { ...side, type: 'user', timestamp: at(8), message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'u2', content: 'clean' }] } },
+  ]));
+  if (meta) writeFileSync(join(subs, 'agent-a9.meta.json'), JSON.stringify({ agentType: 'general-purpose', toolUseId: 't1' }));
+  return log;
+}
+
+test("a subagent's edit reaches the main agent's next Stop, under the main session with the subagent's id", async () => {
+  const { dir, checkout } = fixture();
+  try {
+    const log = subagentSession(dir);
+    const seen = [];
+    const send = async (agent, event, input) => {
+      const a = readFileSync(join(checkout, 'src', 'a.ts'), 'utf8');
+      seen.push([event, input.tool_name ?? '', input.agent_id ?? '', input.agent_type ?? '', input.session_id, a.includes('= 2')]);
+      const reply = event === 'Stop' && !input.stop_hook_active && a.includes('= 2') ? { decision: 'block', reason: 'Run the tests.' } : {};
+      return { reply, ms: 1, code: 0 };
+    };
+    // Lean: only shell and edit tools, so the Agent call itself is left out.
+    const out = await replaySession(log, { send, checkout, lean: true });
+    assert.deepEqual(seen, [
+      ['SessionStart', '', '', '', 'sess-9', false],
+      ['UserPromptSubmit', '', '', '', 'sess-9', false],
+      ['Stop', '', '', '', 'sess-9', false],
+      ['SubagentStart', '', 'a9', 'general-purpose', 'sess-9', false],
+      ['PreToolUse', 'Edit', 'a9', 'general-purpose', 'sess-9', false],
+      ['PostToolUse', 'Edit', 'a9', 'general-purpose', 'sess-9', true],
+      ['PreToolUse', 'Bash', 'a9', 'general-purpose', 'sess-9', true],
+      ['PostToolUse', 'Bash', 'a9', 'general-purpose', 'sess-9', true],
+      ['UserPromptSubmit', '', '', '', 'sess-9', true],
+      ['Stop', '', '', '', 'sess-9', true],
+      ['Stop', '', '', '', 'sess-9', true],
+      ['SessionEnd', '', '', '', 'sess-9', true],
+    ]);
+    assert.equal(out.subagents, 1);
+    assert.equal(out.stops, 2);
+    assert.equal(out.turnsWithEdits, 1);
+    assert.equal(out.subagentTurns, 1);
+    assert.deepEqual(out.sentBack, [{ turn: 2, reason: 'Run the tests.', personLine: '', repeatSentBack: false,
+      commands: [{ command: 'npm run lint', exit: 0, subagent: 'a9' }], commandCount: 1, edits: ['src/a.ts'], subagentEdits: ['src/a.ts'] }],
+    'listed with the turn whose Stop checks it, although the host prompt started that turn');
+    assert.equal(readFileSync(join(checkout, 'src', 'a.ts'), 'utf8'), 'export const a = 1;\n', 'put back');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a session without subagents has none, and a subagent without its meta file has no type', async () => {
+  const { dir, checkout } = fixture();
+  try {
+    const plain = join(dir, 'session.jsonl');
+    writeFileSync(plain, claudeLog(checkout, join(dir, 'outside.ts')));
+    const send = async () => ({ reply: {}, ms: 1, code: 0 });
+    assert.equal((await replaySession(plain, { send, checkout })).subagents, 0);
+    const types = new Set();
+    const out = await replaySession(subagentSession(dir, { meta: false }), { checkout, send: async (_agent, _event, input) => {
+      if (input.agent_id) types.add(input.agent_type);
+      return { reply: {}, ms: 1, code: 0 };
+    } });
+    assert.equal(out.subagents, 1);
+    assert.deepEqual([...types], [undefined]);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

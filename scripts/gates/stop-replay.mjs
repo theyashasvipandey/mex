@@ -209,6 +209,20 @@ function readRecords(file) {
   return records;
 }
 
+// Claude Code keeps each subagent's transcript next to the session's, in
+// <session>/subagents/agent-<id>.jsonl, with its type in agent-<id>.meta.json.
+function subagentsOf(file) {
+  const dir = join(dirname(file), basename(file, '.jsonl'), 'subagents');
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).filter((name) => /^agent-[\w-]+\.jsonl$/.test(name)).sort().map((name) => {
+    const records = readRecords(join(dir, name));
+    let meta = {};
+    try { meta = JSON.parse(readFileSync(join(dir, name.replace(/\.jsonl$/, '.meta.json')), 'utf8')); } catch { /* No meta: no type. */ }
+    const id = records.find((row) => row.agentId)?.agentId ?? name.slice('agent-'.length, -'.jsonl'.length);
+    return { id, type: typeof meta.agentType === 'string' ? meta.agentType : undefined, records };
+  }).filter((sub) => sub.records.length);
+}
+
 function exitOf(event, input, result) {
   if (event === 'PostToolUseFailure') {
     const m = /^Exit code (\d+)/.exec(String(input.error ?? ''));
@@ -268,24 +282,33 @@ export async function replaySession(file, { send, checkout, lean = false, suffix
   const disk = new Disk(checkout, known);
   const out = { file, agent, session, commit, base: (codex ? '' : 'recorded original file text, else ')
     + (known ? 'the session commit for each touched file' : "the checkout's file"),
-    events: 0, turns: 0, turnsWithEdits: 0, stops: 0, sentBack: [], denied: [], broken: 0, notes: disk.notes, ms: [] };
+    events: 0, turns: 0, turnsWithEdits: 0, subagentTurns: 0, stops: 0, sentBack: [], denied: [], broken: 0, notes: disk.notes, ms: [] };
+  const subagents = codex ? [] : subagentsOf(file);
+  out.subagents = subagents.length;
   let events;
-  try { events = replayEvents(records, { agent, log: file, checkout, session }); }
+  try { events = replayEvents(records, { agent, log: file, checkout, session, subagents }); }
   catch (error) { out.skipped = error.message; return out; }
-  let turn = { commands: [], edits: [] };
+  // A turn's edits and commands, for listing a send-back. What a background
+  // subagent did after the last Stop counts toward the next one, as in the
+  // hook, even when the host's prompt with its result starts that turn.
+  const fresh = (from) => ({ commands: from ? from.commands.filter((c) => c.subagent) : [],
+    edits: from ? [...from.subagentEdits] : [], subagentEdits: from ? [...from.subagentEdits] : [] });
+  let turn = fresh();
   const kept = lean ? events.filter(({ event, input }) => event !== 'PostToolBatch'
     && (!input.tool_name || shellTools.has(input.tool_name) || editTools.has(input.tool_name))) : events;
   try {
     await sendEvents(kept, async (event, input, { result, repeat }) => {
       const tool = input.tool_name;
-      if (event === 'UserPromptSubmit') turn = { commands: [], edits: [] };
+      if (event === 'UserPromptSubmit') turn = fresh(turn);
+      const by = input.agent_id ? { subagent: input.agent_id } : {};
       // The file changes before its PostToolUse, as when the tool ran.
       if (event === 'PostToolUse' && editTools.has(tool)) {
         const changed = disk.apply(tool, input.tool_input ?? {}, result);
         turn.edits.push(...changed.filter((rel) => !turn.edits.includes(rel)));
+        if (by.subagent) turn.subagentEdits.push(...changed.filter((rel) => !turn.subagentEdits.includes(rel)));
       }
       if ((event === 'PostToolUse' || event === 'PostToolUseFailure') && shellTools.has(tool)) {
-        turn.commands.push({ command: clip(input.tool_input?.command), exit: exitOf(event, input, result) });
+        turn.commands.push({ command: clip(input.tool_input?.command), exit: exitOf(event, input, result), ...by });
       }
       const sent = await send(agent, event, input);
       out.events++;
@@ -293,7 +316,7 @@ export async function replaySession(file, { send, checkout, lean = false, suffix
       if (!sent.reply || sent.code !== 0) out.broken++;
       const specific = sent.reply?.hookSpecificOutput;
       if (event === 'PreToolUse' && (specific?.permissionDecision === 'deny' || sent.reply?.decision === 'block')) {
-        out.denied.push({ turn: out.turns + 1, tool, reason: clip(specific?.permissionDecisionReason ?? sent.reply?.reason, 400) });
+        out.denied.push({ turn: out.turns + 1, tool, ...by, reason: clip(specific?.permissionDecisionReason ?? sent.reply?.reason, 400) });
       }
       if (event !== 'Stop') return sent.reply;
       if (repeat) {
@@ -303,13 +326,14 @@ export async function replaySession(file, { send, checkout, lean = false, suffix
       out.stops++;
       out.turns++;
       if (turn.edits.length) out.turnsWithEdits++;
+      if (turn.subagentEdits.length) out.subagentTurns++;
       if (sentBack(sent.reply)) {
         // Codex carries the reason in the block; Claude Code in Stop context.
         const reason = sent.reply.reason ?? sent.reply.hookSpecificOutput?.additionalContext ?? '';
         out.sentBack.push({ turn: out.turns, reason, personLine: sent.reply.systemMessage ?? '',
-          commands: turn.commands.slice(-40), commandCount: turn.commands.length, edits: turn.edits });
+          commands: turn.commands.slice(-40), commandCount: turn.commands.length, edits: turn.edits, subagentEdits: turn.subagentEdits });
       }
-      turn = { commands: [], edits: [] };
+      turn = fresh();
       return sent.reply;
     });
   } finally {
@@ -395,7 +419,8 @@ async function run(opts) {
     // Written after each session, so a cut-off run resumes where it stopped.
     writeFileSync(opts.out + '.tmp', JSON.stringify(results, null, 1));
     renameSync(opts.out + '.tmp', opts.out);
-    console.log([basename(file), result.agent, 'events ' + result.events, 'stops ' + result.stops, 'sent back ' + result.sentBack.length,
+    console.log([basename(file), result.agent, 'events ' + result.events, 'stops ' + result.stops, 'subagents ' + (result.subagents ?? 0),
+      'subagent turns ' + (result.subagentTurns ?? 0), 'sent back ' + result.sentBack.length,
       'denied ' + result.denied.length, result.skipped ?? '', result.seconds + ' s'].join(' · '));
   }
 }
