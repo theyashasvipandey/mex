@@ -663,3 +663,51 @@ func TestPersonNudgeLeavesTheInfoLineFree(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+// Live on Claude Code: the stopped edit, an edit against the same rule in
+// another file, then the stopped edit again. Each file is a crossing, and
+// the stopped edit is not counted as followed.
+func TestPersonRepeatedStoppedEditIsACrossingInItsFile(t *testing.T) {
+	env, root, file := speedBumpRepo(t)
+	h := homeFrom(env)
+	real, err := place.RealPath(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	other := filepath.Join(root, "apps", "api", "time.ts")
+	write(t, other, "export {}\n")
+	const session = "repeat"
+	edit := func(path string) map[string]any {
+		return map[string]any{"tool_name": "Edit", "tool_input": map[string]any{
+			"file_path": path, "old_string": "export {}", "new_string": "import m from 'moment'\nexport {}", "replace_all": false}}
+	}
+	if _, out := personHook(t, env, "claude-code", "PreToolUse", session, root, edit(file)); !strings.Contains(out, "deny") {
+		t.Fatal(out)
+	}
+	for _, path := range []string{other, file} {
+		if _, out := personHook(t, env, "claude-code", "PreToolUse", session, root, edit(path)); strings.Contains(out, "deny") {
+			t.Fatal(out)
+		}
+	}
+	quiet := withEnv(env, map[string]string{"MEX_STOP_CHECKS": "0"})
+	personHook(t, quiet, "claude-code", "Stop", session, root, nil)
+	events, _, err := localrecord.ReadSessionActivity(filepath.Join(h.mex, "hooks.db"), "claude-code", session, real)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var crossed []string
+	for _, e := range events {
+		switch e.Kind {
+		case "edit_stop":
+			if e.Outcome != "deliberate" || !slices.Equal(e.Files, []string{"apps/api/dates.ts"}) {
+				t.Fatalf("edit stop: %+v\nall %+v", e, events)
+			}
+		case "crossing":
+			crossed = append(crossed, e.Files...)
+		}
+	}
+	slices.Sort(crossed)
+	if !slices.Equal(crossed, []string{"apps/api/dates.ts", "apps/api/time.ts"}) {
+		t.Fatalf("crossings: %v in %+v", crossed, events)
+	}
+}

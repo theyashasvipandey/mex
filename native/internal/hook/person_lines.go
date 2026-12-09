@@ -158,6 +158,10 @@ func (a *sessionOutbox) activity(epoch int, events []localrecord.SessionEvent, p
 	}
 	slices.Sort(keys)
 	key := "event:" + a.identity() + ":" + place.ShortHash(fmt.Sprint(epoch, ":", events[0].Kind, ":", strings.Join(keys, ",")))
+	if events[0].Kind == "crossing" {
+		// Crossing the same rule in another file is news; the same file is not.
+		key += ":" + place.ShortHash(strings.Join(events[0].Files, ","))
+	}
 	a.lines = append(a.lines, localrecord.SessionLine{Key: key, Kind: "event", Receipt: events[0].Kind, Text: shortenLine(plainLineText(personText), 220)})
 }
 
