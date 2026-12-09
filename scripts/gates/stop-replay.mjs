@@ -3,7 +3,7 @@
 // can label each one right or wrong. Transcripts are read at run time only.
 // Its output holds commands from those sessions: keep it out of the repo.
 //
-//   node scripts/gates/stop-replay.mjs prepare --repo <repo> --commit <rev> --checkout <new dir> --home <dir> [--mark-upgraded]
+//   node scripts/gates/stop-replay.mjs prepare --repo <repo> --commit <rev> --checkout <new dir> --home <dir> --hook <exe> [--mark-upgraded]
 //   node scripts/gates/stop-replay.mjs run --hook <exe> --home <dir> --checkout <dir> --out <file.json> [--lean] <transcript>...
 //
 // prepare adds a detached worktree of <repo> at <rev> and turns MEX on there
@@ -12,7 +12,7 @@
 // the checkout, then puts every changed file back. It never runs a command
 // from a session, and never writes outside the checkout, the home or --out.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runProcess } from './process.mjs';
@@ -320,9 +320,15 @@ export async function replaySession(file, { send, checkout, lean = false }) {
 
 // ── Setup ──
 
-async function prepare({ repo, commit, checkout, home, wait = '30', 'mark-upgraded': upgraded }) {
-  if (!repo || !commit || !checkout || !home) throw new Error('prepare needs --repo, --commit, --checkout and --home');
-  const env = homeEnv(resolve(home));
+async function prepare({ repo, commit, checkout, home, hook, wait = '30', 'mark-upgraded': upgraded }) {
+  if (!repo || !commit || !checkout || !home || !hook) throw new Error('prepare needs --repo, --commit, --checkout, --home and --hook');
+  // Without a hook, setup saves no commands or CI checks for agents, and Stop
+  // would have nothing to check. Give it the build under test, both where
+  // install looks for one and where setup's entry checks look.
+  const env = { ...homeEnv(resolve(home)), MEX_HOOK_BINARY: resolve(hook) };
+  const bin = join(resolve(home), '.mex', 'bin');
+  mkdirSync(bin, { recursive: true });
+  copyFileSync(resolve(hook), join(bin, process.platform === 'win32' ? 'mex-hook.exe' : 'mex-hook'));
   // Setup in a linked worktree writes the repository's shared exclude file.
   // Keep the owner's repository as it was.
   const common = execFileSync('git', ['-C', repo, 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).trim();
