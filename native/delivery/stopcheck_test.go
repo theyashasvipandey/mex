@@ -653,9 +653,10 @@ func TestNamesAnyGoPackagesFromAnotherFolder(t *testing.T) {
 	tests := []string{"native/delivery/moments_test.go"}
 	for segment, want := range map[string]bool{
 		"go -C native test ./pattern ./delivery ./internal/hook": true,
-		"go test ./delivery":                true,
-		"go test ./pattern":                 false,
-		"go -C native test ./internal/hook": false,
+		"go test ./delivery":                            true,
+		"go test -p 4 ./pattern ./delivery/... ./check": true,
+		"go test ./pattern":                             false,
+		"go -C native test ./internal/hook":             false,
 	} {
 		if got := testCommand(segment) && namesAny(segment, tests); got != want {
 			t.Errorf("%q = %v, want %v", segment, got, want)

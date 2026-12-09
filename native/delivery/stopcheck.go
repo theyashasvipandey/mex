@@ -761,7 +761,9 @@ func namesAny(segment string, tests []string) bool {
 		}
 		slashed := strings.Contains(strings.ReplaceAll(w, "\\", "/"), "/")
 		w = strings.TrimPrefix(path.Clean(strings.ReplaceAll(w, "\\", "/")), "./")
-		if w == "." || w == "" {
+		// Go's `./delivery/...` is the folder and everything under it.
+		w = strings.TrimSuffix(w, "/...")
+		if w == "." || w == "" || w == "..." {
 			continue
 		}
 		// A folder named from where the command ran (`go -C native test
