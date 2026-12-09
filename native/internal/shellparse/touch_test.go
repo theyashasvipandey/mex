@@ -229,3 +229,34 @@ func TestExpressionWriteTargetsAreNotNamedFiles(t *testing.T) {
 		t.Fatalf("literal target: %+v", got)
 	}
 }
+
+// After a cd MEX can't resolve, a relative write lands in an unknown folder.
+func TestWritesAfterAnUnresolvedCdAreUnknown(t *testing.T) {
+	for _, cmd := range []string{
+		"Q=/elsewhere/quote; cd $Q && python - <<'PYEOF'\nt = open(\"h.mts\").read()\nopen(\"k.mts\", \"w\").write(t)\nPYEOF\n",
+		"cd $Q; sed 's/a/b/' h.mts > k.mts",
+		"cd \"$TMPDIR\" && echo x > k.mts",
+		"cd ~/work && echo x > k.mts",
+		"cd - && echo x > k.mts",
+		"cd && echo x > k.mts",
+		"Set-Location $env:TEMP; Set-Content k.mts 'x'",
+		"Set-Location (Join-Path $root 'out'); 'x' > k.mts",
+		"cd a b && echo x > k.mts",
+	} {
+		if got := Writes(cmd, root); len(got) != 0 {
+			t.Errorf("%q names %+v", cmd, got)
+		}
+	}
+	// A variable path is unknown, not relative to the cwd.
+	if got := Writes("Q=/elsewhere; sed 's/a/b/' $Q/h.mts > $Q/k.mts", root); len(got) != 0 {
+		t.Errorf("variable path: %+v", got)
+	}
+	// An absolute write after the unknown cd is still known, and a literal cd still moves.
+	got := Writes("cd $Q && echo x > "+root+"/src/a.ts; cd "+root+"/pkg && echo y > b.ts", root)
+	if len(got) != 2 || got[0].Path != root+"/src/a.ts" || got[1].Path != root+"/pkg/b.ts" {
+		t.Fatalf("known writes: %+v", got)
+	}
+	if got := Writes("Set-Location -Path pkg; Set-Content a.ts 'x'", root); len(got) != 1 || got[0].Path != root+"/pkg/a.ts" {
+		t.Fatalf("Set-Location -Path: %+v", got)
+	}
+}
