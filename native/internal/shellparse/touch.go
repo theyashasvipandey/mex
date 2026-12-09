@@ -615,7 +615,8 @@ func trimRedirectFD(cur string) string {
 		return cur
 	}
 	saw := false
-	if cur[k] == '&' {
+	if cur[k] == '&' || cur[k] == '*' {
+		// `&>` in bash; `*>` is PowerShell's redirect of every stream.
 		saw = true
 		k--
 	}

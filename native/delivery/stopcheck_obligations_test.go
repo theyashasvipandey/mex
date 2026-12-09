@@ -142,6 +142,7 @@ func TestStopObligationRootCommandsAcceptEquivalentRuns(t *testing.T) {
 			asks: nil},
 		{name: "typecheck stands for the build", rows: []record.JournalRow{edit("src/a.ts"), ran("npm run typecheck"), ran("npm test"), ran("npm run lint")}},
 		{name: "tsc stands for the build", rows: []record.JournalRow{edit("src/a.ts"), ran("npx tsc --noEmit"), ran("npm test"), ran("npm run lint")}},
+		{name: "a build logging every stream with *>", rows: []record.JournalRow{edit("src/a.ts"), ran("$lane='C:/scratch'\nnpm run typecheck *> \"$lane/typecheck.log\"\nexit $LASTEXITCODE"), ran("npm test"), ran("npm run lint")}},
 		{name: "typecheck through a wrapper", rows: []record.JournalRow{edit("src/a.ts"), ran("& 'C:/scratch/run.ps1' 'npm run typecheck > C:/scratch/t.log 2>&1'"), ran("npm test"), ran("npm run lint")}},
 		{name: "build through -Command and -CommandArgs", rows: []record.JournalRow{edit("src/a.ts"), ran("& 'C:/scratch/isolated.ps1' -Command npm -CommandArgs @('run','build:node')"), ran("npm test"), ran("npm run lint")}},
 		{name: "a test run is not a build", rows: []record.JournalRow{edit("src/a.ts"), ran("npx vitest run"), ran("npm run lint")},
