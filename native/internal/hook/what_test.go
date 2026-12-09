@@ -53,3 +53,18 @@ func TestWhatPersonLineUsesSingularAndPlural(t *testing.T) {
 		}
 	}
 }
+
+func TestWhatSummaryLineUsesSingularAndPlural(t *testing.T) {
+	for _, tc := range []struct {
+		count          int
+		items, outputs string
+	}{
+		{1, "gave 1 item ·", "replaced 1 long output ·"},
+		{2, "gave 2 items ·", "replaced 2 long outputs ·"},
+	} {
+		got := (localrecord.WhatSummary{Gave: tc.count, Replaced: tc.count}).Line()
+		if !strings.Contains(got, tc.items) || !strings.Contains(got, tc.outputs) {
+			t.Fatal(got)
+		}
+	}
+}

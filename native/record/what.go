@@ -65,7 +65,15 @@ func (s WhatSummary) Line() string {
 	if s.Partial {
 		qualifier = "at least "
 	}
-	return fmt.Sprintf("MEX · this session: gave %s%d items%s · withheld %s%d out of date · replaced %s%d long outputs · details: mex hub", qualifier, s.Gave, detail, qualifier, s.Withheld, qualifier, s.Replaced)
+	items, outputs := "items", "outputs"
+	if s.Gave == 1 {
+		items = "item"
+	}
+	if s.Replaced == 1 {
+		outputs = "output"
+	}
+	return fmt.Sprintf("MEX · this session: gave %s%d %s%s · withheld %s%d out of date · replaced %s%d long %s · details: mex hub",
+		qualifier, s.Gave, items, detail, qualifier, s.Withheld, qualifier, s.Replaced, outputs)
 }
 
 // ReadWhat never creates or migrates storage. The bounded projection contains
