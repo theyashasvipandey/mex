@@ -2,6 +2,7 @@ package shellparse
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -196,5 +197,35 @@ func TestShellWriteNegatives(t *testing.T) {
 		if got := Reads(cmd, root, false); len(got) != 0 {
 			t.Errorf("%q should not read, got %+v", cmd, got)
 		}
+	}
+}
+
+// A target that isn't a literal path is never a named write: the
+// discovered-write snapshot still finds a real change in the checkout.
+func TestExpressionWriteTargetsAreNotNamedFiles(t *testing.T) {
+	for _, cmd := range []string{
+		// Codex 0.170 on Windows: PowerShell redirects to an expression.
+		"$log = 'C:/scratch'; node scripts/run.mjs > (Join-Path $log 'run.log') 2>&1",
+		"npx vitest run src/a.test.ts *> (Join-Path $env:TEMP 'vitest.log')",
+		"go test ./... >> $(mktemp)",
+		"go test ./... > \"${OUT}/go.log\"",
+		"Out-File -FilePath (Join-Path $dir 'a.txt') -InputObject 'x'",
+		"Set-Content -LiteralPath (Join-Path $dir 'a.txt') -Value 'x'",
+		"Set-Content (Join-Path $dir 'a.txt') 'x'",
+		"Add-Content -Path $progress -Value 'done'",
+		"Out-File -FilePath $logPath",
+		"'x' | Tee-Object -FilePath (Join-Path $dir 'tee.log')",
+		"Set-Content -Path @($a)[0] -Value 'x'",
+		"echo x > {a,b}.txt",
+	} {
+		for _, w := range Writes(cmd, root) {
+			if strings.ContainsAny(w.Path, "($@[{") {
+				t.Errorf("%q names %q", cmd, w.Path)
+			}
+		}
+	}
+	// A literal target beside them still counts.
+	if got := Writes("node a.mjs > (Join-Path $d 'x.log'); echo ok > out/ok.txt", root); len(got) != 1 || got[0].Path != root+"/out/ok.txt" {
+		t.Fatalf("literal target: %+v", got)
 	}
 }

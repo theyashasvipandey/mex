@@ -916,8 +916,13 @@ func evalScript(words []string) string {
 	return ""
 }
 
+// badPath is a word that isn't a literal path: a variable, a glob, a home
+// folder, or a PowerShell expression such as (Join-Path $dir 'x.log').
 func badPath(p string) bool {
 	if p == "" || p == "-" || strings.HasPrefix(p, "&") || strings.HasPrefix(p, "~") {
+		return true
+	}
+	if strings.HasPrefix(p, "(") || strings.HasPrefix(p, "@(") || strings.HasPrefix(p, "[") || strings.HasPrefix(p, "{") {
 		return true
 	}
 	if strings.ContainsAny(p, "*?$`\r\n") || strings.Contains(p, "__HS_") || strings.Contains(p, "__DOC_") {
