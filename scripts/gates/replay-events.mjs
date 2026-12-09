@@ -18,6 +18,30 @@ const hostPrompt = (row, prompt) => hostKinds.has(row.origin?.kind)
   || /^<task-notification>\s*<task-id>/.test(prompt)
   || /^Another Claude session sent a message:\s*<(?:agent|cross-session)-message from=/.test(prompt);
 
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * A command's mentions of the recorded checkout, spelled with either slash
+ * or as a Git Bash /c/ path, become the replay checkout in the same
+ * spelling. Agents often start with `cd <checkout> && …`: left as it was,
+ * every path after it would point outside the replay checkout.
+ */
+export function remapCommand(command, oldRoot, newRoot) {
+  if (typeof command !== 'string' || !command) return command;
+  const from = String(oldRoot).replace(/[\\/]+$/, '').split(/[\\/]/);
+  const to = String(newRoot).replace(/[\\/]+$/, '').split(/[\\/]/);
+  if (from.filter(Boolean).length < 2) return command;
+  const drive = (parts) => /^[a-z]:$/i.test(parts[0]) ? parts[0][0].toLowerCase() : null;
+  const spellings = [[from.join('/'), to.join('/')], [from.join('\\'), to.join('\\')]];
+  if (drive(from) && drive(to)) spellings.push(['/' + drive(from) + '/' + from.slice(1).join('/'), '/' + drive(to) + '/' + to.slice(1).join('/')]);
+  // Windows paths ignore case; a POSIX checkout's don't.
+  const flags = drive(from) ? 'gi' : 'g';
+  for (const [old, fresh] of spellings) {
+    command = command.replace(new RegExp(escape(old) + '(?=$|[\\\\/\\s"\'`;&|)])', flags), () => fresh);
+  }
+  return command;
+}
+
 // A row's time, never earlier than the rows before it in the same transcript:
 // Claude Code writes a few rows out of order, and they keep their place.
 const clock = (row, last) => {
@@ -36,6 +60,7 @@ function claudeTools(row, calls, { root, checkout, emit }) {
       for (const key of ['file_path', 'path', 'notebook_path']) {
         if (typeof input[key] === 'string') input[key] = remap(input[key], root, checkout);
       }
+      if (typeof input.command === 'string') input.command = remapCommand(input.command, root, checkout);
       const tool = { tool_name: block.name, tool_input: input, tool_use_id: block.id };
       calls.set(block.id, tool);
       emit('PreToolUse', tool);
@@ -153,7 +178,7 @@ export function replayEvents(records, { agent, log, checkout, session, checkout_
         const item = payload.item;
         if (item?.type === 'CommandExecution') {
           const argv = Array.isArray(item.command) ? item.command : [item.command];
-          const tool = { tool_name: 'Bash', tool_input: { command: String(argv.at(-1) ?? '') }, tool_use_id: item.id };
+          const tool = { tool_name: 'Bash', tool_input: { command: remapCommand(String(argv.at(-1) ?? ''), root, checkout) }, tool_use_id: item.id };
           busy = true;
           emit('PreToolUse', tool);
           // Codex 0.170 sends the output without its "Exit code:" header.
@@ -185,6 +210,10 @@ export function replayEvents(records, { agent, log, checkout, session, checkout_
       if (payload.type === 'function_call' || payload.type === 'custom_tool_call') {
         const args = payload.type === 'function_call' ? JSON.parse(payload.arguments || '{}') : { command: payload.input };
         if (payload.name === 'exec_command') args.command ??= args.cmd;
+        if (codexShell.has(payload.name)) {
+          args.command = Array.isArray(args.command) ? args.command.map((part) => remapCommand(part, root, checkout)) : remapCommand(args.command, root, checkout);
+          if (typeof args.workdir === 'string') args.workdir = remapCommand(args.workdir, root, checkout);
+        }
         if (payload.name === 'apply_patch' && typeof args.command === 'string') {
           args.command = args.command.replace(/^(\*\*\* (?:Add File:|Delete File:|Update File:|Move to:) )(.+)$/gm,
             (_line, prefix, path) => prefix + remap(path, root, checkout));

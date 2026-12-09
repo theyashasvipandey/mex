@@ -221,3 +221,32 @@ test('a Claude Code send-back is context at Stop, and gets its continuing Stop t
   });
   assert.deepEqual(sent, [false, true]);
 });
+
+test('a command that names the recorded checkout names the replay checkout, in the same spelling', () => {
+  const windows = (row) => ({ ...row, cwd: 'C:\\Old\\repo' });
+  const commands = [
+    'cd C:/Old/repo && npm test',
+    'cd "C:\\Old\\repo\\src"; ls',
+    'cd /c/old/repo && printf x > .changeset/a.md',
+    'ls C:/Old/repo2 C:/Old/repository',
+  ];
+  const events = replayEvents([
+    windows(user('Go.')),
+    windows(assistant('m1', commands.map((command, i) => call('t' + i, i === 1 ? 'PowerShell' : 'Bash', { command })))),
+  ], { ...claudeOptions, checkout: 'D:/work/fixture' });
+  assert.deepEqual(events.filter(({ event }) => event === 'PreToolUse').map(({ input }) => input.tool_input.command), [
+    'cd D:/work/fixture && npm test',
+    'cd "D:\\work\\fixture\\src"; ls',
+    'cd /d/work/fixture && printf x > .changeset/a.md',
+    'ls C:/Old/repo2 C:/Old/repository',
+  ]);
+  const codex = replayEvents(rollout(
+    ask('Test it.'),
+    { type: 'function_call', name: 'exec_command', arguments: JSON.stringify({ cmd: 'cd /old/repo && npm test', workdir: '/old/repo' }), call_id: 'c1' },
+    { type: 'function_call', name: 'shell', arguments: JSON.stringify({ command: ['bash', '-lc', 'ls /old/repo/src /old/repository'] }), call_id: 'c2' },
+  ), codexOptions);
+  const [exec, shell] = codex.filter(({ event }) => event === 'PreToolUse').map(({ input }) => input.tool_input);
+  assert.equal(exec.command, 'cd /work/repo && npm test');
+  assert.equal(exec.workdir, '/work/repo');
+  assert.deepEqual(shell.command, ['bash', '-lc', 'ls /work/repo/src /old/repository']);
+});
