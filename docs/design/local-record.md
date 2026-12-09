@@ -1067,7 +1067,7 @@ Hooks migrations 0011 (ledger settlements), 0012 (pricing), and 0013
 for search answers, budget lanes, and false-send counts. Earlier settlements
 without session metrics remain available to the per-lever ledger.
 
-### Session activity and person notices (hooks migration 16)
+### Session activity and person notices (hooks migration 17)
 
 Claude Code and Codex record Stop send-backs, follow-up requests, edit stops,
 and crossings in `session_events`. Each row carries the source rule and

@@ -998,9 +998,10 @@ Stop sends the agent back once when the turn edited something in the rule's
 scope and that file was not created or edited. The journal's edit rows count,
 including a patch or a shell write. If the journal missed the file, Stop stats
 that one path, or the files under the glob's directory. It does not run git
-or any other repo command. A glob with no directory prefix is checked from
-the journal only. Tests and documentation do not start the check. The file
-the rule asks for can still satisfy it.
+or any other repo command. Stop keeps quiet when the journal has no match
+for a glob without a directory prefix, or when the directory lookup cannot
+finish within its bounds. Tests and documentation do not start the check.
+The file the rule asks for can still satisfy it.
 
 The reason names the rule and the missing path. The person line is the same
 Stop line as the other send-backs. The send-back is recorded on the session

@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/mex-memory/mex/native/delivery/entries"
 	"github.com/mex-memory/mex/native/internal/contract"
@@ -84,12 +85,13 @@ func generatedEditResolved(ev contract.Event, rel string, editID int64, turn sto
 	if os.IsNotExist(err) {
 		return true
 	}
-	at, ok := turn.lastEditAt[rel]
-	if ev.Agent != "claude-code" && ev.Agent != "codex" {
-		return err == nil && ok && info.ModTime().After(at)
-	}
 	editIdx := turn.editIndex[editID]
 	edit := turn.rows[editIdx]
+	at, timeErr := time.Parse(time.RFC3339Nano, edit.TS)
+	newer := err == nil && timeErr == nil && info.ModTime().After(at)
+	if ev.Agent != "claude-code" && ev.Agent != "codex" {
+		return newer
+	}
 	for _, row := range turn.rows[editIdx+1:] {
 		if row.Kind != "command" {
 			continue
@@ -109,7 +111,7 @@ func generatedEditResolved(ev contract.Event, rel string, editID int64, turn sto
 		if writePart > 0 && cmd.covers(writePart, false, mayGenerate) {
 			return true
 		}
-		if err == nil && ok && info.ModTime().After(at) && cmd.covers(writePart, false, mayGenerate) {
+		if newer && cmd.covers(writePart, false, mayGenerate) {
 			return true
 		}
 	}
@@ -205,8 +207,8 @@ type setupRecipes struct {
 // shows them writing, or for an install or add of the wrong manager. A file
 // the person wrote in their own terminal, including one the journal only
 // discovered, stays quiet. Other agents still use the file time alone.
-func lockfileFinding(ev contract.Event, env Environment, turn stopTurn) (stopFinding, bool) {
-	if !turn.commands || turn.since.IsZero() || env.Home == "" {
+func lockfileFinding(ev contract.Event, env Environment, turn stopTurn, turnStart func() time.Time) (stopFinding, bool) {
+	if !turn.commands || env.Home == "" {
 		return stopFinding{}, false
 	}
 	facts, ok := readSetupRecipes(filepath.Join(env.Home, "projects", ev.ProjectID, "recipes.json"))
@@ -230,8 +232,15 @@ func lockfileFinding(ev contract.Event, env Environment, turn stopTurn) (stopFin
 	}
 	sort.Strings(names)
 	installers := map[string]bool{}
+	namedWrites := map[string]bool{}
 	if ev.Agent == "claude-code" || ev.Agent == "codex" {
 		for _, row := range turn.rows {
+			if row.Kind == "edit" && row.ShellPart != -1 {
+				rel := cleanRel(row.Text)
+				if lockfiles[path.Base(rel)] != "" {
+					namedWrites[rel] = true
+				}
+			}
 			if row.Kind != "command" {
 				continue
 			}
@@ -250,6 +259,13 @@ func lockfileFinding(ev contract.Event, env Environment, turn stopTurn) (stopFin
 				}
 			}
 		}
+		if len(installers)+len(namedWrites) == 0 {
+			return stopFinding{}, false
+		}
+	}
+	since := turnStart()
+	if since.IsZero() {
+		return stopFinding{}, false
 	}
 	var found []string
 	wrong := ""
@@ -260,11 +276,11 @@ func lockfileFinding(ev contract.Event, env Environment, turn stopTurn) (stopFin
 				continue
 			}
 			rel := path.Join(folder, name)
-			if (ev.Agent == "claude-code" || ev.Agent == "codex") && !installers[manager] && !agentWroteLockfile(turn, rel) {
+			if (ev.Agent == "claude-code" || ev.Agent == "codex") && !installers[manager] && !namedWrites[cleanRel(rel)] {
 				continue
 			}
 			info, err := os.Stat(filepath.Join(ev.Checkout, filepath.FromSlash(rel)))
-			if err != nil || !info.Mode().IsRegular() || !info.ModTime().After(turn.since) {
+			if err != nil || !info.Mode().IsRegular() || !info.ModTime().After(since) {
 				continue
 			}
 			found = append(found, rel)
@@ -279,19 +295,6 @@ func lockfileFinding(ev contract.Event, env Environment, turn stopTurn) (stopFin
 	return stopFinding{rule: stopLockfileRule, files: found, title: "Lockfile", checkKind: "lockfile", line: fmt.Sprintf(
 		"This turn left %s, a lockfile from %s, but this repo uses %s. Delete %s and install with `%s` instead.",
 		namedFiles(found), wrong, facts.Manager, pick(len(found), "it", "them"), installCommand[facts.Manager])}, true
-}
-
-// agentWroteLockfile is a journal edit of rel that the agent named: a tool
-// edit, a patch, or a shell write. A discovered write (ShellPart -1) is a
-// file the turn's command did not name, often one the person saved themselves.
-func agentWroteLockfile(turn stopTurn, rel string) bool {
-	want := cleanRel(rel)
-	for _, row := range turn.rows {
-		if row.Kind == "edit" && cleanRel(row.Text) == want && row.ShellPart != -1 {
-			return true
-		}
-	}
-	return false
 }
 
 func readSetupRecipes(file string) (setupRecipes, bool) {
