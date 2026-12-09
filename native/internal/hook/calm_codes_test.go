@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -375,17 +376,16 @@ func TestFastHookLeavesNoRunMark(t *testing.T) {
 	dir := t.TempDir()
 	slowMarkAfter = time.Hour
 	t.Cleanup(func() { slowMarkAfter = slowHookMarkAfter })
-	stop := armSlowHookMark(dir, "claude-code", "SessionStart", time.Now())
+	directory := func() string { return dir }
+	g := armRunGuard("claude-code", "SessionStart", time.Now(), io.Discard, nil, directory, nil)
 	time.Sleep(30 * time.Millisecond)
 	if entries, _ := os.ReadDir(filepath.Join(dir, "hook-runs")); len(entries) != 0 {
 		t.Fatalf("a fast hook wrote %+v", entries)
 	}
-	stop()
-	if _, err := os.Stat(filepath.Join(dir, "hook-runs", "1")); !os.IsNotExist(err) && err != nil {
-		// The directory stays absent.
+	g.finish()
+	if other := armRunGuard("cursor", "SessionStart", time.Now(), io.Discard, nil, directory, nil); other != nil {
+		t.Fatal("a non Claude or Codex hook got a guard")
 	}
-	other := armSlowHookMark(dir, "cursor", "SessionStart", time.Now())
-	other()
 	if _, err := os.Stat(filepath.Join(dir, "hook-runs")); !os.IsNotExist(err) {
 		t.Fatal("a non Claude or Codex hook left a mark")
 	}
