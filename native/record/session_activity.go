@@ -273,7 +273,7 @@ func ReadSessionActivity(file, agent, session, checkout string) ([]SessionEvent,
 	ctx, cancel := context.WithTimeout(context.Background(), ReaderOperationTimeout)
 	defer cancel()
 	version, err := schemaVersion(ctx, db)
-	if err != nil || version < 16 {
+	if err != nil || version < 17 {
 		return nil, nil, err
 	}
 	if version > SchemaVersion {
