@@ -52,7 +52,8 @@ const clock = (row, last) => {
 // A call Claude Code turned down before it ran gets no PostToolUseFailure.
 // Input it rejects as invalid gets no hook at all; a denial (by the person,
 // a permission rule, auto mode, a safety check or a PreToolUse hook) comes
-// after PreToolUse. These are the host's own words for them.
+// after PreToolUse. Newer transcripts mark a denial on its result row; for
+// older ones these are the host's own words for them.
 const invalid = /^<tool_use_error>/;
 const denied = /^(?:Permission to use .+ has been denied|Permission for this action was denied|The server-side auto mode classifier gave no verdict|Claude Code can't be sure it read this command|The user doesn't want to proceed with this tool use|Claude requested permissions to|Dangerous \S+ operation detected|This command could not be checked for dangerous|PreToolUse:\S+ hook (?:blocking )?error)/;
 
@@ -61,11 +62,12 @@ function turnedDown(records) {
   const out = new Map();
   for (const row of records) {
     if (row.type !== 'user' || !Array.isArray(row.message?.content)) continue;
+    const marked = row.permissionDecision?.decision === 'reject' || typeof row.toolDenialKind === 'string';
     for (const block of row.message.content) {
       if (block.type !== 'tool_result' || !block.is_error) continue;
       const output = text(block.content).trimStart();
       if (invalid.test(output)) out.set(block.tool_use_id, 'invalid');
-      else if (denied.test(output)) out.set(block.tool_use_id, 'denied');
+      else if (marked || denied.test(output)) out.set(block.tool_use_id, 'denied');
     }
   }
   return out;

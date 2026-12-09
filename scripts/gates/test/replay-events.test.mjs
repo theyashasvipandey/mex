@@ -258,16 +258,18 @@ test('a call turned down before it ran gets no PostToolUseFailure, and invalid i
     ['t3', 'Edit', 'PreToolUse:Edit hook error: stopped this edit once.'],
     ['t4', 'Bash', 'Claude Code can\'t be sure it read this command the way the shell will.'],
     ['t5', 'Bash', 'Exit code 1\nfailed'],
+    ['t6', 'Bash', 'Some new denial wording.', { permissionDecision: { decision: 'reject', source: 'config' }, toolDenialKind: 'permission-rule' }],
   ];
   const rows = (side) => [
     assistant('m1', calls.map(([id, name]) => call(id, name, { command: 'npm test', file_path: '/old/repo/a.ts' })), 'tool_use', side),
-    ...calls.map(([id, , output]) => user([result(id, output, true)], side)),
+    ...calls.map(([id, , output, marks]) => user([result(id, output, true)], { ...side, ...marks })),
   ];
   const events = replayEvents([user('Go.'), ...rows({})], claudeOptions);
   assert.deepEqual(names(events), ['SessionStart', 'UserPromptSubmit', 'PreToolUse:Bash', 'PreToolUse:Edit', 'PreToolUse:Bash', 'PreToolUse:Bash',
-    'PostToolUseFailure:Bash', 'Stop(false)', 'SessionEnd']);
-  assert.deepEqual(events.filter(({ event }) => event === 'PreToolUse').map(({ input }) => input.tool_use_id), ['t1', 't3', 't4', 't5']);
+    'PreToolUse:Bash', 'PostToolUseFailure:Bash', 'Stop(false)', 'SessionEnd']);
+  assert.deepEqual(events.filter(({ event }) => event === 'PreToolUse').map(({ input }) => input.tool_use_id), ['t1', 't3', 't4', 't5', 't6']);
+  assert.deepEqual(events.filter(({ event }) => event === 'PostToolUseFailure').map(({ input }) => input.tool_use_id), ['t5'], 'a marked denial, whatever its words');
   const sub = replayEvents([user('Go.')], { ...claudeOptions, subagents: [{ id: 'a1', records: rows({ isSidechain: true }) }] });
   assert.deepEqual(tag(sub).slice(2, -1), ['SubagentStart@a1', 'PreToolUse:Bash@a1', 'PreToolUse:Edit@a1', 'PreToolUse:Bash@a1', 'PreToolUse:Bash@a1',
-    'PostToolUseFailure:Bash@a1'], 'the same in a subagent');
+    'PreToolUse:Bash@a1', 'PostToolUseFailure:Bash@a1'], 'the same in a subagent');
 });
