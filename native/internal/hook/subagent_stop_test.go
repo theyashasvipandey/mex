@@ -1,9 +1,14 @@
 package hook
 
 import (
+	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/mex-memory/mex/native/internal/contract"
 
 	localrecord "github.com/mex-memory/mex/native/record"
 	"github.com/mex-memory/mex/native/record/place"
@@ -185,5 +190,47 @@ func TestStopReasonNamesTheSubagentWhenOnlyItEdited(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+// A long session can have run many subagents. Their edit files stay, but a
+// file not written since the last Stop holds nothing new: the Stop checks
+// keep working past 64 such files. More than 64 files written since the last
+// Stop are still too many to read, and that Stop stays quiet.
+func TestStopKeepsCheckingAfterManyFinishedSubagents(t *testing.T) {
+	for _, c := range []struct {
+		name     string
+		age      time.Duration
+		sendBack bool
+	}{
+		{"70 finished before the last stop", -time.Hour, true},
+		{"65 written since the last stop", 0, false},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			h, env, root := subagentRepo(t, "claude-code")
+			const session = "many"
+			personHook(t, env, "claude-code", "UserPromptSubmit", session, root, map[string]any{"prompt": "tidy the routes"})
+			if _, out := personHook(t, env, "claude-code", "Stop", session, root, nil); strings.Contains(out, "sending you back") {
+				t.Fatalf("nothing was edited yet: %s", out)
+			}
+			n := 70
+			if c.age == 0 {
+				n = 65
+			}
+			dir := filepath.Dir(changedPath(h.mex, contract.Event{Agent: "claude-code", SessionID: session}))
+			at := time.Now().Add(c.age)
+			for i := range n {
+				file := filepath.Join(dir, session+".a"+strconv.Itoa(1000+i)+".json")
+				write(t, file, "{}")
+				if err := os.Chtimes(file, at, at); err != nil {
+					t.Fatal(err)
+				}
+			}
+			subagentEdit(t, env, "claude-code", session, root, "a92f9967819918727")
+			_, out := personHook(t, env, "claude-code", "Stop", session, root, nil)
+			if got := strings.Contains(out, "sending you back once"); got != c.sendBack {
+				t.Fatalf("send-back %v, want %v: %s", got, c.sendBack, out)
+			}
+		})
 	}
 }

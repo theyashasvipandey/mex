@@ -12,6 +12,7 @@ import (
 	"sort"
 	"time"
 
+	"github.com/mex-memory/mex/native/internal/contract"
 	"github.com/mex-memory/mex/native/record"
 )
 
@@ -137,4 +138,15 @@ func (e editor) lastEdit() string {
 		return "the subagent's last edit"
 	}
 	return "your last edit"
+}
+
+// LastStopAt is when the main agent's last checked Stop read its turn, or
+// zero. An edit file not written since then holds nothing that Stop did not
+// read.
+func LastStopAt(recordDirectory string, ev contract.Event) time.Time {
+	at, err := time.Parse(time.RFC3339Nano, loadStopCursor(stopCursorPath(recordDirectory, ev)).At)
+	if err != nil {
+		return time.Time{}
+	}
+	return at
 }
