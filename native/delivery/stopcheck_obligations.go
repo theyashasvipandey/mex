@@ -218,6 +218,9 @@ func (c checkCommand) relevant(rel string, tests *editTests) bool {
 	if c.buildSkipsTests() && graph.TestPath(rel) {
 		return false
 	}
+	if c.kind == "build" && plainScript(rel) {
+		return false
+	}
 	if len(c.paths) > 0 {
 		for i, p := range c.paths {
 			if scope.MatchesScope(p, rel) && (!c.dirPaths[i] || c.toolFile(rel)) {
@@ -255,6 +258,17 @@ func (c checkCommand) buildSkipsTests() bool {
 	}
 	script, ok := strings.CutPrefix(c.runner, "script:")
 	return ok && (strings.HasPrefix(script, "build") || strings.HasPrefix(script, "compile"))
+}
+
+// plainScript is JavaScript run as it is (scripts/release/cli.mjs): no build
+// or typecheck of the package compiles it, so neither is what checks it.
+// Whether a bundle pulls a .js file in can't be told from the command.
+func plainScript(rel string) bool {
+	switch path.Ext(rel) {
+	case ".js", ".mjs", ".cjs":
+		return true
+	}
+	return false
 }
 
 // toolFile: a command of a known toolchain checks only that toolchain's
