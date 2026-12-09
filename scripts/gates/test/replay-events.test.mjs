@@ -150,3 +150,17 @@ test('a send-back gets one continuing Stop at once, and a continuing Stop never 
   assert.equal(sentBack({ decision: 'block' }), true);
   assert.equal(sentBack({ hookSpecificOutput: { permissionDecision: 'deny' } }), false);
 });
+
+test('a Claude Code send-back is context at Stop, and gets its continuing Stop too', async () => {
+  const claude = { systemMessage: 'MEX asked the agent to run the tests before finishing.',
+    hookSpecificOutput: { hookEventName: 'Stop', additionalContext: '[mex proof]\nRun the tests.' } };
+  assert.equal(sentBack(claude), true);
+  assert.equal(sentBack({ systemMessage: 'MEX noted a rule you crossed.' }), false, 'a person line alone is not a send-back');
+  assert.equal(sentBack({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: 'x' } }), false);
+  const sent = [];
+  await sendEvents([{ event: 'Stop', input: { stop_hook_active: false } }], async (event, input) => {
+    sent.push(input.stop_hook_active);
+    return input.stop_hook_active ? {} : claude;
+  });
+  assert.deepEqual(sent, [false, true]);
+});

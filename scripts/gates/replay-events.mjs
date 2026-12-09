@@ -195,9 +195,15 @@ export function replayEvents(records, { agent, log, checkout, session, checkout_
   return events;
 }
 
-/** Reports a Stop reply that sends the agent back. */
+/**
+ * Reports a Stop reply that sends the agent back. Codex reads a block
+ * decision. Claude Code gets context at Stop instead, which continues the
+ * turn without showing the person a hook error.
+ */
 export function sentBack(reply) {
-  return reply?.decision === 'block';
+  const specific = reply?.hookSpecificOutput;
+  return reply?.decision === 'block'
+    || (specific?.hookEventName === 'Stop' && typeof specific.additionalContext === 'string' && specific.additionalContext !== '');
 }
 
 /**
