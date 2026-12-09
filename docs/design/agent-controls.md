@@ -82,6 +82,13 @@ then sees what the person typed: session controls, `mex what`, `mex note:`,
 the rule quote, ranking and capture. Any other text, a second block, or an
 unclosed or oversized block is left as it came, so it is never a control.
 
+When a background subagent finishes, Claude Code sends its result as a
+prompt that starts with a `<task-notification>` block naming the task. The
+adapter marks that prompt not typed: it is the agent's text, so it is never
+quoted back as what the person said, never a control, never a prompt moment,
+and capture records it as pasted. Codex returns a subagent's result to the
+main agent as a tool result, not as a prompt.
+
 Both current agent payloads omit typed/pasted provenance. The adapters mark
 prompts typed, so an exact pasted control is indistinguishable from an exact
 typed control. JSON fixtures and separate-process tests prove MEX's behavior;
