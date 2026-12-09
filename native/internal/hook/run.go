@@ -411,7 +411,7 @@ func handle(agent, nativeEvent string, payload []byte, ok bool, h home, now time
 		out, _ := profile.Render(ev, contract.Reply{})
 		return out
 	}
-	denv := delivery.Environment{Notices: canNotice, NoContext: !known || toModel.Context == adapter.ChannelNone, CaptureDisabled: !captureOn, Trace: h.deliveryTrace, Scorer: h.scorer, Aids: h.aids, Surfaces: h.surfaces, Home: h.mex, RecordDirectory: recordDirectory, Now: now, Changed: changes.Lines, ShellMtimes: changes.ShellMtimes, Worktree: share, Fail: func(feature string, err error) {
+	denv := delivery.Environment{StartBudget: testStartBudget, Notices: canNotice, NoContext: !known || toModel.Context == adapter.ChannelNone, CaptureDisabled: !captureOn, Trace: h.deliveryTrace, Scorer: h.scorer, Aids: h.aids, Surfaces: h.surfaces, Home: h.mex, RecordDirectory: recordDirectory, Now: now, Changed: changes.Lines, ShellMtimes: changes.ShellMtimes, Worktree: share, Fail: func(feature string, err error) {
 		noteFeatureError(recordDirectory, ev.Agent, nativeEvent, feature, err, now)
 	}, RecordShellChanges: func(changed delivery.ChangedLines, mtimes map[string]int64) {
 		noteShellChanged(changedPath(recordDirectory, ev), changed, mtimes)

@@ -25,6 +25,10 @@ import (
 )
 
 type Environment struct {
+	// StartBudget replaces the start brief's budget for its optional part.
+	// Zero is the production budget. Tests that check what a brief holds,
+	// not how fast it is, set it so a busy machine can't change the answer.
+	StartBudget time.Duration
 	BudgetPercent         int // explicit offline replay only; ordinary hooks leave zero
 	fileIndexes           *fileIndexCache
 	policy                *policyCache
