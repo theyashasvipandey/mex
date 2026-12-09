@@ -193,9 +193,99 @@ class Disk {
     }
     if (after === null) note('edit did not apply', full);
     else this.write(full, after);
+    this.change = after === null ? null : { before, after };
     done.push(this.rel(full));
     return done;
   }
+}
+
+// ── Structured results ──
+
+const lines = (text) => text === '' ? [] : text.replace(/\r?\n$/, '').split(/\r?\n/);
+
+// The shortest line edit from a to b (Myers), as [' ' | '-' | '+', line].
+// Past maxSteps differences it gives up and replaces the whole middle.
+function lineDiff(a, b, maxSteps = 4000) {
+  let start = 0;
+  while (start < a.length && start < b.length && a[start] === b[start]) start++;
+  let endA = a.length, endB = b.length;
+  while (endA > start && endB > start && a[endA - 1] === b[endB - 1]) { endA--; endB--; }
+  const head = a.slice(0, start).map((line) => [' ', line]);
+  const tail = a.slice(endA).map((line) => [' ', line]);
+  const x0 = a.slice(start, endA), y0 = b.slice(start, endB);
+  const n = x0.length, m = y0.length, max = n + m;
+  const whole = () => [...x0.map((line) => ['-', line]), ...y0.map((line) => ['+', line])];
+  if (!n || !m || max > 2 * maxSteps) return [...head, ...whole(), ...tail];
+  const v = new Int32Array(2 * max + 2);
+  const trace = [];
+  for (let d = 0; d <= Math.min(max, maxSteps); d++) {
+    trace.push(v.slice());
+    for (let k = -d; k <= d; k += 2) {
+      let x = k === -d || (k !== d && v[max + k - 1] < v[max + k + 1]) ? v[max + k + 1] : v[max + k - 1] + 1;
+      let y = x - k;
+      while (x < n && y < m && x0[x] === y0[y]) { x++; y++; }
+      v[max + k] = x;
+      if (x < n || y < m) continue;
+      const ops = [];
+      for (let step = trace.length - 1; step > 0; step--) {
+        const before = trace[step];
+        const diagonal = x - y;
+        const from = diagonal === -step || (diagonal !== step && before[max + diagonal - 1] < before[max + diagonal + 1]) ? diagonal + 1 : diagonal - 1;
+        const fromX = before[max + from], fromY = fromX - from;
+        while (x > fromX && y > fromY) { ops.push([' ', x0[--x]]); y--; }
+        if (x === fromX) ops.push(['+', y0[--y]]);
+        else ops.push(['-', x0[--x]]);
+      }
+      while (x > 0 && y > 0) { ops.push([' ', x0[--x]]); y--; }
+      return [...head, ...ops.reverse(), ...tail];
+    }
+  }
+  return [...head, ...whole(), ...tail];
+}
+
+/**
+ * The structuredPatch Claude Code reports for an edit: hunks of changed
+ * lines with three lines of context, line numbers from 1.
+ */
+export function structuredPatch(before, after, context = 3) {
+  const ops = lineDiff(lines(before), lines(after));
+  const at = [];
+  let oldLine = 1, newLine = 1;
+  for (const [kind] of ops) {
+    at.push([oldLine, newLine]);
+    if (kind !== '+') oldLine++;
+    if (kind !== '-') newLine++;
+  }
+  const changes = ops.flatMap(([kind], i) => kind === ' ' ? [] : [i]);
+  // Changes closer than twice the context share a hunk.
+  const out = [];
+  for (let i = 0; i < changes.length;) {
+    const begin = changes[i];
+    let last = begin;
+    while (i + 1 < changes.length && changes[i + 1] - last <= 2 * context) last = changes[++i];
+    i++;
+    const from = Math.max(0, begin - context), to = Math.min(ops.length - 1, last + context);
+    const part = ops.slice(from, to + 1);
+    const oldLines = part.filter(([kind]) => kind !== '+').length, newLines = part.filter(([kind]) => kind !== '-').length;
+    out.push({ oldStart: oldLines ? at[from][0] : at[from][0] - 1, oldLines, newStart: newLines ? at[from][1] : at[from][1] - 1, newLines,
+      lines: part.map(([kind, line]) => kind + line) });
+  }
+  return out;
+}
+
+// The result Claude Code gives an Edit, Write or MultiEdit hook. A subagent's
+// transcript doesn't keep it, so it is rebuilt from the change the replay made.
+function structuredResult(tool, input, { before, after }) {
+  const filePath = input.file_path;
+  if (tool === 'Write') {
+    return before === null ? { type: 'create', filePath, content: after, structuredPatch: [], originalFile: null, userModified: false }
+      : { type: 'update', filePath, content: after, structuredPatch: structuredPatch(before, after), originalFile: before, userModified: false };
+  }
+  if (tool === 'Edit') {
+    return { filePath, oldString: input.old_string, newString: input.new_string, originalFile: before,
+      structuredPatch: structuredPatch(before, after), userModified: false, replaceAll: Boolean(input.replace_all) };
+  }
+  return { filePath, edits: input.edits, originalFileContents: before, structuredPatch: structuredPatch(before, after), userModified: false };
 }
 
 // ── Sessions ──
@@ -303,7 +393,11 @@ export async function replaySession(file, { send, checkout, lean = false, suffix
       const by = input.agent_id ? { subagent: input.agent_id } : {};
       // The file changes before its PostToolUse, as when the tool ran.
       if (event === 'PostToolUse' && editTools.has(tool)) {
+        disk.change = null;
         const changed = disk.apply(tool, input.tool_input ?? {}, result);
+        if (!codex && tool !== 'apply_patch' && disk.change && (typeof input.tool_response !== 'object' || input.tool_response === null)) {
+          input = { ...input, tool_response: structuredResult(tool, input.tool_input, disk.change) };
+        }
         turn.edits.push(...changed.filter((rel) => !turn.edits.includes(rel)));
         if (by.subagent) turn.subagentEdits.push(...changed.filter((rel) => !turn.subagentEdits.includes(rel)));
       }

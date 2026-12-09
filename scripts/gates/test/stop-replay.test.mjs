@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { applyUnifiedDiff, replaySession } from '../stop-replay.mjs';
+import { applyUnifiedDiff, replaySession, structuredPatch } from '../stop-replay.mjs';
 
 test('a unified diff applies at its line, at its only other match, or not at all', () => {
   assert.equal(applyUnifiedDiff('a\r\nb\r\nc\r\n', '@@ -1,3 +1,3 @@\n a\r\n-b\r\n+B\r\n c\r\n'), 'a\r\nB\r\nc\r\n');
@@ -192,8 +192,8 @@ function subagentSession(dir, { meta = true } = {}) {
     { ...side, type: 'user', timestamp: at(4), message: { role: 'user', content: 'Change a.' } },
     { ...side, type: 'assistant', timestamp: at(5), message: { id: 's1', role: 'assistant', model: 'm', stop_reason: 'tool_use', content: [
       { type: 'tool_use', id: 'u1', name: 'Edit', input: { file_path: '/old/repo/src/a.ts', old_string: '= 1', new_string: '= 2' } }] } },
-    { ...side, type: 'user', timestamp: at(6), message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'u1', content: 'ok' }] },
-      toolUseResult: { filePath: '/old/repo/src/a.ts', originalFile: 'export const a = 1;\n' } },
+    // A subagent's transcript keeps no structured result.
+    { ...side, type: 'user', timestamp: at(6), message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'u1', content: 'ok' }] } },
     { ...side, type: 'assistant', timestamp: at(7), message: { id: 's2', role: 'assistant', model: 'm', stop_reason: 'tool_use', content: [
       { type: 'tool_use', id: 'u2', name: 'Bash', input: { command: 'npm run lint' } }] } },
     { ...side, type: 'user', timestamp: at(8), message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'u2', content: 'clean' }] } },
@@ -207,9 +207,11 @@ test("a subagent's edit reaches the main agent's next Stop, under the main sessi
   try {
     const log = subagentSession(dir);
     const seen = [];
+    let response = null;
     const send = async (agent, event, input) => {
       const a = readFileSync(join(checkout, 'src', 'a.ts'), 'utf8');
       seen.push([event, input.tool_name ?? '', input.agent_id ?? '', input.agent_type ?? '', input.session_id, a.includes('= 2')]);
+      if (event === 'PostToolUse' && input.tool_name === 'Edit') response = input.tool_response;
       const reply = event === 'Stop' && !input.stop_hook_active && a.includes('= 2') ? { decision: 'block', reason: 'Run the tests.' } : {};
       return { reply, ms: 1, code: 0 };
     };
@@ -229,6 +231,10 @@ test("a subagent's edit reaches the main agent's next Stop, under the main sessi
       ['Stop', '', '', '', 'sess-9', true],
       ['SessionEnd', '', '', '', 'sess-9', true],
     ]);
+    assert.deepEqual(response, { filePath: join(checkout, 'src', 'a.ts').replaceAll('\\', '/'), oldString: '= 1', newString: '= 2',
+      originalFile: 'export const a = 1;\n', structuredPatch: [{ oldStart: 1, oldLines: 1, newStart: 1, newLines: 1,
+        lines: ['-export const a = 1;', '+export const a = 2;'] }], userModified: false, replaceAll: false },
+    'the structured result Claude Code sends, rebuilt from the change');
     assert.equal(out.subagents, 1);
     assert.equal(out.stops, 2);
     assert.equal(out.turnsWithEdits, 1);
@@ -282,6 +288,32 @@ test('a Claude Code send-back is listed with the reason from its Stop context', 
     assert.equal(out.sentBack.length, 1);
     assert.equal(out.sentBack[0].reason, '[mex proof]\nRun the tests.');
     assert.equal(out.sentBack[0].repeatSentBack, false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('an edit without its structured result gets the one Claude Code sends: hunks with three lines of context', async () => {
+  assert.deepEqual(structuredPatch('a\nb\nc\n', 'a\nB\nc\n'), [{ oldStart: 1, oldLines: 3, newStart: 1, newLines: 3, lines: [' a', '-b', '+B', ' c'] }]);
+  const ten = Array.from({ length: 15 }, (_, i) => String(i + 1));
+  const moved = [...ten]; moved[1] = 'X'; moved[13] = 'Y';
+  assert.deepEqual(structuredPatch(ten.join('\n') + '\n', moved.join('\n') + '\n').map(({ oldStart, oldLines, newStart, newLines }) => [oldStart, oldLines, newStart, newLines]),
+    [[1, 5, 1, 5], [11, 5, 11, 5]], 'changes far apart get a hunk each');
+  assert.deepEqual(structuredPatch('', 'x\n'), [{ oldStart: 0, oldLines: 0, newStart: 1, newLines: 1, lines: ['+x'] }]);
+  assert.deepEqual(structuredPatch('a\r\nb\r\n', 'a\r\nc\r\n')[0].lines, [' a', '-b', '+c']);
+  const { dir, checkout } = fixture();
+  try {
+    const log = join(dir, 'session.jsonl');
+    writeFileSync(log, claudeLog(checkout, join(dir, 'outside.ts')));
+    const responses = {};
+    await replaySession(log, { checkout, send: async (_agent, event, input) => {
+      if (event === 'PostToolUse') responses[input.tool_use_id] = input.tool_response;
+      return { reply: {}, ms: 1, code: 0 };
+    } });
+    assert.deepEqual(responses.t1, { filePath: '/old/repo/src/a.ts', originalFile: 'export const a = 1;\n', structuredPatch: [] }, 'a recorded result is kept');
+    assert.equal(responses.t3.type, 'create', 'a new file');
+    assert.deepEqual(responses.t3.structuredPatch, []);
+    assert.equal(responses.t2, 'ok', 'outside the checkout nothing changes, so the text stays');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
