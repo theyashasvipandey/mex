@@ -1072,7 +1072,9 @@ without session metrics remain available to the per-lever ledger.
 Claude Code and Codex record Stop send-backs, follow-up requests, edit stops,
 and crossings in `session_events`. Each row carries the source rule and
 check, its title, bounded paths, and the outcome once a later Stop has
-evidence. MEX reads the journal for evidence and never runs the requested
+evidence. A send-back the agent ended its turn without doing is stored as
+`missed`, the word schema 17 allows, and read as `skipped`: the send-back
+lets the agent skip a chore the person asked it not to do, and say so. MEX reads the journal for evidence and never runs the requested
 command. Session events and outbox rows expire with the journal's 90-day age
 limit.
 

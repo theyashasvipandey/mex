@@ -141,6 +141,10 @@ func SettleSessionActivity(ev contract.Event, h *record.Hooks, events []record.S
 		if !e.Created.Before(now) {
 			continue
 		}
+		// Asked once at Stop, the agent ended its turn without the chore. The
+		// send-back lets it skip one the person asked it not to do, so readers
+		// call this outcome skipped; the record's word for it stays "missed",
+		// which every schema 17 reader accepts.
 		outcome := "missed"
 		if e.Kind == "edit_stop" {
 			outcome = "followed"

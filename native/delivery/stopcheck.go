@@ -787,7 +787,9 @@ func stopMessage(found []stopFinding) string {
 		b.WriteString("\n\n- ")
 		b.WriteString(f.line)
 	}
-	b.WriteString("\n\nIf a command can't run here, tell the person why instead of skipping it. MEX won't send you back for these again.")
+	// The person decides, through the agent: only the agent can tell
+	// whether they asked to skip a chore, in whatever words they used.
+	b.WriteString("\n\nDo these unless the person asked you not to. If they did, or a command can't run here, say in one line what you skipped and why. MEX won't send you back for these again.")
 	return b.String()
 }
 

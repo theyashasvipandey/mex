@@ -48,7 +48,9 @@ func TestStopLeavesGeneratedFilesAndLockfilesAlone(t *testing.T) {
 		}},
 		{"wrong lockfile after an install", func(f *fixture) {
 			f.file("packages/api/package-lock.json", "{}\n")
-		}, func() []record.JournalRow { return []record.JournalRow{commandRow("cd packages/api && npm install", 0)} }},
+		}, func() []record.JournalRow {
+			return []record.JournalRow{commandRow("cd packages/api && npm install", 0)}
+		}},
 		{"wrong lockfile written by name", func(f *fixture) {
 			f.file("package-lock.json", "{}\n")
 		}, func() []record.JournalRow {
