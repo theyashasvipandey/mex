@@ -355,7 +355,7 @@ An exact, trimmed, case-insensitive typed `mex what` in the main session is
 consumed with no model context. The answer is a few short rows under 120
 bytes: `MEX · This session so far:`, one row per kind of thing, a row when the
 session is paused or MEX is off for the repo or everywhere, and last
-`MEX · Times, files and what came next · mex what in a terminal`. With
+`MEX · Times, files and what came next · run mex what in a terminal`. With
 nothing to report it is one row that says so.
 
 `mex what [--session id] [--json]` in a terminal asks the hook binary

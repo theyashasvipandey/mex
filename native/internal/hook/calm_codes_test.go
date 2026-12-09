@@ -79,7 +79,7 @@ func TestBusyLineNamesAPatternAndStaysQuietForABlip(t *testing.T) {
 	}
 	noteHookError(dir, "codex", "Stop", errBusy, "context deadline exceeded", now)
 	line, mark := busyNotice(dir, now)
-	const want = "MEX · 3 hook calls ran out of time today, so MEX skipped them; your agent kept working · mex doctor"
+	const want = "MEX · 3 hook calls ran out of time today; your agent kept working · run mex doctor in a terminal"
 	if line != want {
 		t.Fatalf("line %q", line)
 	}
@@ -221,7 +221,7 @@ func TestBusyLineWaitsForTheFirstShownMoment(t *testing.T) {
 		{"claude-code", "claude-vscode", false},
 		{"codex", "", false},
 	}
-	const want = "MEX · 3 hook calls ran out of time today, so MEX skipped them; your agent kept working · mex doctor"
+	const want = "MEX · 3 hook calls ran out of time today; your agent kept working · run mex doctor in a terminal"
 	for _, c := range cases {
 		t.Run(c.agent+"-"+c.entrypoint, func(t *testing.T) {
 			h, env := fakeHome(t, true)
