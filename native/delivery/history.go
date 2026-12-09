@@ -231,3 +231,61 @@ func historyPaths(command, cwd, checkout string) []string {
 	}
 	return out
 }
+
+// wrappedCommands are the commands a PowerShell wrapper runs for the agent:
+// a quoted command passed to a script (`& run.ps1 'npm run typecheck > log'`)
+// or a program and its arguments (`& run.ps1 -Command npm -CommandArgs
+// @('run', 'typecheck')`). Nothing is run; the words are only read.
+func wrappedCommands(segment string) []string {
+	words := shellparse.Words(segment)
+	if len(words) < 2 {
+		return nil
+	}
+	// The shell splits PowerShell's call operator `&` off as a separator, so
+	// the part starts with the script itself.
+	if b := baseName(words[0]); words[0] != "&" && b != "pwsh" && b != "powershell" && path.Ext(b) != ".ps1" {
+		return nil
+	}
+	var out []string
+	for i := 1; i < len(words); i++ {
+		w := words[i]
+		switch {
+		case strings.EqualFold(w, "-Command") && i+1 < len(words):
+			program := words[i+1]
+			var args []string
+			for j := i + 2; j < len(words); j++ {
+				if strings.EqualFold(words[j], "-CommandArgs") {
+					for k := j + 1; k < len(words); k++ {
+						// @('run','build:node') can be one word: split it at its commas.
+						for _, piece := range strings.Split(words[k], ",") {
+							if arg := argWord(piece); arg != "" {
+								args = append(args, arg)
+							}
+						}
+						if strings.HasSuffix(words[k], ")") {
+							break
+						}
+					}
+					break
+				}
+			}
+			out = append(out, strings.Join(append([]string{program}, args...), " "))
+			i++
+		case strings.Contains(w, " ") && !strings.HasPrefix(w, "-"):
+			out = append(out, w)
+		}
+	}
+	return out
+}
+
+// throughWrapper reports a command a wrapper runs that match accepts.
+func throughWrapper(segment string, match func(string) bool) bool {
+	for _, inner := range wrappedCommands(segment) {
+		for _, part := range shellparse.Segments(inner) {
+			if match(shellparse.WithoutRedirects(part)) {
+				return true
+			}
+		}
+	}
+	return false
+}

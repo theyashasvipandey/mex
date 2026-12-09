@@ -1087,6 +1087,13 @@ func (c *scriptCover) workspaceDirs() []string {
 func (c *scriptCover) expandGlob(pattern string) []string {
 	pattern = strings.TrimPrefix(strings.ReplaceAll(pattern, "\\", "/"), "./")
 	pattern = strings.Trim(pattern, "/")
+	if pattern != "" && !strings.ContainsAny(pattern, "*?[{!") {
+		// A workspace listed by its folder (`"workspaces": ["packages/api"]`).
+		if c.manifestExists(pattern) {
+			return []string{pattern}
+		}
+		return nil
+	}
 	if strings.Contains(pattern, "**") || strings.Count(pattern, "*") != 1 || !strings.HasSuffix(pattern, "/*") {
 		return nil
 	}

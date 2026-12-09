@@ -77,7 +77,9 @@ func obligationFindings(snap *entries.Snapshot, turn stopTurn, state *bumpState,
 					continue
 				}
 				id := turn.proofEdits[rel]
-				match := func(segment string) bool { return c.settledBy(segment, rel, tests) }
+				match := func(segment string) bool {
+					return c.settledBy(segment, rel, tests) || throughWrapper(segment, func(inner string) bool { return c.settledBy(inner, rel, tests) })
+				}
 				if turn.commandOutput(id, match) || turn.ranAfter(id, match) {
 					continue
 				}

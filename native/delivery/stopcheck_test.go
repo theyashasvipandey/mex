@@ -459,6 +459,12 @@ func TestStopDirectTests(t *testing.T) {
 		{name: "the entry file on another test", changed: stopSourceFile, rows: []record.JournalRow{edit, commandRow("node node_modules/vitest/vitest.mjs run packages/web/tests/other.test.ts", 0)}, deny: true},
 		{name: "a node script that isn't a runner", changed: stopSourceFile, rows: []record.JournalRow{edit, commandRow("node scripts/build.mjs "+stopTestFile, 0)}, deny: true},
 		{name: "the entry file before the last edit", changed: stopSourceFile, rows: []record.JournalRow{edit, commandRow("node node_modules/vitest/vitest.mjs run "+stopTestFile, 0), edit}, deny: true},
+		// A run whose tests failed still ran them; the agent saw the result.
+		{name: "a failed run of the test", changed: stopSourceFile, rows: []record.JournalRow{edit, commandRow("npx vitest run "+stopTestFile, 1)}},
+		{name: "a failed run that skipped the test", changed: stopSourceFile, rows: []record.JournalRow{edit, {Kind: "command", Text: "npm run build && npx vitest run " + stopTestFile, RunnerPart: -1}}, deny: true},
+		// A wrapper script given the command as a string, as Codex runs it on Windows.
+		{name: "the test run through a wrapper", changed: stopSourceFile, rows: []record.JournalRow{edit, commandRow("& 'C:/scratch/run.ps1' 'npx vitest run "+stopTestFile+" > C:/scratch/v.log 2>&1'", 0)}},
+		{name: "a wrapper running something else", changed: stopSourceFile, rows: []record.JournalRow{edit, commandRow("& 'C:/scratch/run.ps1' 'npm run lint > C:/scratch/l.log 2>&1'", 0)}, deny: true},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

@@ -406,6 +406,16 @@ func turnStart(h *record.Hooks, ev contract.Event, cursor stopCursor) time.Time 
 // is the command's non-zero status does not count. When the order cannot
 // be known, the command covers the edit, so Stop does not send the agent back.
 func (t stopTurn) ranAfter(after int64, match func(segment string) bool) bool {
+	return t.ranAfterWith(after, match, false)
+}
+
+// ranTestsAfter is ranAfter for a test run: a run whose tests failed still
+// ran them. The agent saw the result; asking it to run them again is wrong.
+func (t stopTurn) ranTestsAfter(after int64, match func(segment string) bool) bool {
+	return t.ranAfterWith(after, match, true)
+}
+
+func (t stopTurn) ranAfterWith(after int64, match func(segment string) bool, failedCounts bool) bool {
 	index, found := t.editIndex[after]
 	if !found {
 		return false
@@ -414,7 +424,7 @@ func (t stopTurn) ranAfter(after int64, match func(segment string) bool) bool {
 		if r.Kind != "command" {
 			continue
 		}
-		if t.coveredBy(t.rows[index], r, match) {
+		if t.coveredByWith(t.rows[index], r, match, failedCounts) {
 			return true
 		}
 	}
@@ -422,6 +432,10 @@ func (t stopTurn) ranAfter(after int64, match func(segment string) bool) bool {
 }
 
 func (t stopTurn) coveredBy(edit, command record.JournalEntry, match func(string) bool) bool {
+	return t.coveredByWith(edit, command, match, false)
+}
+
+func (t stopTurn) coveredByWith(edit, command record.JournalEntry, match func(string) bool, failedCounts bool) bool {
 	if command.ID <= edit.ID {
 		return false
 	}
@@ -432,7 +446,7 @@ func (t stopTurn) coveredBy(edit, command record.JournalEntry, match func(string
 	// A discovered edit has one post-call snapshot. Even a check can write
 	// files. Without an intermediate observation a passing check in that
 	// same call might have covered the file, so leave it alone.
-	return t.command(command).covers(part, edit.ShellPart == 0 && edit.TS != "" && command.TS == edit.TS, match)
+	return t.command(command).coversWith(part, edit.ShellPart == 0 && edit.TS != "" && command.TS == edit.TS, match, failedCounts)
 }
 
 func (t stopTurn) commandOutput(editID int64, match func(string) bool) bool {
@@ -496,6 +510,12 @@ func (t stopTurn) commandAfter(after int64) bool {
 }
 
 func (c stopCommand) covers(writePart int, legacySame bool, match func(segment string) bool) bool {
+	return c.coversWith(writePart, legacySame, match, false)
+}
+
+// coversWith counts a matching part that could pass, or with failedCounts
+// any matching part that ran.
+func (c stopCommand) coversWith(writePart int, legacySame bool, match func(segment string) bool, failedCounts bool) bool {
 	if len(c.parts) > 0 && c.parts[0].Text == shellparse.TruncatedPart {
 		return true
 	}
@@ -510,7 +530,7 @@ func (c stopCommand) covers(writePart int, legacySame bool, match func(segment s
 		}
 	}
 	for i, part := range c.parts {
-		if !c.status[i].CouldPass || !match(shellparse.WithoutRedirects(part.Text)) {
+		if !(c.status[i].CouldPass || failedCounts && c.status[i].Ran) || !match(shellparse.WithoutRedirects(part.Text)) {
 			continue
 		}
 		if writePart > 0 && (writePart > len(c.parts) || c.status[i].Unit <= c.status[writePart-1].Unit) {
@@ -659,7 +679,7 @@ func directTestsFinding(ev contract.Event, env Environment, turn stopTurn, oblig
 	for _, rel := range sourceFiles {
 		spans := turnChanges[rel]
 		if len(spans) > 0 && spans[len(spans)-1].To != math.MaxInt32 &&
-			!turn.ranAfter(turn.proofEdits[rel], wholeSuite) {
+			!turn.ranTestsAfter(turn.proofEdits[rel], wholeSuite) {
 			changed[rel] = spans
 		}
 	}
@@ -706,12 +726,13 @@ func directTestsFinding(ev contract.Event, env Environment, turn stopTurn, oblig
 			}
 			tests = conventionTests(root, rel, turnChanges[rel])
 		}
-		if len(tests) == 0 || turn.ranAfter(turn.proofEdits[rel], func(segment string) bool {
+		runs := func(segment string) bool {
 			if !fromGraph && !conventionRunner(segment, rel) {
 				return false
 			}
 			return wholeSuite(segment) || !cover.notTests[segment] && testCommand(segment) && namesAny(segment, tests) || opaqueTestScript(segment)
-		}) {
+		}
+		if len(tests) == 0 || turn.ranTestsAfter(turn.proofEdits[rel], func(segment string) bool { return runs(segment) || throughWrapper(segment, runs) }) {
 			continue
 		}
 		if fromGraph {
