@@ -176,8 +176,16 @@ func followedStop(ev contract.Event, e record.SessionEvent, rows []record.Journa
 	case "follow":
 		return followSatisfied(ev, e, rows)
 	}
+	// A command counts as done the way Stop counts it: the same command, or a
+	// run that settles it for the files it was asked for.
 	match := func(segment string) bool {
-		return slices.ContainsFunc(e.Proof, func(command string) bool { return sameCommand(segment, command) })
+		return slices.ContainsFunc(e.Proof, func(command string) bool {
+			if sameCommand(segment, command) {
+				return true
+			}
+			c := parseObligationCommand(command)
+			return e.CheckKind == "command" && !c.opaque && slices.ContainsFunc(e.Files, func(rel string) bool { return c.settledBy(segment, rel, nil) })
+		})
 	}
 	if e.CheckKind == "tests" {
 		cover := newScriptCover(ev.Checkout)

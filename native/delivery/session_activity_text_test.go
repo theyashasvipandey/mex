@@ -3,7 +3,9 @@ package delivery
 import (
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/mex-memory/mex/native/internal/contract"
 	"github.com/mex-memory/mex/native/record"
 )
 
@@ -38,3 +40,20 @@ func TestBumpPersonTextNamesTheRuleAndFile(t *testing.T) {
 	}
 }
 
+// `mex what` says a send-back was done when Stop would count it as run.
+func TestFollowedStopCountsAnEquivalentRun(t *testing.T) {
+	asked := time.Now().Add(-time.Minute)
+	e := record.SessionEvent{Kind: "stop_send_back", CheckKind: "command", Proof: []string{"node --test scripts/release/*.test.mjs"},
+		Files: []string{"scripts/release/policy.test.mjs"}, Created: asked}
+	row := func(text string) []record.JournalEntry {
+		code := 0
+		return []record.JournalEntry{{TS: time.Now().UTC().Format(time.RFC3339Nano), JournalRow: record.JournalRow{Kind: "command", Text: text, ExitCode: &code}}}
+	}
+	ev := contract.Event{Checkout: t.TempDir()}
+	if !followedStop(ev, e, row("node --test scripts/release/policy.test.mjs")) {
+		t.Fatal("one file of the glob is the run Stop asked for")
+	}
+	if followedStop(ev, e, row("node --test scripts/ci/policy.test.mjs")) {
+		t.Fatal("another glob's file is not")
+	}
+}
