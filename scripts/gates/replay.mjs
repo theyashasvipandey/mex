@@ -252,7 +252,11 @@ async function inspectReplay({ root: candidate, directory = corpusDir, refresh =
       { env: goEnv, timeoutMs: 10_000 }, 'Read Go cache locations')).trim().split(/\r?\n/);
     const env = { ...isolatedEnv(join(work, 'build')), CGO_ENABLED: '0', GOFLAGS: '', GOPROXY: 'off', GOSUMDB: 'off',
       GOTOOLCHAIN: 'local', GOCACHE, GOMODCACHE };
-    await run('go', ['build', '-buildvcs=false', '-trimpath', '-p', '2', '-o', binary, './cmd/mex-hook'],
+    // The gate checks what the hook delivers, not how fast: the behavior-test
+    // build gives record writes and the start brief seconds instead of
+    // milliseconds, so a busy machine can't change a pinned reply. Hook speed
+    // has its own gate.
+    await run('go', ['build', '-buildvcs=false', '-trimpath', '-tags=mex_behavior_test', '-p', '2', '-o', binary, './cmd/mex-hook'],
       { cwd: join(candidate, 'native'), env, timeoutMs: 180_000 }, 'Build the hook');
     const checks = [];
     for (const [index, session] of corpus.sessions.entries()) {

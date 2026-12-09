@@ -189,8 +189,9 @@ func unrecordedStart(ev contract.Event, env Environment, result brief.Result) st
 }
 
 // startBriefBudget bounds the optional part of a start brief: team entries,
-// commands and hints. The person's own notes are checked after it too.
-const startBriefBudget = 100 * time.Millisecond
+// commands and hints. The person's own notes are checked after it too. A
+// behavior-test build lifts it (behavior_budget.go).
+var startBriefBudget = 100 * time.Millisecond
 
 func (env Environment) startBudget() time.Duration {
 	if env.StartBudget != 0 {
