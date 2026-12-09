@@ -213,6 +213,9 @@ func parseObligationCommand(run, checkout string) checkCommand {
 
 // relevant reports whether the command checks an edit to rel.
 func (c checkCommand) relevant(rel string, tests *editTests) bool {
+	if c.buildSkipsTests() && graph.TestPath(rel) {
+		return false
+	}
 	if len(c.paths) > 0 {
 		for i, p := range c.paths {
 			if scope.MatchesScope(p, rel) && (!c.dirPaths[i] || c.toolFile(rel)) {
@@ -235,6 +238,21 @@ func (c checkCommand) relevant(rel string, tests *editTests) bool {
 		return false
 	}
 	return c.toolFile(rel)
+}
+
+// buildSkipsTests: a build or bundle leaves test files out (tsup, vite, `go
+// build`, `cargo build`), so a test edit isn't what it checks. A typecheck
+// and go vet do read tests.
+func (c checkCommand) buildSkipsTests() bool {
+	if c.kind != "build" {
+		return false
+	}
+	switch c.runner {
+	case "go build", "go install", "cargo build", "cargo check", "tsup", "vite", "webpack", "rollup", "esbuild":
+		return true
+	}
+	script, ok := strings.CutPrefix(c.runner, "script:")
+	return ok && (strings.HasPrefix(script, "build") || strings.HasPrefix(script, "compile"))
 }
 
 // toolFile: a command of a known toolchain checks only that toolchain's

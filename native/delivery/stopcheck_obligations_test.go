@@ -145,6 +145,8 @@ func TestStopObligationRootCommandsAcceptEquivalentRuns(t *testing.T) {
 		{name: "go test is not a node test run", rows: []record.JournalRow{edit("src/a.ts"), ran("go test ./..."), ran("npm run build"), ran("npm run lint")},
 			asks: []string{"npm test"}},
 		{name: "a Go edit needs none of them", rows: []record.JournalRow{edit("native/record/db.go"), ran("go test ./record")}},
+		{name: "a build leaves a test edit out", rows: []record.JournalRow{edit("src/__tests__/a.test.ts"), ran("npx vitest run src/__tests__/a.test.ts"), ran("npm run lint")}},
+		{name: "a test edit still needs its tests", rows: []record.JournalRow{edit("scripts/b.test.mjs"), ran("npm run lint")}, asks: []string{"npm test"}},
 		{name: "a test file edit, run by name", rows: []record.JournalRow{edit("src/__tests__/a.test.ts"), ran("npx vitest run src/__tests__/a.test.ts"), ran("npm run build:node"), ran("npm run lint")}},
 		{name: "a test file edit, another test run", rows: []record.JournalRow{edit("src/__tests__/a.test.ts"), ran("npx vitest run src/__tests__/b.test.ts"), ran("npm run build:node"), ran("npm run lint")},
 			asks: []string{"npm test"}},
