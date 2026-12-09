@@ -125,7 +125,8 @@ func TestPersonEditAndCrossingAreRecordedWhenProofChecksAreOff(t *testing.T) {
 			if strings.Contains(out, "no longer maintained") {
 				t.Fatal(out)
 			}
-			if !strings.Contains(line, "stopped 1 edit and the agent went ahead against \"Dates in the API") || !strings.Contains(line, " in apps/api/dates.ts · mex what") {
+			// The stop and its crossing are in one file: the crossing tells both.
+			if line != `MEX · the agent went ahead against "Dates in the API: date-fns, not moment.js" in apps/api/dates.ts · mex what` {
 				t.Fatal(out)
 			}
 			events, lines, err := localrecord.ReadSessionActivity(filepath.Join(h.mex, "hooks.db"), agent, session, real)
