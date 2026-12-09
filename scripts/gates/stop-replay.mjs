@@ -4,7 +4,7 @@
 // Its output holds commands from those sessions: keep it out of the repo.
 //
 //   node scripts/gates/stop-replay.mjs prepare --repo <repo> --commit <rev> --checkout <new dir> --home <dir> --hook <exe> [--mark-upgraded]
-//   node scripts/gates/stop-replay.mjs run --hook <exe> --home <dir> --checkout <dir> --out <file.json> [--lean] <transcript>...
+//   node scripts/gates/stop-replay.mjs run --hook <exe> --home <dir> --checkout <dir> --out <file.json> [--lean] [--suffix <text>] <transcript>...
 //
 // prepare adds a detached worktree of <repo> at <rev> and turns MEX on there
 // in the scratch home, without models, then waits for the code map. run sends
@@ -247,12 +247,14 @@ function branchCommit(checkout, branch, before) {
  * reply and the time it took. Every file the session changed in the
  * checkout is put back afterwards, whatever happens.
  */
-export async function replaySession(file, { send, checkout, lean = false }) {
+export async function replaySession(file, { send, checkout, lean = false, suffix = '' }) {
   const records = readRecords(file);
   const codex = records.some((row) => row.type === 'session_meta');
   const agent = codex ? 'codex' : 'claude-code';
   const meta = codex ? records.find((row) => row.type === 'session_meta')?.payload : null;
-  const session = String(meta?.id ?? records.find((row) => row.sessionId)?.sessionId ?? basename(file, '.jsonl'));
+  // A suffix gives a second replay into the same home its own session, so
+  // the first replay's turn cursor and send-back budget don't carry over.
+  const session = String(meta?.id ?? records.find((row) => row.sessionId)?.sessionId ?? basename(file, '.jsonl')) + (suffix ? '-' + suffix : '');
   // A Codex rollout names its commit. A Claude Code transcript names only
   // its branch: take that branch's last commit before the session began.
   const started = records.find((row) => row.timestamp)?.timestamp;
@@ -385,7 +387,7 @@ async function run(opts) {
     const started = Date.now();
     const checkout = resolve(opts.checkout);
     const send = (agent, event, input) => hook(resolve(opts.hook), agent, event, input, env, checkout);
-    const result = await replaySession(file, { send, checkout, lean: opts.lean });
+    const result = await replaySession(file, { send, checkout, lean: opts.lean, suffix: opts.suffix });
     result.seconds = Math.round((Date.now() - started) / 1000);
     results.push(result);
     // Written after each session, so a cut-off run resumes where it stopped.

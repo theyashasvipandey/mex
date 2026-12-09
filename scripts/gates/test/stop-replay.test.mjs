@@ -152,3 +152,18 @@ test('a Claude Code edit without its original text starts from its branch as it 
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('a suffix replays a session again under its own session id', async () => {
+  const { dir, checkout } = fixture();
+  try {
+    const log = join(dir, 'session.jsonl');
+    writeFileSync(log, claudeLog(checkout, join(dir, 'outside.ts')));
+    const ids = new Set();
+    const send = async (_agent, _event, input) => { ids.add(input.session_id); return { reply: {}, ms: 1, code: 0 }; };
+    const out = await replaySession(log, { send, checkout, suffix: 'r2' });
+    assert.equal(out.session, 'sess-1-r2');
+    assert.deepEqual([...ids], ['sess-1-r2']);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
