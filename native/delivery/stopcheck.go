@@ -315,10 +315,8 @@ func readTurn(rows []record.JournalEntry, edits []StopEdit) stopTurn {
 		switch row := rows[i]; {
 		case row.Kind == "command":
 			commandID = row.ID
-		case row.ShellPart > 0 && commandID != 0:
+		case row.Kind == "edit" && (row.ShellPart > 0 || row.ShellPart == -1) && commandID != 0:
 			t.shellCall[row.ID] = commandID
-		case row.ShellPart == -1:
-			// Discoveries, if any, are between the named edits and command.
 		default:
 			commandID = 0
 		}
@@ -414,6 +412,9 @@ func (t stopTurn) coveredBy(edit, command record.JournalEntry, match func(string
 	if t.shellCall[edit.ID] == command.ID {
 		part = edit.ShellPart
 	}
+	// A discovered edit has one post-call snapshot. Even a check can write
+	// files. Without an intermediate observation a passing check in that
+	// same call might have covered the file, so leave it alone.
 	return t.command(command).covers(part, edit.ShellPart == 0 && edit.TS != "" && command.TS == edit.TS, match)
 }
 
@@ -459,10 +460,10 @@ func (t stopTurn) command(r record.JournalEntry) stopCommand {
 	}
 	parts := shellparse.OrderedParts(r.Text)
 	exit := r.ShellExit
-	if exit == nil && r.RunnerPart == 0 && !r.ShellObserved {
+	if exit == nil && r.RunnerPart == 0 && r.RunnerParts == "" && !r.ShellObserved {
 		exit = r.ExitCode
 	}
-	c := stopCommand{parts: parts, status: shellparse.PartStatuses(parts, exit, r.RunnerPart)}
+	c := stopCommand{parts: parts, status: shellparse.PartStatuses(parts, exit, r.RunnerVerdicts()...)}
 	t.parsed[r.ID] = c
 	return c
 }

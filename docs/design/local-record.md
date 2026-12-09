@@ -1096,6 +1096,13 @@ about a proposed rule change leaves the exact diff for Review.
 
 ### Capture journal: edit rows and retention (hooks migration 15)
 
+Claude Code and Codex keep attributed shell runner verdicts as part indexes.
+Migration 18 lets a command row keep several verdicts when the output
+identifies its reporters. The journal counts the extra bytes toward retention.
+Earlier rows with a single verdict still work. The journal keeps no runner
+output. When two parts could have printed the same result, that result cannot
+establish that either part failed.
+
 - **Edit rows.** `journal.kind` also takes `edit`: one row per file a
   successful main-agent edit, write or patch changed, with `text` the path
   relative to the session's checkout (slash-separated) and `exit_code` null.
