@@ -172,7 +172,7 @@ func SpeedBump(ev contract.Event, env Environment) contract.Reply {
 			shaped := shapeBump(b, it, verdict)
 			if shaped.action != "given" {
 				if it.Entry.Learned() && shaped.action == "replaced" && rechecking == "" {
-					rechecking = learnedPointer(id)
+					rechecking = contract.MarkAs("recheck", learnedPointer(id))
 				}
 				continue
 			}

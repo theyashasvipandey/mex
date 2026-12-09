@@ -496,7 +496,7 @@ func handle(agent, nativeEvent string, payload []byte, ok bool, h home, now time
 			if reply.Context != "" {
 				reply.Context += "\n\n"
 			}
-			reply.Context += line
+			reply.Context += contract.MarkAs("decision", line)
 		}
 	}
 	// A rule stated in passing, quoted back so the agent can keep it.
@@ -505,7 +505,7 @@ func handle(agent, nativeEvent string, payload []byte, ok bool, h home, now time
 			if reply.Context != "" {
 				reply.Context += "\n\n"
 			}
-			reply.Context += line
+			reply.Context += contract.MarkAs("note-offer", line)
 		}
 	}
 	noticeID := ""
@@ -551,7 +551,7 @@ func handle(agent, nativeEvent string, payload []byte, ok bool, h home, now time
 			if reply.Context != "" {
 				reply.Context += "\n\n"
 			}
-			reply.Context += pointer
+			reply.Context += contract.MarkAs("stop-check", pointer)
 			completeStopPointer = complete
 		}
 	}

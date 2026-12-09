@@ -244,7 +244,7 @@ func Handle(ev contract.Event, env Environment) (reply contract.Reply, hookErr e
 			if text != "" {
 				reply, hookErr = contract.Reply{Context: text}, &PartialError{Err: hookErr}
 			} else if start.NativeStale {
-				reply, hookErr = contract.Reply{Context: start.Retractions()}, nil
+				reply, hookErr = contract.Reply{Context: contract.MarkAs("correction", start.Retractions())}, nil
 			}
 		}()
 	}

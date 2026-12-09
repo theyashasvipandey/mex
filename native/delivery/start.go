@@ -178,7 +178,7 @@ const unrecordedBlock = "start-unrecorded"
 // doesn't claim them, and a later moment may give one again.
 func unrecordedStart(ev contract.Event, env Environment, result brief.Result) string {
 	if result.Text == "" {
-		return result.Retractions()
+		return contract.MarkAs("correction", result.Retractions())
 	}
 	sent, lane, _, _, _ := startArms(ev, env, result)
 	var ids []string
