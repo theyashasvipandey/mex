@@ -167,3 +167,25 @@ test('a suffix replays a session again under its own session id', async () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('a Claude Code send-back is listed with the reason from its Stop context', async () => {
+  const { dir, checkout } = fixture();
+  try {
+    const log = join(dir, 'session.jsonl');
+    writeFileSync(log, claudeLog(checkout, join(dir, 'outside.ts')));
+    const stops = [];
+    const send = async (_agent, event, input) => {
+      if (event !== 'Stop') return { reply: {}, ms: 1, code: 0 };
+      stops.push(input.stop_hook_active);
+      return { reply: input.stop_hook_active ? {} : { systemMessage: 'MEX asked the agent to run the tests before finishing.',
+        hookSpecificOutput: { hookEventName: 'Stop', additionalContext: '[mex proof]\nRun the tests.' } }, ms: 1, code: 0 };
+    };
+    const out = await replaySession(log, { send, checkout });
+    assert.deepEqual(stops, [false, true]);
+    assert.equal(out.sentBack.length, 1);
+    assert.equal(out.sentBack[0].reason, '[mex proof]\nRun the tests.');
+    assert.equal(out.sentBack[0].repeatSentBack, false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

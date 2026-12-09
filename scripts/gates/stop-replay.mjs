@@ -304,7 +304,9 @@ export async function replaySession(file, { send, checkout, lean = false, suffix
       out.turns++;
       if (turn.edits.length) out.turnsWithEdits++;
       if (sentBack(sent.reply)) {
-        out.sentBack.push({ turn: out.turns, reason: sent.reply.reason, personLine: sent.reply.systemMessage ?? '',
+        // Codex carries the reason in the block; Claude Code in Stop context.
+        const reason = sent.reply.reason ?? sent.reply.hookSpecificOutput?.additionalContext ?? '';
+        out.sentBack.push({ turn: out.turns, reason, personLine: sent.reply.systemMessage ?? '',
           commands: turn.commands.slice(-40), commandCount: turn.commands.length, edits: turn.edits });
       }
       turn = { commands: [], edits: [] };
