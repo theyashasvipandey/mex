@@ -199,7 +199,13 @@ waits of at most 25 ms per attempt, resetting SQLite's exponential backoff
 without restarting the total 200 ms budget; this prevents a busy writer from
 continually missing short lock-release windows. The remaining operation time
 allows commit/cleanup. A lock that remains unavailable returns an ignorable
-error. Already-current hooks files need no migration write lock on each open.
+error. Already-current hooks files need no migration write lock on each open,
+and no recovery lock either: a whole store at the current schema opens
+without `hooks.db.recover-lock`. Only a store to create, migrate or set aside
+takes it. Every open used to take it through its header read, so hooks
+started together queued on it and failed `record-open` under load; a lost
+delivery write only delays a hint to a later moment (nothing is marked
+given, so nothing repeats), but it is wasted work.
 Node read-only connections use a 10 ms busy timeout. Hooks never wait for the
 background process. A missing, busy, unreadable or incompatible file produces
 an error the hook caller ignores, allowing the agent call. Never use SQLite's

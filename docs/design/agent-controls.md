@@ -86,8 +86,8 @@ When a background subagent finishes, Claude Code sends its result as a
 prompt that starts with a `<task-notification>` block naming the task. The
 adapter marks that prompt not typed: it is the agent's text, so it is never
 quoted back as what the person said, never a control, never a prompt moment,
-and capture records it as pasted. Codex returns a subagent's result to the
-main agent as a tool result, not as a prompt.
+and capture records it as pasted. No similar injected prompt is known for
+Codex; it has not been checked against a live Codex subagent run.
 
 Both current agent payloads omit typed/pasted provenance. The adapters mark
 prompts typed, so an exact pasted control is indistinguishable from an exact
