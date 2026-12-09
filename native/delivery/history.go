@@ -3,6 +3,7 @@ package delivery
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"path"
 	"regexp"
 	"strconv"
 	"strings"
@@ -10,6 +11,7 @@ import (
 	"time"
 
 	"github.com/mex-memory/mex/native/delivery/entries"
+	"github.com/mex-memory/mex/native/graph"
 	"github.com/mex-memory/mex/native/internal/contract"
 	"github.com/mex-memory/mex/native/internal/shellparse"
 	"github.com/mex-memory/mex/native/record"
@@ -161,7 +163,46 @@ func testCommand(command string) bool {
 		if len(words) == 0 || isEcho(words[0]) {
 			continue
 		}
-		if directTestRunner(unwrapRunners(words)) || scriptNamedTest(words) {
+		if directTestRunner(unwrapRunners(words)) || scriptNamedTest(words) || passesRunnerEntry(words) {
+			return true
+		}
+	}
+	return false
+}
+
+// passesRunnerEntry: a wrapper passes a test runner's entry file as an
+// argument (`-CommandArgs @('node_modules/vitest/vitest.mjs', 'run', …)`).
+func passesRunnerEntry(words []string) bool {
+	for _, w := range words[1:] {
+		if nodeModulesRunner(argWord(w)) != "" {
+			return true
+		}
+	}
+	return false
+}
+
+// argWord strips the PowerShell array and quote marks around one argument.
+func argWord(w string) string {
+	w = strings.TrimPrefix(w, "@(")
+	return strings.Trim(w, "'\",;()")
+}
+
+// opaqueTestScript runs a script whose name says it runs tests
+// (`test-affected.ps1`, `./run-tests.sh`). MEX can't see which tests it ran.
+func opaqueTestScript(segment string) bool {
+	words := commandWords(segment)
+	if len(words) == 0 || directTestRunner(unwrapRunners(words)) {
+		return false
+	}
+	for _, w := range words {
+		w = strings.TrimLeft(argWord(w), "&.")
+		base := strings.ToLower(baseName(w))
+		switch path.Ext(base) {
+		case ".ps1", ".sh", ".bash", ".bat", ".cmd", ".py", ".mjs", ".js", ".cjs":
+		default:
+			continue
+		}
+		if strings.Contains(base, "test") && !graph.TestPath(strings.ReplaceAll(w, "\\", "/")) {
 			return true
 		}
 	}

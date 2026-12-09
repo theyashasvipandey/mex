@@ -710,7 +710,7 @@ func directTestsFinding(ev contract.Event, env Environment, turn stopTurn, oblig
 			if !fromGraph && !conventionRunner(segment, rel) {
 				return false
 			}
-			return wholeSuite(segment) || !cover.notTests[segment] && testCommand(segment) && namesAny(segment, tests)
+			return wholeSuite(segment) || !cover.notTests[segment] && testCommand(segment) && namesAny(segment, tests) || opaqueTestScript(segment)
 		}) {
 			continue
 		}
@@ -751,7 +751,8 @@ func namesAny(segment string, tests []string) bool {
 		return false
 	}
 	for _, w := range words[1:] {
-		if strings.HasPrefix(w, "-") {
+		w = argWord(w)
+		if strings.HasPrefix(w, "-") || w == "" {
 			continue
 		}
 		w = strings.TrimPrefix(path.Clean(strings.ReplaceAll(w, "\\", "/")), "./")

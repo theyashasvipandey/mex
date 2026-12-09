@@ -450,6 +450,15 @@ func TestStopDirectTests(t *testing.T) {
 		{name: "test command before last edit", changed: stopSourceFile, rows: []record.JournalRow{edit, commandRow("npm test", 0), edit}, deny: true},
 		{name: "only a test file edited", changed: stopTestFile, rows: []record.JournalRow{editRow(stopTestFile)}},
 		{name: "no graph or file index", changed: stopSourceFile, rows: []record.JournalRow{edit}, noGraph: true},
+		// The repo's documented way to run vitest starts it by its entry file.
+		{name: "vitest started by its entry file", changed: stopSourceFile, rows: []record.JournalRow{edit, commandRow("node node_modules/vitest/vitest.mjs run "+stopTestFile+" --maxWorkers=4", 0)}},
+		{name: "a failing run by the entry file still ran", changed: stopSourceFile, rows: []record.JournalRow{edit, {Kind: "command", Text: "node node_modules/vitest/vitest.mjs run packages/api/tests"}}},
+		{name: "vitest from node_modules/.bin", changed: stopSourceFile, rows: []record.JournalRow{edit, commandRow("node ./node_modules/.bin/vitest run routes.test.ts", 0)}},
+		{name: "the entry file passed by a wrapper", changed: stopSourceFile, rows: []record.JournalRow{edit, commandRow("& C:/scratch/isolated.ps1 -Command node -CommandArgs @('node_modules/vitest/vitest.mjs', 'run', '"+stopTestFile+"')", 0)}},
+		{name: "a test script MEX can't see into", changed: stopSourceFile, rows: []record.JournalRow{edit, commandRow("& C:/scratch/run.ps1 '& C:/scratch/test-affected.ps1'", 0)}},
+		{name: "the entry file on another test", changed: stopSourceFile, rows: []record.JournalRow{edit, commandRow("node node_modules/vitest/vitest.mjs run packages/web/tests/other.test.ts", 0)}, deny: true},
+		{name: "a node script that isn't a runner", changed: stopSourceFile, rows: []record.JournalRow{edit, commandRow("node scripts/build.mjs "+stopTestFile, 0)}, deny: true},
+		{name: "the entry file before the last edit", changed: stopSourceFile, rows: []record.JournalRow{edit, commandRow("node node_modules/vitest/vitest.mjs run "+stopTestFile, 0), edit}, deny: true},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

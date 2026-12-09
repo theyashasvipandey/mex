@@ -113,6 +113,7 @@ func TestStopObligationJudgesEachCommandOfABundle(t *testing.T) {
 			asks: []string{"node --test scripts/release/*.test.mjs"}},
 		{name: "a named test file, run by its own name", rows: []record.JournalRow{edit("src/knowledge/__tests__/check.test.ts"), ran("npx vitest run src/knowledge/__tests__/check.test.ts")}},
 		{name: "a named test file, run with its folder", rows: []record.JournalRow{edit("src/knowledge/__tests__/check.test.ts"), ran("npx vitest run src/knowledge")}},
+		{name: "a named test file, run by the runner's entry file", rows: []record.JournalRow{edit("src/knowledge/__tests__/check.test.ts"), ran("node node_modules/vitest/vitest.mjs run src/knowledge/__tests__/check.test.ts")}},
 		{name: "a named test file, the whole runner", rows: []record.JournalRow{edit("src/knowledge/__tests__/check.test.ts"), ran("npx vitest run")}},
 		{name: "a named test file, another runner", rows: []record.JournalRow{edit("src/knowledge/__tests__/check.test.ts"), ran("node --test src/knowledge/__tests__/check.test.ts")},
 			asks: []string{commands[2]}, files: []string{"src/knowledge/__tests__/check.test.ts"}},
