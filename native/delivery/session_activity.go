@@ -183,7 +183,7 @@ func followedStop(ev contract.Event, e record.SessionEvent, rows []record.Journa
 			if sameCommand(segment, command) {
 				return true
 			}
-			c := parseObligationCommand(command)
+			c := parseObligationCommand(command, ev.Checkout)
 			return e.CheckKind == "command" && !c.opaque && slices.ContainsFunc(e.Files, func(rel string) bool { return c.settledBy(segment, rel, nil) })
 		})
 	}

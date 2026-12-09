@@ -208,3 +208,36 @@ func TestStopObligationReachesTheSourceOfANamedTest(t *testing.T) {
 		{name: "a source with no named test", rows: []record.JournalRow{editRow("src/pkg/other.py")}},
 	}, files)
 }
+
+// A package script checks the toolchains its body runs.
+func TestStopObligationReadsWhatAPackageScriptRuns(t *testing.T) {
+	withGo := func(f *fixture) {
+		f.file("package.json", `{"scripts":{"build":"npm run build:node && npm run build:hook","build:node":"tsup","build:hook":"cd native && go build ./cmd/hook"}}`)
+	}
+	opaque := func(f *fixture) {
+		f.file("package.json", `{"scripts":{"build":"./build.sh"}}`)
+	}
+	for name, c := range map[string]struct {
+		setup func(*fixture)
+		rows  []record.JournalRow
+		deny  bool
+	}{
+		"a Go edit when the build compiles Go":      {withGo, []record.JournalRow{editRow("native/a.go")}, true},
+		"go build settles it for the Go edit":       {withGo, []record.JournalRow{editRow("native/a.go"), commandRow("cd native && go build ./...", 0)}, false},
+		"a script MEX can't read checks every file": {opaque, []record.JournalRow{editRow("native/a.go")}, true},
+		"a TypeScript build doesn't check Go":       {nil, []record.JournalRow{editRow("native/a.go")}, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := newFixture(t)
+			bundleObligation(f, "mx_factbundle", "**", "npm run build")
+			if c.setup != nil {
+				c.setup(f)
+			}
+			f.start("startup")
+			f.journal(c.rows...)
+			if r := stopNow(f); (r.Decision == contract.Deny) != c.deny {
+				t.Fatalf("deny=%v: %+v", c.deny, r)
+			}
+		})
+	}
+}

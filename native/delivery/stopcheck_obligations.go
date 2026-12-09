@@ -22,6 +22,7 @@ package delivery
 // outside the checkout), the command stays quiet.
 
 import (
+	"encoding/json"
 	"fmt"
 	"math"
 	"os"
@@ -43,7 +44,7 @@ import (
 // whose commands check an edit of this turn and did not run, or anything
 // that settles them, after the last such edit.
 func obligationFindings(snap *entries.Snapshot, turn stopTurn, state *bumpState, broadLearned func(*entries.Entry) bool,
-	supported func(*entries.Item, string) bool, tests *editTests) []stopFinding {
+	supported func(*entries.Item, string) bool, tests *editTests, checkout string) []stopFinding {
 	var out []stopFinding
 	for i := range snap.Items {
 		it := &snap.Items[i]
@@ -67,7 +68,7 @@ func obligationFindings(snap *entries.Snapshot, turn stopTurn, state *bumpState,
 		sort.Strings(edited)
 		var missing, files []string
 		for _, run := range commands {
-			c := parseObligationCommand(run)
+			c := parseObligationCommand(run, checkout)
 			if c.opaque {
 				continue
 			}
@@ -156,19 +157,22 @@ type checkCommand struct {
 	dir    string
 	runner string
 	kind   string // "test", "build", "lint" or ""
-	tool   string // "node", "go", "rust", "python" or ""
+	// tools are the toolchains whose files it checks; none means any.
+	tools []string
 	// paths are checkout-relative globs the command names.
 	paths []string
 	// dirPaths marks the paths that are folders (`./...`, `.`), which check
 	// only files of the command's toolchain.
 	dirPaths []bool
 	opaque   bool
+	// checkout is where package scripts are read from.
+	checkout string
 }
 
 // parseObligationCommand reads a saved command. Only a single command,
 // optionally after `cd <folder> &&`, can be judged.
-func parseObligationCommand(run string) checkCommand {
-	c := checkCommand{run: run, bare: run}
+func parseObligationCommand(run, checkout string) checkCommand {
+	c := checkCommand{run: run, bare: run, checkout: checkout}
 	parts := shellparse.OrderedParts(run)
 	switch {
 	case len(parts) == 2 && parts[1].Before == "&&":
@@ -195,12 +199,12 @@ func parseObligationCommand(run string) checkCommand {
 		c.opaque = true
 		return c
 	}
-	shape := readCommand(c.bare, c.dir)
+	shape := readCommand(c.bare, c.dir, checkout)
 	if shape.opaque {
 		c.opaque = true
 		return c
 	}
-	c.runner, c.kind, c.tool, c.paths, c.dirPaths = shape.runner, shape.kind, shape.tool, shape.paths, shape.dirPaths
+	c.runner, c.kind, c.tools, c.paths, c.dirPaths = shape.runner, shape.kind, shape.tools, shape.paths, shape.dirPaths
 	if shape.dir != "" {
 		c.dir = shape.dir
 	}
@@ -236,7 +240,7 @@ func (c checkCommand) relevant(rel string, tests *editTests) bool {
 // toolFile: a command of a known toolchain checks only that toolchain's
 // files. A command whose toolchain is unknown checks every file.
 func (c checkCommand) toolFile(rel string) bool {
-	return c.tool == "" || fileTool(rel) == c.tool
+	return len(c.tools) == 0 || slices.Contains(c.tools, fileTool(rel))
 }
 
 // settledBy reports whether one shell segment run after the edit to rel
@@ -245,14 +249,15 @@ func (c checkCommand) settledBy(segment, rel string, tests *editTests) bool {
 	if sameCommand(segment, c.bare) || sameCommand(segment, c.run) {
 		return true
 	}
-	s := readCommand(segment, "")
+	s := readCommand(segment, "", c.checkout)
 	if s.opaque || s.runner == "" {
 		return false
 	}
 	if s.runner == c.runner && c.overlaps(s, rel) {
 		return true
 	}
-	if c.tool == "" || s.tool != c.tool || !c.folderOnly() {
+	// Without a known toolchain, a run of the same kind counts.
+	if !c.folderOnly() || len(c.tools) > 0 && !slices.ContainsFunc(s.tools, func(t string) bool { return slices.Contains(c.tools, t) }) {
 		return false
 	}
 	switch c.kind {
@@ -279,7 +284,8 @@ func (c checkCommand) settledBy(segment, rel string, tests *editTests) bool {
 		return len(known) == 0 || namesAny(segment, known)
 	case "build":
 		// Go and Rust compile what they test.
-		return (s.kind == "build" || s.kind == "test" && (c.tool == "go" || c.tool == "rust")) && c.overlaps(s, rel)
+		compiled := slices.Contains(s.tools, "go") || slices.Contains(s.tools, "rust")
+		return (s.kind == "build" || s.kind == "test" && compiled) && c.overlaps(s, rel)
 	case "lint":
 		return s.kind == "lint" && (s.runner == c.runner || strings.HasPrefix(s.runner, "script:") || strings.HasPrefix(c.runner, "script:")) && c.overlaps(s, rel)
 	}
@@ -359,6 +365,7 @@ func literalPrefix(glob string) string {
 
 type commandShape struct {
 	runner, kind, tool string
+	tools              []string
 	paths              []string
 	dirPaths           []bool
 	// dir is a package folder the command names (`npm run -w packages/api`).
@@ -368,7 +375,7 @@ type commandShape struct {
 
 // readCommand names a command's runner, kind, toolchain and the paths it
 // names, relative to the checkout. dir is the folder it runs in.
-func readCommand(segment, dir string) commandShape {
+func readCommand(segment, dir, checkout string) commandShape {
 	words := unwrapRunners(commandWords(segment))
 	if len(words) == 0 || isEcho(words[0]) {
 		return commandShape{}
@@ -377,14 +384,18 @@ func readCommand(segment, dir string) commandShape {
 	b := baseName(words[0])
 	args := words[1:]
 	if _, script := scriptOf(words); script != "" {
-		s.runner, s.tool = "script:"+script, "node"
+		s.runner = "script:" + script
 		s.kind = scriptKind(script)
+		pkgDir := dir
 		if pkg := scriptPackage(words); pkg != "" {
 			folder, ok := checkoutFolder(dir, pkg)
 			if !ok {
 				return commandShape{opaque: true}
 			}
-			s.dir = folder
+			s.dir, pkgDir = folder, folder
+		}
+		if checkout != "" {
+			s.tools = scriptTools(checkout, pkgDir, script, 0)
 		}
 		// `npm test -- src/a.test.ts` names files after the script.
 		args = afterScript(words, script)
@@ -488,8 +499,64 @@ func readCommand(segment, dir string) commandShape {
 		s.paths = append(s.paths, p)
 		s.dirPaths = append(s.dirPaths, folder)
 	}
+	if s.tool != "" && s.tools == nil {
+		s.tools = []string{s.tool}
+	}
 	return s
 }
+
+// scriptTools reads a package script's body for the toolchains it runs:
+// `vitest run && tsc` is node. A script calling another is followed a few
+// levels. nil when the body can't be read or runs something MEX can't place.
+func scriptTools(checkout, dir, script string, depth int) []string {
+	if depth > 3 {
+		return nil
+	}
+	data, err := os.ReadFile(filepath.Join(checkout, filepath.FromSlash(dir), "package.json"))
+	if err != nil || len(data) > 1<<20 {
+		return nil
+	}
+	var manifest struct {
+		Scripts map[string]string `json:"scripts"`
+	}
+	if json.Unmarshal(data, &manifest) != nil {
+		return nil
+	}
+	body, ok := manifest.Scripts[script]
+	if !ok || strings.TrimSpace(body) == "" {
+		return nil
+	}
+	var tools []string
+	for _, segment := range shellparse.Segments(body) {
+		words := unwrapRunners(commandWords(segment))
+		if len(words) == 0 || isEcho(words[0]) || plainShellStep[baseName(words[0])] {
+			continue
+		}
+		var found []string
+		if _, inner := scriptOf(words); inner != "" {
+			pkgDir := dir
+			if pkg := scriptPackage(words); pkg != "" {
+				pkgDir = pkg
+			}
+			found = scriptTools(checkout, pkgDir, inner, depth+1)
+		} else {
+			found = readCommand(segment, dir, "").tools
+		}
+		if len(found) == 0 {
+			return nil
+		}
+		for _, t := range found {
+			if !slices.Contains(tools, t) {
+				tools = append(tools, t)
+			}
+		}
+	}
+	return tools
+}
+
+// plainShellStep commands move files around a check; they check nothing.
+var plainShellStep = map[string]bool{"rm": true, "rimraf": true, "mkdir": true, "cp": true, "mv": true, "cd": true,
+	"true": true, "cross-env": true, "shx": true, "del": true, "touch": true}
 
 // shellWrapper runs a command string MEX would have to parse again.
 func shellWrapper(words []string) bool {

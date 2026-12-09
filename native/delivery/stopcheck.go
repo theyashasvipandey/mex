@@ -216,7 +216,7 @@ func StopChecks(ev contract.Event, env Environment) (reply contract.Reply) {
 				return item != nil && shape(candidate{item: item, rel: rel}, held, senv).action == "given"
 			}
 			found = append(found, generatedFindings(ev, &snap, turn, state, broadLearned, supported, fullItem)...)
-			found = append(found, obligationFindings(&snap, turn, state, broadLearned, supported, newEditTests(ev, env, turn))...)
+			found = append(found, obligationFindings(&snap, turn, state, broadLearned, supported, newEditTests(ev, env, turn), ev.Checkout)...)
 			found = append(found, followFindings(ev, &snap, turn, state, broadLearned, supported, since)...)
 		}
 		if !state.Stopped[stopTestsRule] {
