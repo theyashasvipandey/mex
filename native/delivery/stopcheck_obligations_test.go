@@ -214,6 +214,10 @@ func TestStopObligationReadsWhatAPackageScriptRuns(t *testing.T) {
 	withGo := func(f *fixture) {
 		f.file("package.json", `{"scripts":{"build":"npm run build:node && npm run build:hook","build:node":"tsup","build:hook":"cd native && go build ./cmd/hook"}}`)
 	}
+	named := func(f *fixture) {
+		f.file("package.json", `{"workspaces":["packages/*"],"scripts":{"build":"npm run build:node && npm run build --workspace @acme/hub","build:node":"tsup"}}`)
+		f.file("packages/hub/package.json", `{"name":"@acme/hub","scripts":{"build":"vite build"}}`)
+	}
 	opaque := func(f *fixture) {
 		f.file("package.json", `{"scripts":{"build":"./build.sh"}}`)
 	}
@@ -226,6 +230,8 @@ func TestStopObligationReadsWhatAPackageScriptRuns(t *testing.T) {
 		"go build settles it for the Go edit":       {withGo, []record.JournalRow{editRow("native/a.go"), commandRow("cd native && go build ./...", 0)}, false},
 		"a script MEX can't read checks every file": {opaque, []record.JournalRow{editRow("native/a.go")}, true},
 		"a TypeScript build doesn't check Go":       {nil, []record.JournalRow{editRow("native/a.go")}, false},
+		"a workspace named by package":              {named, []record.JournalRow{editRow("native/a.go")}, false},
+		"a workspace build checks TypeScript":       {named, []record.JournalRow{editRow("packages/hub/src/a.ts")}, true},
 	} {
 		t.Run(name, func(t *testing.T) {
 			f := newFixture(t)

@@ -387,15 +387,23 @@ func readCommand(segment, dir, checkout string) commandShape {
 		s.runner = "script:" + script
 		s.kind = scriptKind(script)
 		pkgDir := dir
+		var cover *scriptCover
+		if checkout != "" {
+			cover = newScriptCover(checkout)
+		}
 		if pkg := scriptPackage(words); pkg != "" {
+			// A workspace named by folder or by package name.
 			folder, ok := checkoutFolder(dir, pkg)
+			if cover != nil {
+				folder, ok = cover.resolvePackage(pkg, pathLikeValue(pkg))
+			}
 			if !ok {
 				return commandShape{opaque: true}
 			}
 			s.dir, pkgDir = folder, folder
 		}
-		if checkout != "" {
-			s.tools = scriptTools(checkout, pkgDir, script, 0)
+		if cover != nil {
+			s.tools = scriptTools(cover, pkgDir, script, 0)
 		}
 		// `npm test -- src/a.test.ts` names files after the script.
 		args = afterScript(words, script)
@@ -508,11 +516,11 @@ func readCommand(segment, dir, checkout string) commandShape {
 // scriptTools reads a package script's body for the toolchains it runs:
 // `vitest run && tsc` is node. A script calling another is followed a few
 // levels. nil when the body can't be read or runs something MEX can't place.
-func scriptTools(checkout, dir, script string, depth int) []string {
+func scriptTools(cover *scriptCover, dir, script string, depth int) []string {
 	if depth > 3 {
 		return nil
 	}
-	data, err := os.ReadFile(filepath.Join(checkout, filepath.FromSlash(dir), "package.json"))
+	data, err := os.ReadFile(filepath.Join(cover.checkout, filepath.FromSlash(dir), "package.json"))
 	if err != nil || len(data) > 1<<20 {
 		return nil
 	}
@@ -536,9 +544,13 @@ func scriptTools(checkout, dir, script string, depth int) []string {
 		if _, inner := scriptOf(words); inner != "" {
 			pkgDir := dir
 			if pkg := scriptPackage(words); pkg != "" {
-				pkgDir = pkg
+				// A workspace named by folder or by package name.
+				var ok bool
+				if pkgDir, ok = cover.resolvePackage(pkg, pathLikeValue(pkg)); !ok {
+					return nil
+				}
 			}
-			found = scriptTools(checkout, pkgDir, inner, depth+1)
+			found = scriptTools(cover, pkgDir, inner, depth+1)
 		} else {
 			found = readCommand(segment, dir, "").tools
 		}
