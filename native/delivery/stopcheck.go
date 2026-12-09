@@ -216,7 +216,7 @@ func StopChecks(ev contract.Event, env Environment) (reply contract.Reply) {
 				return item != nil && shape(candidate{item: item, rel: rel}, held, senv).action == "given"
 			}
 			found = append(found, generatedFindings(ev, &snap, turn, state, broadLearned, supported, fullItem)...)
-			found = append(found, obligationFindings(&snap, turn, state, broadLearned, supported)...)
+			found = append(found, obligationFindings(&snap, turn, state, broadLearned, supported, newEditTests(ev, env, turn))...)
 			found = append(found, followFindings(ev, &snap, turn, state, broadLearned, supported, since)...)
 		}
 		if !state.Stopped[stopTestsRule] {
@@ -535,108 +535,6 @@ func contentWriter(part string, match func(string) bool) bool {
 }
 
 // â”€â”€ CI obligations â”€â”€
-
-// obligationFindings: knowledge-08's CI path obligations ("after changes in
-// X, run Y") whose area the turn edited, where none of their commands ran
-// after the last edit in that area. A check counts when it ran after that
-// edit, and not when the hook can see that the check itself failed.
-func obligationFindings(snap *entries.Snapshot, turn stopTurn, state *bumpState, broadLearned func(*entries.Entry) bool, supported func(*entries.Item, string) bool) []stopFinding {
-	var out []stopFinding
-	for i := range snap.Items {
-		it := &snap.Items[i]
-		e := it.Entry
-		if e == nil || !stopObligation(e) || it.NeedsHintGate || state.Stopped[e.ID] {
-			continue
-		}
-		commands := obligationCommands(e)
-		if len(commands) == 0 {
-			continue
-		}
-		var edited []string
-		for rel := range turn.proofEdits {
-			if inScope(it, rel) {
-				edited = append(edited, rel)
-			}
-		}
-		if len(edited) == 0 {
-			continue
-		}
-		matches := func(segment string) bool {
-			for _, c := range commands {
-				if sameCommand(segment, c) {
-					return true
-				}
-			}
-			return false
-		}
-		var latest record.JournalEntry
-		for i := len(turn.rows) - 1; i >= 0; i-- {
-			row := turn.rows[i]
-			if row.Kind == "command" && turn.command(row).covers(0, false, matches) {
-				latest = row
-				break
-			}
-		}
-		edited = slices.DeleteFunc(edited, func(rel string) bool {
-			id := turn.proofEdits[rel]
-			return turn.commandOutput(id, matches) || turn.coveredBy(turn.rows[turn.editIndex[id]], latest, matches)
-		})
-		if len(edited) == 0 {
-			continue
-		}
-		sort.Strings(edited)
-		if broadLearned(e) || !supported(it, edited[0]) {
-			continue
-		}
-		out = append(out, stopFinding{rule: e.ID, files: edited, title: e.OneLine, checkKind: "command", proof: commands, line: obligationLine(e, edited, commands)})
-		if len(out) == stopMaxObligations {
-			break
-		}
-	}
-	sort.Slice(out, func(i, j int) bool { return out[i].rule < out[j].rule })
-	return out
-}
-
-// obligationCommands are the commands an obligation's command checks name.
-func obligationCommands(e *entries.Entry) []string {
-	var out []string
-	for _, c := range e.Checks {
-		if c.Kind != "command" {
-			continue
-		}
-		if run, ok := c.Target["run"].(string); ok && strings.TrimSpace(run) != "" && !contains(out, run) {
-			out = append(out, strings.TrimSpace(run))
-		}
-	}
-	return out
-}
-
-// stopObligation is a procedure mined from CI or from a finish line in a
-// root instruction file. Both name a command the agent was told to run.
-func stopObligation(e *entries.Entry) bool {
-	return e.Kind == "procedure" && (e.Source.Type == "ci" || e.Source.Type == "rule-file")
-}
-
-func obligationLine(e *entries.Entry, edited, commands []string) string {
-	run := make([]string, len(commands))
-	for i, c := range commands {
-		run[i] = "`" + c + "`"
-	}
-	if e.Source.Type == "rule-file" {
-		file := e.Source.Ref
-		if file == "" {
-			file = "the repo instructions"
-		}
-		return fmt.Sprintf("You edited %s. `%s` says to run %s before you finish, and %s not run since your last edit. Run %s now. (%s)",
-			namedFiles(edited), file, joinOr(run, "and"), pick(len(run), "it has", "they have"), joinOr(run, "and"), e.ID)
-	}
-	where := ""
-	if e.Source.Ref != "" {
-		where = " in `" + e.Source.Ref + "`"
-	}
-	return fmt.Sprintf("You edited %s. CI runs %s%s for changes there, and %s not run since your last edit there. Run %s now. (%s)",
-		namedFiles(edited), joinOr(run, "and"), where, pick(len(run), "it has", "they have"), joinOr(run, "and"), e.ID)
-}
 
 // sameCommand reports whether one shell segment runs an obligation's
 // command. Whitespace and leading environment assignments are ignored, so
