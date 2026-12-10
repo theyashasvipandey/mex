@@ -1,6 +1,8 @@
 package hook
 
 import (
+	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -230,5 +232,53 @@ func TestCodexHiddenThreadLeavesNoRecord(t *testing.T) {
 				t.Fatalf("person's session lost: %+v %d %q", s, len(rows), replies)
 			}
 		})
+	}
+}
+
+// A session end MEX never saw writes nothing. The Codex app's hidden thread
+// ends with a payload that has no permission mode, so the adapter cannot skip
+// it; before, its end alone left a heartbeat that started as it ended. A real
+// session still closes, also when its heartbeat was pruned.
+func TestSessionEndOfAnUnseenSessionWritesNothing(t *testing.T) {
+	for _, agent := range []string{"claude-code", "codex"} {
+		for _, seen := range []string{"never", "heartbeat", "row only"} {
+			t.Run(agent+"/"+seen, func(t *testing.T) {
+				h, env, root := subagentRepo(t, agent)
+				const session = "01a260b5-0000-7000-8000-000000000000"
+				beat := filepath.Join(h.heartbeatDir(agent), session)
+				if seen != "never" {
+					personHook(t, env, agent, "SessionStart", session, root, nil)
+					personHook(t, env, agent, "UserPromptSubmit", session, root, map[string]any{"prompt": "fix the build"})
+				}
+				if seen == "row only" {
+					if err := os.Remove(beat); err != nil {
+						t.Fatal(err)
+					}
+				}
+				// Codex's real end payload: no permission mode, and here no rollout.
+				_, out := personHook(t, env, agent, "SessionEnd", session, root, map[string]any{"transcript_path": nil, "reason": "other"})
+				data, err := os.ReadFile(beat)
+				if seen == "never" {
+					if out != "{}\n" || !errors.Is(err, os.ErrNotExist) {
+						t.Fatalf("unseen end recorded: %q %v %s", out, err, data)
+					}
+					hooks, err := localrecord.OpenHooks(localrecord.Location{Hooks: filepath.Join(h.mex, "hooks.db")})
+					if err != nil {
+						t.Fatal(err)
+					}
+					defer hooks.Close()
+					s, _ := hooks.Session(session)
+					rows, _ := hooks.JournalRows(session, 100)
+					if s != nil || len(rows) != 0 {
+						t.Fatalf("unseen end recorded: %+v %+v", s, rows)
+					}
+					return
+				}
+				var file heartbeatFile
+				if err != nil || json.Unmarshal(data, &file) != nil || file.Ended == "" {
+					t.Fatalf("seen session did not close: %v %s", err, data)
+				}
+			})
+		}
 	}
 }

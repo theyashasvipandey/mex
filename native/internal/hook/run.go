@@ -336,6 +336,10 @@ func handle(agent, nativeEvent string, payload []byte, ok bool, h home, now time
 		observeAllowed = false
 		return profile.EmptyReply(nativeEvent)
 	}
+	// An end alone would only invent a session that started as it ended.
+	if ev.Kind == contract.SessionEnd && !h.sawSession(agent, ev.SessionID, recordDirectory) {
+		return profile.EmptyReply(nativeEvent)
+	}
 	h.beat(agent, ev.SessionID, ev.Cwd, ev.Kind == contract.SessionStart, now)
 	if ev.Kind == contract.SessionEnd {
 		h.endBeat(agent, ev.SessionID, now)
