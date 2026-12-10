@@ -76,8 +76,11 @@ profiles render it as exit-zero JSON:
 
 The reason is a confirmation for the person: every host shows it and the
 consumed prompt never reaches the model. No model context is attached.
-Tool/stop deny semantics are unchanged. Longer requests, quoted commands,
-case variants and subagent prompts are passed through. The handler requires
+Tool/stop deny semantics are unchanged. `mex pause`, `mex resume` and
+`mex what` all match the same way: the whole prompt, ignoring case and the
+spaces or newline around it (the Codex app and Codex in VS Code end a typed
+line with a newline). Longer requests, quoted commands and subagent prompts
+are passed through. The handler requires
 a nonempty session ID and a successful durable state/mirror write before
 consuming a prompt. Failure allows the agent to continue normally.
 
