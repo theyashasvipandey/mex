@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/mex-memory/mex/native/internal/contract"
+	localrecord "github.com/mex-memory/mex/native/record"
 )
 
 // Codex hooks carry a command's output but not its exit code; the rollout
@@ -91,5 +92,64 @@ func TestCodexRolloutExitStaysFast(t *testing.T) {
 	t.Logf("8 MiB rollout: two lookups in %v", elapsed)
 	if info, _ := os.Stat(path); info.Size() < 8<<20 {
 		t.Fatal("rollout too small")
+	}
+}
+
+// The app's hidden suggestions thread gets an empty reply at every event and
+// leaves nothing behind: no session, no journal, no brief, no send-back. The
+// same events with a rollout are a person's session.
+func TestCodexHiddenThreadLeavesNoRecord(t *testing.T) {
+	for _, hidden := range []bool{true, false} {
+		t.Run(fmt.Sprint("hidden=", hidden), func(t *testing.T) {
+			h, env, root := subagentRepo(t, "codex")
+			const session = "01a26075-ed67-7000-8000-000000000000"
+			extra := func(m map[string]any) map[string]any {
+				m["permission_mode"] = "bypassPermissions"
+				m["transcript_path"] = nil
+				if !hidden {
+					m["transcript_path"] = filepath.Join(h.codex, "sessions", "rollout-x-"+session+".jsonl")
+				}
+				return m
+			}
+			var replies []string
+			for _, step := range []struct {
+				event string
+				extra map[string]any
+			}{
+				{"SessionStart", map[string]any{}},
+				{"UserPromptSubmit", map[string]any{"prompt": "# Overview\n\nGenerate 0 to 3 hyperpersonalized suggestions for what this user can do"}},
+				{"PostToolUse", map[string]any{"tool_name": "apply_patch", "tool_response": "Success. Updated the following files:\nM packages/api/src/routes.ts\n",
+					"tool_input": map[string]any{"command": "*** Begin Patch\n*** Update File: packages/api/src/routes.ts\n@@\n-export {}\n+export const route = '/orders'\n*** End Patch"}}},
+				{"Stop", map[string]any{"stop_hook_active": false}},
+			} {
+				if step.event == "PostToolUse" {
+					write(t, filepath.Join(root, "packages", "api", "src", "routes.ts"), "export const route = '/orders'\n")
+				}
+				_, out := personHook(t, env, "codex", step.event, session, root, extra(step.extra))
+				replies = append(replies, out)
+			}
+			hooks, err := localrecord.OpenHooks(localrecord.Location{Hooks: filepath.Join(h.mex, "hooks.db")})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer hooks.Close()
+			s, _ := hooks.Session(session)
+			rows, _ := hooks.JournalRows(session, 100)
+			if hidden {
+				for _, out := range replies {
+					if out != "{}\n" {
+						t.Fatalf("hidden thread got a reply: %q", replies)
+					}
+				}
+				if s != nil || len(rows) != 0 {
+					t.Fatalf("hidden thread recorded: %+v %+v", s, rows)
+				}
+				return
+			}
+			// A person's session that skips approvals is still served.
+			if s == nil || len(rows) == 0 || !strings.Contains(replies[3], "sending you back once") {
+				t.Fatalf("person's session lost: %+v %d %q", s, len(rows), replies)
+			}
+		})
 	}
 }

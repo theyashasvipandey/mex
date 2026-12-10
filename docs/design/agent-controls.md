@@ -114,6 +114,16 @@ environment and instruction blocks, and the prompt a Stop hook continues with)
 never reaches its prompt hook: a probe saw no UserPromptSubmit for a Stop
 continuation. No subagent hand-back prompt is known for Codex.
 
+The Codex app starts a hidden thread of its own when a project opens: it asks
+the model for suggestions, and runs a full turn with tools and every hook. Its
+events have no `transcript_path` and `permission_mode` `bypassPermissions`;
+every thread a person starts, on any surface, has a transcript path. The Codex
+adapter skips every event with both marks: an empty reply, and nothing
+recorded (no session, journal, brief or send-back). Only the anonymous hook
+call count sees it. Should that thread ever get a rollout, its prompt (it
+starts `# Overview` then `Generate 0 to 3 hyperpersonalized suggestions`) is
+still marked not typed.
+
 Both current agent payloads omit typed/pasted provenance. The adapters mark
 prompts typed, so an exact pasted control is indistinguishable from an exact
 typed control. JSON fixtures and separate-process tests prove MEX's behavior;
