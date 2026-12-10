@@ -89,7 +89,7 @@ func TestCodexRolloutExitReadsBackward(t *testing.T) {
 		t.Helper()
 		write(t, path, body)
 		start := time.Now()
-		code, ok := codexHostExit(h, contract.Event{Agent: "codex", SessionID: session, Transcript: path})(id)
+		code, ok := codexHostExit(h, contract.Event{Agent: "codex", SessionID: session, Transcript: path})(id, "")
 		return code, ok, time.Since(start)
 	}
 	// In the last chunk.
@@ -124,6 +124,53 @@ func TestCodexRolloutExitReadsBackward(t *testing.T) {
 	}
 	if info, _ := os.Stat(path); info == nil {
 		t.Fatal("no rollout")
+	}
+}
+
+// A call's item is written just before its PostToolUse journals it, so the
+// backward read stops once a chunk is older than a minute before that: a miss
+// then costs about what a hit does. Lines without a readable time don't stop
+// it, and an item a few MiB back inside the window is still found.
+func TestCodexRolloutExitStopsAtTheTimeWindow(t *testing.T) {
+	const session = "s-window"
+	h, _ := fakeHome(t, true)
+	h.codex = filepath.Join(t.TempDir(), ".codex")
+	path := filepath.Join(h.codex, "sessions", "rollout-x-"+session+".jsonl")
+	ev := contract.Event{Agent: "codex", SessionID: session, Transcript: path}
+	journaled := time.Date(2026, 12, 10, 14, 14, 7, 748e6, time.UTC)
+	lines := func(n int, at time.Time) string {
+		var b strings.Builder
+		for b.Len() < n {
+			fmt.Fprintf(&b, `{"timestamp":%q,"type":"response_item","payload":{"type":"function_call_output","output":"%s"}}`+"\n", at.Format(time.RFC3339Nano), strings.Repeat("z", 9000))
+		}
+		return b.String()
+	}
+	item := func(id string, at time.Time) string {
+		return fmt.Sprintf(`{"timestamp":%q,"type":"event_msg","payload":{"type":"item_completed","item":{"type":"CommandExecution","id":%q,"status":"failed","exit_code":1}}}`+"\n", at.Format(time.RFC3339Nano), id)
+	}
+	old, recent := journaled.Add(-10*time.Minute), journaled.Add(-time.Second)
+	// A miss: 4 MiB of an older turn behind 200 KiB of this one.
+	write(t, path, lines(4<<20, old)+lines(200<<10, recent))
+	if _, ok, read := rolloutExit(filepath.Join(h.codex, "sessions"), ev, "exec-x", journaled); ok || read > 512<<10 {
+		t.Fatalf("miss read %d bytes, found=%v", read, ok)
+	}
+	// No journal time, or lines with no time: the 8 MiB cap is the only bound.
+	if _, _, read := rolloutExit(filepath.Join(h.codex, "sessions"), ev, "exec-x", time.Time{}); read < 4<<20 {
+		t.Fatalf("without a time read only %d", read)
+	}
+	write(t, path, strings.ReplaceAll(lines(4<<20, old), `{"timestamp":`, `{"ts":`)+lines(200<<10, recent))
+	if _, _, read := rolloutExit(filepath.Join(h.codex, "sessions"), ev, "exec-x", journaled); read < 4<<20 {
+		t.Fatalf("untimed lines stopped the read at %d", read)
+	}
+	// 3 MiB back, inside the window.
+	write(t, path, lines(1<<20, old)+item("exec-y", journaled.Add(-40*time.Second))+lines(3<<20, journaled.Add(-30*time.Second)))
+	if code, ok, _ := rolloutExit(filepath.Join(h.codex, "sessions"), ev, "exec-y", journaled); !ok || code != 1 {
+		t.Fatalf("3 MiB back: %d %v", code, ok)
+	}
+	// Through Stop's lookup, with the row's own time.
+	write(t, path, lines(4<<20, old)+item("exec-z", recent)+lines(100<<10, recent))
+	if code, ok := codexHostExit(h, ev)("exec-z", journaled.Format(time.RFC3339Nano)); !ok || code != 1 {
+		t.Fatalf("lookup: %d %v", code, ok)
 	}
 }
 

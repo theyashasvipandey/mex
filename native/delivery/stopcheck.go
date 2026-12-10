@@ -76,7 +76,7 @@ type stopTurn struct {
 	commands bool
 	// subagentOnly are the files only subagents edited this turn.
 	subagentOnly map[string]bool
-	hostExit     func(callID string) (int, bool)
+	hostExit     func(callID, at string) (int, bool)
 }
 
 func (t *stopTurn) markSubagentEdits(bySubagent map[int64]bool) {
@@ -343,7 +343,7 @@ type StopEdit struct {
 	ShellSpans []LineSpan `json:"shell_spans,omitempty"`
 }
 
-func readTurn(rows []record.JournalEntry, edits []StopEdit, hostExit func(string) (int, bool)) stopTurn {
+func readTurn(rows []record.JournalEntry, edits []StopEdit, hostExit func(string, string) (int, bool)) stopTurn {
 	t := stopTurn{rows: rows, hostExit: hostExit, lastEdit: map[string]int64{},
 		proofEdits: map[string]int64{}, changed: ChangedLines{}, editIndex: map[int64]int{},
 		parsed: map[int64]stopCommand{}, shellCall: map[int64]int64{}}
@@ -510,7 +510,7 @@ func (t stopTurn) command(r record.JournalEntry) stopCommand {
 	exit := r.ShellExit
 	if exit == nil && r.ExitCode == nil && r.CallID != "" && t.hostExit != nil {
 		// Only the host's transcript has this command's code.
-		if code, ok := t.hostExit(r.CallID); ok {
+		if code, ok := t.hostExit(r.CallID, r.TS); ok {
 			exit = &code
 		}
 	}

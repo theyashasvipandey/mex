@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/mex-memory/mex/native/internal/contract"
 )
@@ -81,9 +82,9 @@ const (
 
 // codexHostExit reads a command's exit code from the Codex rollout. The hook
 // payload has none; the rollout's item_completed event for the call has it,
-// and it is written before the PostToolUse hook runs. Nothing is read until
-// a check asks, and each call is looked up once.
-func codexHostExit(h home, ev contract.Event) func(string) (int, bool) {
+// written just before the PostToolUse hook that journaled the command at.
+// Nothing is read until a check asks, and each call is looked up once.
+func codexHostExit(h home, ev contract.Event) func(callID, at string) (int, bool) {
 	if ev.Agent != "codex" || ev.Transcript == "" || h.codex == "" {
 		return nil
 	}
@@ -92,28 +93,35 @@ func codexHostExit(h home, ev contract.Event) func(string) (int, bool) {
 		ok   bool
 	}
 	seen := map[string]found{}
-	return func(callID string) (int, bool) {
+	return func(callID, at string) (int, bool) {
 		if f, done := seen[callID]; done {
 			return f.code, f.ok
 		}
-		code, ok := rolloutExit(filepath.Join(h.codex, "sessions"), ev, callID)
+		journaled, _ := time.Parse(time.RFC3339Nano, at)
+		code, ok, _ := rolloutExit(filepath.Join(h.codex, "sessions"), ev, callID, journaled)
 		seen[callID] = found{code, ok}
 		return code, ok
 	}
 }
 
+// codexExitWindow is how far before its journal row a call's item may be.
+// The item comes just before the PostToolUse hook (0.4 s in a live session).
+const codexExitWindow = 60 * time.Second
+
 var commandExecution = []byte(`"CommandExecution"`)
 
 // rolloutExit finds the call's finished command, reading the rollout from
 // its end. A line is parsed only when it names both the item type and the
-// call; a line cut by a chunk edge is joined with the rest of it first.
-func rolloutExit(directory string, ev contract.Event, callID string) (int, bool) {
+// call; a line cut by a chunk edge is joined with the rest of it first. The
+// read stops once a chunk starts more than codexExitWindow before journaled,
+// or after codexExitCap. It also returns how many bytes it read.
+func rolloutExit(directory string, ev contract.Event, callID string, journaled time.Time) (int, bool, int64) {
 	if callID == "" {
-		return 0, false
+		return 0, false, 0
 	}
 	f, size, ok := openTranscript(directory, ev)
 	if !ok {
-		return 0, false
+		return 0, false, 0
 	}
 	defer f.Close()
 	id, _ := json.Marshal(callID)
@@ -123,7 +131,7 @@ func rolloutExit(directory string, ev contract.Event, callID string) (int, bool)
 		start := max(0, end-codexExitChunk, size-codexExitCap)
 		chunk := make([]byte, end-start, int(end-start)+len(carry))
 		if n, err := f.ReadAt(chunk, start); err != nil && n != len(chunk) {
-			return 0, false
+			return 0, false, size - start
 		}
 		chunk = append(chunk, carry...)
 		end = start
@@ -140,12 +148,33 @@ func rolloutExit(directory string, ev contract.Event, callID string) (int, bool)
 		// Most chunks don't name the call at all; skip them whole.
 		if bytes.Contains(chunk[first:], id) {
 			if code, ok := exitInLines(chunk[first:], id, callID); ok {
-				return code, true
+				return code, true, size - end
 			}
+		}
+		// Lines are in time order: once this chunk's oldest line is out of
+		// the window, every earlier one is too.
+		if at, ok := lineTime(chunk[first:]); ok && !journaled.IsZero() && at.Before(journaled.Add(-codexExitWindow)) {
+			return 0, false, size - end
 		}
 		carry = chunk[:first]
 	}
-	return 0, false
+	return 0, false, size - end
+}
+
+var timestampKey = []byte(`{"timestamp":"`)
+
+// lineTime reads a rollout line's leading timestamp without parsing the line.
+func lineTime(line []byte) (time.Time, bool) {
+	rest, found := bytes.CutPrefix(line, timestampKey)
+	if !found {
+		return time.Time{}, false
+	}
+	value, _, closed := bytes.Cut(rest[:min(len(rest), 40)], []byte{'"'})
+	if !closed {
+		return time.Time{}, false
+	}
+	at, err := time.Parse(time.RFC3339Nano, string(value))
+	return at, err == nil
 }
 
 // exitInLines scans whole lines, newest first.

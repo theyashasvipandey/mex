@@ -1137,8 +1137,10 @@ establish that either part failed.
   (`src/knowledge/codex-exits.ts`): the fail-pass job and the producer gate.
   Stop reads it too, in the hook, only when a check needs that command's
   result: the rollout is read backward in 64 KiB chunks, newest first, and
-  stops at the call's item or after 8 MiB; a line is parsed only when it
-  names the call. Not found means unknown, as before.
+  stops at the call's item, at a chunk whose first line is more than 60 s
+  older than the command's journal row (the item is written just before the
+  PostToolUse hook), or after 8 MiB; a line is parsed only when it names the
+  call. Not found means unknown, as before.
 - **Migration 15** rebuilds `journal` for the new CHECK in one transaction:
   rows, ids, the `journal_session_id` index and the AUTOINCREMENT allocation
   point are kept, so ids are never reused.
