@@ -1096,8 +1096,16 @@ Checkout notices can wait for a later session in that checkout.
 Queued lines wait for a session start, prompt or Stop that the host shows.
 Claude Code names its surface in `CLAUDE_CODE_ENTRYPOINT`: the terminal
 (`cli`) shows session start lines; the desktop app and VS Code hide them
-and show the prompt and Stop. An unknown surface and every Codex surface use
-the prompt and Stop. Tool hooks never read the outbox. The table is
+and show the prompt and Stop. An unknown surface uses the prompt and Stop.
+Codex names its surface in the rollout's first line (`session_meta.payload.
+originator`), read once per session from its first 4 KiB and kept in the
+session's heartbeat; `CODEX_INTERNAL_ORIGINATOR_OVERRIDE` is the fallback.
+The terminal (`codex-tui`) and an unknown or missing surface use the prompt
+and Stop. VS Code (`codex_vscode`) does too, except a blocking Stop: it shows
+the send-back reason but not the line, so the line waits for the follow-up
+Stop or the next prompt. The app (`Codex Desktop`) shows no line at any
+moment, so its lines stay pending and `mex what` lists them. Tool hooks
+never read the outbox. The table is
 `personDisplay` in `native/internal/hook/person_lines.go`. A successful full stdout write
 records a receipt. A short write leaves the line pending. A short notice
 about a proposed rule change leaves the exact diff for Review.

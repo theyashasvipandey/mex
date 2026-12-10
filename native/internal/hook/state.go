@@ -124,6 +124,8 @@ type heartbeatFile struct {
 	// Ended is set by SessionEnd: MEX's rule files may be rebuilt now. The
 	// file stays, so a resumed session keeps its once-per-session state.
 	Ended string `json:"ended,omitempty"`
+	// Surface is the Codex surface the rollout named, once a hook read it.
+	Surface string `json:"surface,omitempty"`
 }
 
 // beat records that a session's hooks ran. The file's modification time is the

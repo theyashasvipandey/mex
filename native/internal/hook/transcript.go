@@ -133,3 +133,59 @@ func rolloutExit(tail []byte, callID string) (int, bool) {
 	}
 	return 0, false
 }
+
+// codexHead bounds the read of a rollout's first line. The originator sits a
+// few hundred bytes in, ahead of the instructions text that makes the line
+// about 19 KB.
+const codexHead = 4 << 10
+
+var (
+	sessionMetaType = []byte(`"type":"session_meta"`)
+	originatorKey   = []byte(`"originator":"`)
+)
+
+// codexSurface names the Codex surface this session runs in, from its
+// rollout's first line, else the host's originator override. A value found
+// in the rollout is kept with the session's heartbeat, so later hooks don't
+// read it again. Anything unexpected names no surface.
+func codexSurface(ev contract.Event, h home) string {
+	if ev.SessionID == "" || safeName(ev.SessionID) != ev.SessionID {
+		return ""
+	}
+	beatFile := filepath.Join(h.heartbeatDir(ev.Agent), ev.SessionID)
+	var beat heartbeatFile
+	if h.mex == "" {
+		beatFile = ""
+	} else if data, err := boundedJudgeRead(beatFile, 64<<10); err == nil && json.Unmarshal(data, &beat) == nil &&
+		beat.SessionID == ev.SessionID && beat.Surface != "" {
+		return beat.Surface
+	}
+	if h.codex != "" && ev.Transcript != "" {
+		if head, ok := transcriptPart(filepath.Join(h.codex, "sessions"), ev, codexHead, true); ok {
+			if line, _, _ := bytes.Cut(head, []byte{'\n'}); bytes.Contains(line, sessionMetaType) {
+				if _, rest, found := bytes.Cut(line, originatorKey); found {
+					if value, _, closed := bytes.Cut(rest, []byte{'"'}); closed && len(value) <= 64 && !bytes.ContainsRune(value, '\\') {
+						if surface := string(value); knownCodexSurface(surface) {
+							if beatFile != "" && beat.SessionID == ev.SessionID && beat.Agent == ev.Agent {
+								beat.Surface = surface
+								if body, err := json.Marshal(beat); err == nil {
+									_ = os.WriteFile(beatFile, body, 0o600)
+								}
+							}
+							return surface
+						}
+					}
+				}
+			}
+		}
+	}
+	if surface := h.env("CODEX_INTERNAL_ORIGINATOR_OVERRIDE"); knownCodexSurface(surface) {
+		return surface
+	}
+	return ""
+}
+
+func knownCodexSurface(surface string) bool {
+	_, known := personDisplay["codex"][surface]
+	return known && surface != ""
+}
