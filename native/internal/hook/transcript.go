@@ -6,48 +6,58 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"sync"
 
 	"github.com/mex-memory/mex/native/internal/contract"
 )
 
-// transcriptPart reads at most limit bytes of this session's own host
-// transcript under directory: its start (head) or its whole last lines.
-// Anything unexpected reads nothing.
-func transcriptPart(directory string, ev contract.Event, limit int64, head bool) ([]byte, bool) {
+// openTranscript opens this session's own host transcript under directory,
+// checked to be the regular file named and of the size it had when looked up.
+func openTranscript(directory string, ev contract.Event) (*os.File, int64, bool) {
 	path := ev.Transcript
 	name := filepath.Base(path)
 	if directory == "" || !filepath.IsAbs(path) || safeName(ev.SessionID) != ev.SessionID ||
 		(ev.Agent == "claude-code" && name != ev.SessionID+".jsonl") ||
 		(ev.Agent == "codex" && !strings.HasSuffix(name, "-"+ev.SessionID+".jsonl")) {
-		return nil, false
+		return nil, 0, false
 	}
 	rel, err := filepath.Rel(directory, path)
 	if err != nil {
-		return nil, false
+		return nil, 0, false
 	}
 	root, err := os.OpenRoot(directory)
 	if err != nil {
-		return nil, false
+		return nil, 0, false
 	}
 	defer root.Close()
 	expected, err := root.Lstat(rel)
 	if err != nil || !expected.Mode().IsRegular() || expected.Size() == 0 {
-		return nil, false
+		return nil, 0, false
 	}
 	f, err := root.Open(rel)
 	if err != nil {
+		return nil, 0, false
+	}
+	if info, err := f.Stat(); err != nil || !os.SameFile(expected, info) || info.Size() != expected.Size() {
+		f.Close()
+		return nil, 0, false
+	}
+	return f, expected.Size(), true
+}
+
+// transcriptPart reads at most limit bytes of this session's own host
+// transcript under directory: its start (head) or its whole last lines.
+// Anything unexpected reads nothing.
+func transcriptPart(directory string, ev contract.Event, limit int64, head bool) ([]byte, bool) {
+	f, size, ok := openTranscript(directory, ev)
+	if !ok {
 		return nil, false
 	}
 	defer f.Close()
-	if info, err := f.Stat(); err != nil || !os.SameFile(expected, info) || info.Size() != expected.Size() {
-		return nil, false
-	}
-	offset := max(int64(0), expected.Size()-limit)
+	offset := max(int64(0), size-limit)
 	if head {
 		offset = 0
 	}
-	part := make([]byte, min(limit, expected.Size()))
+	part := make([]byte, min(limit, size))
 	n, err := f.ReadAt(part, offset)
 	if err != nil && n != len(part) {
 		return nil, false
@@ -62,22 +72,21 @@ func transcriptPart(directory string, ev contract.Event, limit int64, head bool)
 	return part, true
 }
 
-// codexExitTail bounds the rollout read at Stop. A turn's commands sit at
-// the end; one further back stays unknown, as it was before.
-const codexExitTail = 2 << 20
+// The rollout is read backward in chunks at Stop, newest first: a turn's
+// commands sit at its end. Past the cap a code stays unknown, as before.
+const (
+	codexExitChunk = 64 << 10
+	codexExitCap   = 8 << 20
+)
 
 // codexHostExit reads a command's exit code from the Codex rollout. The hook
 // payload has none; the rollout's item_completed event for the call has it,
-// and it is written before the PostToolUse hook runs. The tail is read once,
-// and only when a check asks.
+// and it is written before the PostToolUse hook runs. Nothing is read until
+// a check asks, and each call is looked up once.
 func codexHostExit(h home, ev contract.Event) func(string) (int, bool) {
 	if ev.Agent != "codex" || ev.Transcript == "" || h.codex == "" {
 		return nil
 	}
-	tail := sync.OnceValue(func() []byte {
-		part, _ := transcriptPart(filepath.Join(h.codex, "sessions"), ev, codexExitTail, false)
-		return part
-	})
 	type found struct {
 		code int
 		ok   bool
@@ -87,7 +96,7 @@ func codexHostExit(h home, ev contract.Event) func(string) (int, bool) {
 		if f, done := seen[callID]; done {
 			return f.code, f.ok
 		}
-		code, ok := rolloutExit(tail(), callID)
+		code, ok := rolloutExit(filepath.Join(h.codex, "sessions"), ev, callID)
 		seen[callID] = found{code, ok}
 		return code, ok
 	}
@@ -95,17 +104,56 @@ func codexHostExit(h home, ev contract.Event) func(string) (int, bool) {
 
 var commandExecution = []byte(`"CommandExecution"`)
 
-// rolloutExit finds the call's finished command, newest first. A line is
-// parsed only when it names both the item type and the call.
-func rolloutExit(tail []byte, callID string) (int, bool) {
-	if callID == "" || len(tail) == 0 {
+// rolloutExit finds the call's finished command, reading the rollout from
+// its end. A line is parsed only when it names both the item type and the
+// call; a line cut by a chunk edge is joined with the rest of it first.
+func rolloutExit(directory string, ev contract.Event, callID string) (int, bool) {
+	if callID == "" {
 		return 0, false
 	}
+	f, size, ok := openTranscript(directory, ev)
+	if !ok {
+		return 0, false
+	}
+	defer f.Close()
 	id, _ := json.Marshal(callID)
-	for len(tail) > 0 {
-		start := bytes.LastIndexByte(tail[:len(tail)-1], '\n') + 1
-		line := tail[start:]
-		tail = tail[:start]
+	end := size
+	var carry []byte // the start of the newest line not yet complete, from the later chunk
+	for end > 0 && size-end < codexExitCap {
+		start := max(0, end-codexExitChunk, size-codexExitCap)
+		chunk := make([]byte, end-start, int(end-start)+len(carry))
+		if n, err := f.ReadAt(chunk, start); err != nil && n != len(chunk) {
+			return 0, false
+		}
+		chunk = append(chunk, carry...)
+		end = start
+		// The first line may begin in an earlier chunk, unless this is the file's start.
+		first := 0
+		if start > 0 {
+			cut := bytes.IndexByte(chunk, '\n')
+			if cut < 0 {
+				carry = chunk
+				continue
+			}
+			first = cut + 1
+		}
+		// Most chunks don't name the call at all; skip them whole.
+		if bytes.Contains(chunk[first:], id) {
+			if code, ok := exitInLines(chunk[first:], id, callID); ok {
+				return code, true
+			}
+		}
+		carry = chunk[:first]
+	}
+	return 0, false
+}
+
+// exitInLines scans whole lines, newest first.
+func exitInLines(lines, id []byte, callID string) (int, bool) {
+	for len(lines) > 0 {
+		cut := bytes.LastIndexByte(lines[:len(lines)-1], '\n') + 1
+		line := lines[cut:]
+		lines = lines[:cut]
 		if !bytes.Contains(line, id) || !bytes.Contains(line, commandExecution) {
 			continue
 		}

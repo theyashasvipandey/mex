@@ -64,34 +64,66 @@ func TestCodexStopReadsAFailedCheckFromTheRollout(t *testing.T) {
 	}
 }
 
-// The rollout lookup reads a bounded tail once, and parses only lines that
-// name the call. Measured on a rollout of real size.
-func TestCodexRolloutExitStaysFast(t *testing.T) {
+// The rollout is read backward in 64 KiB chunks, newest first, up to 8 MiB.
+// The call's item may be in the last chunk, cut by a chunk edge, a few MiB
+// back, or past the cap (unknown).
+func TestCodexRolloutExitReadsBackward(t *testing.T) {
 	const session = "s-size"
 	h, _ := fakeHome(t, true)
 	h.codex = filepath.Join(t.TempDir(), ".codex")
-	var b strings.Builder
-	b.WriteString(`{"type":"session_meta","payload":{"originator":"codex-tui","base_instructions":"` + strings.Repeat("x", 18000) + `"}}` + "\n")
-	big := strings.Repeat("y", 40000)
-	for i := 0; b.Len() < 8<<20; i++ {
-		fmt.Fprintf(&b, `{"type":"event_msg","payload":{"type":"item_completed","item":{"type":"CommandExecution","id":"exec-%d","status":"completed","aggregated_output":"%s","exit_code":0}}}`+"\n", i, big)
-		fmt.Fprintf(&b, `{"type":"response_item","payload":{"type":"function_call_output","call_id":"exec-%d","output":"%s"}}`+"\n", i, big)
-	}
-	b.WriteString(`{"type":"event_msg","payload":{"type":"item_completed","item":{"type":"CommandExecution","id":"exec-last","status":"failed","exit_code":2}}}` + "\n")
 	path := filepath.Join(h.codex, "sessions", "rollout-x-"+session+".jsonl")
-	write(t, path, b.String())
-	ev := contract.Event{Agent: "codex", SessionID: session, Transcript: path}
-	start := time.Now()
-	lookup := codexHostExit(h, ev)
-	code, ok := lookup("exec-last")
-	_, missing := lookup("exec-none")
-	elapsed := time.Since(start)
-	if !ok || code != 2 || missing {
-		t.Fatalf("code=%d ok=%v missing=%v", code, ok, missing)
+	item := func(id string, code int) string {
+		return fmt.Sprintf(`{"type":"event_msg","payload":{"type":"item_completed","item":{"type":"CommandExecution","id":%q,"status":"failed","aggregated_output":"%s","exit_code":%d}}}`+"\n", id, strings.Repeat("o", 3000), code)
 	}
-	t.Logf("8 MiB rollout: two lookups in %v", elapsed)
-	if info, _ := os.Stat(path); info.Size() < 8<<20 {
-		t.Fatal("rollout too small")
+	// filler is whole lines of the given size; each names the call in other kinds of lines.
+	filler := func(n int, id string) string {
+		var b strings.Builder
+		line := `{"type":"response_item","payload":{"type":"function_call_output","call_id":"` + id + `","output":"`
+		for b.Len() < n {
+			b.WriteString(line + strings.Repeat("z", 9000) + `"}}` + "\n")
+		}
+		return b.String()
+	}
+	meta := `{"type":"session_meta","payload":{"originator":"codex-tui"}}` + "\n"
+	lookup := func(body, id string) (int, bool, time.Duration) {
+		t.Helper()
+		write(t, path, body)
+		start := time.Now()
+		code, ok := codexHostExit(h, contract.Event{Agent: "codex", SessionID: session, Transcript: path})(id)
+		return code, ok, time.Since(start)
+	}
+	// In the last chunk.
+	if code, ok, _ := lookup(meta+filler(1<<20, "exec-a")+item("exec-a", 1)+filler(2000, "exec-a"), "exec-a"); !ok || code != 1 {
+		t.Fatalf("last chunk: %d %v", code, ok)
+	}
+	// Cut by the edge between the last chunk and the one before it.
+	head := `{"type":"response_item","payload":{"type":"function_call_output","output":"`
+	tailText := head + strings.Repeat("z", codexExitChunk-1500-len(head)-4) + `"}}` + "\n"
+	if code, ok, _ := lookup(meta+filler(1<<20, "exec-b")+item("exec-b", 3)+tailText, "exec-b"); !ok || code != 3 {
+		t.Fatalf("split: %d %v", code, ok)
+	}
+	if n := len(tailText); n >= codexExitChunk || n+len(item("exec-b", 3)) <= codexExitChunk {
+		t.Fatalf("the item does not cross the edge: %d", n)
+	}
+	// 3 MiB back.
+	code, ok, took := lookup(meta+item("exec-c", 2)+filler(3<<20, "exec-c"), "exec-c")
+	if !ok || code != 2 {
+		t.Fatalf("3 MiB back: %d %v", code, ok)
+	}
+	t.Logf("3 MiB back: %v", took)
+	// Past the cap: unknown.
+	if _, ok, _ := lookup(meta+item("exec-d", 2)+filler(codexExitCap+4096, "exec-d"), "exec-d"); ok {
+		t.Fatal("read past the cap")
+	}
+	// An unfinished line at the end, and a rollout of one line without a newline.
+	if code, ok, _ := lookup(meta+item("exec-e", 5)+`{"type":"event_msg","payload":{"ty`, "exec-e"); !ok || code != 5 {
+		t.Fatalf("partial end: %d %v", code, ok)
+	}
+	if code, ok, _ := lookup(strings.TrimSuffix(item("exec-f", 6), "\n"), "exec-f"); !ok || code != 6 {
+		t.Fatalf("one line: %d %v", code, ok)
+	}
+	if info, _ := os.Stat(path); info == nil {
+		t.Fatal("no rollout")
 	}
 }
 
