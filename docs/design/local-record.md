@@ -1127,6 +1127,9 @@ establish that either part failed.
   as an `item_completed` event whose `CommandExecution` item has that id and
   its `exit_code`. Node reads the code from the rollout off the hook path
   (`src/knowledge/codex-exits.ts`): the fail-pass job and the producer gate.
+  Stop reads it too, in the hook, only when a check needs that command's
+  result: one bounded read of the rollout's last 2 MiB, a line parsed only
+  when it names the call. Not found means unknown, as before.
 - **Migration 15** rebuilds `journal` for the new CHECK in one transaction:
   rows, ids, the `journal_session_id` index and the AUTOINCREMENT allocation
   point are kept, so ids are never reused.

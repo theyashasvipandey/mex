@@ -509,6 +509,7 @@ func handle(agent, nativeEvent string, payload []byte, ok bool, h home, now time
 			changed := stopChanges(recordDirectory, ev)
 			senv.StopEdits = changed.StopEdits
 			senv.SubagentRows = changed.Rows
+			senv.HostExit = codexHostExit(h, ev)
 			if changed.StopGap != nil {
 				senv.StopCaptureGap = *changed.StopGap
 			}
