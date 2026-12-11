@@ -34,7 +34,7 @@ const MAX_REVIEWED_FILE_REQUESTS = 8;
 // the allowance for the original review versions.
 const MAX_HISTORICAL_FILE_REQUESTS = 8;
 const actor = "author{__typename login ... on User{name}}";
-const common = `id fullDatabaseId body createdAt isMinimized authorAssociation ${actor}`;
+const common = `id fullDatabaseId body createdAt updatedAt lastEditedAt isMinimized authorAssociation ${actor}`;
 // Compact rows leave every text out: bots write most of it. People's text is read by node id afterwards.
 const compactCommon = `id fullDatabaseId updatedAt createdAt isMinimized authorAssociation ${actor}`;
 const discussionFields = (compact: boolean) => `comments(last:${COMMENT_PAGE}){pageInfo{hasPreviousPage} nodes{${compact ? compactCommon : common}}}
@@ -71,6 +71,10 @@ function timestamp(value: unknown): string | undefined {
   const text = string(value);
   if (!text || !/^\d{4}-\d{2}-\d{2}T/u.test(text) || !Number.isFinite(Date.parse(text))) return undefined;
   return new Date(text).toISOString();
+}
+
+function commentAfter(row: Raw, at: string, end: string): boolean {
+  return at > end || (timestamp(row.updatedAt) ?? "") > end || (timestamp(row.lastEditedAt) ?? "") > end;
 }
 const nodeId = (value: unknown) => typeof value === "string" && nodePattern.test(value) ? value : undefined;
 const gitId = (value: unknown) => typeof value === "string" && oid.test(value) ? value : undefined;
@@ -281,7 +285,7 @@ export class ReviewRead {
   private comment(row: Raw, start?: string, end?: string): Comment | undefined {
     const author = person(row.author), id = nodeId(row.id), raw = string(row.body);
     const at = timestamp(row.submittedAt ?? row.createdAt);
-    if (!author?.human || !id || !raw?.trim() || !at || start && at <= start || end && at > end
+    if (!author?.human || !id || !raw?.trim() || !at || start && at <= start || end && commentAfter(row, at, end)
       || row.isMinimized === true || row.isCopilotCodeReview === true || row.state === "PENDING") return;
     if (safeRaw(raw) === undefined) { this.gaps.withheld(false); return; }
     return { id, at, raw, login: author.login, databaseId: databaseId(row.fullDatabaseId) };
@@ -518,9 +522,9 @@ export async function peoplePulls(client: Client, numbers: readonly string[]): P
   return spoken;
 }
 
-const textFields = `... on IssueComment { body updatedAt isMinimized }
-  ... on PullRequestReview { body updatedAt isMinimized }
-  ... on PullRequestReviewComment { body diffHunk updatedAt isMinimized }`;
+const textFields = `... on IssueComment { body updatedAt lastEditedAt isMinimized }
+  ... on PullRequestReview { body updatedAt lastEditedAt isMinimized }
+  ... on PullRequestReviewComment { body diffHunk updatedAt lastEditedAt isMinimized }`;
 const statusFields = `... on IssueComment { updatedAt isMinimized }
   ... on PullRequestReview { updatedAt isMinimized }
   ... on PullRequestReviewComment { updatedAt isMinimized }`;
@@ -585,6 +589,7 @@ export async function readSpokenText(client: Client, spoken: ReadonlyMap<string,
     node.body = privateText(source.body);
     if (source.diffHunk !== undefined) node.diffHunk = privateText(source.diffHunk);
     node.updatedAt = timestamp(source.updatedAt) ?? node.updatedAt;
+    node.lastEditedAt = timestamp(source.lastEditedAt);
   }
 }
 
@@ -776,7 +781,8 @@ export async function changeCandidates(plan: HarvestPlan, change: Change, thread
       gaps.messages.add("Some closed changes exceeded the label page limit.");
       return [];
     }
-    const facts = discussions(row).sort((a, b) => (timestamp(b.submittedAt ?? b.createdAt) ?? "")
+    const facts = discussions(row).filter(fact => !commentAfter(fact, timestamp(fact.submittedAt ?? fact.createdAt) ?? "", plan.until))
+      .sort((a, b) => (timestamp(b.submittedAt ?? b.createdAt) ?? "")
       .localeCompare(timestamp(a.submittedAt ?? a.createdAt) ?? ""));
     const distance = (value: unknown) => Date.parse(timestamp(value) ?? "") - Date.parse(point.at);
     const nearClose = (value: unknown) => {

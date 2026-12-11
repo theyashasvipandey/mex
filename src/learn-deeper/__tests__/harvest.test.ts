@@ -18,7 +18,7 @@ import * as harvestIndex from "../harvest/index.js";
 import { productionPath } from "../harvest/local.js";
 import { addHarvestEvidence, censusFor, emptyHarvestEvidence, estimateCensus, projectHarvestSpend } from "../harvest/estimate.js";
 import { authored, decides, decisionsFirst, hasDecisionsSection } from "../harvest/description.js";
-import { reviewedFiles, ReviewRead } from "../harvest/forge.js";
+import { readSpokenText, reviewedFiles, ReviewRead } from "../harvest/forge.js";
 import { Gaps } from "../harvest/evidence.js";
 import { align, hunkSpan, RegionReader, reviewRegions } from "../harvest/regions.js";
 import { offerLearning } from "../offer.js";
@@ -387,6 +387,34 @@ async function drain(opts: HarvestOptions, deps: ReturnType<typeof forge>, curso
 const thread = (candidates: Candidate[], number: number) => candidates.find(candidate => candidate.id === `gh:thread:PRRT_fixture${number}`)!;
 
 describe("harvest", () => {
+  it("keeps the discussion at the end of the window and drops later edits", async () => {
+    const row = fixture.closed[0].reviews.nodes[0];
+    const inTime = { ...row, id: "PRR_boundary", submittedAt: reviewWindow.until, lastEditedAt: reviewWindow.until };
+    const later = "2026-11-15T00:00:01Z";
+    const merged = {
+      comments: { nodes: [{ ...row, id: "IC_edited", createdAt: "2026-11-14T00:00:00Z", updatedAt: later }] },
+      reviews: { nodes: [inTime, { ...row, id: "PRR_edited", submittedAt: "2026-11-14T00:00:00Z", lastEditedAt: later }] },
+    };
+    const queries: string[] = [];
+    const { candidates } = await drain(options(reviewWindow), forge({ merged, onQuery: query => queries.push(query) }));
+    expect(candidates.filter(item => item.kind === "conversation" || item.kind === "review-summary")
+      .flatMap(item => item.nodeIds)).toEqual(["PRR_boundary"]);
+    expect(queries.find(query => query.includes("HarvestChanges("))).toContain("body createdAt updatedAt lastEditedAt");
+  }, GIT_FIXTURE_TIMEOUT);
+
+  it("uses the edit timestamp from the compact text read with the returned text", async () => {
+    const row = { ...fixture.closed[0].reviews.nodes[0], id: "PRR_compact", submittedAt: reviewWindow.until, body: undefined };
+    const late = "2026-11-15T00:00:01Z";
+    const body = "Use a separate name for each adapter.";
+    const client = { ...forge().client, repo: source, graphql: vi.fn(async (_query: string) => ({
+      nodes: [{ id: row.id, body, updatedAt: reviewWindow.until, lastEditedAt: late }],
+    })) };
+    await readSpokenText(client, new Map([[row.id, row]]));
+    const read = new ReviewRead(client, new Gaps(), {});
+    expect(await read.comments([row], undefined, reviewWindow.until)).toEqual([]);
+    expect(await read.comments([row], undefined, late)).toMatchObject([{ raw: body }]);
+    expect(client.graphql.mock.calls[0]?.[0]).toContain("body updatedAt lastEditedAt");
+  });
   it.each([["stable", true], ["deferred", false]])("requires the merged code to apply the %s suggestion", async (call, applied) => {
     const { reviewThreads } = JSON.parse(raw.replaceAll("OID_ORIGINAL", original).replaceAll("OID_MERGE", merge)).merged;
     reviewThreads.nodes[0].comments.nodes[0].body += "\n\n```suggestion\n  return " + call + "(label);\n```";
