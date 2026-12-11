@@ -491,6 +491,7 @@ it.each(patternCases)("$name", async ({ initial: triggers, repair, failure, repa
   const model = vi.fn<typeof runModel>(async request => {
     const { prompt } = request;
     expect(prompt).not.toMatch(/Iris Example|Cedar Example|Fern Example/u);
+    if (prompt.startsWith("Read this repository's recent pull requests")) return reply({ findings: [] });
     if (request.role === "cheap") {
       const observations = [...prompt.matchAll(/^\[(i\d+)\] (?:maintainer(?: \(PR author\))?)(?: \([^\n]+\))?: ([^\n]+)/gmu)].flatMap(([, item, quote]) => {
         if (quote === guidance || quote === repeatGuidance) return [{ i: item, q: quote, n: policyClaim, k: "placement", s: [adapter],
@@ -755,7 +756,9 @@ it.each(patternCases)("$name", async ({ initial: triggers, repair, failure, repa
     }
     expect(ageReview(anchored.entryId)).toBeUndefined();
     expect(parseEntry(notes.get(anchored.entryId)!).mex.status).toBe("active");
-    expect(model).toHaveBeenCalledTimes(calls);
+    const laterCalls = model.mock.calls.slice(calls);
+    expect(laterCalls).toHaveLength(2);
+    expect(laterCalls.every(([request]) => request.prompt.startsWith("Read this repository's recent pull requests"))).toBe(true);
   } finally {
     writer.close();
     rmSync(fixture, { recursive: true, force: true });

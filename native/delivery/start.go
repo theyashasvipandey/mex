@@ -183,7 +183,9 @@ func unrecordedStart(ev contract.Event, env Environment, result brief.Result) st
 	sent, lane, _, _, _ := startArms(ev, env, result)
 	var ids []string
 	for _, item := range append(append([]brief.Item{}, sent...), lane...) {
-		ids = append(ids, item.ID)
+		if !item.Recent {
+			ids = append(ids, item.ID)
+		}
 	}
 	return startText(unrecordedBlock, result, sent, lane, ids)
 }

@@ -28,6 +28,7 @@ import { TerminalBlock } from "../../repo-start/select.js";
 import * as record from "../../record/index.js";
 import { CURSOR_KEY } from "../pipeline.js";
 import { SCHEDULE } from "../weekly-schedule.js";
+import { recentReservation } from "../recent-decisions.js";
 
 let root: string, projectId: string, base: string;
 
@@ -604,8 +605,8 @@ it("hands a long read to the analysis: the agent list shows at once and the job 
     const job = reader.get<JobRow>("SELECT * FROM jobs ORDER BY rowid DESC LIMIT 1")!;
     const params = JSON.parse(job.params) as { reviewRead?: boolean; source?: { slug?: string }; estimate?: number; harvest?: { census?: { agentFiles?: number } } };
     expect(params).toMatchObject({ reviewRead: true, source: { slug: "example/memory" } });
-    // The deferred offer keeps the fixed budget. It does not scan the tree for a quote it throws away.
-    expect(params.estimate).toBe(960_000);
+    // The deferred offer adds the maximum for a recent-decision call to the fixed harvest quote.
+    expect(params.estimate).toBe(960_000 + recentReservation("codex").estimate);
     expect(params.harvest?.census?.agentFiles).toBe(0);
     const seeded = readActivity({}, job.id)!;
     expect(seeded.startedAt).toBe(job.created_at);

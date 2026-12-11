@@ -3,6 +3,7 @@ import type { ForgeClient } from "../forge.js";
 import type { PinnedTree } from "../git.js";
 import type { Repository, SourceWindow } from "../source.js";
 import type { Census, CensusQuote } from "./estimate.js";
+import type { RecentPull, RecentPullRef } from "../recent-decisions.js";
 
 export type CandidateKind = "review-thread" | "conversation" | "review-summary" | "pr-text" | "closed-pr" | "revert" | "cause-commit" | "adr" | "doc" | "issue";
 export type DiscussionRole = "maintainer" | "maintainer (PR author)" | "PR author" | "other user";
@@ -42,6 +43,7 @@ export interface Candidate {
   document?: { headings: string[]; consumerUsage: boolean };
   commentHashes?: Record<string, string>;
   prState?: "merged" | "closed";
+  recentMessage?: string;
   /** Citeable lines in this candidate and context that cannot be cited. */
   lines?: DiscussionLine[];
   context?: DiscussionLine[];
@@ -75,6 +77,10 @@ export interface HarvestCursor {
   sources: Partial<Record<HarvestSource, SourceRead>>;
   backfill?: HarvestScan;
   weekly?: HarvestScan;
+  /** Review text lives only in the offer and the run's disposable settings. */
+  recentPulls?: RecentPull[];
+  recentRefs?: RecentPullRef[];
+  recentLocal?: Array<{ source: "revert" | "doc" | "adr"; point: HarvestPoint }>;
   /** `access`: who may push, by hashed login. Null means the permission lookup was unavailable. */
   run?: { id: string; evidence: HarvestEvidenceSize; requests: number; access?: Record<string, boolean | null> };
   /** Hashed reviewer/path-or-package pairs and the dates of their two earliest observed PRs. */
@@ -101,6 +107,7 @@ export type ReviewFillEvidence = {
   code?: Candidate["code"]; actedOn: boolean; familiar: boolean; hotUnknown: boolean;
 };
 export interface HarvestOptions extends SourceWindow {
+  recentDecisions?: true;
   checkout: string;
   head: string;
   source: Repository;
@@ -134,6 +141,7 @@ export interface HarvestPlan extends Omit<HarvestOptions, "mode" | "budget" | "r
 export interface HarvestDeps {
   client?: Pick<ForgeClient, "repo" | "anonymous" | "graphql" | "get">;
   reviewItems?: NonNullable<HarvestPlan["inventory"]["pulls"]>;
+  recentHeaders?: readonly RecentPull[];
   savedChange?: (key: string) => Record<string, unknown> | null | undefined;
   /** Reuse a tree already opened by setup or by the worker. */
   tree?: PinnedTree;

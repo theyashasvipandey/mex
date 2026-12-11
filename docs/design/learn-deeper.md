@@ -87,6 +87,19 @@ requests, a disputed review, an issue, a vague sentence, or no pinned file keep 
 
 ## Where learned rules reach the agent
 
+Deep analysis also checks the newest 40 merged and 25 closed, unmerged pull
+requests for recent team decisions. It reads team discussion, revert messages,
+and contributor and decision documents in one bounded call. Each decision
+needs an exact quote. A newer merge that reverses the decision removes it.
+Submission requirements go through the process rule checks.
+
+Up to eight recent decisions are kept as trials. The checked session brief
+shows the newest decisions ahead of older learned rules, within the same
+450-token budget. A decision with file evidence can reach the agent on the
+first matching read or edit if the brief ran out of room. Each decision goes
+out once per context epoch. Weekly learning rechecks the sample and retires
+decisions it can no longer support. Use `mex wrong <id> "<reason>"` to report one.
+
 | Learned thing | When the agent gets it |
 | --- | --- |
 | A code rule with a proven pattern | At the edit that adds the anti-pattern in scope: the speed bump stops it once, with the team's fix |

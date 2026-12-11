@@ -10,6 +10,7 @@ import { readRemote, type RemoteRead } from "./git.js";
 import { captureChanges, changedComments, peoplePulls, readSpokenText, savedComments, type ForgeItem } from "./harvest/forge.js";
 import { pendingReviews, savedCursor } from "./harvest/cursor.js";
 import { listedPull, listingPage, listingPath, PAGE_CAP, secondBefore, time, type ListedPull } from "./harvest/github-listing.js";
+import { newestRecentPulls, type RecentPull } from "./recent-decisions.js";
 import type { HarvestDeps } from "./harvest/types.js";
 import { requestPace } from "./pace.js";
 import { reviewWindow } from "./plan.js";
@@ -55,6 +56,7 @@ export interface ReviewProgress {
 export interface ReviewSnapshot {
   access: RepositoryAccess;
   items: NonNullable<HarvestDeps["reviewItems"]>;
+  recentHeaders?: RecentPull[];
   /** One pull request at a time, from the record. The whole history is not kept in the process. */
   rows: { get(key: string): Raw | null | undefined };
   listed: number;
@@ -540,6 +542,8 @@ async function snapshot(forge: ForgeClient, checkpoint: Checkpoint, state: RunSt
   // A pull request already judged, with no saved body, is empty. The harvest must not fetch it again.
   const known = new Set(selected.map(pull => pullKey(pull)));
   return { access: state.access!, items: selected.map(({ source, id, at }) => ({ source, point: { id, at } })),
+    recentHeaders: newestRecentPulls(pulls.flatMap(({ source, id, at, title }) => title
+      ? [{ source, point: { id, at }, title, paths: [], texts: [] }] : []), state.window.until),
     rows: { get: key => { const row = reader.get(key); return row !== undefined ? row : known.has(key) ? null : undefined; } },
     listed: pulls.length, checkedAt: state.completeAt };
 }

@@ -132,6 +132,7 @@ type Item struct {
 	Kind     string `json:"-"`
 	Title    string `json:"-"`
 	AlwaysOn bool   `json:"-"`
+	Recent   bool   `json:"-"`
 }
 
 type Result struct {

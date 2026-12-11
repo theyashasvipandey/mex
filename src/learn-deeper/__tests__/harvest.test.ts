@@ -319,9 +319,13 @@ function forge({ paging = false, weekly = false, issue = false, reverts = false,
           createdAt: "2026-11-11T11:00:00Z", body: "The queue started before the handshake completed." }] } }]));
       return Response.json({ data: { repository } });
     }
-    if (query.includes("reviewThreads")) {
+    if (query.includes("reviewThreads") && query.includes("mergeCommit{oid}")) {
       expect(query).toContain("pullRequestReview{authorCanPushToRepository author{login}}");
       expect(query).toContain("id path isOutdated line originalLine startLine originalStartLine diffSide");
+    }
+    if (query.includes("closedAt state")) {
+      expect(query).toContain("reviewThreads(first:4)");
+      expect(query).toContain("id path isOutdated isResolved");
     }
     // A merged change asks for its merge and head commits; a closed one only for its state.
     if (query.includes("pullRequest(number:")) expect(query).toMatch(/mergeCommit\{oid\} headRefOid|closedAt state/u);

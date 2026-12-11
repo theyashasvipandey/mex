@@ -5,6 +5,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -463,6 +464,15 @@ func moments(v toolView, snap *entries.Snapshot, hintOK func(*entries.Item) bool
 			continue
 		}
 		e := it.Entry
+		if e.RecentDecision() {
+			successfulRead := v.name == contract.ToolRead && !v.failed && v.output != nil && v.output.OK && !v.output.Interrupted
+			if e.Status == "active" && !v.subagent && v.rel != "" && (successfulRead || isEdit(v)) &&
+				!slices.Contains(e.Scope, "**") && inScope(it, v.rel) {
+				out = append(out, candidate{item: it, moment: momentAnchor, tier: scopeTier(it, v.rel), rel: v.rel,
+					exempt: true, anchorRelease: true, anchorPaths: []string{v.rel}})
+			}
+			continue
+		}
 		add := func(moment string, tier int, exempt, reserve bool) {
 			out = append(out, candidate{item: it, moment: moment, tier: tier, exempt: exempt, reserve: reserve, rel: v.rel})
 		}

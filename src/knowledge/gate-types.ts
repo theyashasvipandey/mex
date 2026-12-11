@@ -50,6 +50,8 @@ export interface Sweep {
   producer: ProducerId;
   /** Omit to sweep the entire producer. Omitted proposals are protected if the scan was incomplete. */
   includes?: (entry: KnowledgeEntry) => boolean;
+  reason?: (entry: KnowledgeEntry) => string;
+  onRetired?: (writer: RecordWriter, id: string, before: string, after: string) => void;
   /** A verified team retirement also suppresses resurrection of that claim. */
   tombstone?: { reason: string; by: string };
 }
@@ -68,6 +70,7 @@ export interface GateContext extends KnowledgeOptions {
   sweep?: Sweep;
   validate?: (writer: RecordWriter) => void;
   onAccepted?: (writer: RecordWriter, accepted: AcceptedEntry[], results: readonly GateResult[]) => void;
+  onPublication?: (writer: RecordWriter, key: string, value: string) => void;
   observeChecks?: ObserveChecks;
   observeVerdicts?: (checkout: string) => ReadonlyMap<string, Verdict>;
   /** Called with the number of malformed team and hint files left out of the comparison. */

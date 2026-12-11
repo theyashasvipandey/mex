@@ -32,6 +32,7 @@ import { harvestClient } from "./pipeline.js";
 import { savedCursor } from "./harvest/cursor.js";
 import { knownHotPaths } from "./coverage.js";
 import { saveScreenRead } from "./screen-read.js";
+import { recentReservation } from "./recent-decisions.js";
 import { reviewReadNotice, startReviewRead, type ReviewProgress, type ReviewResult, type ReviewRun, type ReviewSnapshot } from "./review-read.js";
 
 /** Shown when the offer cannot become a plan and the failure is not a source error. */
@@ -522,7 +523,7 @@ export async function offerLearning(options: OfferOptions): Promise<void> {
       if (sourceClient && !deferred) sourceClient.signal = signal;
       const harvestDeps = { client: sourceClient && !deferred ? harvestClient(sourceClient, access.source) : undefined, tree,
         signal, onProgress: github ? undefined : showProgress, censusOnly: github,
-        ...(snapshot ? { reviewItems: snapshot.items, savedChange: (key: string) => snapshot?.rows.get(key) } : {}) };
+        ...(snapshot ? { reviewItems: snapshot.items, recentHeaders: snapshot.recentHeaders, savedChange: (key: string) => snapshot?.rows.get(key) } : {}) };
       // The read has stopped moving. Counting local fixes is the gap before the offer, and part of that
       // count does not yield. A colour screen keeps one spinner line moving from a child process.
       // A plain screen prints the same words once: it never redraws.
@@ -534,11 +535,12 @@ export async function offerLearning(options: OfferOptions): Promise<void> {
           await delay(0);
         } else screen(COUNTING_LINE);
       }
-      const scanned = await planHarvest({ checkout: root, head, source: access.source, agent, ...window, issues }, harvestDeps, cursor);
+      const scanned = await planHarvest({ checkout: root, head, source: access.source, agent, ...window, issues, recentDecisions: true }, harvestDeps, cursor);
       if (!deferred) await endCounting();
       if (deferred) {
         // The offer shows the fixed budget. The forecast and the empty tree scan are thrown away.
-        harvest = { ...scanned, census: emptyCensus(), estimate: DEFAULT_HARVEST_BUDGET, ceiling: quoteCeiling(DEFAULT_HARVEST_BUDGET) };
+        harvest = { ...scanned, census: emptyCensus(), estimate: DEFAULT_HARVEST_BUDGET + recentReservation(agent).estimate,
+          ceiling: quoteCeiling(DEFAULT_HARVEST_BUDGET) + recentReservation(agent).ceiling };
       } else {
         const knownPaths = await knownHotPaths(tree, scanned.inventory.hotPaths, recordLocation({ create: false }).home, projectId);
         harvest = await previewHarvest(scanned, { ...harvestDeps, knownPaths }, cursor, capture);

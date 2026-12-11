@@ -60,7 +60,7 @@ export async function planWeekly(client: ForgeClient, schedule: WeeklySchedule, 
   const deps = { client: harvestClient(client, schedule.source), tree };
   // Weekly work uses automatic admission per call. It needs an inventory, not a second walk to quote the price.
   const harvest = await planHarvest({ checkout: schedule.checkout, head: tree.head, defaultHead: tree.head, source: schedule.source,
-    agent: schedule.agent, ...window, mode: "weekly", issues }, deps, cursor);
+    agent: schedule.agent, ...window, mode: "weekly", issues, recentDecisions: true }, deps, cursor);
   return Plan.parse({ checkout: schedule.checkout, origin: schedule.origin, source: schedule.source, visibility: schedule.visibility,
     agent: schedule.agent, setup: schedule.setup, preferred: schedule.preferred, head: tree.head, ...window,
     pulls: [], docs: [], gaps: harvest.gaps.slice(0, 12), estimate: Math.max(1, harvest.estimate), ceiling: Math.max(1, harvest.ceiling), harvest });

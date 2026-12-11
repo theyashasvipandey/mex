@@ -4,6 +4,7 @@
  */
 import type { KnowledgeEntry } from "./entry.js";
 import { BROAD_LEARNED_REASON, coversMostCode } from "./learned-scope.js";
+import { isRecentDecision } from "./recent-decision.js";
 export { LEARNED_ALWAYS_ON_SETTING } from "./learned-scope.js";
 
 export type Verdict = "held" | "changed" | "broken" | "unknown";
@@ -60,7 +61,8 @@ export function selectNative(candidates: Candidate[], verdicts: ReadonlyMap<stri
   for (const c of candidates) {
     const m = c.entry.mex;
     const verdict = verdicts.get(`${c.level}/${m.id}`);
-    if (m.status === "proposed") skip(c, "not yet accepted");
+    if (isRecentDecision(c.entry)) skip(c, "checked in the session brief");
+    else if (m.status === "proposed") skip(c, "not yet accepted");
     else if (m.status !== "active") skip(c, "retired");
     else if (m.source.type === "rule-file") skip(c, "already in a rule file");
     else if (!KIND_ORDER.includes(m.kind)) skip(c, `a ${m.kind} isn't loaded every session`);
