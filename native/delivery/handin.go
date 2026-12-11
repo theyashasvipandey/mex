@@ -137,7 +137,7 @@ func HandIn(ev contract.Event, env Environment) contract.Reply {
 	// Stop stays a note. Only a pre-tool hook that can deny may stop the command.
 	stopNow := ev.Kind == contract.PreTool && env.CanDeny
 	for _, it := range fresh {
-		if !retirements.Allows(ev.ProjectID, it) || noise.suppressed(ev.ProjectID, it.Entry.ID) {
+		if !retirements.Allows(ev.ProjectID, ev.Checkout, it) || noise.suppressed(ev.ProjectID, it.Entry.ID) {
 			continue
 		}
 		item := byID[[2]string{it.Level, it.Entry.ID}]
