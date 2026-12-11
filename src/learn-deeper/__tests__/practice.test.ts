@@ -1,0 +1,243 @@
+import { describe, expect, it } from "vitest";
+import {
+  parsePracticeCheck, practiceAfterSample, practiceDelivery, practiceFollows, practiceLine, scorePractice,
+  shareFollows, uncheckedPractice, type MergedPull, type PracticeCheck, type PracticeRecord,
+} from "../practice.js";
+
+const until = "2026-06-01T00:00:00.000Z";
+const at = "2026-06-02T00:00:00.000Z";
+
+function pull(number: number, over: Partial<MergedPull> = {}): MergedPull {
+  return {
+    number, mergedAt: new Date(Date.UTC(2026, 0, 1) + number * 86_400_000).toISOString(),
+    title: "fix: thing", body: "Notes.\n", base: "main", head: `feat/${number}`,
+    files: ["src/a.ts"], filesTruncated: false, commits: ["fix: thing"], commitsTruncated: false, bot: false, ...over,
+  };
+}
+
+function pulls(count: number, over: (number: number) => Partial<MergedPull> = () => ({})): MergedPull[] {
+  return Array.from({ length: count }, (_, index) => pull(index + 1, over(index + 1)));
+}
+
+function check(value: PracticeCheck): PracticeCheck {
+  const parsed = parsePracticeCheck(value);
+  if (!parsed) throw new Error("fixture check was rejected");
+  return parsed;
+}
+
+const base = (pattern: string) => check({ form: "base-branch", base: { pattern } });
+const development = check({ form: "base-branch", base: { anyOf: ["development"] } });
+
+describe("practice checks", () => {
+  it("accepts each form and drops an invalid or unknown one", () => {
+    expect(parsePracticeCheck({ form: "base-branch", base: { anyOf: ["main", "development"] } })?.form).toBe("base-branch");
+    expect(parsePracticeCheck({ form: "base-branch", base: { noneOf: ["main"] } })?.form).toBe("base-branch");
+    expect(parsePracticeCheck({ form: "head-branch", prefixes: ["feat/"] })?.form).toBe("head-branch");
+    expect(parsePracticeCheck({ form: "head-branch", pattern: "^\\d+-" })?.form).toBe("head-branch");
+    expect(parsePracticeCheck({ form: "pr-title", pattern: "^feat(?:\\(.+\\))?!?: " })?.form).toBe("pr-title");
+    expect(parsePracticeCheck({ form: "pr-body-section", heading: "Affected Packages", filled: true })?.form).toBe("pr-body-section");
+    expect(parsePracticeCheck({ form: "commit-message", types: ["feat", "fix"] })?.form).toBe("commit-message");
+    expect(parsePracticeCheck({ form: "co-change", when: "migrations/**", also: ["**/*test*"] })?.form).toBe("co-change");
+    expect(parsePracticeCheck({
+      form: "co-change", when: "tox.ini", also: ["pyproject.toml"], appliesWhen: { title: "Python 3\\.\\d+", paths: ["**/*.py"] },
+    })?.form).toBe("co-change");
+    expect(parsePracticeCheck({ form: "label" })).toBeUndefined();
+    expect(parsePracticeCheck({ form: "base-branch" })).toBeUndefined();
+    expect(parsePracticeCheck({ form: "base-branch", base: { anyOf: ["main"] }, extra: true })).toBeUndefined();
+    expect(parsePracticeCheck({ form: "base-branch", base: {} })).toBeUndefined();
+    expect(parsePracticeCheck({ form: "commit-message" })).toBeUndefined();
+    expect(parsePracticeCheck({ form: "co-change", when: "../secret", also: ["pyproject.toml"] })).toBeUndefined();
+    expect(parsePracticeCheck({ form: "pr-title", pattern: "(a+)+" })).toBeUndefined();
+    expect(parsePracticeCheck({ form: "pr-body-section", heading: "Affected Packages", appliesWhen: {} })).toBeUndefined();
+    expect(parsePracticeCheck(null)).toBeUndefined();
+  });
+
+  it("uses an integer 70% share and never rounds a short slice up", () => {
+    expect(shareFollows(7, 10)).toBe(true);
+    expect(shareFollows(6, 10)).toBe(false);
+    expect(shareFollows(4, 5)).toBe(true);
+    expect(shareFollows(3, 5)).toBe(false);
+    expect(shareFollows(2, 3)).toBe(false);
+    expect(shareFollows(3, 4)).toBe(true);
+  });
+});
+
+describe("practice predicates", () => {
+  const one = pull(1);
+
+  it("matches a base, a head, a title, and a filled section", () => {
+    expect(practiceFollows(development, { ...one, base: "development" })).toBe(true);
+    expect(practiceFollows(development, { ...one, base: "master" })).toBe(false);
+    expect(practiceFollows(check({ form: "base-branch", base: { noneOf: ["main"] } }), one)).toBe(false);
+    expect(practiceFollows(check({ form: "base-branch", base: { noneOf: ["main"] } }), { ...one, base: "develop" })).toBe(true);
+    expect(practiceFollows(check({ form: "head-branch", prefixes: ["feat/"] }), one)).toBe(true);
+    expect(practiceFollows(check({ form: "head-branch", prefixes: ["release/"] }), one)).toBe(false);
+    expect(practiceFollows(check({ form: "pr-title", pattern: "^fix: " }), one)).toBe(true);
+    expect(practiceFollows(check({ form: "pr-body-section", heading: "Test plan" }), { ...one, body: "Notes\n## Test plan\n" })).toBe(true);
+    expect(practiceFollows(check({ form: "pr-body-section", heading: "Test plan", filled: true }), { ...one, body: "## Test plan\n<!-- empty -->\n" })).toBe(false);
+    expect(practiceFollows(check({ form: "pr-body-section", heading: "Test plan", filled: true }), { ...one, body: "## Test plan\n\nRun the suite.\n" })).toBe(true);
+    expect(practiceFollows(check({ form: "pr-body-section", heading: "Affected Packages" }), { ...one, body: "## Affected areas\n" })).toBe(false);
+  });
+
+  it("requires every commit subject to match and treats a cut-off commit list as unknown", () => {
+    const types = check({ form: "commit-message", types: ["feat", "fix"] });
+    expect(practiceFollows(types, one)).toBe(true);
+    expect(practiceFollows(types, { ...one, commits: ["Merge pull request #4", "fix: thing"] })).toBe(true);
+    expect(practiceFollows(types, { ...one, commits: ["fix: thing", "wip"] })).toBe(false);
+    expect(practiceFollows(types, { ...one, commits: ["fix: thing"], commitsTruncated: true })).toBe("unknown");
+    expect(practiceFollows(types, { ...one, commits: ["wip"], commitsTruncated: true })).toBe(false);
+    expect(practiceFollows(types, { ...one, commits: [], commitsTruncated: false })).toBe(false);
+    expect(practiceFollows(types, { ...one, commits: [], commitsTruncated: true })).toBe("unknown");
+  });
+
+  it("requires the other path when the triggering path changes, and does not pass a cut-off file list", () => {
+    const both = check({ form: "co-change", when: "migrations/**", also: ["**/*test*"] });
+    expect(practiceFollows(both, { ...one, files: ["README.md"] })).toBe(null);
+    expect(practiceFollows(both, { ...one, files: ["migrations/001.sql"] })).toBe(false);
+    expect(practiceFollows(both, { ...one, files: ["migrations/001.sql", "src/a.test.ts"] })).toBe(true);
+    expect(practiceFollows(both, { ...one, files: ["migrations/001.sql", "src/a.test.ts"], filesTruncated: true })).toBe(true);
+    expect(practiceFollows(both, { ...one, files: ["migrations/001.sql"], filesTruncated: true })).toBe("unknown");
+    expect(practiceFollows(both, { ...one, files: ["README.md"], filesTruncated: true })).toBe("unknown");
+  });
+
+  it("skips a pull request the condition does not cover", () => {
+    const titled = check({ form: "base-branch", base: { anyOf: ["main"] }, appliesWhen: { title: "Python 3\\.\\d+" } });
+    expect(practiceFollows(titled, one)).toBe(null);
+    expect(practiceFollows(titled, { ...one, title: "Add Python 3.12" })).toBe(true);
+  });
+});
+
+describe("scoring the newest merges", () => {
+  it("does not call a model", () => {
+    const scored = scorePractice(development, pulls(10, () => ({ base: "development" })), until);
+    expect(scored).not.toBeInstanceOf(Promise);
+    expect(scored.verdict).toBe("followed");
+  });
+
+  it("is too-few below 5 applicable pull requests, even when every one follows", () => {
+    const scored = scorePractice(development, pulls(4, () => ({ base: "development" })), until);
+    expect(scored.verdict).toBe("too-few");
+    expect(scored).toMatchObject({ n: 4, follows: 4, newest: 4 });
+    expect(practiceDelivery(scored)).toBe("other");
+  });
+
+  it("follows when only the newest 10 match, and does not when only the older ones match", () => {
+    const rising = pulls(100, number => ({ base: number > 90 ? "development" : "master" }));
+    const rose = scorePractice(development, rising, until);
+    expect(rose).toMatchObject({ verdict: "followed", n: 100, follows: 10, newest: 10 });
+    expect(rose.verdict === "followed" && rose.prs).toEqual([100, 99, 98, 97, 96, 95, 94, 93, 92, 91]);
+    const falling = pulls(100, number => ({ base: number > 90 ? "master" : "development" }));
+    const fell = scorePractice(development, falling, until);
+    expect(fell).toMatchObject({ verdict: "not-followed", n: 100, follows: 0, newest: 10 });
+    expect(practiceDelivery(rose)).toBe("hand-in");
+    expect(practiceDelivery(fell)).toBe("nowhere");
+  });
+
+  it("passes 7 of the newest 10 and fails 6, and uses the same cut on a slice of 5", () => {
+    const newest = (follow: number) => pulls(100, number => ({ base: number > 100 - follow ? "development" : "master" }));
+    expect(scorePractice(development, newest(7), until)).toMatchObject({ verdict: "followed", follows: 7, newest: 10, n: 100 });
+    expect(scorePractice(development, newest(6), until)).toMatchObject({ verdict: "not-followed", follows: 6, newest: 10 });
+    expect(scorePractice(development, pulls(5, number => ({ base: number === 1 ? "master" : "development" })), until))
+      .toMatchObject({ verdict: "followed", n: 5, follows: 4, newest: 5 });
+    expect(scorePractice(development, pulls(5, number => ({ base: number > 2 ? "development" : "master" })), until))
+      .toMatchObject({ verdict: "not-followed", n: 5, follows: 3, newest: 5 });
+  });
+
+  it("keeps bots in the sample", () => {
+    const sample = [
+      ...pulls(4, () => ({ base: "development" })),
+      pull(5, { base: "development", bot: true }),
+    ];
+    const scored = scorePractice(development, sample, until);
+    expect(scored).toMatchObject({ verdict: "followed", n: 5, follows: 5 });
+    expect(scored.verdict === "followed" && scored.prs).toContain(5);
+  });
+
+  it("ignores a pull request merged at or after the window end", () => {
+    const before = pulls(5, number => ({ base: number === 1 ? "master" : "development" }));
+    const late = pull(6, { base: "master", mergedAt: until });
+    const scored = scorePractice(development, [...before, late], until);
+    expect(scored).toMatchObject({ verdict: "followed", n: 5, follows: 4, newest: 5 });
+    expect(scored.verdict === "followed" && scored.prs).not.toContain(6);
+    const after = scorePractice(development, [...before, pull(7, { base: "master", mergedAt: "2026-06-02T00:00:00.000Z" })], until);
+    expect(after.verdict === "followed" && after.prs).not.toContain(7);
+  });
+
+  it("does not count a cut-off commit list as a pass", () => {
+    const types = check({ form: "commit-message", types: ["feat", "fix"] });
+    const sample = [
+      ...pulls(4, () => ({ commits: ["wip"], commitsTruncated: false })),
+      ...pulls(7, number => ({ number: number + 10, commits: ["fix: thing"], commitsTruncated: true })),
+    ];
+    const scored = scorePractice(types, sample, until);
+    expect(scored).toMatchObject({ verdict: "too-few", n: 4 });
+    expect(scored.verdict === "too-few" && scored.prs.every(number => number <= 4)).toBe(true);
+  });
+
+  it("withholds a date-stamped base no merged pull request uses", () => {
+    const dated = base("^dev(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\d{1,2}(?:st|nd|rd|th)?$");
+    expect(practiceFollows(dated, pull(1, { base: "devAug17th" }))).toBe(true);
+    const scored = scorePractice(dated, pulls(100, () => ({ base: "main" })), until);
+    expect(scored).toMatchObject({ verdict: "not-followed", n: 100, follows: 0, newest: 10 });
+    expect(practiceDelivery(scored)).toBe("nowhere");
+  });
+
+  it("withholds an Affected Packages heading the bodies do not have", () => {
+    const heading = check({ form: "pr-body-section", heading: "Affected Packages", appliesWhen: { paths: ["**/*"] } });
+    const sample = pulls(100, number => number > 96 ? { files: [], filesTruncated: false, body: "" } : { body: "## Affected areas\n\nAPI only.\n" });
+    const scored = scorePractice(heading, sample, until);
+    expect(scored).toMatchObject({ verdict: "not-followed", n: 96, follows: 0, newest: 10 });
+    expect(practiceDelivery(scored)).toBe("nowhere");
+  });
+
+  it("withholds a Python release rule no pull request title applies to", () => {
+    const python = check({
+      form: "co-change", when: "tox.ini", also: ["pyproject.toml", ".pre-commit-config.yaml"],
+      appliesWhen: { title: "add(?:ing|ed)? Python 3\\.\\d+" },
+    });
+    const scored = scorePractice(python, pulls(100), until);
+    expect(scored).toMatchObject({ verdict: "too-few", n: 0, follows: 0, newest: 0, prs: [] });
+    expect(practiceDelivery(scored)).toBe("other");
+  });
+
+  it("follows a development base once the newest merges target it", () => {
+    const scored = scorePractice(development, pulls(100, number => ({ base: number > 90 ? "development" : "master" })), until);
+    expect(scored).toMatchObject({ verdict: "followed", n: 100, follows: 10, newest: 10 });
+    expect(practiceLine(scored)).toBe("Followed in 10 of the team's last 10 matching pull requests.");
+  });
+});
+
+describe("weekly rescore", () => {
+  const followed = scorePractice(development, pulls(10, () => ({ base: "development" })), until) as PracticeRecord;
+  const missed = pulls(10, () => ({ base: "master" }));
+  const hit = pulls(10, () => ({ base: "development" }));
+
+  it("flips both ways and leaves the verdict when the sample is missing", () => {
+    const down = practiceAfterSample(followed, missed, until, at);
+    expect(down.verdict).toBe("not-followed");
+    expect(down.changed).toEqual({ from: "followed", to: "not-followed", at });
+    expect(practiceLine(down)).toBe("Followed in 0 of the team's last 10 matching pull requests. It was followed on the previous check.");
+    const up = practiceAfterSample(down, hit, "2026-06-08T00:00:00.000Z", "2026-06-08T00:00:00.000Z");
+    expect(up.verdict).toBe("followed");
+    expect(up.changed).toEqual({ from: "not-followed", to: "followed", at: "2026-06-08T00:00:00.000Z" });
+    expect(practiceDelivery(down)).toBe("nowhere");
+    expect(practiceDelivery(up)).toBe("hand-in");
+    expect(practiceAfterSample(followed, undefined, until, at)).toBe(followed);
+    expect(practiceAfterSample(uncheckedPractice(), hit, until, at).verdict).toBe("unchecked");
+  });
+
+  it("does not call the first score a flip", () => {
+    const first = practiceAfterSample(uncheckedPractice(development), hit, until, at);
+    expect(first.verdict).toBe("followed");
+    expect(first.changed).toBeUndefined();
+  });
+});
+
+describe("what is delivered", () => {
+  it("hands in only a followed rule", () => {
+    expect(practiceDelivery(undefined)).toBe("other");
+    expect(practiceDelivery(uncheckedPractice())).toBe("other");
+    expect(practiceDelivery(uncheckedPractice(development))).toBe("other");
+    expect(practiceLine(uncheckedPractice())).toBe("Merged pull requests cannot show whether the team follows this.");
+  });
+});
