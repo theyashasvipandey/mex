@@ -6,11 +6,12 @@ import { quoteCeiling } from "../plan.js";
 import { Reviewers } from "../reviewers.js";
 import { repository, type SourceWindow } from "../source.js";
 import { addHarvestEvidence, censusFor, censusQuote, DEFAULT_HARVEST_BUDGET, emptyHarvestEvidence, estimateCensus, estimateHarvest, forecastCounts, harvestRawCeiling, projectHarvestSpend } from "./estimate.js";
-import { Gaps, mergeGapLines, rankCandidates, safeRaw } from "./evidence.js";
+import { cleanText, Gaps, mergeGapLines, rankCandidates, safeRaw } from "./evidence.js";
 import { templateLines } from "./description.js";
 import { Familiarity } from "./familiarity.js";
 import { byPoint } from "./cursor.js";
-import { changeCandidates, changes, discussions, fillReviewGroup, observeAuthors, PREVIEW_WIDTH_CAP, PREVIEW_WIDTH_START, readyThreads, revertDiscussion, reviewedFiles, ReviewRead, search, warmChanges, type ForgeItem } from "./forge.js";
+import { changeCandidates, changes, discussions, fillReviewGroup, observeAuthors, PREVIEW_WIDTH_CAP, PREVIEW_WIDTH_START, readyThreads, recentPull, revertDiscussion, reviewedFiles, ReviewRead, search, warmChanges, type ForgeItem } from "./forge.js";
+import { newestRecentPulls, recentInput, recentReservation } from "../recent-decisions.js";
 import { localCandidates, localInventory, readRevert, revertedPulls } from "./local.js";
 import { oid, RegionReader } from "./regions.js";
 import type { Candidate, ForgeSource, HarvestBatch, HarvestCursor, HarvestDeps, HarvestLane, HarvestOptions, HarvestPlan,
@@ -70,8 +71,11 @@ export async function previewHarvest(plan: HarvestPlan, deps: HarvestDeps, curso
     capture.descriptions = descriptions;
   }
   const census = censusFor(candidates, tree);
-  const { total: estimate, ceiling } = estimateCensus(census, plan.agent);
-  return { ...plan, census, estimate, ceiling, gaps: mergeGapLines([...gaps]) };
+  const { total, ceiling } = estimateCensus(census, plan.agent);
+  const prompt = plan.recentDecisions && recentInput(final?.recentPulls ?? [], candidates, plan.until).prompt;
+  const reserve = plan.recentDecisions && (prompt || final?.recentRefs?.length || final?.recentLocal?.length)
+    ? recentReservation(plan.agent, prompt || undefined) : { estimate: 0, ceiling: 0 };
+  return { ...plan, census, estimate: total + reserve.estimate, ceiling: ceiling + reserve.ceiling, gaps: mergeGapLines([...gaps]) };
 }
 
 const priming = new WeakMap<object, Promise<void>>();
@@ -233,8 +237,11 @@ export async function planHarvest(options: HarvestOptions, deps: HarvestDeps = {
   };
   const projected = estimateHarvest(forecastCounts({ merged: count("merged"), closed: count("closed"), issue: options.issues ? count("issue") : 0,
     revert: localCount("revert"), cause: localCount("cause"), adr: localCount("adr"), doc: localCount("doc") }), options.agent);
-  const estimate = Math.min(projected.total, budget);
-  const ceiling = Math.min(projected.ceiling, quoteCeiling(budget));
+  const recentSources = count("merged") || count("closed") || localCount("revert") || localCount("adr")
+    || cursor?.recentRefs?.length || cursor?.recentLocal?.length;
+  const reserve = options.recentDecisions && recentSources ? recentReservation(options.agent) : { estimate: 0, ceiling: 0 };
+  const estimate = Math.min(projected.total, budget) + reserve.estimate;
+  const ceiling = Math.min(projected.ceiling, quoteCeiling(budget)) + reserve.ceiling;
   return { ...normalized, id: randomUUID(), mode, budget, requestBudget, defaultHead, inventory, gaps: gaps.list(), estimate, ceiling };
 }
 
@@ -395,7 +402,12 @@ async function fill(plan: HarvestPlan, cursor: HarvestCursor, scan: HarvestScan,
       .filter(point => !excluded.has(point.id) && (!initial ||
         (plan.mode === "weekly" ? point.at > initial.at : byPoint(point, initial) < 0)))
       .sort((a, b) => byPoint(b, a));
-    for (const { silent, bot, ...point } of found) {
+    for (const { silent, bot, title, ...point } of found) {
+      if (plan.recentDecisions && silent && !bot && title && lane.source !== "issue") {
+        const clean = cleanText(title, gaps, new Reviewers(), 180);
+        if (clean) cursor.recentPulls = newestRecentPulls([...(cursor.recentPulls ?? []),
+          { source: lane.source, point, title: clean, paths: [], texts: [] }], plan.until);
+      }
       if (!silent) { lane.ready.push(point); continue; }
       // Nothing to read in it, so it costs no request.
       finished(cursor, lane.source, point);
@@ -518,6 +530,14 @@ function noteUnreadLimit(gaps: Gaps, scan: HarvestScan, plan: HarvestPlan): void
 
 export async function harvestBatch(plan: HarvestPlan, cursor: HarvestCursor | undefined, deps: HarvestDeps = {}): Promise<HarvestBatch> {
   const next: HarvestCursor = structuredClone(cursor ?? { sources: {} });
+  if (plan.recentDecisions && deps.recentHeaders?.length) {
+    const reviewers = new Reviewers(), gaps = new Gaps();
+    const headers = deps.recentHeaders.flatMap(pull => {
+      const title = cleanText(pull.title, gaps, reviewers, 180);
+      return title ? [{ ...pull, title }] : [];
+    });
+    next.recentPulls = newestRecentPulls([...(next.recentPulls ?? []), ...headers], plan.until);
+  }
   // All search totals come from a single inventory request.
   const run: NonNullable<HarvestCursor["run"]> = next.run?.id === plan.id ? next.run : {
     id: plan.id, evidence: emptyHarvestEvidence, requests: Number(plan.inventory.bands.length > 0),
@@ -654,7 +674,7 @@ export async function harvestBatch(plan: HarvestPlan, cursor: HarvestCursor | un
   // Local history and reviewed files can be read at different times while retaining their own bounds.
   const reviewReader = new RegionReader(tree.root, client && reviewedFiles(client, available, gaps));
   const changesByPull = client ? await changes(client, forge, gaps, available) : [];
-  const familiarity = !deps.censusOnly && changesByPull.some(change => change.threads.length)
+  const familiarity = !deps.censusOnly && changesByPull.some(change => change.item.source === "merged" && change.threads.length)
     ? await Familiarity.open(plan.source.slug, tree, next.familiarity ??= {}, deps.teams) : undefined;
   const reverts = new Map<string, Awaited<ReturnType<typeof readRevert>>>();
   for (const item of work) if (item.source === "revert") reverts.set(item.point.id, await readRevert(plan, item.point));
@@ -664,11 +684,15 @@ export async function harvestBatch(plan: HarvestPlan, cursor: HarvestCursor | un
   const threads = new Map<string, Awaited<ReturnType<typeof readyThreads>>>();
   if (read) {
     observeAuthors(read, changesByPull, related);
-    for (const change of changesByPull) {
+    for (const change of changesByPull) if (change.item.source === "merged") {
       threads.set(itemKey({ ...change.item, emitted: [] }), await readyThreads(change, read, familiarity, plan.until));
     }
   }
   const template = changesByPull.length ? await templateLines(tree) : new Set<string>();
+  if (plan.recentDecisions && read) {
+    const recent = changesByPull.flatMap(change => recentPull(change, plan, template, reviewers, gaps) ?? []);
+    if (recent.length) next.recentPulls = newestRecentPulls([...recent, ...(next.recentPulls ?? [])], plan.until);
+  }
   const byItem = new Map(changesByPull.map(change => [change.item, change]));
   const foundByItem = new Map<typeof work[number], Candidate[]>();
   for (const item of work) {
@@ -810,4 +834,45 @@ export async function harvestBatch(plan: HarvestPlan, cursor: HarvestCursor | un
   if (kind) report(kind);
   await consume(work);
   return result();
+}
+
+/** Weekly harvests only new changes. Reread the older PRs that still fit the
+ * recent sample by number, without a second search or any extra thread pages. */
+export async function finishRecentPulls(plan: HarvestPlan, cursor: HarvestCursor, deps: HarvestDeps): Promise<string[]> {
+  const current = cursor.recentPulls ?? [];
+  const selected = newestRecentPulls([...current, ...(cursor.recentRefs ?? [])], plan.until);
+  const seen = new Set(current.map(item => item.point.id));
+  const missing = selected.filter(item => !seen.has(item.point.id));
+  const gaps = new Gaps();
+  const raw = clientFor(plan, deps), run = cursor.run;
+  const available = () => !!run && run.requests < plan.requestBudget;
+  if (missing.length && raw && run) {
+    const client = countedClient(raw, run, available, gaps, deps);
+    const tree = await openTree(plan, deps), template = await templateLines(tree);
+    const reviewers = new Reviewers();
+    const read = new ReviewRead(client, gaps);
+    for (let start = 0; start < missing.length && available(); start += PREVIEW_WIDTH_START) {
+      let group;
+      try { group = await changes(client, missing.slice(start, start + PREVIEW_WIDTH_START), gaps, () => false); }
+      catch (error) {
+        if (!(error instanceof SourceError)) throw error;
+        gaps.messages.add("Some older pull requests could not be reread for recent decisions.");
+        break;
+      }
+      observeAuthors(read, group, new Map());
+      for (const change of group) {
+        const pull = recentPull(change, plan, template, read.reviewers, gaps);
+        if (pull) current.push(pull);
+      }
+    }
+  }
+  const undone = revertedPulls(plan.inventory);
+  for (const pull of cursor.recentRefs ?? []) if (pull.reverted) undone.add(Number(pull.point.id));
+  cursor.recentPulls = newestRecentPulls(current, plan.until).map(pull =>
+    undone.has(Number(pull.point.id)) ? { ...pull, reverted: true } : pull);
+  // Keep coordinates and whether the team reverted the merge. Even a missing row may be readable next week.
+  cursor.recentRefs = selected.map(({ source, point }) => ({
+    source, point, ...(undone.has(Number(point.id)) ? { reverted: true } : {}),
+  }));
+  return gaps.list();
 }

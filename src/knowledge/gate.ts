@@ -23,6 +23,7 @@ import { references, repoFile, withoutEnvironment } from "./references.js";
 import { scanRuleFiles } from "./rule-files.js";
 import { claimHash, localSettings, retiredClaimHashes, saveTombstone } from "./state.js";
 import { teamClaims } from "./team.js";
+import { isRecentDecision } from "./recent-decision.js";
 
 export type { Accepted, AcceptedEntry, Conflict, Dropped, DropReason, GateContext, GateResult, Observation, ObserveChecks, Proposal, ProposedCheck, Sweep } from "./gate-types.js";
 
@@ -645,6 +646,7 @@ function saveBatch(proposals: Proposal[], context: GateContext, special?: { entr
     const save = (id: string, receipt: Publication) => {
       const record = JSON.stringify(receipt);
       if (Buffer.byteLength(record) > 256 << 10) throw new KnowledgeError("STORE_LIMIT", "Producer metadata exceeds its size limit.");
+      context.onPublication?.(writer, publicationKey(id), record);
       put.run(projectId, publicationKey(id), record);
     };
     const pairingReceipt = (entry: KnowledgeEntry) => {
@@ -673,8 +675,9 @@ function saveBatch(proposals: Proposal[], context: GateContext, special?: { entr
       const { id, source } = p.entry.mex, owner = source.producer!;
       const old = notes.get(id), raw = files.get(id);
       if (retired(id) || forgotten.has(claimHash(p.entry.text))) return drop("forgotten");
-      if (owner === "learn-deeper" && (refusedIds.has(id) || refusedClaims.has(claimHash(p.entry.text))
-        || refusedClaims.has(claimHash(p.entry.mex.one_line)) || old?.mex.status === "retired"
+        if (owner === "learn-deeper" && (refusedIds.has(id) || refusedClaims.has(claimHash(p.entry.text))
+          || refusedClaims.has(claimHash(p.entry.mex.one_line)) || old?.mex.status === "retired"
+            && !(isRecentDecision(old) && isRecentDecision(p.entry) && old.mex.retired?.by === sweepBy(owner))
         || p.replaces && refusedIds.has(p.replaces))) return drop("forgotten");
       if (owner === "learn-deeper" && !old) {
         const match = learnedClaims.get(claimHash(p.entry.text)) ?? learnedClaims.get(claimHash(p.entry.mex.one_line));
@@ -698,7 +701,7 @@ function saveBatch(proposals: Proposal[], context: GateContext, special?: { entr
       if ("status" in p) return p;
       const failure = beforeChecks(p);
       if (failure) return failure;
-      if (p.entry.mex.source.producer === "learn-deeper" && notes.has(p.entry.mex.id)) return p;
+      if (p.entry.mex.source.producer === "learn-deeper" && notes.has(p.entry.mex.id) && !isRecentDecision(p.entry)) return p;
       if (checks.length + p.checks.length <= 4096) {
         offsets.set(p, checks.length);
         checks.push(...p.checks);
@@ -727,7 +730,7 @@ function saveBatch(proposals: Proposal[], context: GateContext, special?: { entr
       const failure = beforeChecks(p);
       if (failure) return failure;
       const existing = notes.get(p.entry.mex.id);
-      if (existing && p.entry.mex.source.producer === "learn-deeper") {
+      if (existing && p.entry.mex.source.producer === "learn-deeper" && !isRecentDecision(p.entry)) {
         if (approval) throw new KnowledgeError("STALE_PREVIEW", "The learned entry already exists.");
         const id = existing.mex.id, prior = publication(writer, projectId, id);
         const evidence = [...new Set([...(prior?.evidence ?? []), ...p.evidence])].slice(-32);
@@ -810,8 +813,9 @@ function saveBatch(proposals: Proposal[], context: GateContext, special?: { entr
       if (!unnamed) for (const [id, entry] of notes) {
         const raw = files.get(id)!;
         if (!wanted.has(id) && !retired(id) && isActive(entry) && owns(writer, projectId, entry, raw, sweep.producer) && (!sweep.includes || sweep.includes(entry))) {
-          retire(entry, sweep.tombstone?.reason ?? (sweep.producer === "setup-recipe" ? "This command is no longer in the setup recipes." : "This entry is no longer produced."),
+          retire(entry, sweep.tombstone?.reason ?? sweep.reason?.(entry) ?? (sweep.producer === "setup-recipe" ? "This command is no longer in the setup recipes." : "This entry is no longer produced."),
             sweep.tombstone?.by ?? sweepBy(sweep.producer), sweep.tombstone !== undefined);
+          sweep.onRetired?.(writer, id, raw, files.get(id)!);
         }
       }
     }

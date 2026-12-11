@@ -850,6 +850,9 @@ func deliver(h *record.Hooks, ev contract.Event, env Environment, g *group, reti
 		}
 		id := c.item.Entry.ID
 		carried := present[id]
+		if c.item.Entry.RecentDecision() && (len(carried) != 0 || ev.AgentID != "") {
+			continue
+		}
 		if len(carried) == 0 || verdictOf(id) == broken {
 			fresh = append(fresh, c)
 			continue

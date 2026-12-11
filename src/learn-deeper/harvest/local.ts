@@ -5,9 +5,10 @@ import { command, GIT_METADATA_MS, historyPrefix, PinnedTree } from "../git.js";
 import { Reviewers } from "../reviewers.js";
 import { sourceDigest, validAt } from "../source.js";
 import { docKind, documentCandidates, documentPathKind } from "./documents.js";
-import { cleanText, newCandidate, safePath, safeRaw, type Gaps } from "./evidence.js";
+import { cleanText, Gaps, newCandidate, safePath, safeRaw } from "./evidence.js";
 import { commitRegions, oid, type RegionReader } from "./regions.js";
 import type { Candidate, HarvestOptions, HarvestPlan, HarvestPoint, HarvestSource } from "./types.js";
+import { beforeRecentCutoff } from "../recent-decisions.js";
 
 const MAX_COMMITS = 2000; // The same local history horizon as the code-facts miner.
 const MAX_LOG = 16 << 20;
@@ -213,6 +214,28 @@ export async function readRevert(plan: HarvestPlan, point: HarvestPoint): Promis
   return { record, original, reland, reason, pulls, reasonPulls };
 }
 
+/** Reread a bounded set of local evidence that is older than the incremental walk. */
+export async function rereadRecentLocal(plan: HarvestPlan, tree: PinnedTree, source: "revert" | "doc" | "adr", point: HarvestPoint,
+  signal?: AbortSignal): Promise<Candidate[]> {
+  const reviewers = new Reviewers(), gaps = new Gaps();
+  if (signal?.aborted) throw new Stopped();
+  if (source !== "revert") {
+    if (!tree.has(point.id)) return [];
+    const text = await tree.read(point.id);
+    return text ? documentCandidates(point, source, text, reviewers, gaps) : [];
+  }
+  if (!oid.test(point.id) || plan.inventory.revertLinks[point.id]?.reland ||
+    await command(plan.checkout, "git", ["merge-base", "--is-ancestor", point.id, plan.defaultHead], undefined,
+      1024, GIT_METADATA_MS, true, signal) === undefined) return [];
+  const commit = await commitAt(plan.checkout, point.id);
+  if (!commit || !beforeRecentCutoff(commit.at, plan.until)) return [];
+  const text = cleanText([commit.subject, commit.body.trim()].filter(Boolean).join("\n\n"), gaps, reviewers, 1600);
+  const link = `https://${plan.source.host}/${plan.source.slug}/${plan.source.host === "gitlab.com" ? "-/" : ""}commit/${point.id}`;
+  return text ? [newCandidate({ id: `git:revert:${point.id}`, kind: "revert", link,
+    hash: sourceDigest(text), at: commit.at, text, recentMessage: text, nodeIds: [], reviewers: [],
+    changedPaths: (await changedPaths(plan.checkout, commit)).slice(0, 8) })] : [];
+}
+
 export async function localCandidates(plan: HarvestPlan, source: HarvestSource, point: HarvestPoint, tree: PinnedTree,
   reader: RegionReader, gaps: Gaps, reviewers: Reviewers, revert?: RevertEvidence, discussion?: {
     raw: string; reviewers: string[]; nodeIds: string[]; commentHashes: Record<string, string>;
@@ -269,6 +292,7 @@ export async function localCandidates(plan: HarvestPlan, source: HarvestSource, 
   }
   return [newCandidate({ id: `git:revert:${point.id}`, kind: "revert", link: `https://github.com/${plan.source.slug}/commit/${point.id}`, at: point.at,
     hash: sourceDigest(raw), text, related, path, code: code?.before || code?.after ? code : undefined, changedPaths: paths.slice(0, 12),
+    ...(plan.recentDecisions ? { recentMessage: cleanText([record.subject, reason].filter(Boolean).join("\n\n"), gaps, reviewers, 1600) } : {}),
     ...(!reason && discussion
       ? { nodeIds: discussion.nodeIds, reviewers: discussion.reviewers, commentHashes: discussion.commentHashes }
       : { nodeIds: [], reviewers: [] }) })];

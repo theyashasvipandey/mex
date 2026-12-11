@@ -30,16 +30,15 @@ func checkedStartRules(opts Options, directory string, state *record.Reader, can
 	if state == nil || opts.AgentID != "" {
 		return nil
 	}
-	raw, found, err := state.BoundedSetting("checkout:"+opts.Checkout, "native.learned-start.v1", 16<<10)
-	if err != nil || !found {
-		return nil
-	}
-	on, found, err := state.BoundedSetting(opts.ProjectID, "learning.alwaysOn", 8)
-	if err != nil || !found || on != "true" {
-		return nil
-	}
 	var plan []struct{ ID, Level, Claim string }
-	if json.Unmarshal([]byte(raw), &plan) != nil || len(plan) == 0 {
+	recent := entries.ReadRecentTargets(state, opts.ProjectID)
+	if on, found, err := state.BoundedSetting(opts.ProjectID, "learning.alwaysOn", 8); err == nil && found && on == "true" {
+		raw, found, err := state.BoundedSetting("checkout:"+opts.Checkout, "native.learned-start.v1", 16<<10)
+		if err == nil && found && json.Unmarshal([]byte(raw), &plan) != nil {
+			plan = nil
+		}
+	}
+	if len(plan) == 0 && len(recent) == 0 {
 		return nil
 	}
 	if len(plan) > 128 {
@@ -59,6 +58,35 @@ func checkedStartRules(opts Options, directory string, state *record.Reader, can
 	seen := map[string]bool{}
 	var out []Item
 	used := 0
+	for _, target := range recent {
+		if !time.Now().Before(deadline) || seen[target.ID] {
+			continue
+		}
+		for _, c := range candidates[target.ID] {
+			e := c.entry
+			if c.level != "personal" || !target.Matches(e.ID, c.hash) || !e.RecentDecision() ||
+				e.Status != "active" || !available(c) {
+				continue
+			}
+			forgotten, err := state.HasSetting(opts.ProjectID, "knowledge.retired."+e.ID)
+			refused, refusalErr := state.HasSetting(opts.ProjectID, "learning.deep.refused."+e.ID)
+			pending, pendingErr := state.RuleReportPending(opts.ProjectID, opts.Checkout, e.ID, c.hash)
+			if err != nil || refusalErr != nil || pendingErr != nil || forgotten || refused || pending {
+				continue
+			}
+			item := itemFor(c, check.Held)
+			item.Line = entries.RecentDecisionLine(e)
+			item.Tokens = TokenBound("\n" + item.Line + " (" + e.ID + ")")
+			if !validLine(item.Line) || used+item.Tokens > learnedStartTokens ||
+				proof.Verdict(&entries.Item{Entry: e, Hash: c.hash}) != check.Held {
+				continue
+			}
+			item.AlwaysOn, item.Recent = true, true
+			used += item.Tokens
+			seen[e.ID] = true
+			out = append(out, item)
+		}
+	}
 	for _, target := range plan {
 		if !time.Now().Before(deadline) || used >= learnedStartTokens {
 			break
@@ -70,7 +98,7 @@ func checkedStartRules(opts Options, directory string, state *record.Reader, can
 			e := c.entry
 			// A hand-in marker is not an edit pattern. Any other trigger still
 			// belongs at the edit, not in the opening brief.
-			if c.level != target.Level || !e.Learned() || e.Status != "active" || hasEditWhen(e.When) ||
+			if c.level != target.Level || !e.Learned() || e.RecentDecision() || e.Status != "active" || hasEditWhen(e.When) ||
 				!validLine(e.OneLine) || !available(c) ||
 				(e.Practice != nil && e.Practice.Verdict == "not-followed") {
 				continue

@@ -145,6 +145,22 @@ func shape(c candidate, verdict string, env *shapeEnv) shaped {
 	s := shaped{candidate: c, verdict: verdict, action: "given", full: it.Full, oneLine: it.OneLine, fullTok: it.FullTokens, lineTok: it.OneLineTokens}
 	kind := it.Entry.Kind
 	withhold := func() shaped { s.action, s.full, s.oneLine, s.fullTok, s.lineTok = "withheld", "", "", 0, 0; return s }
+	if it.Entry.RecentDecision() {
+		if c.moment != momentAnchor || env == nil || verdict == broken || verdict == changed {
+			return withhold()
+		}
+		if env.learnedDeadline.IsZero() {
+			env.learnedDeadline = time.Now().Add(50 * time.Millisecond)
+		}
+		if rulechange.Read(env.recordDirectory, env.project, env.checkout).For(it.Entry.ID, it.Hash) != nil ||
+			check.CurrentStartVerdict(env.checkout, env.recordDirectory, env.project, it, env.learnedDeadline) != held {
+			return withhold()
+		}
+		s.oneLine = entries.RecentDecisionLine(it.Entry)
+		s.lineTok = entries.EstimateTokens(s.oneLine)
+		s.full, s.fullTok, s.verdict = s.oneLine, s.lineTok, held
+		return s
+	}
 	learned := it.Entry.Learned()
 	// A rule the team's recent merges do not follow is wrong advice on every route.
 	if learned && it.Entry.Practice != nil && it.Entry.Practice.Verdict == "not-followed" {

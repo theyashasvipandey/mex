@@ -17,6 +17,7 @@ type Retirements struct {
 	absent    bool
 	reader    *record.Reader
 	allowed   map[[4]string]bool
+	recent    map[string][]RecentTarget
 }
 
 func (r *Retirements) Allows(project, checkout string, item *Item) bool {
@@ -34,7 +35,7 @@ func (r *Retirements) Allows(project, checkout string, item *Item) bool {
 		}
 	}
 	if r.absent {
-		return true
+		return !item.Entry.RecentDecision()
 	}
 	if r.reader == nil {
 		return false // a record that can't be read may hold the drop
@@ -48,6 +49,24 @@ func (r *Retirements) Allows(project, checkout string, item *Item) bool {
 	if local {
 		retired, err := r.reader.HasSetting(project, "knowledge.retired."+item.Entry.ID)
 		ok = err == nil && !retired
+	}
+	if ok && item.Entry.RecentDecision() {
+		if r.recent == nil {
+			r.recent = map[string][]RecentTarget{}
+		}
+		targets, checked := r.recent[project]
+		if !checked {
+			targets = ReadRecentTargets(r.reader, project)
+			r.recent[project] = targets
+		}
+		ok = false
+		for _, target := range targets {
+			if target.Matches(item.Entry.ID, item.Hash) {
+				refused, err := r.reader.HasSetting(project, "learning.deep.refused."+target.ID)
+				ok = err == nil && !refused
+				break
+			}
+		}
 	}
 	if ok && item.Entry.Learned() && item.Hash != "" {
 		pending, err := r.reader.RuleReportPending(project, checkout, item.Entry.ID, item.Hash)

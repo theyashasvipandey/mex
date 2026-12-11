@@ -31,8 +31,13 @@ import { Stopped } from "./forge.js";
 import { revision, type PinnedTree } from "./git.js";
 import { candidateSignal, mergeGapLines } from "./harvest/evidence.js";
 import { censusQuote, PATTERNS_PER_BATCH, packDocumentSources } from "./harvest/estimate.js";
-import { fillReviewBatch, harvestBatch } from "./harvest/index.js";
+import { fillReviewBatch, finishRecentPulls, harvestBatch } from "./harvest/index.js";
+import { parseRecent, recentInput, RECENT_SETTING, type RecentPull } from "./recent-decisions.js";
+import { recentProcess, recentProposal } from "./recent-publication.js";
+import { duplicateMatcher, existingKnowledge } from "./existing-knowledge.js";
+import { isRecentDecision } from "../knowledge/recent-decision.js";
 import type { Candidate, HarvestCursor, HarvestDeps, HarvestPlan, ReviewFillEvidence, ReviewFillGroup } from "./harvest/types.js";
+import { rereadRecentLocal } from "./harvest/local.js";
 import { branchScope, staleDoc } from "./history-docs.js";
 import { networkGroups, networkProofKey, networkRowKey, readNetworkGroups } from "./network-proof.js";
 import { collectGateEvidence, gateBatches, gateParts, gateRuleLimit, parseGate, type GateEvidence, type GateRule, type GateVerdict } from "./norm-gate.js";
@@ -42,7 +47,7 @@ import { bundledDrafts, keptRepairs } from "./bundled.js";
 import { docsParts, normParts, packObservations, parseDocs, parseNorms, type Draft, type EarlierNorm } from "./norm-writer.js";
 import { localFix } from "./draft-evidence.js";
 import { observationCutoff, readObservations, saveObservations, supportObservations } from "./observations.js";
-import { LEARN_KIND, promptEstimate, type LearningPlan } from "./plan.js";
+import { LEARN_KIND, promptEstimate, reviewWindow, type LearningPlan } from "./plan.js";
 import { chunkCandidates, REUSED_READ, REVIEW_FILL_PROGRESS, reviewFillGroup, screenMetaKey, ScreenReviewChanged, takeScreenRead, type ScreenTake } from "./screen-read.js";
 import { promptText, type PromptParts } from "./prompt-parts.js";
 import { packMore, packUnits, reviewUnits, unitKey, type OpenPack, type PRUnit } from "./pr-units.js";
@@ -54,6 +59,7 @@ import { sourceDigest, type Repository } from "./source.js";
 import { runStageCalls, type StageCalls, type StageControl } from "./stage-calls.js";
 import { COMPACT_TRIAGE_VERSION, nearEmptyTriage, parseTriage, triageParts, type Observation } from "./triage.js";
 import { replyJson } from "./reply.js";
+import { LEARNED_TRIAL_LABEL } from "./trial-outcomes.js";
 import { sessionsActive } from "./weekly-schedule.js";
 import { evidencePairs, parsePatterns, patternParts, type PatternInput, type WriterEntry } from "./write.js";
 
@@ -102,6 +108,7 @@ export interface PipelineDeps {
   client?: HarvestDeps["client"];
   knownPaths?: HarvestDeps["knownPaths"];
   savedChange?: HarvestDeps["savedChange"];
+  recentHeaders?: HarvestDeps["recentHeaders"];
   reviewCheckedAt?: () => number | undefined;
   tree: PinnedTree;
   /** Strong candidates that start the first rules, when not the usual number. */
@@ -591,7 +598,7 @@ function priorNorms(input: PipelineInput): SavedNorm[] {
   for (const [id, raw] of snapshotNotes(writer, project).files) {
     try {
       const entry = parseEntry(raw);
-      if (!isLearnedEntry(entry.mex)) continue;
+      if (!isLearnedEntry(entry.mex) || isRecentDecision(entry)) continue;
       const refused = !!tombstone(writer, project, id) || learnedRefused(writer, project, entry, raw) || entry.mex.status === "retired";
       const proof = learningProof(plan, raw, writer.setting(project, noteKey(id)));
       if (proof || refused) out.push({ id, raw, entry, claim: entry.mex.one_line, refused, proof });
@@ -929,6 +936,110 @@ async function writeWindow(input: PipelineInput, state: PipelineState, name: str
   return number;
 }
 
+async function readRecent(input: PipelineInput) {
+  const { context, deps, plan } = input;
+  const project = context.job.project_id!;
+  const { prompt, sources } = recentInput(load<RecentPull[]>(context, "recent.pulls") ?? [],
+    load<Candidate[]>(context, "recent.local") ?? [], plan.until);
+  if (!prompt) return { decisions: [], process: [], superseded: new Map<string, number>(),
+    model: { id: "unknown", version: "unknown" }, tokens: 0, calls: 0 };
+  input.subject = { subject: "Recent team decisions" };
+  const reply = await call(input, "recent.decisions", prompt, "cheap", 0, "", true).catch(error => {
+    if (!(error instanceof ModelWaitError) || error.reason !== "cap" || !input.weekly) throw error;
+    input.gaps.add("Recent decisions did not fit this week's token allowance.");
+    return undefined;
+  });
+  if (!reply) return { model: { id: "unknown", version: "unknown" }, tokens: 0, calls: 0 };
+  const existing = await existingKnowledge(deps.tree);
+  const result = parseRecent(reply.text, sources, existing);
+  if (!result) input.gaps.add("Recent decisions could not be checked.");
+  return { ...result, model: reply.model, tokens: reply.tokens, calls: 1 };
+}
+
+async function publishRecent(input: PipelineInput, state: PipelineState, recent: NonNullable<Awaited<ReturnType<typeof readRecent>>>): Promise<number> {
+  const done = load<{ saved: number; counts: PipelineState["counts"] }>(input.context, "recent.done");
+  if (done) {
+    state.counts = done.counts;
+    return done.saved;
+  }
+  const { plan, context: { writer, job }, deps } = input, project = job.project_id!;
+  add(state.counts, "calls.recent", recent.calls);
+  add(state.counts, "tokens.recent", recent.tokens);
+  if (!recent.decisions) return 0;
+  if (!recent.decisions.length && !writer.setting(project, RECENT_SETTING)) return 0;
+  const prior = snapshotNotes(writer, project);
+  const known = duplicateMatcher([...prior.files].flatMap(([id, raw]) => {
+    try {
+      const entry = parseEntry(raw);
+      const refused = isRecentDecision(entry) && (tombstone(writer, project, id) || learnedRefused(writer, project, entry, raw));
+      return refused || !isRecentDecision(entry) && entry.mex.status === "active" ? [entry.text, entry.mex.one_line] : [];
+    } catch { return []; }
+  }));
+  const items = recent.decisions.filter(item => !known(item.for_agent, item.for_agent))
+    .map(item => recentProposal(item, plan, recent.model, path => deps.tree.has(path)));
+  for (const item of items) if (writer.setting(project, learnedTrialKey(item.id)) === "permanent") {
+    item.proposal.label = item.proposal.label?.replace(LEARNED_TRIAL_LABEL, "");
+  }
+  const proposals = items.map(item => item.proposal);
+  const setValue = (gate: RecordWriter, name: string, raw: string) => {
+    rememberSetting(gate, job, name, raw);
+    gate.db.prepare("INSERT INTO settings VALUES(?,?,?) ON CONFLICT(scope,key) DO UPDATE SET value=excluded.value").run(project, name, raw);
+  };
+  let live = prior.files, saved = 0;
+  const publish = (checked: PublicationChecks = {}) => propose(proposals, {
+    projectPath: plan.checkout, home: writer.location.home, ...checked,
+    validate(gate) {
+      ensureOwner(input, gate);
+      live = readNotes(gate.location.home, project).files;
+    },
+    onPublication(gate, name, value) { rememberSetting(gate, job, name, value); },
+    sweep: { producer: "learn-deeper", includes: isRecentDecision,
+      reason(entry) {
+        const pull = recent.superseded?.get(claimHash(entry.mex.one_line));
+        return pull ? "Superseded by pull request #" + pull + "." : "No longer supported by recent sources.";
+      },
+      onRetired(gate, id, before, after) { rememberNote(gate, job, id, before, after); },
+    },
+    onAccepted(gate, accepted, results) {
+      const active = new Map(accepted.filter(item => item.entry.mex.status === "active").map(item => [item.entryId, item]));
+      const rows = new Map(reviewRows(gate, project, job.id).map(row => [row.entryId, row]));
+      const targets = [];
+      for (const item of items) {
+        const kept = active.get(item.id);
+        if (!kept) continue;
+        const entry = kept.entry, raw = serializeEntry(entry), hash = sourceDigest(raw);
+        const label = entry.mex.source.label;
+        // Review can confirm this exact decision by removing the trial label.
+        const confirmed = label?.startsWith(LEARNED_TRIAL_LABEL) ? sourceDigest(serializeEntry({ ...entry, mex: {
+          ...entry.mex, source: { ...entry.mex.source, label: label.slice(LEARNED_TRIAL_LABEL.length) },
+        } })) : undefined;
+        targets.push({ id: item.id, hash, confirmed });
+        if (kept.change !== "unchanged") rememberNote(gate, job, item.id, live.get(item.id), raw);
+        if (!gate.setting(project, learnedTrialKey(item.id))) setValue(gate, learnedTrialKey(item.id), "trial");
+        const refs = item.item.citations.map(({ source }) => ({ id: source.node ?? source.candidate?.id ?? source.link,
+          hash: source.hash ?? source.candidate?.hash ?? sourceDigest(source.text), link: source.link }));
+        setValue(gate, noteKey(item.id), makeNoteProof(plan, raw, refs, item.item.date.slice(0, 10)));
+        setValue(gate, networkProofKey(item.id), JSON.stringify(item.groups));
+        for (const group of item.groups) setValue(gate, networkRowKey(group.url, group.hash),
+          JSON.stringify({ state: "same", at: new Date(deps.now()).toISOString() }));
+        rows.set(item.id, { entryId: item.id, claim: entry.mex.one_line, label: entry.mex.source.label ?? "", support: item.item.support,
+          reviewers: 0, proven: false, status: "active", route: "recent-decision", signal: "weak", link: entry.mex.source.ref });
+        setValue(gate, key(job, "trial." + item.id), JSON.stringify({ id: item.id, learned: true }));
+      }
+      const set = gate.db.prepare("INSERT INTO settings VALUES(?,?,?) ON CONFLICT(scope,key) DO UPDATE SET value=excluded.value");
+      saveReviewRows(set, project, job.id, [...rows.values()]);
+      setValue(gate, RECENT_SETTING, JSON.stringify({ targets, expires: new Date(Date.parse(plan.until) + 9 * 86_400_000).toISOString() }));
+      saved = targets.length;
+      add(state.counts, "saved", saved);
+      for (const result of results) if (result.status === "dropped") add(state.counts, "producer-dropped." + result.reason);
+      set.run(project, key(job, "recent.done"), JSON.stringify({ saved, counts: state.counts }));
+    },
+  });
+  if (items.length) await withPublicationChecks(input, proposals, [], publish);
+  else await publish();
+  return saved;
+}
+
 /** The live view names the first pull request of a triage batch. */
 function unitSubject(units: readonly PRUnit[], candidates: ReadonlyMap<string, Candidate>): Subject {
   for (const unit of units) for (const line of unit.lines) {
@@ -1005,9 +1116,12 @@ async function fillScreenReviews(input: PipelineInput, read: Extract<ScreenTake,
 async function readHarvestWindow(input: PipelineInput, state: PipelineState, prior: Candidate[],
   { reused, quote }: { reused?: Extract<ScreenTake, { kind: "reused" }>; quote?: HarvestDeps["quote"] } = {}): Promise<Candidate[]> {
   const { context, plan, deps } = input, project = context.job.project_id!;
-  const batch = await harvestBatch(plan.harvest, state.cursor as HarvestCursor | undefined, {
+  const cursor = state.cursor as HarvestCursor | undefined;
+  const recent = plan.harvest.recentDecisions ? load<RecentPull[]>(context, "recent.pulls") : undefined;
+  const harvestDeps = {
     ...deps, signal: context.signal, quote, included: reused && !reused.done ? reused.candidates : prior, quoteDone: reused?.done === true,
-  });
+  };
+  const batch = await harvestBatch(plan.harvest, cursor && !cursor.recentPulls && recent ? { ...cursor, recentPulls: recent } : cursor, harvestDeps);
   if (reused) {
     batch.candidates = [...reused.candidates, ...batch.candidates];
     batch.descriptions = {
@@ -1018,6 +1132,38 @@ async function readHarvestWindow(input: PipelineInput, state: PipelineState, pri
   }
   for (const gap of batch.gaps) input.gaps.add(gap);
   const current = await currentCandidates(input, batch.candidates);
+  if (plan.harvest.recentDecisions) {
+    if (batch.done) for (const gap of await finishRecentPulls(plan.harvest, batch.cursor, harvestDeps)) input.gaps.add(gap);
+    if (batch.cursor.recentPulls) save(context, "recent.pulls", batch.cursor.recentPulls);
+    delete batch.cursor.recentPulls;
+    // Local sources are still useful to this stage when weekly triage already read them.
+    const local = current.flatMap(item => {
+      if (item.kind !== "revert" && item.kind !== "adr" && item.kind !== "doc" || item.document?.consumerUsage) return [];
+      const { code: _code, prText: _prText, lines: _lines, context: _context, ...passage } = item;
+      return [{ ...passage, text: item.text.slice(0, 1600) }];
+    });
+    const previous = load<Candidate[]>(context, "recent.local") ?? [];
+    if (local.length || batch.done) {
+      let sample = mergeCandidates(previous, local);
+      const refs = new Map(sample.flatMap(item => {
+        if (item.kind !== "revert" && item.kind !== "doc" && item.kind !== "adr") return [];
+        const id = item.kind === "revert" ? item.id.slice("git:revert:".length) : item.path;
+        return id ? [[item.kind + ":" + id, { source: item.kind, point: { id, at: item.at } }] as const] : [];
+      }));
+      if (batch.done) {
+        const from = reviewWindow(new Date(plan.until)).since;
+        const prior = (batch.cursor.recentLocal ?? []).filter(ref => ref.point.at >= from && ref.point.at < plan.until);
+        const missing = prior.filter(ref => !refs.has(ref.source + ":" + ref.point.id));
+        for (const ref of missing.slice(0, 16)) {
+          const reread = await currentCandidates(input, await rereadRecentLocal(plan.harvest, deps.tree, ref.source, ref.point, context.signal));
+          if (reread.length) refs.set(ref.source + ":" + ref.point.id, ref);
+          sample.push(...reread);
+        }
+        batch.cursor.recentLocal = [...refs.values()].sort((a, b) => b.point.at.localeCompare(a.point.at)).slice(0, 16);
+      }
+      save(context, "recent.local", sample.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 48));
+    }
+  }
   const fresh = input.weekly ? await unreadCandidates(input, current) : current;
   if (fresh.length) saveCandidates(context, state, fresh);
   for (const candidate of batch.candidates) add(state.counts, "harvested." + candidate.kind);
@@ -1237,12 +1383,19 @@ export async function runPipelineBatch(input: PipelineInput): Promise<{ state: P
     case "write": {
       const ids = new Set<string>();
       for (let i = 0; i < state.triaged; i++) for (const id of load<string[]>(context, "observations." + i) ?? []) ids.add(id);
+      const recent = plan.harvest.recentDecisions ? await readRecent(input) : undefined;
+      const submission = recentProcess(recent?.process ?? []);
+      if (submission.observations.length) {
+        saveChecked(input, submission.observations);
+        for (const observation of submission.observations) ids.add(observation.id);
+      }
       const observations = readObservations(context.writer.db, project, cutoff(input)).filter(item => ids.has(item.id));
-      const candidates = allCandidates(context, state);
+      const candidates = mergeCandidates(allCandidates(context, state), submission.candidates);
       const saved = await writeWindow(input, state, "window", candidates, observations);
+      const decisions = recent ? await publishRecent(input, state, recent) : 0;
       state.phase = "finish";
       state.written++;
-      return result("Checked the learned rules", saved);
+      return result("Checked the learned rules", saved + decisions);
     }
     case "finish": {
       // Score process rules once per window, before later finish steps return.

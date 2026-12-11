@@ -21,7 +21,7 @@ import { readReviews, reviewReadNotice, savedReviewChange, savedReviewCheckedAt,
 import { REVIEW_FILL_PROGRESS, screenMetaKey, screenReview, ScreenReviewChanged } from "./screen-read.js";
 import { AgentActive, canTakeScreenRead, harvestClient, initialState, PipelineState, publishedBatch, reviewRows, runPipelineBatch, streamedRead } from "./pipeline.js";
 import { CURSOR_KEY, savedCursor } from "./harvest/cursor.js";
-import type { HarvestCursor, HarvestPlan } from "./harvest/types.js";
+import type { HarvestCursor, HarvestDeps, HarvestPlan } from "./harvest/types.js";
 import { planWeekly, queuePatternRecount, RefreshDeferred, sweepExpiredTrials, sweepWeeklyRetirements, weeklySources } from "./weekly.js";
 import { DAY_MS, nextWeeklyAt, publishWeeklyWake, SCHEDULE, scheduleFromPlan, sessionsActive, WEEKLY_KIND, WeeklySchedule, weeklySchedule } from "./weekly-schedule.js";
 import { cancelLearning, clearRunEffects } from "./cancel.js";
@@ -252,6 +252,7 @@ export function createLearnKind(dependencies: Partial<Dependencies> = {}, weekly
       try {
         if (!isDeepStrictEqual(await origin(params.checkout), params.origin)) return finishGap("The checkout's source repository changed.");
         let client: ForgeClient | undefined;
+        let recentHeaders: HarvestDeps["recentHeaders"];
         const plan = state.prepared && quoted ? { ...state.prepared, ceiling: quoted.ceiling } : quoted ?? state.weeklyPlan;
         if (weekly && !plan?.harvest) {
           progress?.("Checking sources on the default branch");
@@ -316,6 +317,7 @@ export function createLearnKind(dependencies: Partial<Dependencies> = {}, weekly
                 return { checkpoint: { ...state, retryAt: deps.now() + 3000 }, wait: reviewReadNotice(read) ?? "Waiting for the review read", hold: holdForReviewRead(read.kind) };
               }
               const { access, items } = read.snapshot;
+              recentHeaders = read.snapshot.recentHeaders;
               if (!isDeepStrictEqual(access.source, active.source) || access.visibility !== active.visibility) {
                 return finishGap("Source access changed. Run mex learn to start it again.");
               }
@@ -324,6 +326,7 @@ export function createLearnKind(dependencies: Partial<Dependencies> = {}, weekly
                 const harvest = await planHarvest({
                   checkout: active.checkout, head: active.head, source: active.source, agent: active.agent,
                   since: active.since, until: active.until, issues: !!active.harvest?.issues,
+                  ...(active.harvest?.recentDecisions === true ? { recentDecisions: true } : {}),
                 }, { client: harvestClient(client, active.source), tree, reviewItems: items }, savedCursor(writer, project, active.source));
                 state.prepared = active = { ...active, harvest: { ...harvest } };
               }
@@ -341,7 +344,7 @@ export function createLearnKind(dependencies: Partial<Dependencies> = {}, weekly
         }
         const gaps = new Set(state.gaps);
         const out = await runPipelineBatch({ context, plan: active as LearningPlan & { harvest: HarvestPlan }, state: v2,
-          deps: { model: deps.model, now: deps.now, client: client && harvestClient(client, active.source), tree,
+          deps: { model: deps.model, now: deps.now, client: client && harvestClient(client, active.source), tree, recentHeaders,
             firstRules: deps.firstRules, stagedFiles: deps.stagedFiles,
             ...(active.reviewRead ? {
               savedChange: (key: string) => savedReviewChange(writer.db, project, key),
