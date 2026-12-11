@@ -95,14 +95,16 @@ it("uses the Codex fallback only for a blocked slot and restores local files on 
   expect(shadowed).toContain("## MEX rules (Codex fallback)");
   expect(shadowed).toContain("## MEX defaults");
   expect(shadowed).toContain("Publish artifacts from the stable lane.");
-  expect(shadowed.indexOf("Use the signed release tag.")).toBeLessThan(shadowed.indexOf("Publish artifacts from the stable lane."));
-  expect(shadowed.indexOf("Publish artifacts from the stable lane.")).toBeLessThan(shadowed.indexOf("## MEX defaults"));
+  expect(shadowed.indexOf("Publish artifacts from the stable lane.")).toBeLessThan(shadowed.indexOf("## MEX rules (Codex fallback)"));
   expect(shadowed.match(/Use the signed release tag\./gu)).toHaveLength(1);
   expect(shadowed).not.toContain("Add a changelog or release-note entry");
-  expect(start("claude", "claude-code")).not.toContain("## MEX defaults");
+  const claude = start("claude", "claude-code");
+  expect(claude).toContain("Publish artifacts from the stable lane.");
+  expect(claude).not.toContain("## MEX defaults");
   expect(readFileSync(agents)).toEqual(original);
   writeFileSync(join(root, "README.md"), "# Release\n\nThe publishing process changed.\n");
   expect(start("stale-check")).not.toContain("Publish artifacts from the stable lane.");
+  expect(start("stale-check-claude", "claude-code")).not.toContain("Publish artifacts from the stable lane.");
   writeFileSync(join(root, "README.md"), docs);
   const preview = spawnSync(binary, ["--brief-run"], {
     cwd: root, env, encoding: "utf8", input: JSON.stringify({
@@ -123,6 +125,7 @@ it("uses the Codex fallback only for a blocked slot and restores local files on 
   expect(start("no-slot-conflict")).not.toContain("## MEX rules (Codex fallback)");
   run("rules", "--write", "--now");
   const generated = readFileSync(agents);
+  expect(generated.toString()).not.toContain("Publish artifacts from the stable lane.");
   expect(generated.toString()).toContain("## MEX defaults");
   expect(start("native-file")).not.toContain("## MEX rules (Codex fallback)");
   writeFileSync(override, original);

@@ -83,6 +83,28 @@ describe("writing native files", () => {
     expect(result.kept).toContain("AGENTS.md");
   });
 
+  it("updates a tracked rule file that keeps its learned lines and will not drop those lines", () => {
+    const { root, project } = setup();
+    const learned = team("mx_deepkeep1");
+    const human = team("mx_human01");
+    const options = { root, projectDirectory: project, preserveTrackedLearned: true };
+    writeNative(planNative(root, ["codex"], [learned, human]), options);
+    const path = "AGENTS.md";
+    expect(read(root, path)).toContain("<!-- mex:mx_deepkeep1 -->");
+    execFileSync("git", ["-C", root, "add", "--", path]);
+    const revised = team("mx_human01");
+    revised.entry.text = "Rule mx_human01 revised.";
+    revised.entry.mex.one_line = revised.entry.text;
+    const updated = writeNative(planNative(root, ["codex"], [learned, revised]), options);
+    expect(read(root, path)).toContain("Rule mx_human01 revised.");
+    expect(read(root, path)).toContain("<!-- mex:mx_deepkeep1 -->");
+    expect(updated.kept).not.toContain(path);
+    const dropped = writeNative(planNative(root, ["codex"], [revised]), options);
+    expect(read(root, path)).toContain("<!-- mex:mx_deepkeep1 -->");
+    expect(dropped.kept).toContain(path);
+    expect(dropped.notes.join("\n")).toContain("shared knowledge review");
+  });
+
   it("never writes personal content into a tracked generated file", () => {
     const { root, project } = setup();
     writeNative(planNative(root, ["claude-code"], [mine("mx_note01")]), { root, projectDirectory: project });
