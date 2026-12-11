@@ -88,18 +88,21 @@ match at least 30% of those files, counting each file once. Below 20 indexed
 source files, filename globs with no directory restriction, such as `**/*.go`,
 also count as repository-wide.
 
-Repository-wide learned prose is available through `mex recall` and the review
-list. It loads into rule files only when the person turns on
-`learning.alwaysOn` for the project (`mex config set learning.alwaysOn on --project`).
-A learned rule with a proven `when:` still fires at its matching edit.
+Repository-wide learned rules are not written into rule files. With
+`learning.alwaysOn` off (the default), they stay in `mex recall` and the review
+list, and are not put in the session brief. A process rule can still be shown
+at hand-in. With the setting on
+(`mex config set learning.alwaysOn on --project`), Claude Code and Codex include
+up to about 450 tokens in the session brief, and only when a live check at
+session start shows the rule still holds. A learned rule with a proven edit
+pattern still fires at its matching edit. A hand-in marker is not an edit pattern.
 In the fresh-repo test of learn deeper on 10 repos (measured), one learned rule scoped to `**/*.go`
-accounted for 74% of one grader's wrong learned deliveries. The setting
-defaults to off.
+accounted for 74% of one grader's wrong learned deliveries.
 
-When it is on, those rules go into that person's local files only, so shared
-files stay the same for everyone. They share a 450 estimated token budget
-across team and personal entries. This is about one MEX default rules pack.
-Each whole bullet costs its UTF-8 byte length divided by four and rounded up,
+The 450-token budget is shared by team and personal repo-wide rules. This is
+about one MEX default rules pack. Area rules stay in the path-scoped files they
+already used. Shared files stay the same for everyone.
+Each brief line costs its UTF-8 byte length divided by four and rounded up,
 including the entry ID comment and line break.
 
 A held, complete quote check establishes a written project policy. These

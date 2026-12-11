@@ -1167,7 +1167,7 @@ program
     "  learning.stopCheck     Check scoped prose rules after an agent session.",
     "  learning.procedures    Learn procedures from files that change together.",
     "  learning.prDecisions   Ask for a Decisions section in PR descriptions.",
-    "  learning.alwaysOn      Load repo-wide learned rules. Off by default to save tokens.",
+    "  learning.alwaysOn      Check repo-wide rules in the session brief. Off by default.",
     "  learning.deep.issues   Include qualifying closed issues as sources.",
     "",
     "Set a trial with mex config set <setting> <on|off> --project.",

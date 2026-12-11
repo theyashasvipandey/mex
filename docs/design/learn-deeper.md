@@ -56,6 +56,16 @@ A lesson the gate keeps goes live at once as a trial rule ("learned, trial"): it
 pruned by use. It waits for a tick only when the gate gave no verdict, no quote was kept, or the person refused the
 same lesson before. Written policy can also corroborate a review.
 
+A norm the gate calls bundled is split into one action each. A reason sentence stays with the action before it.
+One sentence splits on "and" or a semicolon only when both sides are actions and each names a different literal,
+path, or symbol. Each part keeps the original quotes and is gated once. A part the gate does not keep is dropped.
+There is no extra model call.
+
+A norm from exactly one pull request is kept only as a file-scoped trial when a maintainer wrote it, it is not
+disputed, it names a specific literal, symbol, or path, and a concrete file can be pinned. The scope is those
+files, not the whole repo. A process trial is shown at hand-in only when that file was touched. Two or more pull
+requests, a disputed review, an issue, a vague sentence, or no pinned file keep the earlier treatment.
+
 ## What a learned rule carries
 
 - `when` patterns: the anti-pattern (the code reviewers objected to) and, where the fix has one, the required form.
@@ -82,12 +92,14 @@ same lesson before. Written policy can also corroborate a review.
 | A code rule with a proven pattern | At the edit that adds the anti-pattern in scope: the speed bump stops it once, with the team's fix |
 | A decision with a proven rejected pattern | At the edit that brings the rejected approach back, in scope or in a manifest |
 | A rule, decision or pitfall with a path scope and no pattern | At the first read or edit of a file it governs, or through path-scoped rule files where the agent has them |
-| A repository-wide rule with no edit trigger | Each session, as a complete claim within the [learned rule budget](rule-files.md#which-entries-layer-a) |
+| A process rule, such as a commit, push, pull request, changelog, or release step | Once, before that command, on Claude Code and Codex. A strong rule stops the command once. A trial is a note and does not stop it. The same command is not stopped again. Text that does not fit is a note at the next hand-in or at Stop. Stop does not block. Other agents do not get this reminder |
+| A repository-wide rule with no edit trigger | With `learning.alwaysOn` on, in the session brief after a live check shows it still holds, up to about 450 tokens, on Claude Code and Codex. It is not written into a rule file. With the setting off, it stays in `mex recall` and review. A process rule can still be shown at hand-in |
 | Anything learned | On `mex recall <id>`, with its reason, fix, source and current verdict |
 
-Learned entries are excluded from the ordinary session-start brief.
-Codex can receive selected repository-wide rules through its native-rule
-fallback when a contributor's AGENTS.md or override takes the root slot.
+Repo-wide learned rules are not written into rule files. With `learning.alwaysOn` on, Claude Code and Codex add
+the ones a live check still holds to the session brief. An old Codex fallback plan does not carry that text.
+Area rules stay in the path-scoped files they already used. A rule the live check cannot prove, or that no longer
+holds, is left out.
 
 ## Staying true
 
@@ -97,12 +109,17 @@ a rule and renew the baselines of the checks that failed. When a symbol a rule n
 
 Agents can report a wrong rule with `mex wrong <id> "<reason>"`, and every rule file says so. A reason can be typed:
 `contradicted <file>:<line>` (a line in this checkout), `rejected-by-ci`, `not-applicable`, or free text. From an
-agent this never retires anything: it asks MEX to re-check the rule and puts a proposed correction in Review. From a
-person's own terminal it retires the rule, as before.
+agent this does not retire the rule. That revision is held in that checkout until the judge confirms the same
+report, or a person runs `mex review verify <id>`. Any other judge result keeps the hold. From a person's own
+terminal it retires a personal rule, or previews a team one, as before.
 
-A learned pattern whose stops are pushed through or reported wrong more than 10% of the time, over at least 20 stops,
-stops firing and stays as text, with a Review item saying why. The entry, its pattern and its proof are kept, and
-restoring it from Review starts the count again.
+The next edit after a pattern is shown is heeded when it stays clean, and ignored when it still matches or repeats
+a stopped edit. An edit the tool did not show stays unresolved. A hand-in stop is heeded when the commit is run
+again and the named obligation is met, and ignored when it is run again without that. A stop with nothing the hook
+can check stays unresolved. Unresolved counts in the total, not as heeded. A learned pattern is demoted when stops
+are at least 20 and ignored uses, including wrong reports, are above 10% of them. It stops firing and stays as text, with
+a Review item saying why. The entry, its pattern and its proof are kept, and restoring it from Review starts the
+count again.
 
 The cited review comments are re-fetched weekly, 100 per request, within the automatic allowance. An edited or
 deleted comment makes the rule changed: it goes to the judge, and agents get a pointer instead of the rule until then.
@@ -112,14 +129,17 @@ than 14 days is stale. An incomplete group is left unwritten. A shared copy can 
 per-node hashes beside the manifest, without adding fields to a source a current reader already accepts. A checkout
 that has no local group imports that list the next time the network pass starts.
 
-A judge confirmation that a rule is still true re-records the baselines of the checks that failed: a pattern count,
-a quote or source hash, and the file hashes the check already names. A passing check is left as it was. A required
-literal is stored with its own pattern count, so a migration can be seen as the anti-pattern rising and the required
-form falling.
+A judge result of still true renews every failed check to what the judge saw: a file hash, a literal, a fingerprint,
+a count, a quote, and the hash of a URL the judge read. A passing check is left as it was. An `until` check is not
+renewed. If any failed check cannot be renewed, the answer is saved as cannot-tell and the baselines stay. A URL
+that changed again after the judge read it is not renewed. A required literal is stored with its own pattern count,
+so a migration can be seen as the anti-pattern rising and the required form falling.
 
 A rule with no check that reads the repository (URL sources alone don't count) goes to Review after 90 days without
-a tick, a judge confirmation or a recorded follow. Nothing records a follow for a prose rule, because a delivery can't
-show that it was followed. Anchored rules have no time limit. When the team retires a rule on the default
+a tick, a judge confirmation or a recorded follow. A prose delivery is not a follow by itself. It counts as followed
+when the session has ended and every later edit of that file stayed clean, or, for a procedure with no edit pattern,
+its command passed and no edit was missed. That follow is tied to the revision, so a new revision starts again, and
+it resets the 90-day review. Anchored rules have no time limit. When the team retires a rule on the default
 branch, the person's copy is retired too: by id, by the source both were learned from, or by exactly the same claim.
 
 ## The review list
@@ -195,9 +215,11 @@ match at least 30% of those files, counting each file once. Below 20 indexed
 source files, filename globs with no directory restriction, such as `**/*.go`,
 also count as repository-wide. One such Go rule
 accounted for 74% of one grader's wrong learned deliveries in the fresh-repo
-test of learn deeper on 10 repos (measured). With `learning.alwaysOn` off, these rules stay available in
-`mex recall` and review. File-touch delivery and prose Stop checks use narrower
-scopes. A proven `when:` can still fire at a matching edit.
+test of learn deeper on 10 repos (measured). With `learning.alwaysOn` off, these rules stay in
+`mex recall` and review, and are not put in the session brief. A process rule can still be shown once at hand-in.
+With the setting on, repo-wide rules that a live check still holds go in the session brief, not in rule files.
+File-touch delivery and prose Stop checks use narrower
+scopes. A proven edit pattern can still fire at a matching edit. A hand-in marker is not an edit pattern.
 
 | Trial | Setting and default | Cost | How outcomes are counted |
 | --- | --- | --- | --- |
@@ -205,7 +227,7 @@ scopes. A proven `when:` can still fire at a matching edit.
 | Procedures from Git history | `learning.procedures`, off | Up to five cheap calls within the 3% automatic allowance. The estimate includes them when enabled | A procedure waits for a tick. After it fires on file creation, the delivery receipt counts a successful edit in another role as followed, and only when that edit matches this procedure alone. A settled delivery without one counts as ignored |
 | Rejected alternatives | Included in learn deeper | Part of the writer call | The learning receipt counts alternatives present in the saved text. Speed bump receipts distinguish edits that heed the bump from explicit overrides by entry ID |
 | PR Decisions section | `learning.prDecisions`, off | No extra model call. The instruction adds one line to local generated rule files | Among PR descriptions read, count those with and without a nonempty Decisions section. The count describes adoption in that sample |
-| Always-on learned rules | `learning.alwaysOn`, off | No model call. Up to about 450 tokens of repo-wide learned rules in the session brief (Claude Code and Codex), only when a live check at session start shows they still hold | Not counted separately. The fresh-repo test of learn deeper scored this route: it caught more review objections but failed the wrong-advice bar, so it stays opt-in |
+| Always-on learned rules | `learning.alwaysOn`, off | No model call. Up to about 450 tokens of repo-wide learned rules in the session brief (Claude Code and Codex), only when a live check at session start shows they still hold. They are not written into rule files | Not counted separately. The fresh-repo test of learn deeper scored this route: it caught more review objections but failed the wrong-advice bar, so it stays opt-in |
 | Linter suggestions | Included in learn deeper | Part of the writer call | The receipt counts saved suggestions to enable a linter rule. A settled delivery of that entry counts as followed or ignored. A name in a comment is not treated as enabled |
 | Closed issues | `learning.deep.issues`, off | Qualifying issues count toward the harvest budget | The receipt counts issue sources kept after sorting. A settled delivery of a saved entry with issue evidence counts as followed or ignored |
 
