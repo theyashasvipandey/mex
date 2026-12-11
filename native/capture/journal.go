@@ -668,7 +668,7 @@ func Save(ev contract.Event, env Env) error {
 	}
 	at := now(env)
 	ts := at.UTC().Format(time.RFC3339Nano)
-	if ev.Tool != nil && ev.AgentID == "" {
+	if ev.Tool != nil {
 		key := RuleEditKey(ev, *ev.Tool, at)
 		for i := range rows {
 			if rows[i].Kind == "edit" {
@@ -677,6 +677,9 @@ func Save(ev contract.Event, env Env) error {
 		}
 	}
 	if ev.AgentID != "" {
+		// The real session's journal stays the person's. The edit is kept
+		// under a bookkeeping session so only this agent's receipt can match it.
+		saveSubagentEdits(ev, env, ts, rows)
 		if env.Subagent == nil {
 			return nil
 		}
@@ -699,8 +702,59 @@ func RuleEditKey(ev contract.Event, tool contract.Tool, at time.Time) string {
 	} else if ev.Agent == "claude-code" || ev.Kind == contract.PostToolBatch {
 		return ""
 	}
-	sum := sha256.Sum256([]byte(ev.Agent + "\x00" + key))
+	// A subagent sharing the main session must not share the main agent's key.
+	material := ev.Agent + "\x00" + key
+	if ev.AgentID != "" {
+		material += "\x00" + ev.AgentID
+	}
+	sum := sha256.Sum256([]byte(material))
 	return hex.EncodeToString(sum[:])
+}
+
+// subagentLedgerID is the journal session for one subagent's edits. The
+// ledger joins it as mex:sub: || session || char(10) || agent. An id that
+// cannot round-trip is skipped, and that edit stays unknown.
+func subagentLedgerID(session, agent string) string {
+	if session == "" || agent == "" || strings.ContainsRune(session, '\n') || strings.ContainsRune(agent, '\n') {
+		return ""
+	}
+	id := "mex:sub:" + session + "\n" + agent
+	if len(id) > 512 {
+		return ""
+	}
+	return id
+}
+
+func saveSubagentEdits(ev contract.Event, env Env, ts string, rows []record.JournalRow) {
+	if ev.ProjectID == "" || ev.Checkout == "" || env.RecordDirectory == "" {
+		return
+	}
+	var edits []record.JournalRow
+	var paths []string
+	for _, r := range rows {
+		if r.Kind != "edit" || r.Text == "" {
+			continue
+		}
+		edits = append(edits, r)
+		paths = append(paths, r.Text)
+	}
+	if len(edits) == 0 {
+		return
+	}
+	h, err := openHooks(env.RecordDirectory)
+	if err != nil {
+		return
+	}
+	defer h.Close()
+	if id := subagentLedgerID(ev.SessionID, ev.AgentID); id != "" {
+		_ = h.AppendJournal(record.Session{
+			SessionID: id, Agent: "subagent", ProjectID: ev.ProjectID, Checkout: ev.Checkout,
+		}, ts, edits)
+	}
+	// Compaction and the hand-in read the main session's epoch, not the subagent's.
+	session := record.Session{SessionID: ev.SessionID, Agent: ev.Agent, ProjectID: ev.ProjectID, Checkout: ev.Checkout}
+	_ = h.NoteEdits(session, "", paths)
+	_ = h.NoteEdits(session, ev.AgentID, paths)
 }
 
 func now(env Env) time.Time {

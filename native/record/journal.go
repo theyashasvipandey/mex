@@ -175,6 +175,13 @@ func (hooks *Hooks) AppendJournal(session Session, ts string, rows []JournalRow)
 			return err
 		}
 	}
+	// Bookkeeping sessions are not refreshed by a delivery, so an edit keeps
+	// them current. A person's session is refreshed by the delivery itself.
+	if strings.HasPrefix(session.SessionID, "mex:") {
+		if _, err = conn.ExecContext(ctx, `UPDATE sessions SET last_seen_at=? WHERE session_id=?`, ts, session.SessionID); err != nil {
+			return err
+		}
+	}
 	_, err = conn.ExecContext(ctx, "COMMIT")
 	return err
 }

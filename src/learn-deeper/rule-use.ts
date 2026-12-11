@@ -22,12 +22,12 @@ export function ruleUseLedger(hooks: RecordReader | undefined, project: string, 
   try {
     const rows = hooks.all<{ moment: string; outcome: string; ended: string | null }>(`
       WITH command_input(commands) AS (VALUES (?)), receipts AS (
-        SELECT d.id,d.session_id,d.ts,d.moment,${field("d.detail", "rule_path")} AS path,s.ended_at AS ended,
+        SELECT d.id,d.session_id,d.agent_id,d.ts,d.moment,${field("d.detail", "rule_path")} AS path,s.ended_at AS ended,
           ${field("d.detail", "rule_cursor")} AS cursor,
           EXISTS(SELECT 1 FROM followups f WHERE f.delivery_id=d.id AND f.kind='wrong'
             AND ${field("f.detail", "type")}='agent-report' AND ${field("f.detail", "entry_hash")}=? ) AS wrong
         FROM deliveries d LEFT JOIN rule_use_ends s ON s.session_id=d.session_id
-        WHERE d.project_id=? AND d.checkout=? AND d.entry_id=? AND d.agent_id='' AND d.action='given'
+        WHERE d.project_id=? AND d.checkout=? AND d.entry_id=? AND d.action='given'
           AND ${clock("d.ts")}>${clock("?")} AND ${field("d.detail", "entry_hash")}=?
           AND ${field("d.detail", "rule_path")}<>'' ORDER BY d.rowid DESC LIMIT 1025
       )
@@ -51,7 +51,7 @@ export function ruleUseLedger(hooks: RecordReader | undefined, project: string, 
         ELSE (
           SELECT CASE
             WHEN j.edit_key<>'' AND EXISTS(SELECT 1 FROM deliveries d
-              WHERE d.project_id=? AND d.checkout=? AND d.entry_id=? AND d.session_id=r.session_id AND d.agent_id=''
+              WHERE d.project_id=? AND d.checkout=? AND d.entry_id=? AND d.session_id=r.session_id AND d.agent_id=r.agent_id
               AND d.moment='bump' AND d.action='control' AND ${field("d.detail", "entry_hash")}=?
               AND ${field("d.detail", "rule_path")}=r.path AND ${field("d.detail", "rule_edit_key")}=j.edit_key
               AND ${clock("d.ts")}>${clock("r.ts")} AND ${clock("d.ts")}<=${clock("j.ts")}) THEN 'missed'
@@ -80,5 +80,7 @@ export function ruleUseLedger(hooks: RecordReader | undefined, project: string, 
   } catch { return undefined; }
 }
 
-const edits = `j.session_id=r.session_id AND j.kind='edit' AND j.text=r.path AND ${clock("j.ts")}>${clock("r.ts")}`;
+// A subagent's edits live under mex:sub: + session + newline + agent id
+// (capture.subagentLedgerID). A main-agent receipt never reads that journal.
+const edits = `j.session_id=CASE WHEN r.agent_id='' THEN r.session_id ELSE 'mex:sub:' || r.session_id || char(10) || r.agent_id END AND j.kind='edit' AND j.text=r.path AND ${clock("j.ts")}>${clock("r.ts")}`;
 const editBeforeEnd = `${edits} AND ${clock("j.ts")}<=${clock("r.ended")}`;

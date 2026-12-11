@@ -153,7 +153,7 @@ func viewsAt(ev contract.Event, resolve Resolver, at time.Time) []toolView {
 	for i := range tools {
 		t := tools[i]
 		base := toolView{name: t.Name, output: t.Output, project: ev.ProjectID, checkout: ev.Checkout, start: 1, subagent: ev.AgentID != ""}
-		if !at.IsZero() && !base.subagent && (t.Name == contract.ToolEdit || t.Name == contract.ToolWrite || t.Name == contract.ToolPatch || t.Name == contract.ToolShell) {
+		if !at.IsZero() && (t.Name == contract.ToolEdit || t.Name == contract.ToolWrite || t.Name == contract.ToolPatch || t.Name == contract.ToolShell) {
 			base.editKey = capture.RuleEditKey(ev, t, at)
 		}
 		if t.Input.Offset != nil {

@@ -447,6 +447,43 @@ it("judges MultiEdit and NotebookEdit from the bytes the tool sent, and a shell 
   expect(use(item)).toEqual({ heeded: 2, ignored: 3, wrong: 0, unresolved: 6, reports: 0 });
 }, 90_000);
 
+it("counts a subagent edit only for the rule that subagent was shown, and remembers the file on the main session", async () => {
+  writeFileSync(join(checkout, "policy.json"), '{"active":true}');
+  const item = save(learned("mx_subagent1", { scope: ruleScope, when: [trigger], checks: [keyCheck] }));
+  await enableRules();
+  const file = join(checkout, "src/logger.ts");
+  const subBump = (session: string) => hook("claude-code", session, "PreToolUse", { agent_id: "sub-1", tool_use_id: `bump-${session}`, tool_name: "Edit",
+    tool_input: { file_path: file, old_string: "old", new_string: "console.log('request')" } });
+  const subEdit = (session: string, id: string, code: string) => {
+    const call = { agent_id: "sub-1", tool_use_id: id, tool_name: "Edit", tool_response: "Edited.",
+      tool_input: { file_path: file, old_string: "old", new_string: code } };
+    hook("claude-code", session, "PostToolUse", call);
+    hook("claude-code", session, "PostToolBatch", { agent_id: "sub-1", tool_calls: [call] });
+  };
+  for (const session of ["main-rule", "sub-clean", "sub-bad", "crossed"]) {
+    hook("claude-code", session, "SessionStart", { source: "startup" });
+  }
+  expect(claudeBump("main-rule")).toContain(item.entry.mex.one_line);
+  expect(subBump("sub-clean")).toContain(item.entry.mex.one_line);
+  expect(subBump("sub-bad")).toContain(item.entry.mex.one_line);
+  expect(subBump("crossed")).toContain(item.entry.mex.one_line);
+  // No batch: the post-tool delivery would open a subagent receipt of its own.
+  hook("claude-code", "main-rule", "PostToolUse", { agent_id: "sub-1", tool_use_id: "main-rule-edit", tool_name: "Edit", tool_response: "Edited.",
+    tool_input: { file_path: file, old_string: "old", new_string: "console.log('request')" } });
+  subEdit("sub-clean", "sub-clean-edit", "logger.info('request')");
+  subEdit("sub-bad", "sub-bad-edit", "console.log('request')");
+  hook("claude-code", "crossed", "PostToolUse", { tool_use_id: "crossed-edit", tool_name: "Edit", tool_response: "Edited.",
+    tool_input: { file_path: file, old_string: "old", new_string: "console.log('request')" } });
+  const hooks = openHooksReadOnly({ home: writer.location.home })!;
+  try {
+    expect(hooks.all("SELECT text FROM journal WHERE session_id=? AND kind='edit'", "sub-bad")).toEqual([]);
+    expect(hooks.all<{ text: string }>("SELECT text FROM journal WHERE session_id=? AND kind='edit'", "mex:sub:sub-bad\nsub-1").map(row => row.text)).toEqual(["src/logger.ts"]);
+    expect(hooks.all<{ path: string }>("SELECT path FROM epoch_files WHERE session_id=? AND agent_id=''", "sub-bad").map(row => row.path)).toContain("src/logger.ts");
+  } finally { hooks.close(); }
+  // The main agent's rule is not judged on the subagent edit, and the subagent's rule is not judged on the main edit.
+  expect(use(item)).toEqual({ heeded: 1, ignored: 1, wrong: 0, unresolved: 2, reports: 0 });
+}, 90_000);
+
 it("holds an explicitly reported revision in the current session without treating a prompt as a report", async () => {
   writeFileSync(join(checkout, "policy.json"), '{"active":true}');
   const item = save(learned("mx_reportuse", { scope: ruleScope, when: [trigger], checks: [keyCheck] }));

@@ -67,9 +67,9 @@ func structuredEdit(ev contract.Event, t contract.Tool, base toolView, at time.T
 		// Oversized text is unknown. Keep the length, not the bytes.
 		v.added = strings.Repeat("x", 32769)
 	}
-	// The per-call event and the batch have to share one key. A subagent's
-	// edit is not this session's until that attribution is recorded.
-	if !at.IsZero() && ev.AgentID == "" {
+	// The per-call event and the batch share one key. The subagent id is part
+	// of that key, so the edit is scored only for the agent who was shown the rule.
+	if !at.IsZero() {
 		v.editKey = capture.RuleEditKey(ev, t, at)
 	}
 	return v, true

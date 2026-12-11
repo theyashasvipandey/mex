@@ -89,11 +89,14 @@ func SpeedBump(ev contract.Event, env Environment) contract.Reply {
 	defer noise.close()
 	retirements := entries.Retirements{Directory: env.RecordDirectory}
 	defer retirements.Close()
-	epoch, _, err := h.CurrentEpoch(ev.SessionID, ev.AgentID)
+	epoch, open, err := h.CurrentEpoch(ev.SessionID, ev.AgentID)
 	if err != nil {
 		env.fail("speed-bump", err)
 		return contract.Reply{}
 	}
+	// A closed epoch is still named, so the receipt is refused as usual. A
+	// subagent's first tool call has no epoch yet; recording the stop opens one.
+	knownEpoch := open || epoch.Closed
 	file := bumpStatePath(env.RecordDirectory, ev)
 	state := loadBumpState(file, epoch.Number)
 	full := map[string]map[[2]string]*entries.Item{}
@@ -201,7 +204,7 @@ func SpeedBump(ev contract.Event, env Environment) contract.Reply {
 		if len(overrides) > 0 && state.save(file) == nil {
 			recordBumpActivity(ev, env, epoch.Number, nil, overrides)
 			noteCrossings(env, overrides)
-			bumpReceipts(h, ev, env, epoch.Number, overrides, "control", "override")
+			bumpReceipts(h, ev, env, epoch.Number, knownEpoch, overrides, "control", "override")
 		}
 		return contract.Reply{Context: rechecking}
 	}
@@ -216,7 +219,7 @@ func SpeedBump(ev contract.Event, env Environment) contract.Reply {
 	}
 	recordBumpActivity(ev, env, epoch.Number, stop, overrides)
 	noteCrossings(env, overrides)
-	bumpReceipts(h, ev, env, epoch.Number, overrides, "control", "override")
+	bumpReceipts(h, ev, env, epoch.Number, knownEpoch, overrides, "control", "override")
 	fullStops := map[[4]string]bool{}
 	for _, b := range stop[:min(len(stop), bumpMaxReasons)] {
 		fullStops[[4]string{b.project, b.check, b.item.Level, b.item.Entry.ID}] = true
@@ -251,14 +254,14 @@ func SpeedBump(ev contract.Event, env Environment) contract.Reply {
 		return ""
 	}
 	reply, shown := renderBump(stop, fullItem, companion)
-	bumpReceipts(h, ev, env, epoch.Number, stop[:shown], "given", "")
+	bumpReceipts(h, ev, env, epoch.Number, knownEpoch, stop[:shown], "given", "")
 	for _, b := range stop {
 		noteViolation(env.RecordDirectory, b.project, b.item.Entry.ID, env.Now)
 	}
 	return contract.Reply{Decision: contract.Deny, Reason: reply, Context: rechecking}
 }
 
-func bumpReceipts(h *record.Hooks, ev contract.Event, env Environment, epoch int, rules []bump, action, detail string) {
+func bumpReceipts(h *record.Hooks, ev contract.Event, env Environment, epoch int, knownEpoch bool, rules []bump, action, detail string) {
 	requests := map[[2]string]*record.DeliveryRequest{}
 	for _, b := range rules {
 		e := b.item.Entry
@@ -268,9 +271,14 @@ func bumpReceipts(h *record.Hooks, ev contract.Event, env Environment, epoch int
 		key := [2]string{b.project, b.check}
 		req := requests[key]
 		if req == nil {
+			var expected *int
+			if knownEpoch {
+				n := epoch
+				expected = &n
+			}
 			req = &record.DeliveryRequest{
 				Session: record.Session{SessionID: ev.SessionID, Agent: ev.Agent, ProjectID: b.project, Checkout: b.check},
-				AgentID: ev.AgentID, Now: env.Now, ExpectedEpoch: &epoch,
+				AgentID: ev.AgentID, Now: env.Now, ExpectedEpoch: expected,
 			}
 			requests[key] = req
 		}
