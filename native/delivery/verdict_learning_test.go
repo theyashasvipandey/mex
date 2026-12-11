@@ -10,6 +10,56 @@ import (
 	"github.com/mex-memory/mex/native/record"
 )
 
+func TestNotFollowedLearnedRuleLeavesEveryShapedRoute(t *testing.T) {
+	for _, tc := range []struct {
+		name, practice, action string
+	}{
+		{"followed", followedPracticeYAML, "given"},
+		{"too-few", tooFewPracticeYAML, "given"},
+		{"unchecked", uncheckedPracticeYAML, "given"},
+		{"missing", "", "given"},
+		{"not-followed", notFollowedPracticeYAML, "withheld"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newFixture(t)
+			f.file("src/a.ts", "export {}")
+			id := "mx_deep" + strings.Repeat("c", 32)
+			f.heldLearned(spec{id: id, kind: "rule", level: "personal", scope: "src/**", source: "review", evidence: "review",
+				producer: "learn-deeper", oneLine: "Use the checked loader.", practice: tc.practice})
+			snap, err := entries.Load(f.dir, f.home, f.project, f.root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var it *entries.Item
+			for i := range snap.Items {
+				if snap.Items[i].Entry.ID == id {
+					it = &snap.Items[i]
+				}
+			}
+			if it == nil {
+				t.Fatal("entry not loaded")
+			}
+			h, err := record.OpenHooks(record.Location{Directory: f.dir, Hooks: filepath.Join(f.dir, "hooks.db")})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer h.Close()
+			senv := &shapeEnv{recordDirectory: f.dir, project: f.project, checkout: f.root, hooks: h}
+			defer senv.close()
+			got := shape(candidate{item: it, rel: "src/a.ts"}, held, senv)
+			if got.action != tc.action {
+				t.Fatalf("want %s: %+v", tc.action, got)
+			}
+			if tc.action == "withheld" && (got.full != "" || got.oneLine != "") {
+				t.Fatalf("withheld rule still has text: %+v", got)
+			}
+			if tc.action == "given" && !strings.Contains(got.full, "Use the checked loader.") {
+				t.Fatalf("given without its text: %q", got.full)
+			}
+		})
+	}
+}
+
 func TestLearnedShapingParity(t *testing.T) {
 	for _, level := range []string{"personal", "team"} {
 		for _, kind := range []string{"rule", "pitfall", "decision", "procedure"} {

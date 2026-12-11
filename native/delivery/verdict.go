@@ -146,6 +146,10 @@ func shape(c candidate, verdict string, env *shapeEnv) shaped {
 	kind := it.Entry.Kind
 	withhold := func() shaped { s.action, s.full, s.oneLine, s.fullTok, s.lineTok = "withheld", "", "", 0, 0; return s }
 	learned := it.Entry.Learned()
+	// A rule the team's recent merges do not follow is wrong advice on every route.
+	if learned && it.Entry.Practice != nil && it.Entry.Practice.Verdict == "not-followed" {
+		return withhold()
+	}
 	// Without a live evaluator (the checkout can't be opened) the stored verdicts
 	// below decide, as before; the recheck only ever tightens them.
 	if live := env.evaluator(); live != nil {

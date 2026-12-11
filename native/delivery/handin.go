@@ -149,7 +149,7 @@ func HandIn(ev contract.Event, env Environment) contract.Reply {
 			continue
 		}
 		item := byID[[2]string{it.Level, it.Entry.ID}]
-		if item == nil || item.Hash != it.Hash {
+		if item == nil || item.Hash != it.Hash || !followedPractice(item.Entry) {
 			continue
 		}
 		verdict, ok, err := h.VerdictOf(ev.ProjectID, ev.Checkout, it.Entry.ID)
@@ -280,6 +280,15 @@ func changedFiles(checkout string, lines ChangedLines) []string {
 	return out
 }
 
+// Hand-in shows a process rule only when the newest matching merges follow it.
+// A missing verdict is not a pass: rules learned before this check stay quiet here.
+func followedPractice(e *entries.Entry) bool {
+	if e == nil || e.Practice == nil || e.Practice.Verdict != "followed" || e.Practice.Follows == nil || e.Practice.Newest == nil || *e.Practice.Newest < 1 {
+		return false
+	}
+	return *e.Practice.Follows*10 >= *e.Practice.Newest*7
+}
+
 func processRule(e *entries.Entry) bool {
 	if e == nil || !e.Learned() {
 		return false
@@ -341,6 +350,9 @@ func handInText(it *entries.Item) string {
 	trial := ""
 	if label != e.Source.Label {
 		trial = " (learned, trial)"
+	}
+	if e.Practice != nil && e.Practice.Verdict == "followed" && e.Practice.Follows != nil && e.Practice.Newest != nil && *e.Practice.Newest > 0 {
+		fmt.Fprintf(&b, "\nFollowed in %d of the team's last %d matching pull requests.", *e.Practice.Follows, *e.Practice.Newest)
 	}
 	fmt.Fprintf(&b, "\nLearned from %s%s · `mex recall %s`", learnedEvidence(label), trial, e.ID)
 	ref := strings.TrimSpace(e.Source.Ref)

@@ -71,7 +71,8 @@ func checkedStartRules(opts Options, directory string, state *record.Reader, can
 			// A hand-in marker is not an edit pattern. Any other trigger still
 			// belongs at the edit, not in the opening brief.
 			if c.level != target.Level || !e.Learned() || e.Status != "active" || hasEditWhen(e.When) ||
-				!validLine(e.OneLine) || !available(c) {
+				!validLine(e.OneLine) || !available(c) ||
+				(e.Practice != nil && e.Practice.Verdict == "not-followed") {
 				continue
 			}
 			claim := sha256.Sum256([]byte(e.OneLine + "\x00" + strings.Join(e.Scope, "\x00")))

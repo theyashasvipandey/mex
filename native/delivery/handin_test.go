@@ -14,12 +14,56 @@ import (
 	_ "modernc.org/sqlite"
 )
 
+const followedPracticeYAML = `  practice:
+    verdict: followed
+    form: pr-title
+    n: 10
+    follows: 9
+    newest: 10
+    prs: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
+    until: "2026-05-01T00:00:00.000Z"
+    check:
+      form: pr-title
+      pattern: "."
+`
+
+const notFollowedPracticeYAML = `  practice:
+    verdict: not-followed
+    form: base-branch
+    n: 100
+    follows: 0
+    newest: 10
+    prs: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
+    until: "2026-05-01T00:00:00.000Z"
+    check:
+      form: base-branch
+      base: {pattern: "^dev"}
+`
+
+const tooFewPracticeYAML = `  practice:
+    verdict: too-few
+    form: co-change
+    n: 0
+    follows: 0
+    newest: 0
+    until: "2026-05-01T00:00:00.000Z"
+    check:
+      form: co-change
+      when: tox.ini
+      also: [pyproject.toml]
+`
+
+const uncheckedPracticeYAML = `  practice:
+    verdict: unchecked
+`
+
 func processSpec(over spec) spec {
 	s := spec{
 		id: "mx_review1", kind: "rule", scope: "**", source: "review", evidence: "review",
 		producer: "learn-deeper", oneLine: "Add a changelog fragment before you push.",
 		ref: "https://github.com/acme/app/pull/4", label: "Learned from 2 PRs, 1 maintainer",
-		when: []string{"hand-in:~hand-in"},
+		when:     []string{"hand-in:~hand-in"},
+		practice: followedPracticeYAML,
 	}
 	if over.id != "" {
 		s.id = over.id
@@ -44,6 +88,11 @@ func processSpec(over spec) spec {
 	}
 	if over.evidence != "" {
 		s.evidence = over.evidence
+	}
+	if over.practice == "omit" {
+		s.practice = ""
+	} else if over.practice != "" {
+		s.practice = over.practice
 	}
 	return s
 }
@@ -651,6 +700,32 @@ func TestHandInScoresTheNextCommit(t *testing.T) {
 			t.Fatalf("a rule with no visible obligation was scored: %v", got)
 		}
 	})
+}
+
+func TestHandInWithholdsARuleWithoutAFollowedVerdict(t *testing.T) {
+	for _, tc := range []struct{ name, practice string }{
+		{"not-followed", notFollowedPracticeYAML},
+		{"too-few", tooFewPracticeYAML},
+		{"unchecked", uncheckedPracticeYAML},
+		{"missing", "omit"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newFixture(t)
+			f.heldLearned(processSpec(spec{practice: tc.practice}))
+			if reply := handIn(f, "git commit -m save", "src/a.ts"); reply.Context != "" || reply.Decision != "" {
+				t.Fatalf("handed in without a followed verdict: %+v", reply)
+			}
+		})
+	}
+}
+
+func TestHandInNamesTheRecentMerges(t *testing.T) {
+	f := newFixture(t)
+	f.heldLearned(processSpec(spec{}))
+	reply := handIn(f, "git commit -m save", "src/a.ts")
+	if !strings.Contains(reply.Context, "Followed in 9 of the team's last 10 matching pull requests.") {
+		t.Fatalf("missing the evidence line: %q", reply.Context)
+	}
 }
 
 func TestHandInMissesStayCheap(t *testing.T) {

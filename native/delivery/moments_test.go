@@ -64,7 +64,7 @@ type spec struct {
 	level                                    string // team (default), personal, hint
 	source                                   string // source type, default person
 	ref                                      string
-	producer, label, fix                     string
+	producer, label, fix, practice           string
 }
 
 func (f *fixture) entry(s spec) {
@@ -128,6 +128,12 @@ func (f *fixture) entry(s spec) {
 		b.WriteString("  companions:\n")
 		for _, c := range s.companions {
 			fmt.Fprintf(&b, "    - %s\n", c)
+		}
+	}
+	if s.practice != "" {
+		b.WriteString(s.practice)
+		if !strings.HasSuffix(s.practice, "\n") {
+			b.WriteString("\n")
 		}
 	}
 	fmt.Fprintf(&b, "  status: active\n  created: 2026-11-03\n---\n%s\n", s.text)
