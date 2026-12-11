@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { parseDocs, parseNorms, docsPrompt, normPrompt } from "../norm-writer.js";
 import {
   parsePracticeCheck, practiceAfterSample, practiceDelivery, practiceFollows, practiceLine, scorePractice,
   shareFollows, uncheckedPractice, type MergedPull, type PracticeCheck, type PracticeRecord,
 } from "../practice.js";
+import { candidate, fixtureNorm, fixturePath, observation } from "./fixtures/observations.js";
 
 const until = "2026-06-01T00:00:00.000Z";
 const at = "2026-06-02T00:00:00.000Z";
@@ -239,5 +241,57 @@ describe("what is delivered", () => {
     expect(practiceDelivery(uncheckedPractice())).toBe("other");
     expect(practiceDelivery(uncheckedPractice(development))).toBe("other");
     expect(practiceLine(uncheckedPractice())).toBe("Merged pull requests cannot show whether the team follows this.");
+  });
+});
+
+describe("the writer emits a check", () => {
+  const text = "Target the stable branch for transport fixes.";
+  const items = [observation(1, { quote: text, norm: text })];
+  const reply = (extra: Record<string, unknown> = {}) => parseNorms(JSON.stringify({ norms: [{
+    text, kind: "api-design", scope: [fixturePath], patternable: false, support: [items[0]!.id], ...extra,
+  }] }), items, [], new Map(), [fixturePath]);
+
+  it("keeps a valid check and drops an invalid one without dropping the rule", () => {
+    const good = { form: "base-branch", base: { anyOf: ["stable"] } };
+    const kept = reply({ check: good });
+    expect(kept.drops).toEqual({});
+    expect(kept.drafts[0]?.entry.route).toBe("process-rule");
+    expect(kept.drafts[0]?.entry.check).toEqual(good);
+    const invalid = reply({ check: { form: "label" } });
+    expect(invalid.drops).toEqual({});
+    expect(invalid.drafts).toHaveLength(1);
+    expect(invalid.drafts[0]?.entry.check).toBeUndefined();
+    const extra = reply({ check: { form: "base-branch", base: { anyOf: ["stable"] }, guess: true } });
+    expect(extra.drafts[0]?.entry.check).toBeUndefined();
+    expect(extra.drafts[0]?.entry.route).toBe("process-rule");
+  });
+
+  it("does not keep a check on a rule a pull request body cannot show as a process rule", () => {
+    const code = parseNorms(JSON.stringify({ norms: [{
+      text: fixtureNorm, kind: "api-design", scope: [fixturePath], patternable: false, support: ["o1"],
+      check: { form: "pr-title", pattern: "^feat: " },
+    }] }), [observation(1)], [], new Map(), [fixturePath]);
+    expect(code.drops).toEqual({});
+    expect(code.drafts[0]?.entry.route).toBe("code-rule");
+    expect(code.drafts[0]?.entry.check).toBeUndefined();
+  });
+
+  it("asks both writers for a check and does not add a model call of its own", () => {
+    for (const prompt of [normPrompt([]), docsPrompt([])]) {
+      expect(prompt).toContain("base-branch");
+      expect(prompt).toContain("co-change");
+      expect(prompt).toContain("Omit check when the rule is a command");
+    }
+    const source = "Target the stable branch.\n";
+    const doc = candidate(4, source);
+    doc.path = "CONTRIBUTING.md";
+    doc.text = source;
+    const parsed = parseDocs(JSON.stringify({ rules: [{
+      text, kind: "process", scope: "repo", source: "CONTRIBUTING.md", quote: "Target the stable branch.",
+      check: { form: "not-a-form" },
+    }] }), [doc], ["CONTRIBUTING.md"]);
+    expect(parsed.drops).toEqual({});
+    expect(parsed.drafts[0]?.entry.route).toBe("process-rule");
+    expect(parsed.drafts[0]?.entry.check).toBeUndefined();
   });
 });

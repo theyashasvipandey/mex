@@ -3,6 +3,7 @@ import { globToRegExp, normalizeGlob } from "../file-index/glob.js";
 import { ENTRY_KINDS, KNOWLEDGE_LIMITS } from "../knowledge/entry.js";
 import { ruleFormat } from "../knowledge/rule-files.js";
 import type { Candidate, Region } from "./harvest/types.js";
+import { PracticeCheckSchema } from "./practice.js";
 import { promptText, type PromptParts } from "./prompt-parts.js";
 import { replyJson } from "./reply.js";
 
@@ -40,6 +41,8 @@ export const WriterEntry = z.object({
   // Repository-relative paths a review said the change must also add. Copied
   // onto when only while learned follow-ups are switched on. See follow.ts.
   follow: z.array(z.string().min(1).max(300)).max(4).optional(),
+  // A machine check of a process rule. Absent when the rule is not visible on a pull request.
+  check: PracticeCheckSchema.optional(),
 }).strict();
 export type WriterEntry = z.infer<typeof WriterEntry>;
 const patternFields = WriterEntry.pick({ when: true, symbol: true, fix: true, examples: true })

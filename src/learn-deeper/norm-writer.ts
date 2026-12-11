@@ -13,15 +13,16 @@ import { submissionPolicyReferences } from "./submission-policy.js";
 import { followPaths, learnedFollowUpsEnabled } from "./follow.js";
 import { promptText, type PromptParts } from "./prompt-parts.js";
 import { findQuote, NormKind, NormScope, type Observation } from "./triage.js";
+import { parsePracticeCheck } from "./practice.js";
 import { WriterEntry } from "./write.js";
 import { docWriter, normWriter } from "./writer-prompts.js";
 
 const writerFields = { text: z.string().trim().min(1).max(950), kind: NormKind, scope: NormScope };
 const norm = z.object({ ...writerFields, support: z.array(z.string()).min(1).max(256), patternable: z.boolean(),
   extends: z.string().optional(), refusal: z.string().optional(), lint: WriterEntry.shape.lint, alternatives: WriterEntry.shape.alternatives,
-  follow: z.array(z.string().max(300)).max(4).optional() }).strict();
+  follow: z.array(z.string().max(300)).max(4).optional(), check: z.unknown().optional() }).strict();
 const doc = z.object({ ...writerFields, source: z.string().max(512), quote: z.string().trim().min(1).max(1800)
-  .refine(text => text.split(/\s+/u).length <= 30) }).strict();
+  .refine(text => text.split(/\s+/u).length <= 30), check: z.unknown().optional() }).strict();
 const policy = z.object({ policy: z.string().min(1).max(950), support: z.array(z.string()).min(1).max(256), prs: z.number().int().nonnegative() }).strict();
 const MAX_NORMS = 256;
 const normReply = z.object({ policies: z.array(policy).max(256).optional(), norms: z.array(z.unknown()).max(MAX_NORMS) }).strict();
@@ -235,6 +236,9 @@ export function parseNorms(text: string, items: readonly Observation[], earlier:
       draft.entry.alternatives = data.data.alternatives;
       const follow = followPaths(data.data.follow);
       if (follow.length) draft.entry.follow = follow;
+      // An invalid check is dropped. The rule is kept, and nothing is guessed in its place.
+      const practice = draft.entry.route === "process-rule" ? parsePracticeCheck(data.data.check) : undefined;
+      if (practice) draft.entry.check = practice;
       drafts.push(draft);
     } else drop("invalid-claim-or-scope");
   }
@@ -255,8 +259,11 @@ export function parseDocs(text: string, candidates: readonly Candidate[], paths:
     const quote = findQuote(candidate.text, data.data.quote, false)!;
     if (hasSecret(quote)) { drop("secret"); continue; }
     const draft = toDraft(text, kind, scopeFor(scope, paths), [candidate], [{ id: candidate.id, quote }], [], "docs", false);
-    if (draft) drafts.push(draft);
-    else drop("invalid-claim-or-scope");
+    if (draft) {
+      const practice = draft.entry.route === "process-rule" ? parsePracticeCheck(data.data.check) : undefined;
+      if (practice) draft.entry.check = practice;
+      drafts.push(draft);
+    } else drop("invalid-claim-or-scope");
   }
   for (const { candidate, path, text, quote } of submissionPolicyReferences(candidates, new Set(paths))) {
     if (drafts.some(({ entry }) => entry.route === "process-rule" && entry.scope[0] === "**"
