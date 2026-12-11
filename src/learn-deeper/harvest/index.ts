@@ -677,7 +677,7 @@ export async function harvestBatch(plan: HarvestPlan, cursor: HarvestCursor | un
     let discussion;
     if (revert && !revert.reason && read) for (const pull of revert.reasonPulls) {
       const pr = related.get(pull);
-      const comments = pr && await read.comments(discussions(pr), revert.record.at);
+      const comments = pr && await read.comments(discussions(pr), revert.record.at, plan.until);
       if (comments?.length) { discussion = read.discussion(comments); break; }
     }
     const found = change && read ? await changeCandidates(plan, change, threads.get(itemKey(item)) ?? [], read, familiarity, reviewReader, deps, gaps,

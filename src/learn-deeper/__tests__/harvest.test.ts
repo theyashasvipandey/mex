@@ -315,8 +315,12 @@ function forge({ paging = false, weekly = false, issue = false, reverts = false,
     if (query.includes("HarvestRevertDiscussion(")) {
       if (!reverts) return Response.json({ data: { repository: {} } });
       const repository = Object.fromEntries([...query.matchAll(/p(\d+):pullRequest\(number:\d+\)/gu)].map(([, pull]) =>
-        [`p${pull}`, { reviews: { nodes: [{ ...data.closed[0].reviews.nodes[0], id: "PRR_revertReason",
-          createdAt: "2026-11-11T11:00:00Z", body: "The queue started before the handshake completed." }] } }]));
+        [`p${pull}`, { reviews: { nodes: [
+          { ...data.closed[0].reviews.nodes[0], id: "PRR_futureRevertReason",
+            submittedAt: "2026-11-12T00:00:01Z", body: "The queue was disabled because it duplicated requests." },
+          { ...data.closed[0].reviews.nodes[0], id: "PRR_revertReason",
+            submittedAt: "2026-11-12T00:00:00Z", body: "The queue started before the handshake completed." },
+        ] } }]));
       return Response.json({ data: { repository } });
     }
     if (query.includes("reviewThreads")) {
