@@ -16,6 +16,7 @@ import type { Rich } from "./rich.js";
 import { multiSelect } from "./select.js";
 import type { ReviewRow } from "../learn-deeper/pipeline.js";
 import { LEARNED_TRIAL_LABEL } from "../learn-deeper/trial-outcomes.js";
+import type { WouldFireLine } from "../learn-deeper/would-fire.js";
 import { agentName } from "../model-runner/agents.js";
 import type { ScreenMode } from "./screen.js";
 import { renderNotes } from "./screen.js";
@@ -51,15 +52,17 @@ export async function listLearnedRules(projectPath: string, json = false): Promi
   ]);
   const project = knowledgeProject({ projectPath });
   const broadScope = learnedScopeClassifier({ checkout: project.root, projectId: project.projectId, recordDirectory: project.location.directory });
+  const replayEntries: string[] = [];
   const rules = [...readNotes(project.location.home, project.projectId).files.values()].flatMap(raw => {
     try {
       const { mex } = parseEntry(raw);
       if (!isLearnedEntry(mex)) return [];
       const broad = !mex.when?.length && broadScope(mex.scope);
+      if (json && !broad && mex.status === "active") replayEntries.push(raw);
       return [{ id: mex.id, status: mex.status, rule: clean(mex.one_line, false), ...(broad ? { deliveryReason: BROAD_LEARNED_REASON } : {}) }];
     } catch { return []; }
   }).sort((a, b) => a.id.localeCompare(b.id));
-  if (json) console.log(JSON.stringify({ ok: true, rules }));
+  if (json) console.log(JSON.stringify({ ok: true, rules, replay: await replayLearned({ root: project.root, env: process.env }, replayEntries) }));
   else if (!rules.length) console.log("No learned rules in this repo yet.");
   else for (const { id, status, rule, deliveryReason } of rules) {
     console.log(`${id}  ${status}  ${rule}`);
@@ -107,6 +110,19 @@ export function wrap(line: string, width: number): string[] {
   }
   lines.push(line);
   return lines;
+}
+
+export async function replayLearned(context: Pick<ReviewListContext, "root" | "env">, entries: readonly string[]): Promise<WouldFireLine[]> {
+  if (!entries.length) return [];
+  try {
+    const { pastEdits, wouldFire } = await import("../learn-deeper/would-fire.js");
+    return wouldFire(entries, await pastEdits(context.root), context.env);
+  } catch { return []; }
+}
+
+export function replayLine(item: WouldFireLine, ascii: boolean): string {
+  const where = clean(`${item.commit.slice(0, 7)} ${item.path}${item.line ? `:${item.line}` : ""}`, ascii);
+  return `Would have ${item.kind === "show" ? "been shown" : "stopped an edit"} at ${where}.${item.trial ? " On trial." : ""}`;
 }
 
 function reviewDetails({ entry, row }: ReviewItem, ascii: boolean, rich?: Rich): string[] {
@@ -160,18 +176,8 @@ export async function reviewLearned(context: ReviewListContext): Promise<{ kept:
   const counts = [`${items.length} learned`, trials.size ? `${trials.size} on trial` : "",
     items.length > trials.size ? `${items.length - trials.size} to confirm` : ""].filter(Boolean).join(" · ");
   const title = rich ? rich.section("YOUR TEAM'S RULES", counts) : [`Your team's rules · ${counts}`.replace(/·/gu, "-"), ""];
-  const replay = new Map<string, string[]>();
-  try {
-    const { pastEdits, wouldFire } = await import("../learn-deeper/would-fire.js");
-    const entries = items.filter(item => !broad.has(item)).map(item => item.raw);
-    const fired = entries.length ? wouldFire(entries, await pastEdits(context.root), context.env) : [];
-    for (const item of fired) {
-      const where = clean(`${item.commit.slice(0, 7)} ${item.path}${item.line ? `:${item.line}` : ""}`, context.mode.ascii);
-      const lines = replay.get(item.entryId) ?? [];
-      lines.push(`Would have ${item.kind === "show" ? "been shown" : "stopped an edit"} at ${where}.`);
-      replay.set(item.entryId, lines);
-    }
-  } catch { /* A replay can be unavailable when git or the hook is missing. */ }
+  const fired = await replayLearned(context, items.filter(item => !broad.has(item)).map(item => item.raw));
+  const replay = new Map(fired.map(item => [item.entryId, [replayLine(item, context.mode.ascii)]]));
 
   const next = context.keys ?? (() => readKey());
   const rewrites = new Map<string, string>(), drops = new Set<string>();
