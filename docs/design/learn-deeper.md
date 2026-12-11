@@ -92,8 +92,8 @@ requests, a disputed review, an issue, a vague sentence, or no pinned file keep 
 | A code rule with a proven pattern | At the edit that adds the anti-pattern in scope: the speed bump stops it once, with the team's fix |
 | A decision with a proven rejected pattern | At the edit that brings the rejected approach back, in scope or in a manifest |
 | A rule, decision or pitfall with a path scope and no pattern | At the first read or edit of a file it governs, or through path-scoped rule files where the agent has them |
-| A process rule, such as a commit, push, pull request, changelog, or release step | Once, before that command, on Claude Code and Codex. A strong rule stops the command once. A trial is a note and does not stop it. The same command is not stopped again. Text that does not fit is a note at the next hand-in or at Stop. Stop does not block. Other agents do not get this reminder |
-| A repository-wide rule with no edit trigger | With `learning.alwaysOn` on, in the session brief after a live check shows it still holds, up to about 450 tokens, on Claude Code and Codex. It is not written into a rule file. With the setting off, it stays in `mex recall` and review. A process rule can still be shown at hand-in |
+| A process rule, such as a commit, push, pull request, changelog, or release step | Once, before that command, on Claude Code and Codex, and only when the team's newest matching merges follow it. A strong rule stops the command once. A trial is a note and does not stop it. The same command is not stopped again. Text that does not fit is a note at the next hand-in or at Stop. Stop does not block. Other agents do not get this reminder |
+| A repository-wide rule with no edit trigger | With `learning.alwaysOn` on, in the session brief after a live check shows it still holds, up to about 450 tokens, on Claude Code and Codex. It is not written into a rule file. With the setting off, it stays in `mex recall` and review. A process rule the team still follows can still be shown at hand-in |
 | Anything learned | On `mex recall <id>`, with its reason, fix, source and current verdict |
 
 Repo-wide learned rules are not written into rule files. With `learning.alwaysOn` on, Claude Code and Codex add
@@ -112,6 +112,23 @@ Agents can report a wrong rule with `mex wrong <id> "<reason>"`, and every rule 
 agent this does not retire the rule. That revision is held in that checkout until the judge confirms the same
 report, or a person runs `mex review verify <id>`. Any other judge result keeps the hold. From a person's own
 terminal it retires a personal rule, or previews a team one, as before.
+
+A process rule also carries a check a merged pull request can show: the base branch, the head branch, the title,
+a body heading, the commit subjects, or two paths that change together. A command, or anything a pull request
+does not show, has no check. At the end of a learning run, and again on the weekly run, MEX reads the newest
+100 merged pull requests from before that window and scores the check. It needs at least 5 matching pull
+requests, and at least 70% of the newest 10 of those (or of all of them, when fewer than 10 match). The count
+is an integer test, `follows * 10 >= newest * 7`, so 7 of 10 counts and 6 of 10 does not. A pull request
+merged after the window does not count. Bot pull requests stay in the sample. A truncated commit list is not
+treated as a pass. The result is stored on the rule: followed, not followed, too few matching pull requests,
+or unchecked.
+
+Hand-in shows the rule only when the result is followed, with a line such as "Followed in 9 of the team's last
+10 matching pull requests." Too few, unchecked, and a rule saved before it had a result stay off that reminder.
+A result of not followed is left out of every route, including recall and the session brief, because it is
+wrong advice. The weekly run scores the same check again. A rule that drops to not followed stops at the next
+session. One that rises is shown again. If the merged pull requests cannot be read, a rule keeps its last
+result.
 
 The next edit after a pattern is shown is heeded when it stays clean, and ignored when it still matches or repeats
 a stopped edit. An edit the tool did not show stays unresolved. A hand-in stop is heeded when the commit is run
@@ -216,7 +233,7 @@ source files, filename globs with no directory restriction, such as `**/*.go`,
 also count as repository-wide. One such Go rule
 accounted for 74% of one grader's wrong learned deliveries in the fresh-repo
 test of learn deeper on 10 repos (measured). With `learning.alwaysOn` off, these rules stay in
-`mex recall` and review, and are not put in the session brief. A process rule can still be shown once at hand-in.
+`mex recall` and review, and are not put in the session brief. A process rule whose recent merges follow it can still be shown once at hand-in.
 With the setting on, repo-wide rules that a live check still holds go in the session brief, not in rule files.
 File-touch delivery and prose Stop checks use narrower
 scopes. A proven edit pattern can still fire at a matching edit. A hand-in marker is not an edit pattern.
