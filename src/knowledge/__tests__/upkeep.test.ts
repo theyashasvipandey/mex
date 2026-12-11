@@ -404,6 +404,49 @@ it("joins Codex patches and visible shell writes to their own tool result", asyn
   expect(use(item)).toEqual({ heeded: 2, ignored: 0, wrong: 0, unresolved: 1, reports: 0 });
 }, 60_000);
 
+it("judges MultiEdit and NotebookEdit from the bytes the tool sent, and a shell write only when those bytes and the result are known", async () => {
+  writeFileSync(join(checkout, "policy.json"), '{"active":true}');
+  writeFileSync(join(checkout, "src", "other.ts"), "export const other = 0;\n");
+  const item = save(learned("mx_toolbytes", { scope: ruleScope, when: [trigger], checks: [keyCheck] }));
+  await enableRules();
+  const file = join(checkout, "src/logger.ts");
+  const claudeSessions = ["multi-clean", "multi-bad", "multi-opaque", "multi-gap", "cell-insert", "cell-clean", "cell-kept", "cell-path", "shell-bad", "shell-blind"];
+  for (const session of claudeSessions) {
+    hook("claude-code", session, "SessionStart", { source: "startup" });
+    expect(claudeBump(session)).toContain(item.entry.mex.one_line);
+  }
+  hook("codex", "shell-opaque", "SessionStart", { source: "startup" });
+  const patch = { tool_name: "apply_patch", tool_input: { command: "*** Begin Patch\n*** Update File: src/logger.ts\n@@\n-export const logger = {};\n+console.log('request')\n*** End Patch" } };
+  expect(hook("codex", "shell-opaque", "PreToolUse", patch)).toContain(item.entry.mex.one_line);
+  const call = (session: string, body: Record<string, unknown>) => {
+    hook("claude-code", session, "PostToolUse", body);
+    hook("claude-code", session, "PostToolBatch", { tool_calls: [body] });
+  };
+  call("multi-clean", { tool_use_id: "multi-clean", tool_name: "MultiEdit", tool_response: "Edited.",
+    tool_input: { file_path: file, edits: [{ old_string: "export const logger = {};", new_string: "logger.info('request')" }] } });
+  call("multi-bad", { tool_use_id: "multi-bad", tool_name: "MultiEdit", tool_response: "Edited.",
+    tool_input: { file_path: file, edits: [{ old_string: "a", new_string: "logger.info('request')" }, { old_string: "b", new_string: "console.log('request')" }] } });
+  call("multi-opaque", { tool_use_id: "multi-opaque", tool_name: "MultiEdit", tool_response: "Edited.", tool_input: { file_path: file } });
+  call("multi-gap", { tool_use_id: "multi-gap", tool_name: "MultiEdit", tool_response: "Edited.",
+    tool_input: { file_path: file, edits: [{ old_string: "a" }, { old_string: "b", new_string: "logger.info('request')" }] } });
+  call("cell-insert", { tool_use_id: "cell-insert", tool_name: "NotebookEdit", tool_response: "Edited.",
+    tool_input: { notebook_path: file, edit_mode: "insert", new_source: "console.log('request')" } });
+  call("cell-clean", { tool_use_id: "cell-clean", tool_name: "NotebookEdit", tool_response: "Edited.",
+    tool_input: { notebook_path: file, edit_mode: "replace", new_source: "logger.info('request')" } });
+  call("cell-kept", { tool_use_id: "cell-kept", tool_name: "NotebookEdit", tool_response: "Edited.",
+    tool_input: { notebook_path: file, new_source: "console.log('request')" } });
+  call("cell-path", { tool_use_id: "cell-path", tool_name: "NotebookEdit", tool_response: "Edited.", tool_input: { notebook_path: file } });
+  call("shell-bad", { tool_use_id: "shell-bad", tool_name: "Bash", tool_response: "done",
+    tool_input: { command: `echo "console.log('request')" >> src/logger.ts` } });
+  call("shell-blind", { tool_use_id: "shell-blind", tool_name: "Bash", tool_response: "done",
+    tool_input: { command: "cp src/other.ts src/logger.ts" } });
+  hook("codex", "shell-opaque", "PostToolUse", { tool_name: "exec_command", tool_use_id: "shell-opaque",
+    tool_input: { command: `echo "console.log('request')" >> src/logger.ts` }, tool_response: "Output:\n" });
+  // Path-only tools, a hunk missing one side, a cell rewrite that still contains the pattern,
+  // a copy whose bytes are not in the command, and a Codex command with no exit line stay unresolved.
+  expect(use(item)).toEqual({ heeded: 2, ignored: 3, wrong: 0, unresolved: 6, reports: 0 });
+}, 90_000);
+
 it("holds an explicitly reported revision in the current session without treating a prompt as a report", async () => {
   writeFileSync(join(checkout, "policy.json"), '{"active":true}');
   const item = save(learned("mx_reportuse", { scope: ruleScope, when: [trigger], checks: [keyCheck] }));

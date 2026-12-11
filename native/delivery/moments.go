@@ -214,7 +214,9 @@ func viewsAt(ev contract.Event, resolve Resolver, at time.Time) []toolView {
 				}
 				if t.Output == nil || (t.Output.OK && !t.Output.Interrupted) {
 					writes := shellWriteViews(t.Input.Command, filepath.FromSlash(ev.Cwd), ev, t.Output, resolve)
-					if len(writes) == 1 && len(shellparse.Segments(t.Input.Command)) == 1 && !base.unknown && t.Output != nil && !t.Output.Background {
+					// One write, and a result the host actually reported. A blind
+					// write still gets no outcome: the bytes are not in the command.
+					if len(writes) == 1 && len(shellparse.Segments(t.Input.Command)) == 1 && shellResultKnown(ev.Agent, base, t.Output) {
 						writes[0].editKey = base.editKey
 					}
 					out = append(out, writes...)
@@ -241,6 +243,13 @@ func viewsAt(ev contract.Event, resolve Resolver, at time.Time) []toolView {
 				out = append(out, v)
 			}
 		default:
+			if v, ok := structuredEdit(ev, t, base, at); ok {
+				if resolve != nil {
+					v.project, v.checkout = resolve(v.path, true)
+				}
+				out = append(out, v)
+				continue
+			}
 			if t.Input.Path == "" {
 				continue
 			}
@@ -275,6 +284,20 @@ func viewsAt(ev contract.Event, resolve Resolver, at time.Time) []toolView {
 		}
 	}
 	return out
+}
+
+// shellResultKnown is true when this host's event is a finished successful
+// command. Codex prints "Exit code:" on a command that actually finished; a
+// missing line has also been seen on a failed command, so it is not proof.
+// Other hosts send success and failure as different events.
+func shellResultKnown(agent string, base toolView, output *contract.ToolOutput) bool {
+	if output == nil || !output.OK || output.Interrupted || output.Background || base.failed {
+		return false
+	}
+	if agent == "codex" && base.unknown {
+		return false
+	}
+	return true
 }
 
 // shellWriteViews is a write made through the shell. The new text is the
