@@ -9,6 +9,7 @@ import { addHarvestEvidence, censusFor, censusQuote, DEFAULT_HARVEST_BUDGET, emp
 import { Gaps, mergeGapLines, rankCandidates, safeRaw } from "./evidence.js";
 import { templateLines } from "./description.js";
 import { Familiarity } from "./familiarity.js";
+import { byPoint } from "./cursor.js";
 import { changeCandidates, changes, discussions, fillReviewGroup, observeAuthors, PREVIEW_WIDTH_CAP, PREVIEW_WIDTH_START, readyThreads, revertDiscussion, reviewedFiles, ReviewRead, search, warmChanges, type ForgeItem } from "./forge.js";
 import { localCandidates, localInventory, readRevert, revertedPulls } from "./local.js";
 import { oid, RegionReader } from "./regions.js";
@@ -89,7 +90,6 @@ const SECOND = 1000;
 const localSources = ["revert", "cause", "adr", "doc"] as const;
 const forgeSource = (source: HarvestSource): source is ForgeSource => source === "merged" || source === "closed" || source === "issue";
 const documentSource = (source: string) => source === "doc" || source === "adr";
-const byPoint = (a: HarvestPoint, b: HarvestPoint) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id, "en");
 
 function bands(window: SourceWindow): SourceWindow[] {
   const from = Math.ceil(Date.parse(window.since) / SECOND), to = Math.floor(Date.parse(window.until) / SECOND);

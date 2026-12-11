@@ -119,7 +119,7 @@ const patternCases: Array<{ name: string; initial?: typeof good[]; repair?: type
     initial: [bad], repair: [bad], failure: "matches its own \"ok\" example" },
 ];
 
-function fixtureClient(current: () => { head: string; pulls: ReturnType<typeof pull>[] }) {
+function fixtureClient(current: () => { head: string; pulls: ReturnType<typeof pull>[] }, reviewedPulls?: number[]) {
   const fetch = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
     const path = new URL(String(url)).pathname;
     if (path === "/repos/acme/app") return Response.json({ full_name: "acme/app", default_branch: "main", private: false });
@@ -137,7 +137,10 @@ function fixtureClient(current: () => { head: string; pulls: ReturnType<typeof p
       })) });
     }
     const repository = Object.fromEntries([...query.matchAll(/(p\d+):pullRequest\(number:(\d+)\)/gu)]
-      .map(([, alias, number]) => [alias, current().pulls.find(pr => pr.number === Number(number)) ?? null]));
+      .map(([, alias, number]) => {
+        if (query.includes("HarvestChanges(")) reviewedPulls?.push(Number(number));
+        return [alias, current().pulls.find(pr => pr.number === Number(number)) ?? null];
+      }));
     return Response.json({ data: { repository } });
   });
   return new ForgeClient(source, "fixture-login", fetch);
@@ -290,6 +293,74 @@ function fixtureCheckout() {
   return { fixture, home, root, commit };
 }
 
+it.each([true, false])("learns from a linked local fix only with contrast proof (%s)", async proven => {
+  const { fixture, home, root, commit } = fixtureCheckout();
+  const repo = join(root, adapter);
+  const broken = "export const attempts = uncheckedRetry();";
+  const fixed = "export const attempts = conditionalRetry();";
+  const claim = "Use conditionalRetry to avoid duplicate delivery.";
+  try {
+    writeFileSync(repo, "export const attempts = once();\n");
+    commit("Set up retries", "2026-11-10T10:00:00Z");
+    writeFileSync(repo, broken + "\n");
+    const cause = commit("Add unchecked retry", "2026-11-11T10:00:00Z");
+    writeFileSync(repo, fixed + "\n");
+    const head = commit("Fix duplicate delivery\n\n" + claim + "\n\nRegression from commit " + cause.slice(0, 12) + ".",
+      "2026-11-12T10:00:00Z");
+    const window = { since: "2026-11-10T00:00:00Z", until: "2026-11-13T00:00:00Z" };
+    const tree = (await PinnedTree.open(root, head))!;
+    const read = (since = window.since) => planHarvest({
+      checkout: root, head, source, agent: "codex", ...window, since, requestBudget: 0,
+    }, { tree });
+    const harvest = await read();
+    const batch = await harvestBatch(harvest, undefined, { tree });
+    expect(batch.candidates).toMatchObject([{ kind: "cause-commit", related: { cause }, code: {
+      before: { text: broken }, after: { text: fixed },
+    } }]);
+    const outside = await harvestBatch(await read("2026-11-12T00:00:00Z"), undefined, { tree });
+    expect(outside.candidates[0]?.related?.cause).toBeUndefined();
+
+    await runRepoStart({ cwd: root, write: () => {}, caller: "script", install: false, wait: false });
+    const writer = openRecord({ projectPath: root, home });
+    try {
+      const { path: checkout, project_id: project } = writer.checkout(root)!;
+      setCheckoutEnabled(writer, checkout, true);
+      await buildIndex({ root: checkout, projectId: project, recordDirectory: writer.location.directory, workers: 0 });
+      const model = vi.fn<typeof runModel>(async ({ prompt, role }) => {
+        if (role === "cheap") {
+          expect(prompt).toContain(claim);
+          return reply({ o: [{ i: "i1", q: claim, n: claim, k: "pitfall", s: [adapter], f: "stated", g: false, r: "unknown" }] });
+        }
+        if (prompt.startsWith("You turn observations")) {
+          expect(prompt).toContain("can support a single pitfall");
+          const [item] = promptObservations(prompt);
+          expect(item).toMatchObject({ pr: null, quote: claim, stated_as_rule: false });
+          return reply({ norms: [{ text: claim, kind: "pitfall", scope: [adapter], support: [item!.id], patternable: true }] });
+        }
+        if (prompt.startsWith("Find a code pattern")) {
+          const [item] = JSON.parse(prompt.split("\n").at(-1)!);
+          return reply({ patterns: [{ id: item.id, when: [anti(proven ? "uncheckedRetry(" : "attempts")],
+            fix: { pair: 0, start: 1, end: 1 }, examples: { flag: broken, ok: fixed } }] });
+        }
+        expect(proven && isGatePrompt(prompt)).toBe(true);
+        return reply(gateReply(prompt, () => ({ verdict: "keep" })));
+      });
+      const client = fixtureClient(() => ({ head, pulls: [] }));
+      registerJobKind(createLearnKind({ client: async () => client, model, now: () => Date.parse(window.until) }));
+      const plan = Plan.parse({ checkout, head, origin: source, source, agent: "codex", setup: "mixed", visibility: "public", ...window,
+        preferred: [], pulls: [], docs: [], gaps: [], estimate: 100_000, ceiling: 200_000, harvest: { ...harvest, checkout } });
+      const { job } = queueJob(writer, { kind: LEARN_KIND, projectId: project, params: plan });
+      const get = () => writer.db.prepare("SELECT * FROM jobs WHERE id=?").get(job.id) as unknown as JobRow;
+      for (let i = 0; i < 12 && get().state === "queued"; i++) await runOneBatch(writer, ownerId("foreground"), { only: new Set([job.id]) });
+      expect(get(), String(get().reason)).toMatchObject({ state: expect.stringMatching(/^done/u), results: Number(proven) });
+      const rows = reviewRows(writer, project, job.id);
+      if (proven) expect(rows).toMatchObject([{ claim, proven: true, support: 1, status: "active" }]);
+      else expect(rows).toEqual([]);
+      expect(model.mock.calls.filter(([call]) => call.prompt.startsWith("Find a code pattern"))).toHaveLength(proven ? 1 : 2);
+    } finally { writer.close(); }
+  } finally { rmSync(fixture, { recursive: true, force: true }); }
+}, 120_000);
+
 it("checks all of a pinned scope and rejects common patterns even with repeated support", async () => {
   const { fixture, root, commit } = fixtureCheckout();
   try {
@@ -413,7 +484,8 @@ it.each(patternCases)("$name", async ({ initial: triggers, repair, failure, repa
   const second = pull(40, at("2026-11-19T10:00:00Z"), [discussion(201, repeatGuidance, at("2026-11-18T10:00:00Z"))], { before, after });
   const later = pull(53, at("2026-11-24T10:00:00Z"), [discussion(301, weeklyRepeat, at("2026-11-23T10:00:00Z"))], { before, after });
   let head = after, pulls = [first, second], now = Date.parse(at("2026-11-20T10:00:00Z"));
-  const client = fixtureClient(() => ({ head, pulls }));
+  const reviewedPulls: number[] = [];
+  const client = fixtureClient(() => ({ head, pulls }), reviewedPulls);
   const patternCalls: Array<{ id: string; claim: string; previous?: { fields?: { when: unknown[] }; failures: string[] } }> = [];
   const oldRules: string[] = [], newerRules: string[] = [];
   const model = vi.fn<typeof runModel>(async request => {
@@ -639,7 +711,9 @@ it.each(patternCases)("$name", async ({ initial: triggers, repair, failure, repa
     // idle window, or the weekly run waits for agents that are only this test's own hook calls.
     now = Math.max(Date.parse(at("2026-11-27T10:00:00Z")), Date.now() + 11 * 60_000);
     pulls = [first, second, later];
+    reviewedPulls.length = 0;
     const weekly = await run(WEEKLY_KIND, JSON.parse(writer.setting(project, SCHEDULE)!));
+    expect(reviewedPulls).toEqual([53]);
     expect(weekly.rows).toMatchObject([{ claim: weeklyClaim, support: 2, status: "active" }]);
     expect(weekly.receipt.counts).toMatchObject({ "observations.conversation": 1, "gate.keep": 1 });
 

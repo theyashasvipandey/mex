@@ -24,7 +24,7 @@ import { learningRunPrefix } from "../record/learning-rows.js";
 import { shortHash } from "../record/project.js";
 import { activityFor, saveActivity, sourceSubject, stageOfCall, type DeepActivity, type Subject } from "./activity.js";
 import { rememberNote, rememberObservationLinks, rememberObservations, rememberSetting } from "./cancel.js";
-import { coverageKey, learningProof, makeNoteProof, noteKey, readTeamCoverage, saveSourceReads, sourceRead, type SourceRef } from "./coverage.js";
+import { coverageKey, knownHotPaths, learningProof, makeNoteProof, noteKey, readTeamCoverage, saveSourceReads, sourceRead, type SourceRef } from "./coverage.js";
 import { dispositionKey, mergeDispositions, readDispositions, type CandidateDisposition } from "./dispositions.js";
 import type { WriterModel } from "./entries.js";
 import { Stopped } from "./forge.js";
@@ -38,11 +38,12 @@ import { networkGroups, networkProofKey, networkRowKey, readNetworkGroups } from
 import { collectGateEvidence, gateBatches, gateParts, gateRuleLimit, parseGate, type GateEvidence, type GateRule, type GateVerdict } from "./norm-gate.js";
 import { defaultRuleTexts, defaultsScope, DEFAULTS_REPORT, DEFAULTS_SETTING, parseDefaultsReport } from "../knowledge/agent-defaults.js";
 import { docsParts, normParts, packObservations, parseDocs, parseNorms, type Draft, type EarlierNorm } from "./norm-writer.js";
+import { localFix } from "./draft-evidence.js";
 import { observationCutoff, readObservations, saveObservations, supportObservations } from "./observations.js";
 import { LEARN_KIND, promptEstimate, type LearningPlan } from "./plan.js";
 import { chunkCandidates, REUSED_READ, REVIEW_FILL_PROGRESS, reviewFillGroup, screenMetaKey, ScreenReviewChanged, takeScreenRead, type ScreenTake } from "./screen-read.js";
 import { promptText, type PromptParts } from "./prompt-parts.js";
-import { packMore, packUnits, reviewUnits, renderUnits, unitKey, type OpenPack, type PRUnit } from "./pr-units.js";
+import { packMore, packUnits, reviewUnits, unitKey, type OpenPack, type PRUnit } from "./pr-units.js";
 import { procedureParts, procedureProposal, procedureSamples, type ProcedureSample } from "./procedures.js";
 import { overlappingPrior } from "./prior-overlap.js";
 import { proveEntry, stoppingType, type ProofResult } from "./prove.js";
@@ -73,13 +74,7 @@ export const PipelineState = z.object({
   procedures: z.number().int().nonnegative().max(5).optional(),
 }).strict();
 export type PipelineState = z.infer<typeof PipelineState>;
-export const CURSOR_KEY = "learning.deep.cursor";
-export function savedCursor(reader: { setting(scope: string, key: string): string | undefined | null }, project: string): HarvestCursor | undefined {
-  try {
-    const cursor = JSON.parse(reader.setting(project, CURSOR_KEY) ?? "null") as HarvestCursor | null;
-    if (cursor?.sources) return cursor;
-  } catch { /* An unreadable cursor starts a new scan. */ }
-}
+export { CURSOR_KEY } from "./harvest/cursor.js";
 
 export const initialState = (cursor?: HarvestCursor): PipelineState =>
   // Older jobs keep their prompt bytes so a saved reply still matches.
@@ -103,6 +98,7 @@ export interface PipelineDeps {
   now: () => number;
   /** Forge access for the harvest; undefined for local-only runs. */
   client?: HarvestDeps["client"];
+  knownPaths?: HarvestDeps["knownPaths"];
   savedChange?: HarvestDeps["savedChange"];
   reviewCheckedAt?: () => number | undefined;
   tree: PinnedTree;
@@ -231,14 +227,14 @@ function checkCallStop(input: PipelineInput): void {
 }
 
 async function call(input: PipelineInput, name: string, prompt: string, role: "cheap" | "best", rules: number,
-  fixed = "", singleAttempt = false): Promise<Reply> {
+  fixed = "", singleAttempt = false, previousPromptHash?: () => string): Promise<Reply> {
   const { context, plan, deps, weekly } = input;
   const promptHash = sourceDigest(prompt);
   const saved = load<Reply>(context, `reply.${name}`);
   if (saved) {
     if (saved.lost) input.gaps.add("A paid model reply could not be recovered after an interruption.");
     // Earlier entries can change while a job is paused. A saved answer only describes its original questions.
-    return saved.promptHash === promptHash ? saved : { ...saved, text: "" };
+    return saved.promptHash === promptHash || previousPromptHash && saved.promptHash === previousPromptHash() ? saved : { ...saved, text: "" };
   }
   const { writer, job } = context;
   checkCallStop(input);
@@ -533,8 +529,10 @@ async function triage(input: PipelineInput, state: PipelineState, units: readonl
   candidates: ReadonlyMap<string, Candidate>, name: string, half = false): Promise<Observation[]> {
   const parts = triageParts(units, state.version);
   const prompt = promptText(parts);
+  // Replay earlier paid replies using the same line IDs, without sending the historical prompt again.
+  const previousPromptHash = () => sourceDigest(promptText(triageParts(units, state.version, true)));
   const read = async (suffix: string, optional: boolean, singleAttempt = false) => {
-    const result = await (optional ? retry : call)(input, name + suffix, prompt, "cheap", 0, fixedOf(parts), singleAttempt);
+    const result = await (optional ? retry : call)(input, name + suffix, prompt, "cheap", 0, fixedOf(parts), singleAttempt, previousPromptHash);
     if (!result) return;
     add(state.counts, "tokens.triage", result.tokens);
     add(state.counts, "calls.triage");
@@ -543,23 +541,33 @@ async function triage(input: PipelineInput, state: PipelineState, units: readonl
   const first = await read("", false);
   const invalid = (result: typeof first) => result?.parsed.response !== "valid";
   const empty = (result: typeof first) => !result?.parsed.observations.length;
+  const long = units.length > 1 && parts.evidence.length >= 24_000;
+  const started = (suffix: string) => load(input.context, "call." + name + suffix) || load(input.context, "reply." + name + suffix);
+  // The earlier prompt may have been long enough to split before it lost its code blocks.
+  const resumingSplit = !half && units.length > 1 && !!started(".a");
   let result = first;
-  if (first && !first.lost && !half && nearEmptyTriage(units, first.parsed)) {
-    const again = await read(".retry", true, true);
-    if (again) {
-      add(state.counts, "triage-retried");
-      if (again.parsed.observations.length > first.parsed.observations.length) result = again;
-    }
-  } else {
-    if (!first?.lost && invalid(first)) result = await read(".retry", true) ?? first;
-    // A very long batch with few items may still need shorter inputs. The halves do not split again.
-    if (!half && units.length > 1 && !result?.lost && (invalid(result) || empty(result))
-      && renderUnits(units).text.length >= 24_000) {
-      add(state.counts, "triage-splits");
-      const middle = Math.floor(units.length / 2);
-      return [...await triage(input, state, units.slice(0, middle), candidates, name + ".a", true),
-        ...await triage(input, state, units.slice(middle), candidates, name + ".b", true)];
-    }
+  let again: typeof first = undefined;
+  // A resumed split was already paid for. Do not buy a retry the earlier pass did not start.
+  if (!first?.lost && (!resumingSplit || started(".retry"))) {
+    if (first && !half && nearEmptyTriage(units, first.parsed, long)) {
+      again = await read(".retry", true, true);
+      if (again) {
+        add(state.counts, "triage-retried");
+        if (again.parsed.observations.length > first.parsed.observations.length) result = again;
+      }
+    } else if (invalid(first)) result = again = await read(".retry", true) ?? first;
+  }
+  // A very long batch may need shorter inputs. The halves do not split again.
+  const sparseAfterRetry = !!again && !!result && nearEmptyTriage(units, result.parsed, long);
+  if (resumingSplit || (!half && long && !result?.lost && !again?.lost
+    && (invalid(result) || empty(result) || sparseAfterRetry))) {
+    add(state.counts, "triage-splits");
+    const middle = Math.floor(units.length / 2);
+    // The shorter read replaces the same id. A parent observation stays when its half found nothing.
+    const observations = [...(result?.parsed.observations ?? []),
+      ...await triage(input, state, units.slice(0, middle), candidates, name + ".a", true),
+      ...await triage(input, state, units.slice(middle), candidates, name + ".b", true)];
+    return [...new Map(observations.map(item => [item.id, item])).values()];
   }
   for (const [reason, count] of Object.entries(result?.parsed.drops ?? {})) add(state.counts, "triage-dropped." + reason, count);
   if (invalid(result)) {
@@ -601,7 +609,11 @@ async function writeDrafts(input: PipelineInput, name: string, counts: PipelineS
   const drafts: Array<Draft & { model: WriterModel }> = [];
   const norms = await runStageCalls(packObservations(observations, prior, legacy).map((batch, i) => async stageControl => {
     const parts = normParts(batch, prior, legacy);
-    const reply = await call({ ...input, stageControl }, "norm." + name + "." + i, promptText(parts), "best", Math.min(48, Math.ceil(batch.length / 3)), fixedOf(parts));
+    const historical = promptText(parts);
+    const singleFix = batch.some(item => item.pull === undefined && localFix(map.get(item.source.id)));
+    if (singleFix) parts.evidence += "\n\nA cause-commit or revert with no PR can support a single pitfall when its recorded reason identifies a repeatable code mistake. Use kind pitfall and patternable true. Code proof is checked separately.";
+    const reply = await call({ ...input, stageControl }, "norm." + name + "." + i, promptText(parts), "best", Math.min(48, Math.ceil(batch.length / 3)),
+      fixedOf(parts), false, singleFix ? () => sourceDigest(historical) : undefined);
     return { reply, parsed: parseNorms(reply.text, batch, prior, map, paths, legacy) };
   }), modelParallelism(input));
   for (const { reply, parsed } of norms) {
@@ -784,7 +796,7 @@ async function publishDrafts(input: PipelineInput, name: string, drafts: DraftTo
       if (entry.mex.status === "active") set.run(project, learnedTrialKey(id), "trial");
       const rows = new Map(reviewRows(gate, project, context.job.id).map(row => [row.entryId, row]));
       const proven = item.routed.proven;
-      rows.set(id, { entryId: id, claim: entry.mex.one_line, label: entry.mex.source.label ?? "", support: combined.pulls.length,
+      rows.set(id, { entryId: id, claim: entry.mex.one_line, label: entry.mex.source.label ?? "", support: combined.pulls.length || combined.commits.length,
         reviewers: combined.reviewers.length, proven, status: entry.mex.status,
         route: item.routed.route, signal: combined.pulls.length >= 2 || proven ? "strong" : "weak", link: entry.mex.source.ref });
       saveReviewRows(upsert, project, context.job.id, [...rows.values()]);
@@ -874,7 +886,7 @@ async function writeWindow(input: PipelineInput, state: PipelineState, name: str
     if (old && !draft.support.observations.some(observation => !stored.find(item => item.id === observation.id)?.normId)) return [];
     if (old && input.context.writer.setting(project, learnedWaitingKey(old.id))) draft.support.refused = true;
     const routed = routeEntry(proof, input.plan.origin, draft.model);
-    if ("dropped" in routed) { add(counts, "proof-dropped"); return []; }
+    if ("dropped" in routed || draft.requiresPattern && !routed.proven) { add(counts, "proof-dropped"); return []; }
     const quote = draft.support.source === "docs" && routed.route === "process-rule" ? proof.quotes[0]?.quote : undefined;
     const rule: GateRule = { id: draft.support.key, text: routed.proposal.text, kind: routed.proposal.kind,
       route: routed.route, scope: routed.proposal.anchors?.scope ?? [], source: draft.support.source,
@@ -1127,6 +1139,14 @@ export async function runPipelineBatch(input: PipelineInput): Promise<{ state: P
   };
   switch (state.phase) {
     case "harvest": {
+      if (!deps.knownPaths && plan.harvest.inventory?.hotPaths.length) {
+        let paths = load<string[]>(context, "harvest.knownPaths");
+        if (!paths) {
+          paths = [...await knownHotPaths(deps.tree, plan.harvest.inventory.hotPaths, context.writer.location.home, project)];
+          save(context, "harvest.knownPaths", paths);
+        }
+        input = { ...input, deps: { ...deps, knownPaths: new Set(paths) } };
+      }
       if (!input.weekly && state.early) {
         await streamHarvest(input, state);
         return result("Sorted " + state.triaged + " batches of source units");

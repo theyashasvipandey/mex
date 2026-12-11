@@ -19,8 +19,9 @@ import { DEEP_ANALYSIS, LEARN_KIND, Plan, type LearningPlan } from "./plan.js";
 import { planHarvest } from "./harvest/index.js";
 import { readReviews, reviewReadNotice, savedReviewChange, savedReviewCheckedAt, type ReviewProgress } from "./review-read.js";
 import { REVIEW_FILL_PROGRESS, screenMetaKey, screenReview, ScreenReviewChanged } from "./screen-read.js";
-import { AgentActive, canTakeScreenRead, CURSOR_KEY, harvestClient, initialState, PipelineState, publishedBatch, reviewRows, runPipelineBatch, savedCursor, streamedRead } from "./pipeline.js";
-import type { HarvestPlan } from "./harvest/types.js";
+import { AgentActive, canTakeScreenRead, harvestClient, initialState, PipelineState, publishedBatch, reviewRows, runPipelineBatch, streamedRead } from "./pipeline.js";
+import { CURSOR_KEY, savedCursor } from "./harvest/cursor.js";
+import type { HarvestCursor, HarvestPlan } from "./harvest/types.js";
 import { planWeekly, queuePatternRecount, RefreshDeferred, sweepExpiredTrials, sweepWeeklyRetirements, weeklySources } from "./weekly.js";
 import { DAY_MS, nextWeeklyAt, publishWeeklyWake, SCHEDULE, scheduleFromPlan, sessionsActive, WEEKLY_KIND, WeeklySchedule, weeklySchedule } from "./weekly-schedule.js";
 import { cancelLearning, clearRunEffects } from "./cancel.js";
@@ -148,7 +149,10 @@ export function createLearnKind(dependencies: Partial<Dependencies> = {}, weekly
       if (plan?.reviewRead) clearReviewRead(db, project);
       const set = db.prepare("INSERT INTO settings(scope,key,value) VALUES(?,?,?) ON CONFLICT(scope,key) DO UPDATE SET value=excluded.value");
       const pipeline = PipelineState.safeParse(state.v2);
-      if (state.finish && pipeline.success && pipeline.data.cursor) set.run(project, CURSOR_KEY, JSON.stringify(pipeline.data.cursor));
+      if (plan && pipeline.success && pipeline.data.cursor) {
+        const cursor = pipeline.data.cursor as HarvestCursor;
+        set.run(project, CURSOR_KEY, JSON.stringify({ ...cursor, repository: plan.source }));
+      }
       if (weeklyMode || plan?.refresh) {
         const source = weeklyMode ? WeeklySchedule.parse(JSON.parse(job.params)) : undefined;
         const saved = db.prepare("SELECT value FROM settings WHERE scope=? AND key=?").get(project, SCHEDULE)?.value;
@@ -259,7 +263,7 @@ export function createLearnKind(dependencies: Partial<Dependencies> = {}, weekly
             try { await queuePatternRecount(writer, project, weekly.checkout, team); }
             catch { recountGap = true; }
           }
-          const next = await planWeekly(client, weekly, tree, now, savedCursor(writer, project), writer.setting(project, "learning.deep.issues") === "true");
+          const next = await planWeekly(client, weekly, tree, now, savedCursor(writer, project, weekly.source), writer.setting(project, "learning.deep.issues") === "true");
           await sweepWeeklyRetirements(context, next, team);
           await sweepExpiredTrials(context, next, now);
           try { refreshOwnUsage(writer, { maxBytes: 512 << 10, maxFiles: 12, maxDiscoveryEntries: 256 }); } catch { /* admission requires measured usage */ }
@@ -273,7 +277,7 @@ export function createLearnKind(dependencies: Partial<Dependencies> = {}, weekly
         if (!tree) return finishGap("The approved Git revision is no longer readable in this checkout.");
         const decoded = PipelineState.safeParse(state.v2);
         if (state.v2 && !decoded.success) return finishGap(restart);
-        const v2 = decoded.success ? decoded.data : initialState(savedCursor(writer, project));
+        const v2 = decoded.success ? decoded.data : initialState(savedCursor(writer, project, plan.source));
         let active = plan;
         if (v2.phase === "harvest" && !streamedRead(writer, job)?.state.harvestDone) {
           client = await deps.client(active);
@@ -320,7 +324,7 @@ export function createLearnKind(dependencies: Partial<Dependencies> = {}, weekly
                 const harvest = await planHarvest({
                   checkout: active.checkout, head: active.head, source: active.source, agent: active.agent,
                   since: active.since, until: active.until, issues: !!active.harvest?.issues,
-                }, { client: harvestClient(client, active.source), tree, reviewItems: items }, savedCursor(writer, project));
+                }, { client: harvestClient(client, active.source), tree, reviewItems: items }, savedCursor(writer, project, active.source));
                 state.prepared = active = { ...active, harvest: { ...harvest } };
               }
             }

@@ -6,7 +6,8 @@ import { leftOutLines, rankCandidates } from "../harvest/evidence.js";
 import { harvestBatch, previewHarvest, type HarvestPlan } from "../harvest/index.js";
 import { quoteCeiling } from "../plan.js";
 import { packUnits, prUnits } from "../pr-units.js";
-import { triagePrompt } from "../triage.js";
+import { triageParts, triagePrompt } from "../triage.js";
+import { promptText } from "../prompt-parts.js";
 import { candidate, fixtureAt, fixturePath } from "./fixtures/observations.js";
 
 // Successful Codex backfills from the two recorded evaluations. Usage includes
@@ -31,14 +32,15 @@ it("forecasts recorded Codex spend while retaining the original hard ceilings", 
   expect(median).toBeLessThanOrEqual(1.15);
 });
 
-it("measures UTF-8 triage savings from the actual prompt and keeps the existing ceiling", () => {
+it("measures UTF-8 triage savings from the calibrated layout and keeps the existing ceiling", () => {
   const hunk = " const label = '界';\n".repeat(140);
   const change = candidate(1, undefined, { lines: ["First policy.", "Second policy."].map(text => ({
     id: text, text, at: fixtureAt, role: "maintainer", path: fixturePath, hunk,
   })) });
   const census = censusFor([change], { paths: () => [fixturePath] });
   const units = prUnits([change]);
-  const saved = Buffer.byteLength(triagePrompt(units, 22)) - Buffer.byteLength(triagePrompt(units, 24));
+  const saved = Buffer.byteLength(promptText(triageParts(units, 22, true)))
+    - Buffer.byteLength(promptText(triageParts(units, 24, true)));
   expect(saved).toBeGreaterThan(0);
   expect(census.triagePromptBytesSaved).toBe(saved);
   const legacy = estimateCensus({ ...census, triagePromptBytesSaved: undefined }, "codex");

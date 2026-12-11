@@ -20,7 +20,7 @@ import type { GateContext } from "../knowledge/gate.js";
 import { sanitizeText } from "../knowledge/gates.js";
 import { references, type References } from "../knowledge/references.js";
 import { linterRuleEnabled } from "./linter-config.js";
-import { draftSupport, type DraftSupport } from "./draft-evidence.js";
+import { draftSupport, localFix, type DraftSupport } from "./draft-evidence.js";
 import { command, type PinnedTree } from "./git.js";
 import { safePath, safeRaw } from "./harvest/evidence.js";
 import type { Candidate } from "./harvest/types.js";
@@ -179,11 +179,15 @@ export function commonFolder(paths: readonly string[]): string | undefined {
   return common.length ? `${common.join("/")}/**` : undefined;
 }
 
-const PROCESS_WORDS = /\b(?:git|branch(?:es)?|commit(?: message)?s?|pull request|PR (?:title|description|text|body)|changelog|release(?: notes)?|version(?:ing| bump)?|tag|squash|rebase|merge|before pushing|push|CI|pipeline|sign[- ]off|DCO|semantic|conventional)\b/iu;
+const PROCESS_ARTIFACT = /\b(?:changelogs?|news (?:entry|fragment)s?|release[- ]notes|commit[- ]messages?|(?:pull[- ]requests?|PR)[- ](?:titles?|descriptions?|text|bod(?:y|ies)|templates?)|(?:target|release|default|stable|main|master|next|develop|trunk) branch(?:es)?|(?:version|release) bumps?|(?:CI|status) checks?|contributor licen[cs]e agreement|DCO sign[- ]off)\b/iu;
+const PROCESS_STEP = /\b(?:(?:on|for) (?:an? |the |each |every )?(?:pull[- ]requests?|PRs?)|(?:open(?:ing)?|submit(?:ting)?|fil(?:e|ing)|merg(?:e|ing)|review(?:ing)?) (?:an? |the |each |every )?(?:pull[- ]requests?|PRs?)|(?:cut(?:ting)?|tag(?:ging)?|publish(?:ing)?|prepar(?:e|ing)) (?:an? |the |each |every )?release|(?:git (?:commit|push|tag|rebase|merge)|(?:squash|rebase|sign) (?:your |the |all )?commits)|before (?:committing|pushing))\b/iu;
+const BRANCH_TARGET = /\b(?:target|land|send|merge|backport|submit|open)\b[^.!?]*?\b(?:[\w-]+\/[\w.-]+|v\d[\w.-]*)`? branch\b/iu;
+const CODE_ACTION = /^(?:(?:never|always|only|do not|don't) )?(?:parse|serialize|deserialize|encode|decode|render|cache|store)\b/iu;
 
-/** A process rule's label is confirmed by its words; otherwise it is routed as scoped prose. */
-export function processConfirmed(entry: Pick<WriterEntry, "claim" | "why">): boolean {
-  return PROCESS_WORDS.test(`${entry.claim} ${entry.why}`);
+/** Check the action itself for a contribution artifact or a recognizable workflow step. */
+export function processConfirmed({ claim }: Pick<WriterEntry, "claim" | "why">): boolean {
+  return statesAction(claim, "rule") && !CODE_ACTION.test(claim)
+    && (PROCESS_ARTIFACT.test(claim) || PROCESS_STEP.test(claim) || BRANCH_TARGET.test(claim));
 }
 
 function fixMarkers(snippet: string, before: string): string[] {
@@ -300,7 +304,8 @@ export async function proveEntry(draft: WriterEntry, cluster: DraftSupport, cont
   if (backed.length < cluster.members.length) {
     const checked = draftSupport(backed.map(member => member.candidate), cluster.observations.filter(item => backing.has(item.id)), cluster.source, cluster.key);
     if (cluster.observations.length && !cluster.earlier && checked.pulls.length < 2
-      && !checked.observations.some(item => item.pull !== undefined && item.stated_as_rule && item.response !== "disputed")) {
+      && !checked.observations.some(item => item.pull !== undefined && item.stated_as_rule && item.response !== "disputed")
+      && !(draft.route === "pitfall" && !checked.pulls.length && backed.some(({ candidate }) => localFix(candidate)))) {
       return drop("the checked quotes no longer supply enough support");
     }
     result.cluster = { ...cluster, ...checked };

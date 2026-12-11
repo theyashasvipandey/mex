@@ -11,7 +11,8 @@ import type { Candidate, HarvestOptions, HarvestPlan, HarvestPoint, HarvestSourc
 
 const MAX_COMMITS = 2000; // The same local history horizon as the code-facts miner.
 const MAX_LOG = 16 << 20;
-const cause = /\b(?:regression\s+(?:from|in|since)|caused\s+by|broken\s+by)\b/iu;
+const cause = /\b(?:regression\s+(?:from|in|since)|caused\s+by|broken\s+by|reverts)\b/iu;
+const causeRef = new RegExp(cause.source + String.raw`[\s:]+(?:commit\s+)?(?:[\x60"]([a-f\d]{7,64})[\x60"]|([a-f\d]{7,64})\b|"([^"\r\n]+)")`, "giu");
 const revertSubject = /^Revert\s+"(.+)"(?:\s+\(#\d+\))?$/iu;
 const revertsCommit = /^\s*This reverts commit ([a-f\d]{7,64})(?:[.,\s]|$)/imu;
 // Conventional reverts name what they undo: "revert: <subject>", "revert(scope): <subject>",
@@ -92,6 +93,8 @@ Promise<Omit<HarvestPlan["inventory"], "bands">> {
   const headHistory = tree.head === defaultHead ? commits : await history(options, tree.head, gaps);
   const local: Record<LocalSource, HarvestPoint[]> = { revert: [], cause: [], adr: [], doc: [] };
   const revertLinks: HarvestPlan["inventory"]["revertLinks"] = {};
+  const causeLinks: NonNullable<HarvestPlan["inventory"]["causeLinks"]> = {};
+  const past: Commit[] = [];
   const bySubject = new Map<string, string>();
   const byPull = new Map<number, string>();
   const subjectsById = new Map(commits.map(commit => [commit.id, commit.subject]));
@@ -113,8 +116,17 @@ Promise<Omit<HarvestPlan["inventory"], "bands">> {
       if (pull !== undefined) byPull.set(pull, commit.id);
       if (cause.test(commit.subject + "\n" + commit.body) && commit.paths.some(productionPath)) {
         local.cause.push({ id: commit.id, at: commit.at });
+        for (const [, quotedId, bareId, subject] of (commit.subject + "\n" + commit.body).matchAll(causeRef)) {
+          const id = (quotedId ?? bareId)?.toLowerCase();
+          const targets = past.filter(item => id ? item.id.startsWith(id) : subjectKey(item.subject) === subjectKey(subject!));
+          if (targets.length !== 1) continue;
+          const original = targets[0]!;
+          const common = commit.paths.filter(path => productionPath(path) && original.paths.includes(path));
+          if (common.length) { causeLinks[commit.id] = { commit: original.id, paths: common.slice(0, 2) }; break; }
+        }
       }
     }
+    past.push(commit);
   }
   bySubject.clear();
   for (const commit of commits) {
@@ -153,7 +165,7 @@ Promise<Omit<HarvestPlan["inventory"], "bands">> {
   }
   const hotPaths = [...paths].filter(([path, meta]) => meta.count >= 2 && productionPath(path) && tree.has(path))
     .sort((a, b) => b[1].count - a[1].count || a[0].localeCompare(b[0], "en")).slice(0, 128).map(([path]) => path);
-  return { local, hotPaths, revertLinks };
+  return { local, hotPaths, revertLinks, causeLinks };
 }
 
 function rememberSubject(commit: Commit, subjects: Map<string, string>): void {
@@ -218,11 +230,14 @@ export async function localCandidates(plan: HarvestPlan, source: HarvestSource, 
     if (!text) return [];
     const paths = await changedPaths(plan.checkout, record);
     if (!paths.length) return [];
-    for (const path of paths.slice(0, 2)) {
+    const cause = plan.inventory.causeLinks?.[point.id];
+    for (const path of [...new Set([...(cause?.paths ?? []), ...paths.slice(0, 2)])]) {
       const code = await commitRegions(reader, path, record.parent, record.id, gaps);
       if (!code.before && !code.after) continue;
+      const original = cause?.paths.includes(path) && cause.commit;
       return [newCandidate({ id: `git:cause:${point.id}`, kind: "cause-commit", link: `https://github.com/${plan.source.slug}/commit/${point.id}`,
-        hash: sourceDigest(raw), at: point.at, path, text, nodeIds: [], reviewers: [], code, changedPaths: paths.slice(0, 12) })];
+        hash: sourceDigest(raw), at: point.at, path, text, nodeIds: [], reviewers: [], code, changedPaths: paths.slice(0, 12),
+        ...(original ? { related: { cause: original, commits: [original] } } : {}) })];
     }
     gaps.messages.add("Some cause-naming commits had no readable production code region.");
     return [newCandidate({ id: `git:cause:${point.id}`, kind: "cause-commit", link: `https://github.com/${plan.source.slug}/commit/${point.id}`,
@@ -239,6 +254,8 @@ export async function localCandidates(plan: HarvestPlan, source: HarvestSource, 
   const path = paths[0];
   const code = path && record.parent ? await commitRegions(reader, path, record.parent, record.id, gaps) : undefined;
   const related: NonNullable<Candidate["related"]> = { pulls, commits: [original?.id, reland?.id].filter((id): id is string => !!id) };
+  if (!pulls.length && path && original && validAt(original.at, plan.since, plan.until)
+    && (await changedPaths(plan.checkout, original)).includes(path)) related.cause = original.id;
   if (original && reland) {
     const originalPaths = new Set(await changedPaths(plan.checkout, original));
     const shared = (await changedPaths(plan.checkout, reland)).filter(path => originalPaths.has(path));

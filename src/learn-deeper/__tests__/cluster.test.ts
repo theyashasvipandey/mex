@@ -22,6 +22,22 @@ it("accepts an undisputed general rule and rejects a single PR with a one-off de
   expect(parse([observation(1, { response: "disputed" })]).drops).toEqual({ support: 1 });
 });
 
+it.each([
+  ["Use the retry queue for dispatch.", "process", "code-rule"],
+  ["Release the lock after the queue drains.", "process", "code-rule"],
+  ["Merge overlapping intervals before dispatch.", "process", "code-rule"],
+  ["Parse PR titles with parseTitle in the importer.", "process", "code-rule"],
+  ["Use the retry queue for dispatch. CI depends on it.", "process", "code-rule"],
+  ["Target the stable branch for transport fixes.", "api-design", "process-rule"],
+  ["Send transport fixes to the release/0.9 branch.", "compatibility", "process-rule"],
+  ["Put the issue number in the PR title.", "conventions", "process-rule"],
+  ["Add a changelog entry for transport changes.", "docs-comments", "process-rule"],
+  ["Run npm run verify before cutting a release.", "tests", "process-rule"],
+])("routes %s from its action even when the writer calls it %s", (text, kind, route) => {
+  const one = observation(1, { quote: text, norm: text });
+  expect(parse([one], undefined, { text, kind }, [fixturePath, "README.md"]).drafts[0]?.entry.route).toBe(route);
+});
+
 it("refuses unsupported ids, generic wording, unknown scope and later disputed evidence", () => {
   const one = observation(1);
   expect(parse([one], [one.id, "made-up"]).drops).toEqual({ "unknown-support": 1 });
