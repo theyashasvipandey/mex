@@ -16,7 +16,7 @@ import { reviewWindow } from "./plan.js";
 import { repository, type Repository, type SourceWindow } from "./source.js";
 
 type Raw = Record<string, unknown>;
-const VERSION = 2;
+const VERSION = 3;
 /** A finished read younger than this is used as it is; an older one is topped up with what changed since. */
 export const FRESH_MS = 15 * 60_000;
 // A reset this close is waited out on screen. A later one saves the read and stops until then.

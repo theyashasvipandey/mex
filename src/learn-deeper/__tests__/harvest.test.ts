@@ -161,11 +161,11 @@ afterAll(() => {
 const CHOSEN = "We chose one adapter name rather than two.";
 
 function forge({ paging = false, weekly = false, issue = false, reverts = false, textOnly = false, fork = false, mergedCount = 1, deep = false,
-  bots = 0, merged: mergedRow = {}, closed: closedRow = {}, permissions = {}, hold, onQuery, refuseOver, gatewayOver, dropOnce }: {
+  bots = 0, merged: mergedRow = {}, closed: closedRow = {}, issueRow = {}, permissions = {}, hold, onQuery, refuseOver, gatewayOver, dropOnce }: {
     paging?: boolean; deep?: boolean; weekly?: boolean; issue?: boolean; reverts?: boolean; textOnly?: boolean; fork?: boolean; mergedCount?: number;
     /** Merged pull requests a bot opened, numbered from 71. People commented on them; nobody reviewed their lines. */
     bots?: number;
-    merged?: object; closed?: object; permissions?: Record<string, string | null>; hold?: () => Promise<void>;
+    merged?: object; closed?: object; issueRow?: object; permissions?: Record<string, string | null>; hold?: () => Promise<void>;
     onQuery?: (query: string, variables: Record<string, string>) => void;
     /** A HarvestChanges query with more pull requests than this answers with a timeout or a resource limit. */
     refuseOver?: number;
@@ -212,7 +212,8 @@ function forge({ paging = false, weekly = false, issue = false, reverts = false,
     mergedAt: `2026-11-${day}T10:00:00Z`, reviewThreads: { nodes: [] }, body: CHOSEN, author: data.closed[0].timelineItems.nodes[0].actor });
   const issues = issue ? [{ id: "I_fixture61", number: 61, title: "Do not support the older protocol",
     body: "Clients still need the handshake.", stateReason: "NOT_PLANNED", closedAt: "2026-11-19T10:00:00Z",
-    comments: { nodes: [{ ...data.closed[0].comments.nodes[0], id: "IC_fixture61", body: "The older protocol has no version handshake." }] } }] : [];
+    comments: { nodes: [{ ...data.closed[0].comments.nodes[0], id: "IC_fixture61", body: "The older protocol has no version handshake." }] },
+    ...issueRow }] : [];
   const request = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
     if (hold) await hold();
     const requestUrl = new URL(String(url));
@@ -724,6 +725,29 @@ describe("PR descriptions", () => {
 
   const owner = { __typename: "User", login: "fern-owner", name: "Fern Example" };
   const author = { __typename: "User", login: "cedar-owner", name: "Cedar Example" };
+  it("omits edited descriptions and keeps the rest of each change", async () => {
+    const lastEditedAt = "2026-11-20T00:00:01Z";
+    const queries: string[] = [];
+    const deps = () => forge({ issue: true, textOnly: true, merged: { author, body: CHOSEN, lastEditedAt },
+      closed: { lastEditedAt }, issueRow: { lastEditedAt }, onQuery: query => queries.push(query) });
+    const bounded = (await drain(options({ issues: true }), deps())).candidates;
+    expect(bounded.find(item => item.kind === "pr-text")).toBeUndefined();
+    for (const kind of ["review-thread", "closed-pr", "issue"]) {
+      const items = bounded.filter(item => item.kind === kind);
+      expect(items.length).toBeGreaterThan(0);
+      expect(items.every(item => item.prText === undefined)).toBe(true);
+    }
+    expect(bounded.find(item => item.kind === "closed-pr")?.nodeIds).toEqual(["IC_fixture41"]);
+    expect(bounded.find(item => item.kind === "issue")?.nodeIds).toEqual(["IC_fixture61"]);
+    expect(queries.join("\n")).toMatch(/:pullRequest\(number:\d+\)\{id number title body lastEditedAt/u);
+    expect(queries.join("\n")).toMatch(/:issue\(number:\d+\)\{id number title body lastEditedAt/u);
+
+    const current = (await drain(options({ issues: true, until: new Date().toISOString() }), deps())).candidates;
+    expect(current.find(item => item.kind === "pr-text")?.text).toBe(CHOSEN);
+    expect(current.find(item => item.kind === "closed-pr")?.text).toContain(fixture.closed[0].body);
+    expect(current.find(item => item.kind === "issue")?.text).toContain("Clients still need the handshake.");
+  }, GIT_FIXTURE_TIMEOUT);
+
   it.each([
     ["a writer's choice", { body: CHOSEN, author }, "weak"],
     ["a writer's Decisions section", { body: "## Decisions\n- Keep one adapter.", author }, "strong"],

@@ -347,11 +347,11 @@ function changeFields(items: ForgeItem[], compact: boolean): string {
   return items.map(({ source, point }, i) => {
     const number = Number(point.id);
     if (!positive(number) || String(number) !== point.id) throw new SourceError("unavailable");
-    if (source === "issue") return `p${i}:issue(number:${number}){id number title body stateReason closedAt ${actor}
+    if (source === "issue") return `p${i}:issue(number:${number}){id number title body lastEditedAt stateReason closedAt ${actor}
       ${closureFields} comments(last:${COMMENT_PAGE}){pageInfo{hasPreviousPage} nodes{${common}}}}`;
     // A merged change needs its merge and head commits for code anchors; a closed one its state for the closure check.
     const state = source === "closed" ? "closedAt state" : "mergeCommit{oid} headRefOid";
-    return `p${i}:pullRequest(number:${number}){id number title body mergedAt ${state}
+    return `p${i}:pullRequest(number:${number}){id number title body lastEditedAt mergedAt ${state}
       changedFiles authorAssociation ${actor} files(first:${FILE_PAGE}){pageInfo{hasNextPage} nodes{path}}
       ${discussionFields(compact)} ${source === "closed" ? closureFields : `headRepository{nameWithOwner} reviewThreads(first:${THREAD_PAGE}){
         totalCount pageInfo{hasNextPage endCursor} nodes{${threadFields(compact)}}}`}}`;
@@ -729,7 +729,7 @@ export async function changeCandidates(plan: HarvestPlan, change: Change, thread
   const pull = Number(point.id);
   const link = `https://github.com/${plan.source.slug}/${source === "issue" ? "issues" : "pull"}/${pull}`;
   const title = cleanText(string(row.title) ?? "", gaps, read.reviewers, 256);
-  const rawDescription = string(row.body) ?? "";
+  const rawDescription = (timestamp(row.lastEditedAt) ?? "") > plan.until ? "" : string(row.body) ?? "";
   if (safeRaw(rawDescription) === undefined) gaps.withheld(false);
   // A "Decisions" section is read first, so the excerpt keeps it however long the description is.
   const prText = safeRaw(rawDescription) === undefined ? undefined

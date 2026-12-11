@@ -241,6 +241,18 @@ it("a lock left by a process that ended is taken over", async () => {
   expect(await run(fake().fetch)).toMatchObject({ kind: "ready" });
 });
 
+it("rereads cached review rows that lack body edit timestamps", async () => {
+  const talk = { 1: [said("IC_saved")] };
+  await run(fake({ talk }).fetch);
+  const key = reviewReadPrefix + "state";
+  const state = JSON.parse(writer.setting(project, key)!);
+  writer.db.prepare("UPDATE settings SET value=? WHERE scope=? AND key=?")
+    .run(JSON.stringify({ ...state, version: 2 }), project, key);
+  const refresh = fake({ talk });
+  expect(await run(refresh.fetch)).toMatchObject({ kind: "ready" });
+  expect(refresh.seen.details).toEqual([1]);
+});
+
 it("tops up a read older than 15 minutes with only what changed, and deleted text does not come back", async () => {
   const talk = { 2: [said("IC_deleted", "Never store tokens in logs.")], 3: [said("IC_current")] };
   const initial = fake({ talk });
