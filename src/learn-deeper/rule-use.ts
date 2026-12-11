@@ -15,7 +15,9 @@ const clock = (column: string) => `rtrim(${column},'Z')`;
 /** Read the matcher results only for edits the capture journal can place
  * after this receipt. An opaque first edit leaves the outcome unknown.
  * A prose rule is followed when later edits stayed clean, or when its command
- * passed and no edit contradicted it. Delivery alone never counts. */
+ * passed and no edit contradicted it. A hand-in stop is heeded when the next
+ * commit meets the obligation, and ignored when that commit runs without it.
+ * Delivery alone never counts. */
 export function ruleUseLedger(hooks: RecordReader | undefined, project: string, checkout: string, entry: string, revision: string, after: string,
   commands: readonly string[] = []): RuleUse | undefined {
   if (!hooks || hooks.diagnostic || hooks.version < 19) return undefined;
@@ -48,6 +50,10 @@ export function ruleUseLedger(hooks: RecordReader | undefined, project: string, 
             AND j.id>coalesce((SELECT max(e.id) FROM journal e WHERE ${editBeforeEnd.replaceAll("j.", "e.")}),0)
             ORDER BY j.id DESC LIMIT 1),0)=0)))
           THEN 'followed' END
+        WHEN r.moment='hand-in' THEN CASE
+          WHEN EXISTS(SELECT 1 FROM followups f WHERE f.delivery_id=r.id AND f.kind='missed') THEN 'missed'
+          WHEN EXISTS(SELECT 1 FROM followups f WHERE f.delivery_id=r.id AND f.kind='followed') THEN 'followed'
+        END
         ELSE (
           SELECT CASE
             WHEN j.edit_key<>'' AND EXISTS(SELECT 1 FROM deliveries d

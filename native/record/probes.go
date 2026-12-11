@@ -187,6 +187,27 @@ func scanProbeRows(rows *sql.Rows) ([]ProbeRow, error) {
 	return out, errors.Join(err, rows.Err(), rows.Close())
 }
 
+// UnscoredHandIn is a hand-in stop whose next command has not been scored.
+// The claim was delivered; a later commit says whether the obligation was met.
+func (h *Hooks) UnscoredHandIn(session, agent, project, checkout string) ([]ProbeRow, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), h.budget.reader)
+	defer cancel()
+	rows, err := h.db.QueryContext(ctx, `SELECT d.id, d.entry_id,
+ coalesce(json_extract(CASE WHEN json_valid(d.detail) THEN d.detail END,'$.rule_path'),''),
+ coalesce(json_extract(CASE WHEN json_valid(d.detail) THEN d.detail END,'$.entry_hash'),''),
+ 1
+ FROM deliveries d
+ WHERE d.session_id=? AND d.agent_id=? AND d.project_id=? AND d.checkout=?
+ AND d.moment='hand-in' AND d.action='given'
+ AND d.epoch=(SELECT max(epoch) FROM epochs WHERE session_id=? AND agent_id=?)
+ AND NOT EXISTS(SELECT 1 FROM followups f WHERE f.delivery_id=d.id AND f.kind IN ('followed','missed'))
+ ORDER BY d.rowid LIMIT 64`, session, agent, project, checkout, session, agent)
+	if err != nil {
+		return nil, err
+	}
+	return scanProbeRows(rows)
+}
+
 func (h *Hooks) Intent(session, agent string) (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), h.budget.reader)
 	defer cancel()

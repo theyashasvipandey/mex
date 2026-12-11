@@ -574,6 +574,85 @@ func TestHandInDeliversEveryRuleWithoutStoppingTwice(t *testing.T) {
 	})
 }
 
+func TestHandInScoresTheNextCommit(t *testing.T) {
+	followups := func(f *fixture) map[string]string {
+		t.Helper()
+		db := fixtureHooksDB(t, f.dir)
+		defer db.Close()
+		rows, err := db.Query(`SELECT d.entry_id, f.kind FROM followups f JOIN deliveries d ON d.id=f.delivery_id WHERE d.moment='hand-in' AND d.action='given'`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer rows.Close()
+		out := map[string]string{}
+		for rows.Next() {
+			var id, kind string
+			if err := rows.Scan(&id, &kind); err != nil {
+				t.Fatal(err)
+			}
+			out[id] = kind
+		}
+		if err := rows.Err(); err != nil {
+			t.Fatal(err)
+		}
+		return out
+	}
+	t.Run("met obligation", func(t *testing.T) {
+		f := newFixture(t)
+		f.heldLearned(processSpec(spec{oneLine: "Add a fragment in `.changes/notes.md` before you commit."}))
+		env := denying(f)
+		first := handInOn(f, env, "git commit -m save", "src/a.ts")
+		if first.Decision != contract.Deny {
+			t.Fatalf("the unmet rule did not stop the commit: %+v", first)
+		}
+		second := handInOn(f, env, "git commit -m save", "src/a.ts", ".changes/notes.md")
+		if second.Decision != "" {
+			t.Fatalf("the same command was stopped after the obligation was met: %+v", second)
+		}
+		if followups(f)["mx_review1"] != "followed" {
+			t.Fatalf("a met obligation was not followed: %v", followups(f))
+		}
+		db := fixtureHooksDB(t, f.dir)
+		defer db.Close()
+		var detail string
+		if err := db.QueryRow(`SELECT detail FROM deliveries WHERE moment='hand-in' AND action='given'`).Scan(&detail); err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(detail, `"rule_path"`) || !strings.Contains(detail, `"entry_hash"`) {
+			t.Fatalf("the stop receipt cannot be scored: %s", detail)
+		}
+	})
+	t.Run("unmet obligation", func(t *testing.T) {
+		f := newFixture(t)
+		f.heldLearned(processSpec(spec{oneLine: "Add a fragment in `.changes/notes.md` before you commit."}))
+		env := denying(f)
+		if first := handInOn(f, env, "git commit -m save", "src/a.ts"); first.Decision != contract.Deny {
+			t.Fatalf("the unmet rule did not stop the commit: %+v", first)
+		}
+		second := handInOn(f, env, "git commit -m save", "src/a.ts")
+		if second.Decision != "" {
+			t.Fatalf("the same command was stopped twice: %+v", second)
+		}
+		if followups(f)["mx_review1"] != "missed" {
+			t.Fatalf("an unmet obligation was not missed: %v", followups(f))
+		}
+	})
+	t.Run("nothing the hook can see", func(t *testing.T) {
+		f := newFixture(t)
+		f.heldLearned(processSpec(spec{oneLine: "Target the next branch before you push."}))
+		env := denying(f)
+		if first := handInOn(f, env, "git commit -m save", "src/a.ts"); first.Decision != contract.Deny {
+			t.Fatalf("the rule did not stop the commit: %+v", first)
+		}
+		if second := handInOn(f, env, "git commit -m save", "src/a.ts"); second.Decision != "" {
+			t.Fatalf("the same command was stopped twice: %+v", second)
+		}
+		if got := followups(f); len(got) != 0 {
+			t.Fatalf("a rule with no visible obligation was scored: %v", got)
+		}
+	})
+}
+
 func TestHandInMissesStayCheap(t *testing.T) {
 	f := newFixture(t)
 	f.heldLearned(processSpec(spec{}))

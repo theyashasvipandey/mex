@@ -81,20 +81,23 @@ func HandIn(ev contract.Event, env Environment) contract.Reply {
 		return contract.Reply{}
 	}
 	defer h.Close()
-	epoch, _, err := h.CurrentEpoch(ev.SessionID, ev.AgentID)
+	epoch, knownEpoch, err := h.CurrentEpoch(ev.SessionID, ev.AgentID)
 	if err != nil {
 		env.fail("hand-in", err)
 		return contract.Reply{}
 	}
 	stateFile := bumpStatePath(env.RecordDirectory, ev)
 	state := loadBumpState(stateFile, epoch.Number)
-	var fresh []*entries.Item
+	var fresh, already []*entries.Item
 	for _, it := range pending {
-		if !state.HandIn[it.Entry.ID] {
+		if state.HandIn[it.Entry.ID] {
+			already = append(already, it)
+		} else {
 			fresh = append(fresh, it)
 		}
 	}
-	if len(fresh) == 0 {
+	// The next commit is scored even when every reminder was already shown.
+	if len(fresh) == 0 && (ev.Kind != contract.PreTool || len(already) == 0) {
 		return contract.Reply{}
 	}
 	full, err := entries.Load(env.RecordDirectory, env.Home, ev.ProjectID, ev.Checkout)
@@ -201,6 +204,10 @@ func HandIn(ev contract.Event, env Environment) contract.Reply {
 			denyBlocks = append(denyBlocks, extra)
 		}
 	}
+	// Score only a command that is allowed through. A deny means it did not run.
+	if ev.Kind == contract.PreTool && len(denyBlocks) == 0 && len(already) > 0 {
+		scoreHandInRepeats(h, ev, env, already, byID, files, loadCommands)
+	}
 	if len(denied) > 0 {
 		state.HandInDenied = true
 	}
@@ -210,6 +217,9 @@ func HandIn(ev contract.Event, env Environment) contract.Reply {
 	if err := state.save(stateFile); err != nil {
 		env.fail("hand-in", err)
 		return contract.Reply{}
+	}
+	if len(denied) > 0 {
+		handInReceipts(h, ev, env, epoch.Number, knownEpoch, denied, files)
 	}
 	var reply contract.Reply
 	if len(contextBlocks) > 0 {
@@ -464,6 +474,104 @@ func obligationText(it *entries.Item) string {
 		text += "\n" + it.Entry.Fix.Path + "\n" + it.Entry.Fix.Snippet
 	}
 	return text
+}
+
+// handInPath is a file the rule applied to. The ledger needs a path on the
+// receipt; the next commit is scored from the obligation, not from an edit.
+func handInPath(it *entries.Item, files []string) string {
+	for _, file := range files {
+		if inScope(it, file) {
+			return file
+		}
+	}
+	if len(files) > 0 {
+		return files[0]
+	}
+	return ""
+}
+
+func handInReceipts(h *record.Hooks, ev contract.Event, env Environment, epoch int, known bool, rules []*entries.Item, files []string) {
+	if h == nil || len(rules) == 0 {
+		return
+	}
+	var expected *int
+	if known {
+		n := epoch
+		expected = &n
+	}
+	req := record.DeliveryRequest{
+		Session: record.Session{SessionID: ev.SessionID, Agent: ev.Agent, ProjectID: ev.ProjectID, Checkout: ev.Checkout},
+		AgentID: ev.AgentID, Now: env.Now, ExpectedEpoch: expected,
+	}
+	for _, it := range rules {
+		if it == nil || it.Entry == nil || !it.Entry.Learned() {
+			continue
+		}
+		path := handInPath(it, files)
+		if path == "" || len(path) > 384 {
+			continue
+		}
+		req.Candidates = append(req.Candidates, record.DeliveryCandidate{
+			EntryID: it.Entry.ID, Moment: "hand-in", Form: "one-line", Action: "given",
+			Kind: it.Entry.Kind, Level: it.Level, Mode: "on", Exempt: true, Resend: true,
+			EntryHash: it.Hash, RulePath: path,
+		})
+	}
+	if len(req.Candidates) == 0 {
+		return
+	}
+	_, _ = h.CheckAndMark(req)
+}
+
+// scoreHandInRepeats records the next hand-in command after a stop. Met is
+// heeded. Unmet is ignored. A rule with no visible path or command stays
+// unresolved: the hook cannot see whether it was done.
+func scoreHandInRepeats(h *record.Hooks, ev contract.Event, env Environment, shown []*entries.Item, byID map[[2]string]*entries.Item, files []string, commands func() []string) {
+	if h == nil || len(shown) == 0 {
+		return
+	}
+	rows, err := h.UnscoredHandIn(ev.SessionID, ev.AgentID, ev.ProjectID, ev.Checkout)
+	if err != nil || len(rows) == 0 {
+		return
+	}
+	shownByID := map[string]*entries.Item{}
+	for _, it := range shown {
+		if it != nil && it.Entry != nil {
+			shownByID[it.Entry.ID] = it
+		}
+	}
+	var probes []record.FollowupObservation
+	for _, row := range rows {
+		light := shownByID[row.EntryID]
+		if light == nil {
+			continue
+		}
+		item := byID[[2]string{light.Level, light.Entry.ID}]
+		if item == nil || item.Entry == nil || item.Hash != light.Hash || row.EntryHash != item.Hash {
+			continue
+		}
+		text := obligationText(item)
+		paths, cmds := namedObligations(text)
+		if len(paths) == 0 && len(cmds) == 0 {
+			continue
+		}
+		met, hasCommand := obligationMet(text, files, nil)
+		if !met && hasCommand && commands != nil {
+			met, _ = obligationMet(text, files, commands())
+		}
+		kind := "missed"
+		if met {
+			kind = "followed"
+		}
+		probes = append(probes, record.FollowupObservation{EntryID: item.Entry.ID, ReceiptID: row.ID, Kind: kind})
+	}
+	if len(probes) == 0 {
+		return
+	}
+	_, _ = h.CheckAndMark(record.DeliveryRequest{
+		Session: record.Session{SessionID: ev.SessionID, Agent: ev.Agent, ProjectID: ev.ProjectID, Checkout: ev.Checkout},
+		AgentID: ev.AgentID, Now: env.Now, Probes: probes,
+	})
 }
 
 func commandRan(want string, commands []string) bool {

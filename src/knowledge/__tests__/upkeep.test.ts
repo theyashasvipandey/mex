@@ -633,6 +633,38 @@ it("renews a prose rule from a passing command only when no edit contradicted it
   } finally { db.close(); }
 });
 
+it("counts a repeated hand-in as heeded when the obligation was met and ignored when it was not", () => {
+  setCheckoutEnabled(writer, checkout, true);
+  hook("claude-code", "schema", "SessionStart", { source: "startup" });
+  const db = new DatabaseSync(writer.location.hooks);
+  const hashOf = (id: string) => hash(id);
+  try {
+    const session = db.prepare("INSERT INTO sessions(session_id,agent,project_id,checkout,started_at,last_seen_at) VALUES(?,'claude-code',?,?,?,?)");
+    const epoch = db.prepare("INSERT INTO epochs(session_id,epoch,started_at) VALUES(?,1,?)");
+    const deliver = db.prepare(`INSERT INTO deliveries(id,session_id,epoch,entry_id,project_id,checkout,ts,moment,action,form,tokens,detail)
+      VALUES(?,?,1,?,?,?,?,'hand-in','given','one-line',0,?)`);
+    const follow = db.prepare("INSERT INTO followups(delivery_id,ts,kind) VALUES(?,?,?)");
+    const plant = (id: string, kind: "followed" | "missed" | "open") => {
+      const stamp = "2026-11-21T00:00:00.000Z";
+      session.run(id, project, checkout, stamp, stamp);
+      epoch.run(id, stamp);
+      deliver.run(id, id, id, project, checkout, stamp, JSON.stringify({ entry_hash: hashOf(id), rule_path: "src/a.ts", rule_cursor: 0 }));
+      if (kind !== "open") follow.run(id, stamp, kind);
+    };
+    plant("met", "followed");
+    plant("skipped", "missed");
+    plant("waiting", "open");
+    const ledger = (id: string) => {
+      const hooks = openHooksReadOnly({ home: writer.location.home });
+      try { return ruleUseLedger(hooks, project, checkout, id, hashOf(id), "1970-01-01T00:00:00.000Z"); }
+      finally { hooks?.close(); }
+    };
+    expect(ledger("met")).toMatchObject({ heeded: 1, ignored: 0, wrong: 0, unresolved: 0 });
+    expect(ledger("skipped")).toMatchObject({ heeded: 0, ignored: 1, wrong: 0, unresolved: 0 });
+    expect(ledger("waiting")).toMatchObject({ heeded: 0, ignored: 0, wrong: 0, unresolved: 1 });
+  } finally { db.close(); }
+});
+
 it("keeps a reported rule back until the judge confirms that same report", async () => {
   writeFileSync(join(checkout, "policy.json"), '{"active":true}');
   const item = save(learned("mx_judgereport", { scope: ruleScope, when: [trigger], checks: [keyCheck] }));
