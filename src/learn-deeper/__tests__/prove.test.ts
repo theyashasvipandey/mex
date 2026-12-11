@@ -580,6 +580,32 @@ describe("proving a learned rule", () => {
     expect("dropped" in reviewedRouted ? reviewedRouted.dropped : reviewedRouted.proposal.label).toBe("Learned, trial. Learned from 2 PRs, 2 maintainers");
   });
 
+  it("counts each named fix once and does not treat a content hash as a commit", () => {
+    const snapshot = "b".repeat(40);
+    const cause = (sha: string): Candidate => ({
+      ...thread(1, "src/cache/lru.ts"), id: `git:cause:${sha}`, kind: "cause-commit", pull: undefined, reviewers: [],
+      link: `https://github.com/acme/app/commit/${sha}`, text: "Evict one key.",
+    });
+    const first = cause("a".repeat(40));
+    const second = cause("c".repeat(40));
+    expect(first.code?.after?.commit).toBe(snapshot);
+    expect(second.code?.after?.commit).toBe(snapshot);
+    const counted = clusterOf([first, second]);
+    expect(counted.commits).toEqual(["a".repeat(40), "c".repeat(40)]);
+    expect(counted.support).toBe(2);
+    expect(counted.commits).not.toContain(snapshot);
+
+    const longHash = "ab".repeat(32);
+    expect(clusterOf([cause(longHash)]).commits).toEqual([longHash]);
+    expect(clusterOf([{ ...first, id: `git:revert:${"d".repeat(40)}`, kind: "revert" }]).commits).toEqual(["d".repeat(40)]);
+
+    const observed = { ...first, id: `sha256:${"ab".repeat(32)}` };
+    expect(clusterOf([observed]).commits).toEqual([snapshot]);
+    expect(clusterOf([{ ...first, id: `sha256:${"cd".repeat(32)}`, code: undefined }]).commits).toEqual([]);
+    expect(clusterOf([{ ...first, id: `other:${"e".repeat(40)}`, code: undefined }]).commits).toEqual([]);
+    expect(clusterOf([thread(4, "src/cache/lru.ts", { id: `gh:thread:${"f".repeat(40)}` })]).commits).toEqual([]);
+  });
+
   it("drops a ruled-out lesson without a maintainer's contrastive reason", async () => {
     const closed = thread(12, "packages/api/src/users.ts", { kind: "closed-pr", text: "The repo has one logger." });
     const cluster = clusterOf([closed], "Don't add a second logger package.");

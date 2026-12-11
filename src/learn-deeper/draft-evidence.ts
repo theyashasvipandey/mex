@@ -20,10 +20,15 @@ export function localFix(candidate: Candidate | undefined): boolean {
     && !!candidate.related?.cause && !!candidate.code?.before && !!candidate.code.after;
 }
 
+// The git id is the fix or revert itself. Two fixes can share one code snapshot, so the
+// snapshot commit must not collapse them. A rewritten observation id is a content hash:
+// keep the snapshot commit then, and never store that hash as a git commit.
+const namedCommit = /^(?:git:cause:|git:revert:)([a-f0-9]{40}|[a-f0-9]{64})$/u;
+
 export function draftSupport(members: Candidate[], observations: Observation[], source: DraftSupport["source"], key: string): DraftSupport {
   const pulls = [...new Set(members.flatMap(candidate => candidate.pull === undefined ? [] : [candidate.pull]))];
   const commits = [...new Set(members.filter(candidate => candidate.kind === "revert" || candidate.kind === "cause-commit")
-    .flatMap(candidate => candidate.code?.after?.commit ?? /^(?!sha256:).*:([a-f0-9]{40}|[a-f0-9]{64})$/u.exec(candidate.id)?.[1] ?? []))];
+    .flatMap(candidate => namedCommit.exec(candidate.id)?.[1] ?? candidate.code?.after?.commit ?? []))];
   const reviewerKeys = [...new Set(members.flatMap(candidate => candidate.reviewers))];
   return { key, source, members: members.map(candidate => ({ candidate })), observations, pulls, commits,
     reviewers: reviewerKeys.length, reviewerKeys, support: pulls.length || commits.length };
