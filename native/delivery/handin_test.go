@@ -2,6 +2,7 @@ package delivery
 
 import (
 	"database/sql"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -40,12 +41,19 @@ func processSpec(over spec) spec {
 	if over.when != nil {
 		s.when = over.when
 	}
+	if over.evidence != "" {
+		s.evidence = over.evidence
+	}
 	return s
 }
 
 func handIn(f *fixture, command string, files ...string) contract.Reply {
 	f.t.Helper()
-	env := f.env()
+	return handInOn(f, f.env(), command, files...)
+}
+
+func handInOn(f *fixture, env Environment, command string, files ...string) contract.Reply {
+	f.t.Helper()
 	if len(files) > 0 {
 		env.Changed = ChangedLines{}
 		for _, file := range files {
@@ -284,6 +292,194 @@ func TestHandInStopRemindsWithoutBlocking(t *testing.T) {
 	if reply := handIn(hidden, "git commit -m save", "src/a.ts"); !strings.Contains(reply.Context, "changelog") {
 		t.Fatalf("the rule was marked shown even though the host dropped it: %q", reply.Context)
 	}
+}
+
+func denying(f *fixture) Environment {
+	env := f.env()
+	env.CanDeny = true
+	return env
+}
+
+func TestHandInStopsAStrongRuleOnce(t *testing.T) {
+	f := newFixture(t)
+	f.heldLearned(processSpec(spec{fix: "  fragment()\n"}))
+	f.heldLearned(processSpec(spec{id: "mx_review2", oneLine: "Target the next branch before you push."}))
+	env := denying(f)
+	first := handInOn(f, env, "git commit -m save", "src/a.ts")
+	if first.Decision != contract.Deny {
+		t.Fatalf("strong rules did not stop the commit: %+v", first)
+	}
+	if first.Context != "" {
+		t.Fatalf("the stop was also sent as context: %q", first.Context)
+	}
+	for _, want := range []string{
+		"Before you hand this in:",
+		"Add a changelog fragment before you push.",
+		"Do this instead",
+		"Target the next branch before you push.",
+		"`mex recall mx_review1`",
+		"https://github.com/acme/app/pull/4",
+		"Run the command again when done or if it does not apply.",
+	} {
+		if !strings.Contains(first.Reason, want) {
+			t.Fatalf("missing %q in %q", want, first.Reason)
+		}
+	}
+	if strings.Contains(first.Reason, "learned, trial") {
+		t.Fatalf("a confirmed rule was labelled a trial: %q", first.Reason)
+	}
+	// The same rules do not stop the next hand-in, even a different command.
+	if again := handInOn(f, env, "git commit -m save", "src/a.ts"); again.Decision != "" || again.Context != "" || again.Reason != "" {
+		t.Fatalf("stopped twice for the same rules: %+v", again)
+	}
+	if push := handInOn(f, env, "git push", "src/a.ts"); push.Decision != "" || push.Context != "" {
+		t.Fatalf("a later push was stopped again: %+v", push)
+	}
+}
+
+func TestHandInNeverStopsWhenItMustNot(t *testing.T) {
+	t.Run("trial only", func(t *testing.T) {
+		f := newFixture(t)
+		f.heldLearned(processSpec(spec{label: "Learned, trial. Learned from 1 PR, 1 maintainer"}))
+		reply := handInOn(f, denying(f), "git commit -m save", "src/a.ts")
+		if reply.Decision != "" || strings.Contains(reply.Context, "Run the command again") {
+			t.Fatalf("a trial stopped the commit: %+v", reply)
+		}
+		if !strings.Contains(reply.Context, "changelog") || !strings.Contains(reply.Context, "(learned, trial)") {
+			t.Fatalf("trial was not context: %q", reply.Context)
+		}
+		if again := handInOn(f, denying(f), "git commit -m save", "src/a.ts"); again.Context != "" || again.Decision != "" {
+			t.Fatalf("trial shown twice: %+v", again)
+		}
+	})
+	t.Run("trial beside a strong rule", func(t *testing.T) {
+		f := newFixture(t)
+		f.heldLearned(processSpec(spec{}))
+		f.heldLearned(processSpec(spec{id: "mx_review2", label: "Learned, trial. Learned from 1 PR, 1 maintainer", oneLine: "Write the pull request title in the conventional form."}))
+		reply := handInOn(f, denying(f), "git commit -m save", "src/a.ts")
+		if reply.Decision != contract.Deny || !strings.Contains(reply.Reason, "changelog") {
+			t.Fatalf("the strong rule did not stop: %+v", reply)
+		}
+		if strings.Contains(reply.Reason, "conventional") || strings.Contains(reply.Reason, "trial") {
+			t.Fatalf("the trial was part of the stop: %q", reply.Reason)
+		}
+		if !strings.Contains(reply.Context, "conventional") || !strings.Contains(reply.Context, "(learned, trial)") {
+			t.Fatalf("the trial was not context: %q", reply.Context)
+		}
+	})
+	t.Run("observed rule", func(t *testing.T) {
+		f := newFixture(t)
+		f.heldLearned(processSpec(spec{evidence: "observed"}))
+		reply := handInOn(f, denying(f), "git commit -m save", "src/a.ts")
+		if reply.Decision != "" || !strings.Contains(reply.Context, "changelog") {
+			t.Fatalf("an observed rule stopped the commit: %+v", reply)
+		}
+	})
+	t.Run("mined rule with a complete check", func(t *testing.T) {
+		f := newFixture(t)
+		f.heldLearned(processSpec(spec{evidence: "mined"}))
+		reply := handInOn(f, denying(f), "git commit -m save", "src/a.ts")
+		if reply.Decision != contract.Deny || !strings.Contains(reply.Reason, "changelog") {
+			t.Fatalf("a proven mined rule did not stop: %+v", reply)
+		}
+	})
+	t.Run("obligation already met", func(t *testing.T) {
+		f := newFixture(t)
+		f.heldLearned(processSpec(spec{oneLine: "Add a fragment in `.changes/notes.md`."}))
+		reply := handInOn(f, denying(f), "git commit -m save", ".changes/notes.md")
+		if reply.Decision != "" || reply.Context != "" {
+			t.Fatalf("a met rule stopped the commit: %+v", reply)
+		}
+		if again := handInOn(f, denying(f), "git push", "src/a.ts"); again.Decision != "" || again.Context != "" {
+			t.Fatalf("a met rule stopped the next hand-in: %+v", again)
+		}
+	})
+	t.Run("read-only session", func(t *testing.T) {
+		f := newFixture(t)
+		f.heldLearned(processSpec(spec{}))
+		if reply := handInOn(f, denying(f), "git commit -m save"); reply.Decision != "" || reply.Context != "" {
+			t.Fatalf("a read-only session was stopped: %+v", reply)
+		}
+	})
+	t.Run("dry run", func(t *testing.T) {
+		f := newFixture(t)
+		f.heldLearned(processSpec(spec{}))
+		env := denying(f)
+		for _, command := range []string{"git commit --dry-run", "git push -n", `bash -lc 'git commit --dry-run'`} {
+			if reply := handInOn(f, env, command, "src/a.ts"); reply.Decision != "" || reply.Context != "" {
+				t.Fatalf("%s stopped the command: %+v", command, reply)
+			}
+		}
+		if reply := handInOn(f, env, "git commit -m save", "src/a.ts"); reply.Decision != contract.Deny {
+			t.Fatalf("a dry run consumed the stop: %+v", reply)
+		}
+	})
+	t.Run("state cannot be saved", func(t *testing.T) {
+		f := newFixture(t)
+		f.heldLearned(processSpec(spec{}))
+		blocker := filepath.Join(f.dir, "speed-bump")
+		if err := os.WriteFile(blocker, []byte("x"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		env := denying(f)
+		if reply := handInOn(f, env, "git commit -m save", "src/a.ts"); reply.Decision != "" || reply.Context != "" {
+			t.Fatalf("unwritable state still stopped the commit: %+v", reply)
+		}
+		if err := os.Remove(blocker); err != nil {
+			t.Fatal(err)
+		}
+		if reply := handInOn(f, env, "git commit -m save", "src/a.ts"); reply.Decision != contract.Deny {
+			t.Fatalf("the failed save consumed the stop: %+v", reply)
+		}
+	})
+	t.Run("crash", func(t *testing.T) {
+		f := newFixture(t)
+		f.heldLearned(processSpec(spec{}))
+		FeatureFault = func(feature string) error {
+			if feature == "hand-in" {
+				return errors.New("boom")
+			}
+			return nil
+		}
+		t.Cleanup(func() { FeatureFault = nil })
+		env := denying(f)
+		if reply := handInOn(f, env, "git commit -m save", "src/a.ts"); reply.Decision != "" || reply.Context != "" {
+			t.Fatalf("a crash stopped the commit: %+v", reply)
+		}
+		FeatureFault = nil
+		if reply := handInOn(f, env, "git commit -m save", "src/a.ts"); reply.Decision != contract.Deny {
+			t.Fatalf("the crash consumed the stop: %+v", reply)
+		}
+	})
+	t.Run("host cannot deny", func(t *testing.T) {
+		f := newFixture(t)
+		f.heldLearned(processSpec(spec{}))
+		reply := handIn(f, "git commit -m save", "src/a.ts")
+		if reply.Decision != "" || !strings.Contains(reply.Context, "changelog") {
+			t.Fatalf("a host that cannot deny was stopped, or saw nothing: %+v", reply)
+		}
+	})
+	t.Run("stop stays a note", func(t *testing.T) {
+		f := newFixture(t)
+		f.heldLearned(processSpec(spec{}))
+		env := denying(f)
+		stop := handInOn(f, env, "", "src/a.ts")
+		if stop.Decision != "" || strings.Contains(stop.Reason, "Run the command again") || !strings.Contains(stop.Context, "changelog") {
+			t.Fatalf("stop blocked: %+v", stop)
+		}
+	})
+	t.Run("wrapped command", func(t *testing.T) {
+		f := newFixture(t)
+		f.heldLearned(processSpec(spec{}))
+		env := denying(f)
+		first := handInOn(f, env, `bash -lc 'git commit -m save'`, "src/a.ts")
+		if first.Decision != contract.Deny || !strings.Contains(first.Reason, "changelog") {
+			t.Fatalf("wrapped commit was not stopped: %+v", first)
+		}
+		if again := handInOn(f, env, `sh -c 'git commit -m save'`, "src/a.ts"); again.Decision != "" {
+			t.Fatalf("wrapped commit stopped twice: %+v", again)
+		}
+	})
 }
 
 func TestHandInMissesStayCheap(t *testing.T) {

@@ -2,6 +2,8 @@ package delivery
 
 // Process rules are shown when work is handed in: a commit, a push, a pull
 // request, or Stop after the session changed files. Once per rule per epoch.
+// On a host whose pre-tool hook can deny, a strong rule stops the command
+// once, so the reminder is seen before the commit. A trial is only context.
 // Stop adds the reminder and does not block. File follow-ups stay behind
 // MEX_LEARNED_FOLLOWUPS; this path is on without that switch.
 //
@@ -26,6 +28,7 @@ const (
 	handInMax   = 8
 	handInBytes = 2400
 	handInIntro = "Before you hand this in:"
+	handInAgain = "Run the command again when done or if it does not apply."
 )
 
 // The same words prove.ts uses to confirm a process rule. Already-saved rules
@@ -34,8 +37,9 @@ var processWords = lazy(`(?i)\b(?:git|branch(?:es)?|commit(?: message)?s?|pull r
 
 var pathInText = lazy(`(?:[\w.@+-]+/)+[\w.@*+-]+|\b[\w.@+-]+\.(?:md|mdx|txt|json|ya?ml|toml)\b`)
 
-// HandIn is the pre-tool or Stop reminder. Context only: the command is not denied.
-// NoContext means this host will not show the text, so the rule stays unshown.
+// HandIn is the pre-tool or Stop reminder. A strong rule denies a hand-in
+// command once when env.CanDeny is set. Anything else is context. NoContext
+// means this host will not show the text, so the rule stays unshown.
 func HandIn(ev contract.Event, env Environment) contract.Reply {
 	if env.NoContext || env.fault("hand-in") {
 		return contract.Reply{}
@@ -124,9 +128,14 @@ func HandIn(ev contract.Event, env Environment) contract.Reply {
 		}
 		return commands
 	}
-	var blocks []string
-	used := len(handInIntro)
+	var contextBlocks, denyBlocks []string
+	contextUsed := len(handInIntro)
+	// The closing line is part of the deny, so it has to fit with the rules.
+	denyUsed := len(handInIntro) + len(handInAgain) + 2
 	marked := false
+	heldBack := 0
+	// Stop stays a note. Only a pre-tool hook that can deny may stop the command.
+	stopNow := ev.Kind == contract.PreTool && env.CanDeny
 	for _, it := range fresh {
 		if !retirements.Allows(ev.ProjectID, it) || noise.suppressed(ev.ProjectID, it.Entry.ID) {
 			continue
@@ -161,13 +170,35 @@ func HandIn(ev contract.Event, env Environment) contract.Reply {
 			marked = true
 			continue
 		}
-		if len(blocks) >= handInMax || used+len(text)+2 > handInBytes {
+		stopping := stopNow && handInStops(item)
+		room := handInMax - len(contextBlocks) - len(denyBlocks)
+		if stopping {
+			// A rule that does not fit is still part of this one stop, so the
+			// same command is not stopped again for it.
+			if room <= 0 || denyUsed+len(text)+2 > handInBytes {
+				if len(denyBlocks) > 0 {
+					heldBack++
+					state.HandIn[it.Entry.ID] = true
+					marked = true
+				}
+				continue
+			}
+			denyBlocks = append(denyBlocks, text)
+			denyUsed += len(text) + 2
+		} else if room <= 0 || contextUsed+len(text)+2 > handInBytes {
 			continue
+		} else {
+			contextBlocks = append(contextBlocks, text)
+			contextUsed += len(text) + 2
 		}
-		blocks = append(blocks, text)
-		used += len(text) + 2
 		state.HandIn[it.Entry.ID] = true
 		marked = true
+	}
+	if heldBack > 0 {
+		extra := fmt.Sprintf("%d more.", heldBack)
+		if len(contextBlocks)+len(denyBlocks) < handInMax && denyUsed+len(extra)+2 <= handInBytes {
+			denyBlocks = append(denyBlocks, extra)
+		}
 	}
 	if !marked {
 		return contract.Reply{}
@@ -176,10 +207,32 @@ func HandIn(ev contract.Event, env Environment) contract.Reply {
 		env.fail("hand-in", err)
 		return contract.Reply{}
 	}
-	if len(blocks) == 0 {
-		return contract.Reply{}
+	var reply contract.Reply
+	if len(contextBlocks) > 0 {
+		reply.Context = handInIntro + "\n\n" + strings.Join(contextBlocks, "\n\n")
 	}
-	return contract.Reply{Context: handInIntro + "\n\n" + strings.Join(blocks, "\n\n")}
+	if len(denyBlocks) > 0 {
+		reply.Decision = contract.Deny
+		reply.Reason = handInIntro + "\n\n" + strings.Join(denyBlocks, "\n\n") + "\n\n" + handInAgain
+	}
+	return reply
+}
+
+// handInStops is a process rule strong enough to stop a commit once.
+// A trial never is: learning has not confirmed it, so it stays a reminder.
+// Mined evidence stops only with a complete check, the same bar as an edit.
+func handInStops(it *entries.Item) bool {
+	if it == nil || it.Entry == nil {
+		return false
+	}
+	e := it.Entry
+	if strings.HasPrefix(e.Source.Label, "Learned, trial. ") {
+		return false
+	}
+	if strongEvidence[e.Evidence] {
+		return true
+	}
+	return e.Evidence == "mined" && completeCheck(it)
 }
 
 func handInEvent(ev contract.Event) bool {
