@@ -43,7 +43,11 @@ type Environment struct {
 	SessionActivity       func(epoch int, events []record.SessionEvent, personText string)
 	// NoContext: the agent's profile has no channel to the model for this
 	// event, so moments must not be sent or recorded as given.
-	NoContext   bool
+	NoContext bool
+	// CanDeny is set when this host's pre-tool hook can stop the call.
+	// Hand-in uses it to stop a commit once. Stop never does. A host that
+	// cannot deny still gets the reminder as context.
+	CanDeny     bool
 	Aids        string // MEX_DELIVERY_ALIASES override: on or off, no I/O
 	Trace       func(string, time.Duration)
 	KeepSession func(agent, sessionID string) bool

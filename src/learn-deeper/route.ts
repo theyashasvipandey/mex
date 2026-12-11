@@ -197,7 +197,9 @@ export function routeEntry(proof: ProofResult, plan: { host: string; slug: strin
   const convertedPitfall = draft.kind === "pitfall" && (proven || scopes.length === 1 && scopes[0] === "**" && !proof.symbol);
   const status = learnedStatus(gateKept, !!cluster.refused, !!kept);
   const key = JSON.stringify([plan.host, plan.slug.toLowerCase(), "lesson", cluster.key]);
-  const when = [...(stored.length ? stored.map(({ type, match, pattern }) => ({ type, match, pattern })) : []), ...learnedFileWhen(draft.follow)];
+  // Shown when work is handed in. It is not matched against an edit.
+  const handIn = draft.route === "process-rule" ? [{ type: "hand-in" as const, match: "structural" as const, pattern: "hand-in" }] : [];
+  const when = [...(stored.length ? stored.map(({ type, match, pattern }) => ({ type, match, pattern })) : []), ...learnedFileWhen(draft.follow), ...handIn];
   const proposal: Proposal = {
     producer: "learn-deeper", ...(cluster.earlier ? { id: cluster.earlier } : { key }),
     kind: convertedPitfall ? "rule" : draft.kind as Proposal["kind"], text, oneLine: proof.claim.slice(0, KNOWLEDGE_LIMITS.oneLineCharacters),

@@ -339,7 +339,8 @@ function duplicate(a: KnowledgeEntry, b: Existing, hash: string, mayPair: () => 
   if (hash === b.claim) return true;
   if (!isLearnedEntry(a.mex) && a.mex.kind === b.entry.mex.kind && a.mex.checks.some(check => check.role === "complete"
     && b.entry.mex.checks.some(old => old.role === "complete" && sameTarget(check, old)))) return true;
-  return !!a.mex.when?.some(trigger => b.entry.mex.when?.some(old => trigger.type === old.type && trigger.pattern === old.pattern
+  // The hand-in marker is the same on every process rule. It is not a shared code pattern.
+  return !!a.mex.when?.some(trigger => trigger.type !== "hand-in" && b.entry.mex.when?.some(old => old.type !== "hand-in" && trigger.type === old.type && trigger.pattern === old.pattern
     && !(trigger.type === "rejected" && trigger.match === old.match && mayPair()))) && scopeKey(a) === scopeKey(b.entry);
 }
 function checkRequest(project: KnowledgeProject, tree: string) {

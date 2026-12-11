@@ -37,6 +37,7 @@ import { branchScope, staleDoc } from "./history-docs.js";
 import { networkGroups, networkProofKey, networkRowKey, readNetworkGroups } from "./network-proof.js";
 import { collectGateEvidence, gateBatches, gateParts, gateRuleLimit, parseGate, type GateEvidence, type GateRule, type GateVerdict } from "./norm-gate.js";
 import { defaultRuleTexts, defaultsScope, DEFAULTS_REPORT, DEFAULTS_SETTING, parseDefaultsReport } from "../knowledge/agent-defaults.js";
+import { bundledDrafts, keptRepairs } from "./bundled.js";
 import { docsParts, normParts, packObservations, parseDocs, parseNorms, type Draft, type EarlierNorm } from "./norm-writer.js";
 import { localFix } from "./draft-evidence.js";
 import { observationCutoff, readObservations, saveObservations, supportObservations } from "./observations.js";
@@ -894,14 +895,31 @@ async function writeWindow(input: PipelineInput, state: PipelineState, name: str
     return [{ draft, proof, old, rule }];
   });
   const verdicts = await evaluateDrafts(input, name, counts, queue.filter(item => !item.old).map(item => item.rule), earlier, legacy);
+  // One repair for a bundled norm: split into actions and gate those parts. A part
+  // that is still bundled, or a norm that will not split, is dropped.
+  const repairs = queue.flatMap(item => {
+    if (item.old || verdicts.get(item.rule.id) !== "drop-bundled") return [];
+    return bundledDrafts(item.proof, item.draft, item.rule) ?? [];
+  });
+  const repairVerdicts = repairs.length
+    ? await evaluateDrafts(input, name + ".split", counts, repairs.map(item => item.rule), earlier, legacy)
+    : new Map<string, GateVerdict>();
+  const dropNotes = (support: Draft["support"], detail: string) => {
+    noteDispositions(input.context, support.observations.map(({ source }) => ({
+      id: source.id, disposition: detail === "drop-duplicate" ? "duplicate" as const : "dropped" as const, detail,
+    })));
+  };
   const publish = queue.flatMap(item => {
     const verdict = item.old ? "keep" : verdicts.get(item.rule.id);
-    if (verdict && verdict !== "keep") {
-      noteDispositions(input.context, item.draft.support.observations.map(({ source }) => ({
-        id: source.id, disposition: verdict === "drop-duplicate" ? "duplicate" as const : "dropped" as const, detail: verdict,
-      })));
-      return [];
+    if (verdict === "drop-bundled") {
+      const parts = keptRepairs(bundledDrafts(item.proof, item.draft, item.rule) ?? [], repairVerdicts, part => part.rule.id);
+      if (!parts.length) { dropNotes(item.draft.support, verdict); return []; }
+      return parts.flatMap(part => {
+        const routed = routeEntry(part.proof, input.plan.origin, item.draft.model, true);
+        return "dropped" in routed ? [] : [{ draft: { ...part.draft, support: part.proof.cluster }, routed }];
+      });
     }
+    if (verdict && verdict !== "keep") { dropNotes(item.draft.support, verdict); return []; }
     const routed = routeEntry(item.proof, input.plan.origin, item.draft.model, verdict === "keep");
     return "dropped" in routed ? [] : [{ draft: { ...item.draft, support: item.proof.cluster }, routed, earlier: item.old }];
   });

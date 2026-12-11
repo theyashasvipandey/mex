@@ -91,6 +91,22 @@ describe("producer validation", () => {
     expect(await save(learned({ key: "unchecked", checks: [] }))).toMatchObject({ reason: "no-anchor" });
   });
 
+  it("does not treat the hand-in marker as one shared code pattern", async () => {
+    const body = "Add a changelog fragment for user-facing changes.";
+    const learned = (key: string, text: string): Proposal => ({
+      producer: "learn-deeper", kind: "rule", text, oneLine: text,
+      anchors: { scope: ["**"], when: [{ type: "hand-in", match: "structural", pattern: "hand-in" }] },
+      checks: [{ kind: "scope", role: "complete", target: { glob: "**" } }],
+      source: { type: "review", ref: "https://github.com/example/app/pull/1", quote: body, text: body },
+      evidenceClass: "review", model: { id: "fixture", version: "fixture-1" }, key,
+    });
+    const results = await propose([
+      learned("changelog", "Add a changelog fragment for user-facing changes."),
+      learned("branch", "Target the next branch for bug fixes."),
+    ], context);
+    expect(results.map(item => item.status === "dropped" ? item.reason : item.status)).toEqual(["accepted", "accepted"]);
+  });
+
   it("keeps only short, verbatim, secret-free learned quotes", async () => {
     const learned = (quote: string, text: string): Proposal => ({
       ...fact(), producer: "learn-deeper", kind: "rule", source: { type: "docs", ref: "README.md", quote, text },

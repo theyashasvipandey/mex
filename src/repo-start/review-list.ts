@@ -153,7 +153,10 @@ export async function reviewLearned(context: ReviewListContext): Promise<{ kept:
   }
   const trialItems = list.items.filter(({ entry }) => entry.mex.status === "active" && entry.mex.source.label?.startsWith(LEARNED_TRIAL_LABEL));
   const trials = new Set(trialItems);
-  const broad = new Set(list.items.filter(({ entry }) => !entry.mex.when?.length && broadScope(entry.mex.scope)));
+  // A hand-in marker is not an edit pattern. A repo-wide process rule still
+  // belongs with the rules that can load every session.
+  const editWhen = (when: { type: string }[] | undefined) => when?.some(item => item.type !== "hand-in") ?? false;
+  const broad = new Set(list.items.filter(({ entry }) => !editWhen(entry.mex.when) && broadScope(entry.mex.scope)));
   const items = [...trialItems.filter(item => !broad.has(item)), ...trialItems.filter(item => broad.has(item)),
     ...list.items.filter(item => !trials.has(item))];
   const rich = context.rich;

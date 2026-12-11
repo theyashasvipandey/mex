@@ -16,9 +16,9 @@ it("combines repeated decisions across distinct PRs and counts each PR only once
   expect(drafts[0]!.entry.clauses[0]!.quotes).toHaveLength(3);
 });
 
-it("accepts an undisputed general rule and rejects a single PR with a one-off decision", () => {
+it("accepts an undisputed general rule and rejects a vague or disputed single PR", () => {
   expect(parse([observation(1)]).drafts).toHaveLength(1);
-  expect(parse([observation(1, { stated_as_rule: false })]).drops).toEqual({ support: 1 });
+  expect(parse([observation(1, { stated_as_rule: false })], undefined, { text: "Prefer the existing retry helper for this queue." }).drops).toEqual({ support: 1 });
   expect(parse([observation(1, { response: "disputed" })]).drops).toEqual({ support: 1 });
 });
 
@@ -36,6 +36,21 @@ it.each([
 ])("routes %s from its action even when the writer calls it %s", (text, kind, route) => {
   const one = observation(1, { quote: text, norm: text });
   expect(parse([one], undefined, { text, kind }, [fixturePath, "README.md"]).drafts[0]?.entry.route).toBe(route);
+});
+
+it("keeps a specific one-PR norm only at a concrete file", () => {
+  const kept = parse([observation(1, { stated_as_rule: false })], undefined, { scope: ["repo"] });
+  expect(kept.drops).toEqual({});
+  expect(kept.drafts[0]?.entry.scope).toEqual([fixturePath]);
+  expect(kept.drafts[0]?.entry.scope).not.toContain("**");
+  expect(parse([observation(1, { stated_as_rule: false, sourceKind: "issue" })]).drops).toEqual({ support: 1 });
+  const noFile = parse([observation(1, { stated_as_rule: false, scope: ["**"] })], undefined,
+    { text: "Use `queueTransport` for retry dispatch.", scope: ["repo"] }, ["README.md"]);
+  expect(noFile.drafts).toEqual([]);
+  expect(noFile.drops).toEqual({ support: 1 });
+  const first = observation(1, { stated_as_rule: false });
+  const second = observation(2, { stated_as_rule: false });
+  expect(parse([first, second], [first.id, second.id], { scope: ["repo"] }).drafts[0]?.entry.scope).toEqual(["**"]);
 });
 
 it("refuses unsupported ids, generic wording, unknown scope and later disputed evidence", () => {

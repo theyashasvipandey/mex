@@ -40,6 +40,11 @@ export function nativeItem(entry: KnowledgeEntry, repoWide?: true): string {
   return `- ${nativeRuleText(entry, repoWide)} <!-- mex:${entry.mex.id} -->`;
 }
 
+/** A hand-in marker is not an edit pattern, so it does not by itself take a process rule out of the always-on budget. */
+function hasEditWhen(when: ReadonlyArray<{ type: string }> | undefined): boolean {
+  return !!when?.some(trigger => trigger.type !== "hand-in");
+}
+
 export interface Selection { selected: Candidate[]; skipped: Array<{ id: string; reason: string }>; }
 export interface SelectOptions {
   /** The person turned on learning.alwaysOn. Without it, repo-wide learned rules stay in recall. */
@@ -60,7 +65,7 @@ export function selectNative(candidates: Candidate[], verdicts: ReadonlyMap<stri
     else if (m.source.type === "rule-file") skip(c, "already in a rule file");
     else if (!KIND_ORDER.includes(m.kind)) skip(c, `a ${m.kind} isn't loaded every session`);
     else if (!STRONG.has(m.evidence)) skip(c, "evidence too weak");
-    else if (isLearned(c.entry) && m.when?.length) skip(c, "delivered at the matching edit");
+    else if (isLearned(c.entry) && hasEditWhen(m.when)) skip(c, "delivered at the matching edit");
     else {
       const repoWide = isLearned(c.entry) && broadScope(m.scope);
       if (repoWide && !options.learnedAlwaysOn) skip(c, BROAD_LEARNED_REASON);

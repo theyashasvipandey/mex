@@ -527,6 +527,21 @@ func handle(agent, nativeEvent string, payload []byte, ok bool, h home, now time
 			reply = mergeReplies(reply, stop)
 		}
 	}
+	// Process rules, once, when work is handed in. A strong rule stops the
+	// command once on a host whose pre-tool hook can deny, so the reminder
+	// arrives before the commit. A trial stays context. Stop does not block.
+	// A host that drops the text (NoContext) is left unchanged. A command
+	// already stopped for another reason has not been seen, so the reminder
+	// stays unused until a later attempt.
+	if !h.ranOut(recordDirectory, ev.Agent, nativeEvent, now) && !failed && !h.levers.raw && !denv.NoContext && reply.Decision != contract.Deny && handInEvent(ev) {
+		h.at("hand-in")
+		henv := denv
+		henv.Changed = sessionChangedLines(recordDirectory, ev)
+		if ev.Kind == contract.PreTool && toModel.Deny {
+			henv.CanDeny = true
+		}
+		reply = mergeReplies(reply, delivery.HandIn(ev, henv))
+	}
 	leverStart := time.Now()
 	var leverReply contract.Reply
 	var measured *localrecord.LeverObservation

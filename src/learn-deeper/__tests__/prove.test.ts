@@ -9,7 +9,8 @@ import { realPath } from "../../record/project.js";
 import { draftSupport, type DraftSupport as Cluster } from "../draft-evidence.js";
 import type { PinnedTree } from "../git.js";
 import type { Candidate, Region } from "../harvest/types.js";
-import { parseDocs } from "../norm-writer.js";
+import { parseDocs, parseNorms } from "../norm-writer.js";
+import { fixtureNorm, fixturePath, observation } from "./fixtures/observations.js";
 import { PIPELINE_LIMITS } from "../pipeline.js";
 import { addedOccurrences, gitHistory, historyPathspecs, proveEntry, processConfirmed, type ProofContext } from "../prove.js";
 import { keptQuote, routeEntry } from "../route.js";
@@ -620,6 +621,22 @@ describe("proving a learned rule", () => {
       clauses: [{ text: "Commit messages start with a conventional prefix.", quotes: [{ id: cluster.members[0]!.candidate.id, quote: "Commit messages start with a conventional prefix." }] }] }), cluster, context());
     expect(process.scope).toEqual(["**"]);
     expect(processConfirmed({ claim: "Name handlers after their route.", why: "" })).toBe(false);
+    const routed = routeEntry(process, { host: "github.com", slug: "acme/app" }, { id: "best", version: "test" });
+    if ("dropped" in routed) throw new Error(routed.dropped);
+    expect(routed.proposal.anchors?.when).toContainEqual({ type: "hand-in", match: "structural", pattern: "hand-in" });
+    expect(routed.route).toBe("process-rule");
+    const parsed = parseNorms(JSON.stringify({ norms: [{ text: fixtureNorm, kind: "process", scope: ["repo"], support: ["o1"], patternable: false }] }),
+      [observation(1, { stated_as_rule: false })], [], new Map(), [fixturePath]);
+    expect(parsed.drops).toEqual({});
+    const trial = parsed.drafts[0]!;
+    expect(trial.entry.scope).toEqual([fixturePath]);
+    const proved = await proveEntry(trial.entry, trial.support, context({ tree: tree({ [fixturePath]: "export const queueTransport = {};\n" }) }));
+    expect(proved.dropped).toBeUndefined();
+    const trialRouted = routeEntry(proved, { host: "github.com", slug: "acme/app" }, { id: "best", version: "test" });
+    if ("dropped" in trialRouted) throw new Error(trialRouted.dropped);
+    expect(trialRouted.proposal.anchors?.scope).toEqual([fixturePath]);
+    expect(trialRouted.proposal.anchors?.when).toContainEqual({ type: "hand-in", match: "structural", pattern: "hand-in" });
+    expect(trialRouted.proposal.label?.startsWith("Learned, trial.")).toBe(true);
   });
 
   it("anchors a doc lesson to its quoted passage, complete when the doc is the only evidence", async () => {
