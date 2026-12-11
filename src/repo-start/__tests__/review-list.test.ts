@@ -141,6 +141,26 @@ it("drops only unticked trials when the bulk choice is saved", async () => {
   expect(parseEntry(readFileSync(notePath(waiting.entryId), "utf8")).mex.status).toBe("proposed");
 });
 
+it("keeps a repo-wide process rule in the repo-wide group", async () => {
+  const handIn = { type: "hand-in" as const, match: "structural" as const, pattern: "hand-in" };
+  const trial = (key: string, claim: string, scope: string[]) => ({
+    ...learned(key, claim, "commit", "active"), label: LEARNED_TRIAL_LABEL + "Fixture",
+    anchors: { scope, when: [handIn] },
+  });
+  const [wide, file] = await propose([
+    trial("wide-hand-in", "Commit messages start with a conventional prefix.", ["**"]),
+    trial("file-hand-in", "Update the changelog fragment in src/api.ts.", ["src/api.ts"]),
+  ], options());
+  if (wide?.status !== "accepted" || file?.status !== "accepted") throw new Error(JSON.stringify([wide, file]));
+  await finishedRun([wide, file].map(result => ({ id: result.entryId, claim: "", status: "active" as const })));
+  const lines: string[] = [];
+  expect(await reviewLearned({ root, projectId: project, write: line => lines.push(line),
+    mode: { plain: true, color: false, ascii: true, width: 80 }, interactive: true, env: process.env, home,
+    keys: async () => "q" })).toBeUndefined();
+  expect(lines).toContain("Repo-wide trials");
+  expect(lines).toContain("Scoped trials");
+});
+
 it("lists a review row from a weekly run that failed", async () => {
   const [a] = await propose([learned("w", "Use the pooled client in src.", "new Client(", "proposed")], options());
   if (a?.status !== "accepted") throw new Error(JSON.stringify(a));

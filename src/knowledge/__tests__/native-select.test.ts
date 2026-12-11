@@ -81,6 +81,24 @@ describe("layer A selection", () => {
       .toEqual(["mx_deeparea1", "mx_deepwide1", "mx_human01"]);
   });
 
+  it("keeps a hand-in process rule inside the always-on budget", () => {
+    const handIn = { type: "hand-in" as const, match: "structural" as const, pattern: "hand-in" };
+    const rule = team(learned("mx_deepproc", [1, 2], 20, { when: [handIn] }));
+    expect(selectNative([rule], held("mx_deepproc")).skipped).toEqual([{ id: "mx_deepproc", reason: BROAD_LEARNED_REASON }]);
+    expect(selectNative([rule], held("mx_deepproc"), { learnedAlwaysOn: true }).selected.map(c => c.entry.mex.id)).toEqual(["mx_deepproc"]);
+    const patterned = team(learned("mx_deepcode", [1], 20, { when: [handIn, { type: "anti", match: "literal", pattern: "oldApi()" }] }));
+    expect(selectNative([patterned], held("mx_deepcode"), { learnedAlwaysOn: true }).skipped)
+      .toEqual([{ id: "mx_deepcode", reason: "delivered at the matching edit" }]);
+    const budget = [
+      team(learned("mx_deepfill1", [1, 2], 150)),
+      team(learned("mx_deepfill2", [3, 4], 150)),
+      team(learned("mx_deepfill3", [5, 6], 150)),
+      team(learned("mx_deephuge", [7], 150, { when: [handIn] })),
+    ];
+    expect(selectNative(budget, held(...budget.map(c => c.entry.mex.id)), { learnedAlwaysOn: true }).skipped)
+      .toEqual([{ id: "mx_deephuge", reason: "over the always-on budget for learned rules; available through recall" }]);
+  });
+
   describe("always-on budget for learned repo-wide entries", () => {
     const on = { learnedAlwaysOn: true };
     it("charges an indexed broad glob against the same budget as whole-repo rules", () => {

@@ -115,7 +115,8 @@ const metadata = z.object({
   one_line: line.refine(s => s.length <= KNOWLEDGE_LIMITS.oneLineCharacters, "One-line claim is too long"),
   // `file` is a checkout-relative path or glob the same turn must add or update.
   // `required` stays the fixed form of a code pattern.
-  when: z.array(z.object({ type: z.enum(["anti", "required", "rejected", "creates", "file"]), match, pattern: line }).strict()).max(32).optional(),
+  // `hand-in` is not an edit pattern: delivery shows it when work is handed in.
+  when: z.array(z.object({ type: z.enum(["anti", "required", "rejected", "creates", "file", "hand-in"]), match, pattern: line }).strict()).max(32).optional(),
   checks: z.array(CheckSchema).max(32), companions: z.array(EntryIdSchema).max(32).optional(),
   aliases: aliases.optional(), asks: asks.optional(), commit: commit.optional(), fix: fix.optional(),
   supersedes: z.array(EntryIdSchema).max(KNOWLEDGE_LIMITS.supersedes).optional(),

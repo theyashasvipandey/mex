@@ -527,6 +527,14 @@ func handle(agent, nativeEvent string, payload []byte, ok bool, h home, now time
 			reply = mergeReplies(reply, stop)
 		}
 	}
+	// Process rules, once, when work is handed in. A host that drops the text
+	// (NoContext) does not mark the rule shown. The command is not denied.
+	if !h.ranOut(recordDirectory, ev.Agent, nativeEvent, now) && !failed && !h.levers.raw && !denv.NoContext && handInEvent(ev) {
+		h.at("hand-in")
+		henv := denv
+		henv.Changed = sessionChangedLines(recordDirectory, ev)
+		reply = mergeReplies(reply, delivery.HandIn(ev, henv))
+	}
 	leverStart := time.Now()
 	var leverReply contract.Reply
 	var measured *localrecord.LeverObservation

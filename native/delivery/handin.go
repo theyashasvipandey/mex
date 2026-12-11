@@ -1,0 +1,412 @@
+package delivery
+
+// Process rules are shown when work is handed in: a commit, a push, a pull
+// request, or Stop after the session changed files. Once per rule per epoch.
+// Stop adds the reminder and does not block. File follow-ups stay behind
+// MEX_LEARNED_FOLLOWUPS; this path is on without that switch.
+//
+// The hook does not run git. A rule is skipped when the session already
+// touched every path it names, or already ran every command it names.
+
+import (
+	"fmt"
+	"path/filepath"
+	"sort"
+	"strings"
+
+	"github.com/mex-memory/mex/native/capture"
+	"github.com/mex-memory/mex/native/delivery/entries"
+	"github.com/mex-memory/mex/native/internal/contract"
+	"github.com/mex-memory/mex/native/internal/scope"
+	"github.com/mex-memory/mex/native/internal/shellparse"
+	"github.com/mex-memory/mex/native/record"
+)
+
+const (
+	handInMax   = 8
+	handInBytes = 2400
+	handInIntro = "Before you hand this in:"
+)
+
+// The same words prove.ts uses to confirm a process rule. Already-saved rules
+// have no hand-in marker until the next learn; a code pattern still wins.
+var processWords = lazy(`(?i)\b(?:git|branch(?:es)?|commit(?: message)?s?|pull request|PR (?:title|description|text|body)|changelog|release(?: notes)?|version(?:ing| bump)?|tag|squash|rebase|merge|before pushing|push|CI|pipeline|sign[- ]off|DCO|semantic|conventional)\b`)
+
+var pathInText = lazy(`(?:[\w.@+-]+/)+[\w.@*+-]+|\b[\w.@+-]+\.(?:md|mdx|txt|json|ya?ml|toml)\b`)
+
+// HandIn is the pre-tool or Stop reminder. Context only: the command is not denied.
+// NoContext means this host will not show the text, so the rule stays unshown.
+func HandIn(ev contract.Event, env Environment) contract.Reply {
+	if env.NoContext || env.fault("hand-in") {
+		return contract.Reply{}
+	}
+	if !handInEvent(ev) {
+		return contract.Reply{}
+	}
+	if ev.ProjectID == "" || ev.Checkout == "" || env.RecordDirectory == "" {
+		return contract.Reply{}
+	}
+	files := changedFiles(ev.Checkout, env.Changed)
+	if len(files) == 0 {
+		return contract.Reply{}
+	}
+	light, err := entries.LoadLight(env.RecordDirectory, env.Home, ev.ProjectID, ev.Checkout)
+	if err != nil {
+		env.fail("hand-in", err)
+		return contract.Reply{}
+	}
+	broad := entries.BroadLearned(nil)
+	var pending []*entries.Item
+	for i := range light.Items {
+		it := &light.Items[i]
+		if it.NeedsHintGate || !processRule(it.Entry) || !ruleApplies(it, files, broad) {
+			continue
+		}
+		pending = append(pending, it)
+	}
+	if len(pending) == 0 {
+		return contract.Reply{}
+	}
+	sort.Slice(pending, func(i, j int) bool { return pending[i].Entry.ID < pending[j].Entry.ID })
+	h, err := record.OpenHooks(record.Location{Directory: env.RecordDirectory, Hooks: filepath.Join(env.RecordDirectory, "hooks.db")})
+	if err != nil {
+		env.fail("hand-in", err)
+		return contract.Reply{}
+	}
+	defer h.Close()
+	epoch, _, err := h.CurrentEpoch(ev.SessionID, ev.AgentID)
+	if err != nil {
+		env.fail("hand-in", err)
+		return contract.Reply{}
+	}
+	stateFile := bumpStatePath(env.RecordDirectory, ev)
+	state := loadBumpState(stateFile, epoch.Number)
+	var fresh []*entries.Item
+	for _, it := range pending {
+		if !state.HandIn[it.Entry.ID] {
+			fresh = append(fresh, it)
+		}
+	}
+	if len(fresh) == 0 {
+		return contract.Reply{}
+	}
+	full, err := entries.Load(env.RecordDirectory, env.Home, ev.ProjectID, ev.Checkout)
+	if err != nil {
+		env.fail("hand-in", err)
+		return contract.Reply{}
+	}
+	byID := map[[2]string]*entries.Item{}
+	for i := range full.Items {
+		item := &full.Items[i]
+		byID[[2]string{item.Level, item.Entry.ID}] = item
+	}
+	noise := noiseReader{directory: env.RecordDirectory}
+	defer noise.close()
+	retirements := entries.Retirements{Directory: env.RecordDirectory}
+	defer retirements.Close()
+	senv := &shapeEnv{recordDirectory: env.RecordDirectory, project: ev.ProjectID, checkout: ev.Checkout, hooks: h}
+	defer senv.close()
+	var commands []string
+	commandsLoaded := false
+	loadCommands := func() []string {
+		if commandsLoaded {
+			return commands
+		}
+		commandsLoaded = true
+		rows, err := h.JournalRows(ev.SessionID, 256)
+		if err != nil {
+			return commands
+		}
+		for _, row := range rows {
+			if row.Kind == "command" && row.Text != "" {
+				commands = append(commands, row.Text)
+			}
+		}
+		return commands
+	}
+	var blocks []string
+	used := len(handInIntro)
+	marked := false
+	for _, it := range fresh {
+		if !retirements.Allows(ev.ProjectID, it) || noise.suppressed(ev.ProjectID, it.Entry.ID) {
+			continue
+		}
+		item := byID[[2]string{it.Level, it.Entry.ID}]
+		if item == nil || item.Hash != it.Hash {
+			continue
+		}
+		verdict, ok, err := h.VerdictOf(ev.ProjectID, ev.Checkout, it.Entry.ID)
+		if err != nil || !ok || verdict.Verdict != held {
+			continue
+		}
+		shaped := shape(candidate{item: item, rel: files[0]}, held, senv)
+		if shaped.action != "given" {
+			continue
+		}
+		text := handInText(item)
+		if text == "" {
+			continue
+		}
+		// The source line is ours. Only the claim and the fix can show the obligation was met.
+		obligation := strings.TrimSpace(item.Entry.OneLine)
+		if item.Entry.Fix != nil {
+			obligation += "\n" + item.Entry.Fix.Path + "\n" + item.Entry.Fix.Snippet
+		}
+		met, hasCommand := obligationMet(obligation, files, nil)
+		if !met && hasCommand {
+			met, _ = obligationMet(obligation, files, loadCommands())
+		}
+		if met {
+			state.HandIn[it.Entry.ID] = true
+			marked = true
+			continue
+		}
+		if len(blocks) >= handInMax || used+len(text)+2 > handInBytes {
+			continue
+		}
+		blocks = append(blocks, text)
+		used += len(text) + 2
+		state.HandIn[it.Entry.ID] = true
+		marked = true
+	}
+	if !marked {
+		return contract.Reply{}
+	}
+	if err := state.save(stateFile); err != nil {
+		env.fail("hand-in", err)
+		return contract.Reply{}
+	}
+	if len(blocks) == 0 {
+		return contract.Reply{}
+	}
+	return contract.Reply{Context: handInIntro + "\n\n" + strings.Join(blocks, "\n\n")}
+}
+
+func handInEvent(ev contract.Event) bool {
+	if ev.Kind == contract.Stop {
+		return true
+	}
+	return ev.Kind == contract.PreTool && ev.Tool != nil && ev.Tool.Name == contract.ToolShell && shellparse.HandsIn(ev.Tool.Input.Command)
+}
+
+func changedFiles(checkout string, lines ChangedLines) []string {
+	if len(lines) == 0 {
+		return nil
+	}
+	seen := map[string]bool{}
+	var out []string
+	for path := range lines {
+		rel := path
+		if r, ok := capture.EditPath(checkout, path); ok {
+			rel = r
+		} else if filepath.IsAbs(path) {
+			continue
+		}
+		rel = strings.TrimPrefix(filepath.ToSlash(rel), "./")
+		if rel == "" || strings.Contains(rel, "..") || seen[rel] {
+			continue
+		}
+		seen[rel] = true
+		out = append(out, rel)
+	}
+	sort.Strings(out)
+	return out
+}
+
+func processRule(e *entries.Entry) bool {
+	if e == nil || !e.Learned() {
+		return false
+	}
+	if markedHandIn(e) {
+		return true
+	}
+	if (e.Kind != "rule" && e.Kind != "decision" && e.Kind != "procedure") || codePattern(e) {
+		return false
+	}
+	return processWords().MatchString(e.OneLine)
+}
+
+func markedHandIn(e *entries.Entry) bool {
+	for _, trigger := range e.When {
+		if trigger.Type == "hand-in" {
+			return true
+		}
+	}
+	return false
+}
+
+func codePattern(e *entries.Entry) bool {
+	for _, trigger := range e.When {
+		switch trigger.Type {
+		case "anti", "required", "rejected", "creates":
+			return true
+		}
+	}
+	return false
+}
+
+func ruleApplies(it *entries.Item, files []string, broad func(*entries.Entry) bool) bool {
+	if broad(it.Entry) {
+		return len(files) > 0
+	}
+	for _, file := range files {
+		if inScope(it, file) {
+			return true
+		}
+	}
+	return false
+}
+
+func handInText(it *entries.Item) string {
+	e := it.Entry
+	claim := strings.TrimSpace(e.OneLine)
+	if claim == "" {
+		return ""
+	}
+	var b strings.Builder
+	b.WriteString(claim)
+	if e.Fix != nil {
+		if fix := bumpFix(e.Fix, 600); fix != "" {
+			b.WriteString(fix)
+		}
+	}
+	label := strings.TrimPrefix(e.Source.Label, "Learned, trial. ")
+	trial := ""
+	if label != e.Source.Label {
+		trial = " (learned, trial)"
+	}
+	fmt.Fprintf(&b, "\nLearned from %s%s · `mex recall %s`", learnedEvidence(label), trial, e.ID)
+	ref := strings.TrimSpace(e.Source.Ref)
+	if strings.HasPrefix(ref, "https://") && !strings.ContainsAny(ref, " \t\n") {
+		fmt.Fprintf(&b, " · %s", ref)
+	}
+	return b.String()
+}
+
+func namedObligations(text string) (paths, commands []string) {
+	seenPath, seenCommand := map[string]bool{}, map[string]bool{}
+	addPath := func(path string) {
+		path = strings.Trim(strings.TrimSpace(path), "`")
+		path = strings.TrimPrefix(path, "./")
+		if path == "" || seenPath[path] {
+			return
+		}
+		seenPath[path] = true
+		paths = append(paths, path)
+	}
+	addCommand := func(command string) {
+		command = strings.TrimSpace(command)
+		if command == "" || seenCommand[command] {
+			return
+		}
+		seenCommand[command] = true
+		commands = append(commands, command)
+	}
+	parts := strings.Split(text, "`")
+	for i := 1; i < len(parts); i += 2 {
+		span := strings.TrimSpace(parts[i])
+		if span == "" || strings.Contains(span, "\n") || len(span) > 160 {
+			continue
+		}
+		switch {
+		case looksLikePath(span):
+			addPath(span)
+		case looksLikeCommand(span):
+			addCommand(span)
+		}
+	}
+	for _, match := range pathInText().FindAllString(text, 8) {
+		if looksLikePath(match) {
+			addPath(match)
+		}
+	}
+	return paths, commands
+}
+
+func looksLikePath(span string) bool {
+	if span == "" || strings.ContainsAny(span, " \t\n") {
+		return false
+	}
+	if strings.Contains(span, "/") || strings.HasSuffix(span, "/") {
+		return true
+	}
+	return strings.Contains(span, ".") && pathInText().MatchString(span)
+}
+
+func looksLikeCommand(span string) bool {
+	if strings.Contains(span, "/") && !strings.Contains(span, " ") {
+		return false
+	}
+	fields := strings.Fields(span)
+	if len(fields) == 0 || len(fields) > 8 {
+		return false
+	}
+	switch strings.ToLower(fields[0]) {
+	case "git", "gh", "glab", "npm", "pnpm", "yarn", "bun", "go", "pytest", "cargo", "make", "mvn", "gradle", "python", "node", "deno", "just", "tox":
+		return true
+	}
+	return false
+}
+
+// obligationMet is true when every named path was touched, or, when the rule
+// names no path, every named command already ran. A rule that names neither
+// cannot be seen as followed.
+func obligationMet(text string, files, commands []string) (met bool, hasCommand bool) {
+	paths, cmds := namedObligations(text)
+	hasCommand = len(cmds) > 0
+	if len(paths) == 0 && len(cmds) == 0 {
+		return false, false
+	}
+	if len(paths) > 0 {
+		for _, path := range paths {
+			if !pathTouched(path, files) {
+				return false, hasCommand
+			}
+		}
+		return true, hasCommand
+	}
+	if len(commands) == 0 {
+		return false, true
+	}
+	for _, command := range cmds {
+		if !commandRan(command, commands) {
+			return false, true
+		}
+	}
+	return true, true
+}
+
+func pathTouched(named string, files []string) bool {
+	named = strings.TrimSuffix(strings.TrimPrefix(named, "./"), "/")
+	if strings.Contains(named, "*") {
+		re, err := scope.CompileGlob(named)
+		if err != nil {
+			return false
+		}
+		for _, file := range files {
+			if re.MatchString(file) {
+				return true
+			}
+		}
+		return false
+	}
+	for _, file := range files {
+		if file == named || strings.HasPrefix(file, named+"/") {
+			return true
+		}
+	}
+	return false
+}
+
+func commandRan(want string, commands []string) bool {
+	want = strings.Join(strings.Fields(want), " ")
+	if want == "" {
+		return false
+	}
+	for _, command := range commands {
+		if strings.Contains(strings.Join(strings.Fields(command), " "), want) {
+			return true
+		}
+	}
+	return false
+}

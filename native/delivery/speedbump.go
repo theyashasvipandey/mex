@@ -664,6 +664,9 @@ type bumpState struct {
 	// PassedFiles are the files each passed rule was crossed in.
 	PassedFiles map[string][]string `json:"passed_files,omitempty"`
 	Crossed     []crossedNote       `json:"crossed,omitempty"`
+	// HandIn is a process rule already shown this epoch. Separate from Stopped:
+	// a stop check must not swallow the hand-in reminder, or the reverse.
+	HandIn map[string]bool `json:"hand_in,omitempty"`
 }
 
 // passedIn reports a crossing of the rule already recorded for this file.
@@ -759,10 +762,13 @@ func loadBumpState(file string, epoch int) *bumpState {
 		_ = json.Unmarshal(data, s)
 	}
 	if s.Epoch != epoch || s.Stopped == nil {
-		s = &bumpState{Epoch: epoch, Stopped: map[string]bool{}, Passed: map[string]bool{}}
+		s = &bumpState{Epoch: epoch, Stopped: map[string]bool{}, Passed: map[string]bool{}, HandIn: map[string]bool{}}
 	}
 	if s.Passed == nil {
 		s.Passed = map[string]bool{}
+	}
+	if s.HandIn == nil {
+		s.HandIn = map[string]bool{}
 	}
 	if s.PassedFiles == nil {
 		s.PassedFiles = map[string][]string{}
@@ -832,6 +838,7 @@ func mergeBump(disk, ours *bumpState) *bumpState {
 		Epoch:   ours.Epoch,
 		Stopped: map[string]bool{},
 		Passed:  map[string]bool{},
+		HandIn:  map[string]bool{},
 	}
 	for id, on := range disk.Stopped {
 		if on {
@@ -851,6 +858,13 @@ func mergeBump(disk, ours *bumpState) *bumpState {
 	for id, on := range ours.Passed {
 		if on {
 			out.Passed[id] = true
+		}
+	}
+	for _, side := range []*bumpState{disk, ours} {
+		for id, on := range side.HandIn {
+			if on {
+				out.HandIn[id] = true
+			}
 		}
 	}
 	for _, side := range []*bumpState{disk, ours} {
