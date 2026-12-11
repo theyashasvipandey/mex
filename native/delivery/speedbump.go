@@ -695,6 +695,9 @@ type bumpState struct {
 	// HandIn is a process rule already shown this epoch. Separate from Stopped:
 	// a stop check must not swallow the hand-in reminder, or the reverse.
 	HandIn map[string]bool `json:"hand_in,omitempty"`
+	// HandInDenied is set once a hand-in command was stopped. Later reminders
+	// in the epoch are context, so the same command is not stopped again.
+	HandInDenied bool `json:"hand_in_denied,omitempty"`
 }
 
 // passedIn reports a crossing of the rule already recorded for this file.
@@ -893,6 +896,9 @@ func mergeBump(disk, ours *bumpState) *bumpState {
 			if on {
 				out.HandIn[id] = true
 			}
+		}
+		if side.HandInDenied {
+			out.HandInDenied = true
 		}
 	}
 	for _, side := range []*bumpState{disk, ours} {

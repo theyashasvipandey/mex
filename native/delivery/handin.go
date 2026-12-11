@@ -9,6 +9,9 @@ package delivery
 //
 // The hook does not run git. A rule is skipped when the session already
 // touched every path it names, or already ran every command it names.
+// A rule is marked shown only when its text was delivered. Extra strong
+// rules stay due and are shown as context at the next hand-in or at Stop.
+// The same command is not stopped a second time to reveal them.
 
 import (
 	"fmt"
@@ -129,13 +132,15 @@ func HandIn(ev contract.Event, env Environment) contract.Reply {
 		return commands
 	}
 	var contextBlocks, denyBlocks []string
+	var denied []*entries.Item
 	contextUsed := len(handInIntro)
 	// The closing line is part of the deny, so it has to fit with the rules.
 	denyUsed := len(handInIntro) + len(handInAgain) + 2
 	marked := false
 	heldBack := 0
-	// Stop stays a note. Only a pre-tool hook that can deny may stop the command.
-	stopNow := ev.Kind == contract.PreTool && env.CanDeny
+	// Stop stays a note. A command already stopped this epoch is not stopped
+	// again; rules whose text did not fit are shown later as context.
+	stopNow := ev.Kind == contract.PreTool && env.CanDeny && !state.HandInDenied
 	for _, it := range fresh {
 		if !retirements.Allows(ev.ProjectID, ev.Checkout, it) || noise.suppressed(ev.ProjectID, it.Entry.ID) {
 			continue
@@ -157,10 +162,7 @@ func HandIn(ev contract.Event, env Environment) contract.Reply {
 			continue
 		}
 		// The source line is ours. Only the claim and the fix can show the obligation was met.
-		obligation := strings.TrimSpace(item.Entry.OneLine)
-		if item.Entry.Fix != nil {
-			obligation += "\n" + item.Entry.Fix.Path + "\n" + item.Entry.Fix.Snippet
-		}
+		obligation := obligationText(item)
 		met, hasCommand := obligationMet(obligation, files, nil)
 		if !met && hasCommand {
 			met, _ = obligationMet(obligation, files, loadCommands())
@@ -173,17 +175,16 @@ func HandIn(ev contract.Event, env Environment) contract.Reply {
 		stopping := stopNow && handInStops(item)
 		room := handInMax - len(contextBlocks) - len(denyBlocks)
 		if stopping {
-			// A rule that does not fit is still part of this one stop, so the
-			// same command is not stopped again for it.
+			// Leave the rule due. Its text arrives at the next hand-in or at
+			// Stop, and this command is not stopped again to carry it.
 			if room <= 0 || denyUsed+len(text)+2 > handInBytes {
 				if len(denyBlocks) > 0 {
 					heldBack++
-					state.HandIn[it.Entry.ID] = true
-					marked = true
 				}
 				continue
 			}
 			denyBlocks = append(denyBlocks, text)
+			denied = append(denied, item)
 			denyUsed += len(text) + 2
 		} else if room <= 0 || contextUsed+len(text)+2 > handInBytes {
 			continue
@@ -199,6 +200,9 @@ func HandIn(ev contract.Event, env Environment) contract.Reply {
 		if len(contextBlocks)+len(denyBlocks) < handInMax && denyUsed+len(extra)+2 <= handInBytes {
 			denyBlocks = append(denyBlocks, extra)
 		}
+	}
+	if len(denied) > 0 {
+		state.HandInDenied = true
 	}
 	if !marked {
 		return contract.Reply{}
@@ -449,6 +453,17 @@ func pathTouched(named string, files []string) bool {
 		}
 	}
 	return false
+}
+
+func obligationText(it *entries.Item) string {
+	if it == nil || it.Entry == nil {
+		return ""
+	}
+	text := strings.TrimSpace(it.Entry.OneLine)
+	if it.Entry.Fix != nil {
+		text += "\n" + it.Entry.Fix.Path + "\n" + it.Entry.Fix.Snippet
+	}
+	return text
 }
 
 func commandRan(want string, commands []string) bool {

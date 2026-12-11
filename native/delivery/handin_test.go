@@ -3,6 +3,7 @@ package delivery
 import (
 	"database/sql"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -478,6 +479,97 @@ func TestHandInNeverStopsWhenItMustNot(t *testing.T) {
 		}
 		if again := handInOn(f, env, `sh -c 'git commit -m save'`, "src/a.ts"); again.Decision != "" {
 			t.Fatalf("wrapped commit stopped twice: %+v", again)
+		}
+	})
+}
+
+func TestHandInDeliversEveryRuleWithoutStoppingTwice(t *testing.T) {
+	plant := func(f *fixture, n int, fix string) []string {
+		t.Helper()
+		var claims []string
+		for i := 1; i <= n; i++ {
+			claim := fmt.Sprintf("Write changelog note %02d before you commit.", i)
+			claims = append(claims, claim)
+			f.heldLearned(processSpec(spec{id: fmt.Sprintf("mx_over%02d", i), oneLine: claim, fix: fix}))
+		}
+		return claims
+	}
+	delivered := func(replies ...contract.Reply) string {
+		var b strings.Builder
+		for _, reply := range replies {
+			b.WriteString(reply.Reason)
+			b.WriteString("\n")
+			b.WriteString(reply.Context)
+			b.WriteString("\n")
+		}
+		return b.String()
+	}
+	t.Run("more than eight rules", func(t *testing.T) {
+		f := newFixture(t)
+		env := denying(f)
+		claims := plant(f, 9, "")
+		extra := claims[8]
+		first := handInOn(f, env, "git commit -m save", "src/a.ts")
+		if first.Decision != contract.Deny || strings.Contains(first.Reason, extra) || strings.Contains(first.Context, extra) {
+			t.Fatalf("the extra rule was in the first stop, or the commit was not stopped: %+v", first)
+		}
+		second := handInOn(f, env, "git commit -m save", "src/a.ts")
+		if second.Decision != "" || !strings.Contains(second.Context, extra) {
+			t.Fatalf("the same command was stopped again, or the extra text was not context: %+v", second)
+		}
+		third := handInOn(f, env, "git commit -m save", "src/a.ts")
+		if third.Decision != "" || third.Context != "" || third.Reason != "" {
+			t.Fatalf("a delivered rule was shown again: %+v", third)
+		}
+		got := delivered(first, second)
+		for _, claim := range claims {
+			if !strings.Contains(got, claim) {
+				t.Fatalf("rule text never delivered: %s", claim)
+			}
+		}
+	})
+	t.Run("stop carries the rules that did not fit", func(t *testing.T) {
+		f := newFixture(t)
+		env := denying(f)
+		claims := plant(f, 9, "")
+		extra := claims[8]
+		first := handInOn(f, env, "git commit -m save", "src/a.ts")
+		if first.Decision != contract.Deny || strings.Contains(first.Reason, extra) {
+			t.Fatalf("first stop: %+v", first)
+		}
+		stop := handInOn(f, env, "", "src/a.ts")
+		if stop.Decision != "" || !strings.Contains(stop.Context, extra) {
+			t.Fatalf("Stop did not carry the extra rule as context: %+v", stop)
+		}
+		again := handInOn(f, env, "git commit -m save", "src/a.ts")
+		if again.Decision != "" || strings.Contains(again.Reason, extra) {
+			t.Fatalf("the commit was stopped again after Stop delivered the rule: %+v", again)
+		}
+		got := delivered(first, stop)
+		for _, claim := range claims {
+			if !strings.Contains(got, claim) {
+				t.Fatalf("rule text never delivered: %s", claim)
+			}
+		}
+	})
+	t.Run("more than 2400 bytes", func(t *testing.T) {
+		f := newFixture(t)
+		env := denying(f)
+		claims := plant(f, 4, strings.Repeat("x", 500))
+		extra := claims[3]
+		first := handInOn(f, env, "git commit -m save", "src/a.ts")
+		if first.Decision != contract.Deny || strings.Contains(first.Reason, extra) {
+			t.Fatalf("a rule past the byte cap was in the first stop: %+v", first)
+		}
+		second := handInOn(f, env, "git commit -m save", "src/a.ts")
+		if second.Decision != "" || !strings.Contains(second.Context, extra) {
+			t.Fatalf("the same command was stopped again, or the extra text was not context: %+v", second)
+		}
+		got := delivered(first, second)
+		for _, claim := range claims {
+			if !strings.Contains(got, claim) {
+				t.Fatalf("rule text never delivered: %s", claim)
+			}
 		}
 	})
 }
