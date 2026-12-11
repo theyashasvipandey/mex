@@ -125,31 +125,56 @@ type ProbeRow struct {
 // ProbeEntries is bounded and called only after a delivery/lifecycle call has
 // already opened storage. A tool miss never opens SQLite to look for probes.
 // Reads stay on the current epoch. An edit also reads earlier receipts that
-// name a file, so a later edit can answer one from before compaction. The
-// epoch test is repeated because a SELECT alias is not visible to WHERE.
+// name a file, so a later edit can answer one from before compaction. That
+// older scan is skipped when the session has one epoch: the indexed current
+// epoch query already has every receipt, and the or-across-epochs plan was
+// the slow part of an ordinary edit.
 func (h *Hooks) ProbeEntries(session, agent, project, checkout string, ruleEdits ...bool) ([]ProbeRow, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), h.budget.reader)
 	defer cancel()
-	var rows *sql.Rows
-	var err error
-	if len(ruleEdits) == 0 || !ruleEdits[0] {
-		rows, err = h.db.QueryContext(ctx, `SELECT id,entry_id,'','',1 FROM deliveries WHERE session_id=? AND agent_id=? AND epoch=(SELECT max(epoch) FROM epochs WHERE session_id=? AND agent_id=?) AND project_id=? AND checkout=? AND action IN ('given','replaced') AND moment<>'correction' ORDER BY rowid DESC LIMIT 1000`,
-			session, agent, session, agent, project, checkout)
-	} else {
-		rows, err = h.db.QueryContext(ctx, `SELECT id,entry_id,
- coalesce(json_extract(CASE WHEN action='given' AND json_valid(detail) THEN detail END,'$.rule_path'),''),
- coalesce(json_extract(CASE WHEN action='given' AND json_valid(detail) THEN detail END,'$.entry_hash'),''),
- epoch=(SELECT max(epoch) FROM epochs WHERE session_id=? AND agent_id=?)
- FROM deliveries WHERE session_id=? AND agent_id=? AND project_id=? AND checkout=? AND action IN ('given','replaced') AND moment<>'correction'
- AND (epoch=(SELECT max(epoch) FROM epochs WHERE session_id=? AND agent_id=?)
-  OR (action='given' AND coalesce(json_extract(CASE WHEN json_valid(detail) THEN detail END,'$.rule_path'),'')<>''))
- ORDER BY rowid DESC LIMIT 1000`,
-			session, agent, session, agent, project, checkout, session, agent)
-	}
+	edits := len(ruleEdits) > 0 && ruleEdits[0]
+	var maxEpoch, minEpoch sql.NullInt64
+	err := h.db.QueryRowContext(ctx, `SELECT max(epoch), min(epoch) FROM epochs WHERE session_id=? AND agent_id=?`, session, agent).Scan(&maxEpoch, &minEpoch)
 	if err != nil {
 		return nil, err
 	}
+	if !maxEpoch.Valid {
+		return nil, nil
+	}
+	query := `SELECT id,entry_id,'','',1 FROM deliveries WHERE session_id=? AND agent_id=? AND epoch=? AND project_id=? AND checkout=? AND action IN ('given','replaced') AND moment<>'correction' ORDER BY rowid DESC LIMIT 1000`
+	if edits {
+		query = `SELECT id,entry_id,
+ coalesce(json_extract(CASE WHEN action='given' AND json_valid(detail) THEN detail END,'$.rule_path'),''),
+ coalesce(json_extract(CASE WHEN action='given' AND json_valid(detail) THEN detail END,'$.entry_hash'),''),
+ 1
+ FROM deliveries WHERE session_id=? AND agent_id=? AND epoch=? AND project_id=? AND checkout=? AND action IN ('given','replaced') AND moment<>'correction' ORDER BY rowid DESC LIMIT 1000`
+	}
+	rows, err := h.db.QueryContext(ctx, query, session, agent, maxEpoch.Int64, project, checkout)
+	if err != nil {
+		return nil, err
+	}
+	out, err := scanProbeRows(rows)
+	if err != nil || !edits || !minEpoch.Valid || minEpoch.Int64 >= maxEpoch.Int64 || len(out) >= 1000 {
+		return out, err
+	}
+	rows, err = h.db.QueryContext(ctx, `SELECT id,entry_id,
+ coalesce(json_extract(CASE WHEN json_valid(detail) THEN detail END,'$.rule_path'),''),
+ coalesce(json_extract(CASE WHEN json_valid(detail) THEN detail END,'$.entry_hash'),''),
+ 0
+ FROM deliveries WHERE session_id=? AND agent_id=? AND epoch<? AND project_id=? AND checkout=?
+ AND action='given' AND moment<>'correction'
+ AND coalesce(json_extract(CASE WHEN json_valid(detail) THEN detail END,'$.rule_path'),'')<>''
+ ORDER BY rowid DESC LIMIT ?`, session, agent, maxEpoch.Int64, project, checkout, 1000-len(out))
+	if err != nil {
+		return nil, err
+	}
+	older, err := scanProbeRows(rows)
+	return append(out, older...), err
+}
+
+func scanProbeRows(rows *sql.Rows) ([]ProbeRow, error) {
 	var out []ProbeRow
+	var err error
 	for rows.Next() {
 		var r ProbeRow
 		var current sql.NullInt64

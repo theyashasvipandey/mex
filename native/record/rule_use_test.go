@@ -118,7 +118,35 @@ func TestProbeEntriesKeepsEarlierRuleReceiptsOnlyForEdits(t *testing.T) {
 	if got["old"].RulePath != "src/a.ts" || got["old"].EntryHash != "sha256:one" || got["old"].Current {
 		t.Fatalf("earlier receipt: %+v", got["old"])
 	}
-	if got["now"].RulePath != "" || !got["now"].Current {
+	if !got["now"].Current || got["now"].RulePath != "" {
 		t.Fatalf("current receipt: %+v", got["now"])
+	}
+}
+
+// One epoch has no earlier receipt to recover. The edit still sees the
+// current receipt's file, and a read still does not parse that detail.
+func TestProbeEntriesOneEpochStaysOnTheCurrentReceipt(t *testing.T) {
+	location := testLocation(t)
+	hooks, err := openHooks(location, testBudget)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer hooks.Close()
+	if err = hooks.PutSession(Session{SessionID: "s", Agent: "claude-code", ProjectID: "p", Checkout: "/repo", StartedAt: "t", LastSeenAt: "t"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = hooks.db.Exec(`INSERT INTO epochs(session_id,agent_id,epoch,started_at,tokens_sent) VALUES('s','',1,'t',0)`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = hooks.db.Exec(`INSERT INTO deliveries(id,session_id,agent_id,epoch,ts,moment,entry_id,form,tokens,action,project_id,checkout,detail) VALUES('only','s','',1,'t','bump','mx_rule','one-line',0,'given','p','/repo',?)`, `{"rule_path":"src/a.ts","entry_hash":"sha256:one"}`); err != nil {
+		t.Fatal(err)
+	}
+	edits, err := hooks.ProbeEntries("s", "", "p", "/repo", true)
+	if err != nil || len(edits) != 1 || !edits[0].Current || edits[0].RulePath != "src/a.ts" || edits[0].EntryHash != "sha256:one" {
+		t.Fatalf("edit: %+v %v", edits, err)
+	}
+	reads, err := hooks.ProbeEntries("s", "", "p", "/repo", false)
+	if err != nil || len(reads) != 1 || !reads[0].Current || reads[0].RulePath != "" || reads[0].EntryHash != "" {
+		t.Fatalf("read: %+v %v", reads, err)
 	}
 }
