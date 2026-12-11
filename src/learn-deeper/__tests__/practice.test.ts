@@ -176,7 +176,7 @@ describe("scoring the newest merges", () => {
     ];
     const scored = scorePractice(types, sample, until);
     expect(scored).toMatchObject({ verdict: "too-few", n: 4 });
-    expect(scored.verdict === "too-few" && scored.prs.every(number => number <= 4)).toBe(true);
+    expect(scored.verdict === "too-few" && scored.prs !== undefined && scored.prs.every(number => number <= 4)).toBe(true);
   });
 
   it("withholds a date-stamped base no merged pull request uses", () => {
@@ -296,7 +296,7 @@ describe("the writer emits a check", () => {
   });
 
   it("asks both writers for a check and does not add a model call of its own", () => {
-    for (const prompt of [normPrompt([]), docsPrompt([])]) {
+    for (const prompt of [normPrompt([], []), docsPrompt([])]) {
       expect(prompt).toContain("base-branch");
       expect(prompt).toContain("co-change");
       expect(prompt).toContain("Omit check when the rule is a command");
