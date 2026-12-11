@@ -94,6 +94,43 @@ export function docsPrompt(items: readonly Candidate[]): string {
 
 function unique<T>(items: readonly T[]): T[] { return [...new Set(items)]; }
 
+const reviewKinds = new Set(["review-thread", "conversation", "review-summary"]);
+
+/**
+ * A norm from one review can be kept only as a file-scoped trial: it names a
+ * specific literal, symbol, or path, a maintainer wrote it, and a pinned file
+ * carries it. Vague wording, an issue, or no concrete file still drops.
+ * Two or more pull requests never come through here.
+ */
+function singlePrTrial(text: string, observations: Observation[], paths: readonly string[]): string[] | undefined {
+  const pulls = unique(observations.flatMap(item => item.pull === undefined ? [] : [item.pull]));
+  const newest = observations.at(-1);
+  if (!newest || newest.response === "disputed" || pulls.length !== 1) return;
+  if (!observations.some(item => item.pull !== undefined && reviewKinds.has(item.sourceKind))) return;
+  if (!namedInRepo(text, observations.flatMap(item => [item.quote, item.norm]), paths)) return;
+  const files = trialFiles(text, observations, paths);
+  return files.length ? files : undefined;
+}
+
+function trialFiles(text: string, observations: Observation[], paths: readonly string[]): string[] {
+  const pinned = new Set(paths);
+  const add = (value: string, into: Set<string>) => {
+    const path = value.trim().replace(/^\.\//u, "").replace(/\/+$/u, "");
+    if (!path || path.includes("*") || path.includes("..") || path === "**" || !pinned.has(path)) return;
+    into.add(path);
+  };
+  const fromText = new Set<string>();
+  for (const match of text.matchAll(/`([^`\r\n]+)`/gu)) add(match[1]!, fromText);
+  for (const match of text.matchAll(/(?:^|[\s("'`])((?:[\w.@-]+\/)+[\w.@*-]+)(?=[\s)"'`,.;:]|$)/gu)) add(match[1]!, fromText);
+  if (fromText.size) return [...fromText].slice(0, 8);
+  const fromScope = new Set<string>();
+  for (const item of observations) {
+    if (!Array.isArray(item.scope)) continue;
+    for (const entry of item.scope) add(entry, fromScope);
+  }
+  return [...fromScope].slice(0, 8);
+}
+
 function scopeFor(scope: z.infer<typeof NormScope>, paths: readonly string[]): string[] {
   const entries = scope === "repo" || scope.length === 1 && scope[0] === "repo" ? ["**"] : scope;
   return unique(unique(entries).flatMap(input => {
@@ -176,8 +213,14 @@ export function parseNorms(text: string, items: readonly Observation[], earlier:
     const pulls = unique(observations.flatMap(item => item.pull === undefined ? [] : [item.pull]));
     const newest = observations.at(-1)!;
     const solo = newest.stated_as_rule && newest.response !== "disputed" && newest.pull !== undefined;
-    if (!extend && pulls.length < 2 && !solo || newest.response === "disputed") { drop("support"); continue; }
-    const scopes = scopeFor(scope, paths);
+    const thin = (!extend && pulls.length < 2 && !solo) || newest.response === "disputed";
+    let scopes: string[];
+    if (thin) {
+      // One specific review becomes a file-scoped trial. Anything thinner is still dropped.
+      const files = singlePrTrial(text, observations, paths);
+      if (!files) { drop("support"); continue; }
+      scopes = files;
+    } else scopes = scopeFor(scope, paths);
     if (!namedInRepo(text, observations.flatMap(item => [item.quote, item.norm]), paths) && !narrowsRepo(scopes, paths)) { drop("unnamed"); continue; }
     const members = observations.map(item => observedCandidate(item, candidates));
     const source = observations.some(item => item.pull !== undefined) ? "review" : "history";
