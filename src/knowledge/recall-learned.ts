@@ -15,6 +15,7 @@ import { BROAD_LEARNED_REASON, learnedScopeClassifier } from "./learned-scope.js
 import { isLearned } from "./native-select.js";
 import { claimHash } from "./state.js";
 import { expand, personalSnapshot, type StoredEntry } from "./store.js";
+import { reportHold, reportTarget } from "./agent-report.js";
 
 interface Fix { snippet: string; path: string; commit: string; lines: string }
 interface LearnedRecall {
@@ -105,6 +106,13 @@ export function describeLearnedRecall(item: StoredEntry, options: KnowledgeOptio
   const broadScope = learnedScopeClassifier({ checkout: project.root, projectId: project.projectId, recordDirectory: project.location.directory });
   const result = { id, level: item.level, label, verdict,
     ...(!mex.when?.length && broadScope(mex.scope) ? { deliveryReason: BROAD_LEARNED_REASON } : {}) };
+  const reader = openRecordReadOnly(options);
+  try {
+    const target = reader && reportTarget(project, item.entry, item.level);
+    if (target && reader && reportHold(reader, project.projectId, project.root, id, target.entryHash)) {
+      return { ...result, action: "withheld", message: "An agent reported this rule wrong. MEX is checking it." };
+    }
+  } finally { reader?.close(); }
   const boundary = mex.status === "proposed" || mex.status === "retired"
     ? " A shared copy is separate and stays until the team changes it. Rule text an agent already loaded stays until that agent starts again."
     : "";

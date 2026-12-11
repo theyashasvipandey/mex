@@ -172,6 +172,9 @@ func requestCandidates(plan []planned) []record.DeliveryCandidate {
 		c.Detail, c.Parent = p.detail, p.parent
 		c.Title, c.Kind, c.Level = p.item.Entry.OneLine, p.item.Entry.Kind, p.item.Level
 		c.EntryHash = p.item.Hash
+		if p.item.Entry.Learned() && (p.moment == momentAnchor || p.moment == momentRejected || p.moment == momentEdit) {
+			c.RulePath = p.rel
+		}
 		switch {
 		case p.correction:
 			c.Correction, c.Moment, c.Form = true, "correction", "one-line"

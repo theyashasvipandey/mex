@@ -28,6 +28,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/mex-memory/mex/native/capture"
 	"github.com/mex-memory/mex/native/delivery/entries"
 	"github.com/mex-memory/mex/native/internal/contract"
 	"github.com/mex-memory/mex/native/internal/crossing"
@@ -153,8 +154,8 @@ func SpeedBump(ev contract.Event, env Environment) contract.Reply {
 		if b.item.Entry.Learned() && noise.suppressed(b.project, id) {
 			continue
 		}
-		if !retirements.Allows(b.project, b.item) {
-			continue // dropped by the person: the note file stays, the record says so
+		if !retirements.Allows(b.project, b.check, b.item) {
+			continue
 		}
 		v, ok, err := h.VerdictOf(b.project, b.check, id)
 		if err != nil || (ok && (v.Verdict == broken || v.Verdict == changed) && !keeps(b.check, id)) {
@@ -232,7 +233,7 @@ func SpeedBump(ev contract.Event, env Environment) contract.Reply {
 			// A retired, missing or rewritten note cannot supply the other reason.
 			if other == nil || other.Entry.Status != "active" || !other.Entry.Learned() || other.Entry.Kind != "decision" ||
 				!slices.Contains(other.Entry.Companions, it.Entry.ID) || !slices.Contains(other.Entry.When, b.trigger) ||
-				!retirements.Allows(b.project, other) {
+				!retirements.Allows(b.project, b.check, other) {
 				continue
 			}
 			v, ok, err := h.VerdictOf(b.project, b.check, id)
@@ -275,6 +276,14 @@ func bumpReceipts(h *record.Hooks, ev contract.Event, env Environment, epoch int
 		}
 		req.Candidates = append(req.Candidates, record.DeliveryCandidate{EntryID: e.ID, Moment: "bump",
 			Form: "one-line", Action: action, Detail: detail, Kind: e.Kind, Level: b.item.Level, Mode: "on", Exempt: true, Resend: action == "given"})
+		if action == "given" {
+			last := &req.Candidates[len(req.Candidates)-1]
+			last.EntryHash, last.RulePath = b.item.Hash, b.rel
+		} else if ev.Tool != nil && ev.Tool.UseID != "" {
+			last := &req.Candidates[len(req.Candidates)-1]
+			last.EntryHash, last.RulePath = b.item.Hash, b.rel
+			last.RuleEditKey = capture.RuleEditKey(ev, *ev.Tool, env.Now)
+		}
 	}
 	for _, req := range requests {
 		_, _ = h.CheckAndMark(*req)
@@ -409,6 +418,21 @@ var importSpec = lazy(`(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["']([^"
 // the file index resolves them, relative to the edited file; package imports
 // name no folder here and never stop an edit.
 func relationBump(it *entries.Item, rel, added, old string) (entries.Trigger, bool) {
+	var trigger entries.Trigger
+	importScopes(it, rel, func(to *regexp.Regexp) bool {
+		before := importsInto(rel, old, to)
+		for spec, n := range importsInto(rel, added, to) {
+			if n > before[spec] {
+				trigger = entries.Trigger{Type: "anti", Match: "literal", Pattern: spec}
+				return true
+			}
+		}
+		return false
+	})
+	return trigger, trigger.Pattern != ""
+}
+
+func importScopes(it *entries.Item, rel string, visit func(*regexp.Regexp) bool) {
 	for _, c := range it.Entry.Checks {
 		query, _ := c.Target["query"].(string)
 		from, _ := c.Target["from"].(string)
@@ -424,14 +448,10 @@ func relationBump(it *entries.Item, rel, added, old string) (entries.Trigger, bo
 		if err != nil {
 			continue
 		}
-		before := importsInto(rel, old, toRE)
-		for spec, n := range importsInto(rel, added, toRE) {
-			if n > before[spec] {
-				return entries.Trigger{Type: "anti", Match: "literal", Pattern: spec}, true
-			}
+		if visit(toRE) {
+			return
 		}
 	}
-	return entries.Trigger{}, false
 }
 
 // importsInto counts the relative imports in text, from file, that resolve

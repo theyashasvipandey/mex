@@ -6,6 +6,7 @@ import { globToRegExp } from "../file-index/glob.js";
 import { nativeBinary, type NativeReport } from "../knowledge/check.js";
 import { isLearnedEntry, validateEntry, type EntryCheck } from "../knowledge/entry.js";
 import { recordVerified } from "../knowledge/gate.js";
+import { reportHold, resolveReportHold } from "../knowledge/agent-report.js";
 import { assertNoSecrets, hasSecret } from "../knowledge/gates.js";
 import { runModel, ModelRunError, ModelWaitError, type ModelRequest, type ModelResult } from "../model-runner/index.js";
 import { isModelLaunchError, launchRetryPending, nextLaunchRetry, type LaunchRetry } from "../model-runner/errors.js";
@@ -31,12 +32,15 @@ function known(writer: RecordWriter, projectId: string, candidate: Candidate, ch
   const previous = readJudgement(writer, projectId, checkout, candidate.item.id);
   if (!previous || previous.entry_hash !== hash(candidate.content) || previous.evaluation_hash !== candidate.evaluationHash
     || previous.checks_hash !== checkHash(candidate) || !samePosition(previous.position, at)) return false;
+  const hold = reportHold(writer, projectId, checkout, candidate.item.id, previous.entry_hash);
+  if (hold && !hold.judged) return false;
   if (previous.evaluation_hash && judgementInputsHash(previous) !== previous.inputs_hash) return false;
   try { if (!previous.files.every(file => { const text = readSource(checkout, file.path); return (text === null ? null : hash(text)) === file.hash; })) return false; }
   catch { return false; }
   return !!writer.db.prepare("SELECT 1 FROM judgements WHERE project_id=? AND entry_id=? AND inputs_hash=?").get(projectId, candidate.item.id, previous.inputs_hash);
 }
-function save(writer: RecordWriter, projectId: string, results: Judgement[], job: JobRow, batch: Candidate[], params: JudgeParams, sessionId?: string): boolean {
+function save(writer: RecordWriter, projectId: string, results: Judgement[], job: JobRow, batch: Candidate[], params: JudgeParams, sessionId?: string,
+  reportHolds?: Map<string, NonNullable<ReturnType<typeof reportHold>>>): boolean {
   writer.db.exec("BEGIN IMMEDIATE");
   try {
     const current = writer.db.prepare("SELECT state,owner,request FROM jobs WHERE id=?").get(job.id);
@@ -49,6 +53,8 @@ function save(writer: RecordWriter, projectId: string, results: Judgement[], job
       writer.db.prepare("INSERT INTO settings(scope,key,value) VALUES(?,?,?) ON CONFLICT(scope,key) DO UPDATE SET value=excluded.value")
         .run(projectId, resultKey(result.checkout, result.id), JSON.stringify(result));
       if (result.result === "still-true") recordVerified(writer, projectId, result.id, "judge", new Date(result.at));
+      const hold = reportHolds?.get(result.id);
+      if (hold) resolveReportHold(writer, projectId, params.checkout, result.id, hold, result.result === "still-true");
     }
     stageFixes(writer, job, results, batch, params, sessionId);
     writer.db.exec("COMMIT");
@@ -245,6 +251,7 @@ export function createJudgeKind(deps: JudgeDependencies = dependencies): JobKind
       if (!samePosition(state.position, at)) return { checkpoint: state, done: true, gaps: true, summary: "Checkout changed; the judge left its results local and stopped" };
       if (!idle(writer, params, immediate)) return { checkpoint: state, wait: IDLE_WAIT, hold: "soon", until: Date.now() + SOON_RETRY_MS };
       if (deps === dependencies && !nativeBinary()) return { checkpoint: state, wait: "Waiting: the judge needs the installed check evaluator", hold: "blocked" };
+      const reportsReadAt = Date.now();
       let report = await deps.evaluate(request(params, writer, projectId));
       const rules = await refreshRuleChanges(writer,projectId,params.checkout,report,at,()=>{
         const current=writer.db.prepare("SELECT state,owner,request FROM jobs WHERE id=?").get(job.id);
@@ -347,6 +354,10 @@ export function createJudgeKind(deps: JudgeDependencies = dependencies): JobKind
             && checkHash({ ...candidate, item, checks: checks.checks, inputs: checks.inputs }) === checkHash(candidate);
         });
       };
+      const reportHolds = new Map(batch.flatMap(candidate => {
+        const hold = reportHold(writer, projectId, params.checkout, candidate.item.id, candidate.item.entry_hash!);
+        return hold && Date.parse(hold.at) < reportsReadAt ? [[candidate.item.id, hold] as const] : [];
+      }));
       const resolved = await resolveAnswers(answers, {
         checkout: params.checkout, batch, snapshot, diagnostic: deps.diagnostic,
         record: async checks => {
@@ -396,7 +407,7 @@ export function createJudgeKind(deps: JudgeDependencies = dependencies): JobKind
             && snapshot.files.every(f => { const text = readSource(params.checkout, f.path); return (text === null ? null : hash(text)) === f.current_hash; });
         });
       }
-      if (!save(writer, projectId, saved, job, batch, params, sessionId)) {
+      if (!save(writer, projectId, saved, job, batch, params, sessionId, reportHolds)) {
         for (const answer of answers) emitDiagnostic(deps.diagnostic, { id: answer.id, phase: "publication", model_answer: answer.result, outcome: "cannot-tell", reason: "response-discarded" });
         return { checkpoint: state, tokens, summary: "Judge ownership or entry eligibility changed; response discarded" };
       }

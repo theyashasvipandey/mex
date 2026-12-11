@@ -16,11 +16,12 @@ type Retirements struct {
 	tried     bool
 	absent    bool
 	reader    *record.Reader
-	allowed   map[[2]string]bool
+	allowed   map[[4]string]bool
 }
 
-func (r *Retirements) Allows(project string, item *Item) bool {
-	if item.Level != "personal" && item.Level != "hint" {
+func (r *Retirements) Allows(project, checkout string, item *Item) bool {
+	local := item.Level == "personal" || item.Level == "hint"
+	if !local && (item.Level != "team" || !item.Entry.Learned()) {
 		return true
 	}
 	if !r.tried {
@@ -38,15 +39,22 @@ func (r *Retirements) Allows(project string, item *Item) bool {
 	if r.reader == nil {
 		return false // a record that can't be read may hold the drop
 	}
-	key := [2]string{project, item.Entry.ID}
+	key := [4]string{project, checkout, item.Entry.ID, item.Hash}
 	if ok, checked := r.allowed[key]; checked {
 		return ok
 	}
 	// Presence alone is authoritative, even if the retirement value is invalid.
-	retired, err := r.reader.HasSetting(project, "knowledge.retired."+item.Entry.ID)
-	ok := err == nil && !retired
+	ok := true
+	if local {
+		retired, err := r.reader.HasSetting(project, "knowledge.retired."+item.Entry.ID)
+		ok = err == nil && !retired
+	}
+	if ok && item.Entry.Learned() && item.Hash != "" {
+		pending, err := r.reader.RuleReportPending(project, checkout, item.Entry.ID, item.Hash)
+		ok = err == nil && !pending
+	}
 	if r.allowed == nil {
-		r.allowed = make(map[[2]string]bool)
+		r.allowed = make(map[[4]string]bool)
 	}
 	r.allowed[key] = ok
 	return ok

@@ -54,14 +54,20 @@ func SaveAgentRuleReport(location Location, entry, session, project, checkout, i
 	defer conn.ExecContext(context.Background(), "ROLLBACK")
 
 	var receipt string
-	// The aggregate always returns a row, including when there are no stops.
-	// Exhausting a rows iterator here could race its deadline-triggered close.
-	q := `SELECT CASE WHEN count(*)=1 THEN min(id) ELSE '' END FROM (
- SELECT d.id FROM deliveries d JOIN epochs e ON e.session_id=d.session_id AND e.agent_id=d.agent_id AND e.epoch=d.epoch
- JOIN sessions s ON s.session_id=d.session_id WHERE d.entry_id=? AND d.project_id=? AND d.checkout=? AND d.agent_id=''
- AND d.action='given' AND d.moment='bump' AND e.closed=0 AND s.paused=0 AND s.last_seen_at>=? AND (?='' OR d.session_id=?)
- LIMIT 2)`
-	if err = conn.QueryRowContext(ctx, q, entry, project, checkout, now.Add(-24*time.Hour).UTC().Format(time.RFC3339Nano), session, session).Scan(&receipt); err != nil {
+	// Prefer a firing over a prose receipt. If the caller supplies no
+	// session, multiple possible sessions stay unattributed.
+	q := `WITH matches AS (
+ SELECT d.id,d.session_id,d.rowid,d.moment FROM deliveries d JOIN sessions s ON s.session_id=d.session_id
+ WHERE d.entry_id=? AND d.project_id=? AND d.checkout=? AND d.agent_id='' AND d.action='given'
+ AND d.moment<>'correction' AND s.paused=0 AND s.last_seen_at>=?
+ AND (?<>'' AND d.session_id=? OR ?='' AND NOT EXISTS(SELECT 1 FROM rule_use_ends r WHERE r.session_id=d.session_id))
+ AND (coalesce(json_extract(CASE WHEN json_valid(d.detail) THEN d.detail END,'$.entry_hash'),'')='' OR
+      json_extract(CASE WHEN json_valid(d.detail) THEN d.detail END,'$.entry_hash')=json_extract(CASE WHEN json_valid(?) THEN ? END,'$.entry_hash'))
+ )
+ SELECT CASE WHEN count(DISTINCT session_id)=1 THEN
+   (SELECT id FROM matches ORDER BY (moment IN ('bump','rejected','edit')) DESC,rowid DESC LIMIT 1)
+ ELSE '' END FROM matches`
+	if err = conn.QueryRowContext(ctx, q, entry, project, checkout, now.Add(-24*time.Hour).UTC().Format(time.RFC3339Nano), session, session, session, detail, detail).Scan(&receipt); err != nil {
 		return err
 	}
 	if receipt == "" {

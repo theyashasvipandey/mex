@@ -11,6 +11,8 @@ package capture
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -422,6 +424,10 @@ func commandRow(ev contract.Event, t *contract.Tool) (record.JournalRow, bool) {
 	row := record.JournalRow{Kind: "command", Text: boundCommand(Redact(strings.TrimSpace(t.Input.Command))), ExitCode: exit}
 	if stopEvidence(ev) && t.Output != nil {
 		row.ShellObserved = true
+		if ev.Cwd != "" && ev.Checkout != "" && row.Text == strings.TrimSpace(t.Input.Command) {
+			rel, err := filepath.Rel(filepath.FromSlash(ev.Checkout), filepath.FromSlash(ev.Cwd))
+			row.RuleRootCommand = err == nil && rel == "."
+		}
 		// A run moved to the background has started and reports to the agent
 		// when it ends, so Stop counts it with its result unknown. A run cut
 		// short didn't finish.
@@ -660,7 +666,16 @@ func Save(ev contract.Event, env Env) error {
 	if len(rows) == 0 || ev.SessionID == "" || env.RecordDirectory == "" {
 		return nil
 	}
-	ts := now(env).UTC().Format(time.RFC3339Nano)
+	at := now(env)
+	ts := at.UTC().Format(time.RFC3339Nano)
+	if ev.Tool != nil && ev.AgentID == "" {
+		key := RuleEditKey(ev, *ev.Tool, at)
+		for i := range rows {
+			if rows[i].Kind == "edit" {
+				rows[i].EditKey = key
+			}
+		}
+	}
 	if ev.AgentID != "" {
 		if env.Subagent == nil {
 			return nil
@@ -673,6 +688,19 @@ func Save(ev contract.Event, env Env) error {
 	}
 	defer h.Close()
 	return h.AppendJournal(record.Session{SessionID: ev.SessionID, Agent: ev.Agent, ProjectID: ev.ProjectID, Checkout: ev.Checkout}, ts, rows)
+}
+
+// RuleEditKey joins Claude Code's batch to its per-tool event. Agents
+// without batches can use the shared clock of the capture and delivery call.
+func RuleEditKey(ev contract.Event, tool contract.Tool, at time.Time) string {
+	key := "time:" + at.UTC().Format(time.RFC3339Nano)
+	if tool.UseID != "" && len(tool.UseID) <= record.MaxCallID {
+		key = "call:" + tool.UseID
+	} else if ev.Agent == "claude-code" || ev.Kind == contract.PostToolBatch {
+		return ""
+	}
+	sum := sha256.Sum256([]byte(ev.Agent + "\x00" + key))
+	return hex.EncodeToString(sum[:])
 }
 
 func now(env Env) time.Time {
