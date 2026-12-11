@@ -31,7 +31,7 @@ export interface Candidate {
   text: string;
   prText?: string;
   code?: { before?: Region; after?: Region; head?: Region; anchor?: string };
-  related?: { pulls?: number[]; commits?: string[]; reland?: { before: Region; after: Region } };
+  related?: { pulls?: number[]; commits?: string[]; cause?: string; reland?: { before: Region; after: Region } };
   reviewers: string[];
   weights: { actedOn: boolean; familiar: boolean; guidelineLink: boolean; generalising: boolean; smallPr: boolean; hotUnknown: boolean };
   signal: "strong" | "weak";
@@ -126,6 +126,7 @@ export interface HarvestPlan extends Omit<HarvestOptions, "mode" | "budget" | "r
     local: Record<"revert" | "cause" | "adr" | "doc", HarvestPoint[]>;
     hotPaths: string[];
     revertLinks: Record<string, { original?: string; reland?: string; pull?: number }>;
+    causeLinks?: Record<string, { commit: string; paths: string[] }>;
   };
   gaps: string[];
 }

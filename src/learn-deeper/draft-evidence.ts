@@ -15,10 +15,15 @@ export interface DraftSupport {
   refused?: boolean;
 }
 
+export function localFix(candidate: Candidate | undefined): boolean {
+  return !!candidate && (candidate.kind === "cause-commit" || candidate.kind === "revert")
+    && !!candidate.related?.cause && !!candidate.code?.before && !!candidate.code.after;
+}
+
 export function draftSupport(members: Candidate[], observations: Observation[], source: DraftSupport["source"], key: string): DraftSupport {
   const pulls = [...new Set(members.flatMap(candidate => candidate.pull === undefined ? [] : [candidate.pull]))];
   const commits = [...new Set(members.filter(candidate => candidate.kind === "revert" || candidate.kind === "cause-commit")
-    .flatMap(candidate => /[a-f0-9]{40,64}$/u.exec(candidate.id)?.[0] ?? []))];
+    .flatMap(candidate => candidate.code?.after?.commit ?? /^(?!sha256:).*:([a-f0-9]{40}|[a-f0-9]{64})$/u.exec(candidate.id)?.[1] ?? []))];
   const reviewerKeys = [...new Set(members.flatMap(candidate => candidate.reviewers))];
   return { key, source, members: members.map(candidate => ({ candidate })), observations, pulls, commits,
     reviewers: reviewerKeys.length, reviewerKeys, support: pulls.length || commits.length };

@@ -293,6 +293,74 @@ function fixtureCheckout() {
 it("checks all of a pinned scope and rejects common patterns even with repeated support", async () => {
   const { fixture, root, commit } = fixtureCheckout();
   try {
+it.each([true, false])("learns from a linked local fix only with contrast proof (%s)", async proven => {
+  const { fixture, home, root, commit } = fixtureCheckout();
+  const repo = join(root, adapter);
+  const broken = "export const attempts = uncheckedRetry();";
+  const fixed = "export const attempts = conditionalRetry();";
+  const claim = "Use conditionalRetry to avoid duplicate delivery.";
+  try {
+    writeFileSync(repo, "export const attempts = once();\n");
+    commit("Set up retries", "2026-11-10T10:00:00Z");
+    writeFileSync(repo, broken + "\n");
+    const cause = commit("Add unchecked retry", "2026-11-11T10:00:00Z");
+    writeFileSync(repo, fixed + "\n");
+    const head = commit("Fix duplicate delivery\n\n" + claim + "\n\nRegression from commit " + cause.slice(0, 12) + ".",
+      "2026-11-12T10:00:00Z");
+    const window = { since: "2026-11-10T00:00:00Z", until: "2026-11-13T00:00:00Z" };
+    const tree = (await PinnedTree.open(root, head))!;
+    const read = (since = window.since) => planHarvest({
+      checkout: root, head, source, agent: "codex", ...window, since, requestBudget: 0,
+    }, { tree });
+    const harvest = await read();
+    const batch = await harvestBatch(harvest, undefined, { tree });
+    expect(batch.candidates).toMatchObject([{ kind: "cause-commit", related: { cause }, code: {
+      before: { text: broken }, after: { text: fixed },
+    } }]);
+    const outside = await harvestBatch(await read("2026-11-12T00:00:00Z"), undefined, { tree });
+    expect(outside.candidates[0]?.related?.cause).toBeUndefined();
+
+    await runRepoStart({ cwd: root, write: () => {}, caller: "script", install: false, wait: false });
+    const writer = openRecord({ projectPath: root, home });
+    try {
+      const { path: checkout, project_id: project } = writer.checkout(root)!;
+      setCheckoutEnabled(writer, checkout, true);
+      await buildIndex({ root: checkout, projectId: project, recordDirectory: writer.location.directory, workers: 0 });
+      const model = vi.fn<typeof runModel>(async ({ prompt, role }) => {
+        if (role === "cheap") {
+          expect(prompt).toContain(claim);
+          return reply({ o: [{ i: "i1", q: claim, n: claim, k: "pitfall", s: [adapter], f: "stated", g: false, r: "unknown" }] });
+        }
+        if (prompt.startsWith("You turn observations")) {
+          expect(prompt).toContain("can support a single pitfall");
+          const [item] = promptObservations(prompt);
+          expect(item).toMatchObject({ pr: null, quote: claim, stated_as_rule: false });
+          return reply({ norms: [{ text: claim, kind: "pitfall", scope: [adapter], support: [item!.id], patternable: true }] });
+        }
+        if (prompt.startsWith("Find a code pattern")) {
+          const [item] = JSON.parse(prompt.split("\n").at(-1)!);
+          return reply({ patterns: [{ id: item.id, when: [anti(proven ? "uncheckedRetry(" : "attempts")],
+            fix: { pair: 0, start: 1, end: 1 }, examples: { flag: broken, ok: fixed } }] });
+        }
+        expect(proven && isGatePrompt(prompt)).toBe(true);
+        return reply(gateReply(prompt, () => ({ verdict: "keep" })));
+      });
+      const client = fixtureClient(() => ({ head, pulls: [] }));
+      registerJobKind(createLearnKind({ client: async () => client, model, now: () => Date.parse(window.until) }));
+      const plan = Plan.parse({ checkout, head, origin: source, source, agent: "codex", setup: "mixed", visibility: "public", ...window,
+        preferred: [], pulls: [], docs: [], gaps: [], estimate: 100_000, ceiling: 200_000, harvest: { ...harvest, checkout } });
+      const { job } = queueJob(writer, { kind: LEARN_KIND, projectId: project, params: plan });
+      const get = () => writer.db.prepare("SELECT * FROM jobs WHERE id=?").get(job.id) as unknown as JobRow;
+      for (let i = 0; i < 12 && get().state === "queued"; i++) await runOneBatch(writer, ownerId("foreground"), { only: new Set([job.id]) });
+      expect(get(), String(get().reason)).toMatchObject({ state: expect.stringMatching(/^done/u), results: Number(proven) });
+      const rows = reviewRows(writer, project, job.id);
+      if (proven) expect(rows).toMatchObject([{ claim, proven: true, support: 1, status: "active" }]);
+      else expect(rows).toEqual([]);
+      expect(model.mock.calls.filter(([call]) => call.prompt.startsWith("Find a code pattern"))).toHaveLength(proven ? 1 : 2);
+    } finally { writer.close(); }
+  } finally { rmSync(fixture, { recursive: true, force: true }); }
+}, 120_000);
+
     const before = "return fallback(label);", after = "return stable(label);";
     writeFileSync(join(root, adapter), after);
     for (let i = 0; i < 24; i++) writeFileSync(join(root, "src", `fixture-${i}.txt`), "Fixture\n");

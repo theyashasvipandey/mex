@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { hasSecret, stripHidden } from "../knowledge/gates.js";
 import { claimHash } from "../knowledge/state.js";
-import { draftSupport, type DraftSupport } from "./draft-evidence.js";
+import { draftSupport, localFix, type DraftSupport } from "./draft-evidence.js";
 import type { Candidate } from "./harvest/types.js";
 import { WRITER_CHAR_LIMIT } from "./harvest/estimate.js";
 import { newCandidate } from "./harvest/evidence.js";
@@ -33,7 +33,7 @@ const families: string[][] = [
 ];
 
 export interface EarlierNorm { id: string; claim: string; refused?: boolean }
-export interface Draft { entry: WriterEntry; support: DraftSupport; patternable: boolean }
+export interface Draft { entry: WriterEntry; support: DraftSupport; patternable: boolean; requiresPattern?: boolean }
 
 function observationInput(item: Observation, index: number, legacy: boolean) {
   const { id, at, sourceKind: source, pull: pr, quote, norm, why, kind, scope, form, stated_as_rule, response } = item;
@@ -176,14 +176,18 @@ export function parseNorms(text: string, items: readonly Observation[], earlier:
     const pulls = unique(observations.flatMap(item => item.pull === undefined ? [] : [item.pull]));
     const newest = observations.at(-1)!;
     const solo = newest.stated_as_rule && newest.response !== "disputed" && newest.pull !== undefined;
-    if (!extend && pulls.length < 2 && !solo || newest.response === "disputed") { drop("support"); continue; }
+    const local = !extend && !pulls.length && kind === "pitfall" && patternable
+      && observations.some(item => localFix(candidates.get(item.source.id)));
+    if (!extend && pulls.length < 2 && !solo && !local || newest.response === "disputed") { drop("support"); continue; }
     const scopes = scopeFor(scope, paths);
     if (!namedInRepo(text, observations.flatMap(item => [item.quote, item.norm]), paths) && !narrowsRepo(scopes, paths)) { drop("unnamed"); continue; }
-    const members = observations.map(item => observedCandidate(item, candidates));
+    const supporting = local ? observations.filter(item => localFix(candidates.get(item.source.id))) : observations;
+    const members = supporting.map(item => observedCandidate(item, candidates));
     const source = observations.some(item => item.pull !== undefined) ? "review" : "history";
     const draft = toDraft(text, kind, scopes, members,
-      observations.map(item => ({ id: item.id, quote: item.quote })), observations, source, patternable, extend, !!refusal);
+      supporting.map(item => ({ id: item.id, quote: item.quote })), supporting, source, patternable, extend, !!refusal);
     if (draft) {
+      if (local) draft.requiresPattern = true;
       draft.entry.lint = data.data.lint;
       draft.entry.alternatives = data.data.alternatives;
       const follow = followPaths(data.data.follow);

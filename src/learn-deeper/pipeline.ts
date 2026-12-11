@@ -38,11 +38,12 @@ import { networkGroups, networkProofKey, networkRowKey, readNetworkGroups } from
 import { collectGateEvidence, gateBatches, gateParts, gateRuleLimit, parseGate, type GateEvidence, type GateRule, type GateVerdict } from "./norm-gate.js";
 import { defaultRuleTexts, defaultsScope, DEFAULTS_REPORT, DEFAULTS_SETTING, parseDefaultsReport } from "../knowledge/agent-defaults.js";
 import { docsParts, normParts, packObservations, parseDocs, parseNorms, type Draft, type EarlierNorm } from "./norm-writer.js";
+import { localFix } from "./draft-evidence.js";
 import { observationCutoff, readObservations, saveObservations, supportObservations } from "./observations.js";
 import { LEARN_KIND, promptEstimate, type LearningPlan } from "./plan.js";
 import { chunkCandidates, REUSED_READ, REVIEW_FILL_PROGRESS, reviewFillGroup, screenMetaKey, ScreenReviewChanged, takeScreenRead, type ScreenTake } from "./screen-read.js";
 import { promptText, type PromptParts } from "./prompt-parts.js";
-import { packMore, packUnits, reviewUnits, renderUnits, unitKey, type OpenPack, type PRUnit } from "./pr-units.js";
+import { packMore, packUnits, reviewUnits, unitKey, type OpenPack, type PRUnit } from "./pr-units.js";
 import { procedureParts, procedureProposal, procedureSamples, type ProcedureSample } from "./procedures.js";
 import { proveEntry, stoppingType, type ProofResult } from "./prove.js";
 import { routeEntry, type Routed } from "./route.js";
@@ -600,7 +601,11 @@ async function writeDrafts(input: PipelineInput, name: string, counts: PipelineS
   const drafts: Array<Draft & { model: WriterModel }> = [];
   const norms = await runStageCalls(packObservations(observations, prior, legacy).map((batch, i) => async stageControl => {
     const parts = normParts(batch, prior, legacy);
-    const reply = await call({ ...input, stageControl }, "norm." + name + "." + i, promptText(parts), "best", Math.min(48, Math.ceil(batch.length / 3)), fixedOf(parts));
+    const historical = promptText(parts);
+    const singleFix = batch.some(item => item.pull === undefined && localFix(map.get(item.source.id)));
+    if (singleFix) parts.evidence += "\n\nA cause-commit or revert with no PR can support a single pitfall when its recorded reason identifies a repeatable code mistake. Use kind pitfall and patternable true. Code proof is checked separately.";
+    const reply = await call({ ...input, stageControl }, "norm." + name + "." + i, promptText(parts), "best", Math.min(48, Math.ceil(batch.length / 3)),
+      fixedOf(parts), false, singleFix ? () => sourceDigest(historical) : undefined);
     return { reply, parsed: parseNorms(reply.text, batch, prior, map, paths, legacy) };
   }), modelParallelism(input));
   for (const { reply, parsed } of norms) {
@@ -783,7 +788,7 @@ async function publishDrafts(input: PipelineInput, name: string, drafts: DraftTo
       if (entry.mex.status === "active") set.run(project, learnedTrialKey(id), "trial");
       const rows = new Map(reviewRows(gate, project, context.job.id).map(row => [row.entryId, row]));
       const proven = item.routed.proven;
-      rows.set(id, { entryId: id, claim: entry.mex.one_line, label: entry.mex.source.label ?? "", support: combined.pulls.length,
+      rows.set(id, { entryId: id, claim: entry.mex.one_line, label: entry.mex.source.label ?? "", support: combined.pulls.length || combined.commits.length,
         reviewers: combined.reviewers.length, proven, status: entry.mex.status,
         route: item.routed.route, signal: combined.pulls.length >= 2 || proven ? "strong" : "weak", link: entry.mex.source.ref });
       saveReviewRows(upsert, project, context.job.id, [...rows.values()]);
@@ -871,7 +876,7 @@ async function writeWindow(input: PipelineInput, state: PipelineState, name: str
     if (old && !draft.support.observations.some(observation => !stored.find(item => item.id === observation.id)?.normId)) return [];
     if (old && input.context.writer.setting(project, learnedWaitingKey(old.id))) draft.support.refused = true;
     const routed = routeEntry(proof, input.plan.origin, draft.model);
-    if ("dropped" in routed) { add(counts, "proof-dropped"); return []; }
+    if ("dropped" in routed || draft.requiresPattern && !routed.proven) { add(counts, "proof-dropped"); return []; }
     const quote = draft.support.source === "docs" && routed.route === "process-rule" ? proof.quotes[0]?.quote : undefined;
     const rule: GateRule = { id: draft.support.key, text: routed.proposal.text, kind: routed.proposal.kind,
       route: routed.route, scope: routed.proposal.anchors?.scope ?? [], source: draft.support.source,

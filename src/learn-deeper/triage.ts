@@ -109,8 +109,12 @@ ${legacy || !historical ? "" : "Code evidence with the same h-number is shared w
 };
 
 export function triageParts(units: readonly PRUnit[], version = COMPACT_TRIAGE_VERSION, historical = false): PromptParts {
-  // Checkpoints saved before file grouping have only the original header.
-  return { fixed: prefix(version, historical) + "\n\n", evidence: renderUnits(units, { textOnly: !historical, shareHunks: version !== 22, groupFiles: true }).text };
+  const local = !historical && units.some(unit => unit.lines.some(({ kind }) => kind === "cause-commit" || kind === "revert"));
+  const guidance = local
+    ? "\n\nFor a standalone past fix or revert, keep a recorded reason that describes a repeatable mistake in this repository. Use kind pitfall and skip reasons that only describe what changed."
+    : "";
+  return { fixed: prefix(version, historical) + "\n\n",
+    evidence: renderUnits(units, { textOnly: !historical, shareHunks: version !== 22, groupFiles: true }).text + guidance };
 }
 
 export function triagePrompt(units: readonly PRUnit[], version = COMPACT_TRIAGE_VERSION): string {

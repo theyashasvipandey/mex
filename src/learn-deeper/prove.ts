@@ -20,7 +20,7 @@ import type { GateContext } from "../knowledge/gate.js";
 import { sanitizeText } from "../knowledge/gates.js";
 import { references, type References } from "../knowledge/references.js";
 import { linterRuleEnabled } from "./linter-config.js";
-import { draftSupport, type DraftSupport } from "./draft-evidence.js";
+import { draftSupport, localFix, type DraftSupport } from "./draft-evidence.js";
 import { command, type PinnedTree } from "./git.js";
 import { safePath, safeRaw } from "./harvest/evidence.js";
 import type { Candidate } from "./harvest/types.js";
@@ -304,7 +304,8 @@ export async function proveEntry(draft: WriterEntry, cluster: DraftSupport, cont
   if (backed.length < cluster.members.length) {
     const checked = draftSupport(backed.map(member => member.candidate), cluster.observations.filter(item => backing.has(item.id)), cluster.source, cluster.key);
     if (cluster.observations.length && !cluster.earlier && checked.pulls.length < 2
-      && !checked.observations.some(item => item.pull !== undefined && item.stated_as_rule && item.response !== "disputed")) {
+      && !checked.observations.some(item => item.pull !== undefined && item.stated_as_rule && item.response !== "disputed")
+      && !(draft.route === "pitfall" && !checked.pulls.length && backed.some(({ candidate }) => localFix(candidate)))) {
       return drop("the checked quotes no longer supply enough support");
     }
     result.cluster = { ...cluster, ...checked };
