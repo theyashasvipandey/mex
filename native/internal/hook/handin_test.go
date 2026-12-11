@@ -206,6 +206,18 @@ mex:
       target: {file: policy.json, pointer: /active}
       saw: {value: true}
       files: {}
+  practice:
+    verdict: followed
+    form: co-change
+    n: 10
+    follows: 9
+    newest: 10
+    prs: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
+    until: "2026-11-01T00:00:00.000Z"
+    check:
+      form: co-change
+      when: "src/**"
+      then: ".changelog/**"
   status: active
   created: 2026-11-03
 ---
