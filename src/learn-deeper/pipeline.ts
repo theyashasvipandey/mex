@@ -71,13 +71,7 @@ export const PipelineState = z.object({
   procedures: z.number().int().nonnegative().max(5).optional(),
 }).strict();
 export type PipelineState = z.infer<typeof PipelineState>;
-export const CURSOR_KEY = "learning.deep.cursor";
-export function savedCursor(reader: { setting(scope: string, key: string): string | undefined | null }, project: string): HarvestCursor | undefined {
-  try {
-    const cursor = JSON.parse(reader.setting(project, CURSOR_KEY) ?? "null") as HarvestCursor | null;
-    if (cursor?.sources) return cursor;
-  } catch { /* An unreadable cursor starts a new scan. */ }
-}
+export { CURSOR_KEY } from "./harvest/cursor.js";
 
 export const initialState = (cursor?: HarvestCursor): PipelineState =>
   // Older jobs keep their prompt bytes so a saved reply still matches.

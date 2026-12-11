@@ -8,6 +8,7 @@ import { reviewReadPrefix as PREFIX } from "../record/learning-rows.js";
 import { ForgeClient, hostToken, object, SourceError, Stopped, type RepositoryAccess } from "./forge.js";
 import { readRemote, type RemoteRead } from "./git.js";
 import { captureChanges, changedComments, peoplePulls, readSpokenText, savedComments, type ForgeItem } from "./harvest/forge.js";
+import { pendingReviews, savedCursor } from "./harvest/cursor.js";
 import { listedPull, listingPage, listingPath, PAGE_CAP, secondBefore, time, type ListedPull } from "./harvest/github-listing.js";
 import type { HarvestDeps } from "./harvest/types.js";
 import { requestPace } from "./pace.js";
@@ -371,22 +372,25 @@ async function parentReviews(client: ReadClient, parent: Repository, window: Sou
 const RUN_ROWS = ["pull.", "page.", "probe.", "change.", "verified."];
 
 async function snapshot(forge: ForgeClient, checkpoint: Checkpoint, state: RunState, progress: ReviewProgress,
-  outer: AbortSignal, now: () => number, showCounts = true, report?: () => void): Promise<ReviewSnapshot> {
+  outer: AbortSignal, now: () => number, wanted: (source: Repository) => ReturnType<typeof pendingReviews>,
+  showCounts = true, report?: () => void): Promise<ReviewSnapshot> {
   const stop = new AbortController();
   const signal = AbortSignal.any([outer, stop.signal]);
   const client = clientFor(forge, state.access!.source, signal, progress, now, report);
   await list(client, checkpoint, state, stop);
-  const pulls = inWindow(checkpoint, state.window);
+  const listed = inWindow(checkpoint, state.window);
   if (state.parent && !state.forkChecked) {
-    const parent = pulls.length <= FORK_FEW ? await parentReviews(client, state.parent, state.window) : undefined;
+    const parent = listed.length <= FORK_FEW ? await parentReviews(client, state.parent, state.window) : undefined;
     state.forkChecked = true;
     if (parent) state.access = parent;
     checkpoint.write(() => {
       if (parent) for (const key of RUN_ROWS) checkpoint.clear(key);
       checkpoint.set("state", state);
     });
-    if (parent) return snapshot(forge, checkpoint, state, progress, outer, now, showCounts, report);
+    if (parent) return snapshot(forge, checkpoint, state, progress, outer, now, wanted, showCounts, report);
   }
+  const keep = wanted(state.access!.source);
+  const pulls = listed.filter(pull => keep(pull.source, pull));
   progress.access = state.access;
   const counts: Pick<ReviewProgress, "listed" | "total" | "done"> = showCounts ? progress : {};
   counts.listed = pulls.length;
@@ -612,10 +616,11 @@ export async function readReviews(writer: RecordWriter, project: string, remote:
     const needsTopUp = Date.parse(window.until) - Date.parse(state.window.until) >= FRESH_MS;
     // A resumed read may still have work in the old window. Its pull requests can change during the top-up,
     // so publish counts for the current window once that work starts.
-    let read = await snapshot(forge, checkpoint, state, progress, stop.signal, now, !needsTopUp, report);
+    const wanted = (source: Repository) => pendingReviews(savedCursor(writer, project, source), window);
+    let read = await snapshot(forge, checkpoint, state, progress, stop.signal, now, wanted, !needsTopUp, report);
     if (needsTopUp) {
       state = refresh(checkpoint, state, window);
-      read = await snapshot(forge, checkpoint, state, progress, stop.signal, now, true, report);
+      read = await snapshot(forge, checkpoint, state, progress, stop.signal, now, wanted, true, report);
     }
     // The job asks for the window it was approved with. A newer read covers it and more.
     if (window.until < state.window.until) {

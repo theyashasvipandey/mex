@@ -28,7 +28,8 @@ import { censusLine, censusPhrase, DEFAULT_HARVEST_BUDGET, emptyCensus, estimate
 import { procedureEstimate } from "./procedures.js";
 import { leftOutLines, mergeGapLines } from "./harvest/evidence.js";
 import { previewHarvest, planHarvest, type HarvestCapture } from "./harvest/index.js";
-import { harvestClient, savedCursor } from "./pipeline.js";
+import { harvestClient } from "./pipeline.js";
+import { savedCursor } from "./harvest/cursor.js";
 import { saveScreenRead } from "./screen-read.js";
 import { reviewReadNotice, startReviewRead, type ReviewProgress, type ReviewResult, type ReviewRun, type ReviewSnapshot } from "./review-read.js";
 
@@ -510,7 +511,7 @@ export async function offerLearning(options: OfferOptions): Promise<void> {
       }
       // GitLab review mining comes in 0.9.1; its repos still learn from local history and contributor docs.
       const issues = reader.setting(projectId, "learning.deep.issues") === "true";
-      const cursor = savedCursor(reader, projectId);
+      const cursor = savedCursor(reader, projectId, access.source);
       const capture: HarvestCapture = { at: "", done: false, candidates: [], cursor: { sources: {} }, gaps: [],
         descriptions: { decisions: 0, plain: 0 }, ...(snapshot ? { reviewFill: [] } : {}) };
       // GitHub quotes the review text here. The job fills in code and reviewer familiarity from the saved rows.

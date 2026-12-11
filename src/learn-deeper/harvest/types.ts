@@ -71,6 +71,7 @@ export interface HarvestScan {
   bots?: Partial<Record<ForgeSource, number>>;
 }
 export interface HarvestCursor {
+  repository?: Repository;
   sources: Partial<Record<HarvestSource, SourceRead>>;
   backfill?: HarvestScan;
   weekly?: HarvestScan;
@@ -125,8 +126,8 @@ export interface HarvestPlan extends Omit<HarvestOptions, "mode" | "budget" | "r
     pulls?: Array<{ source: "merged" | "closed"; point: HarvestPoint }>;
     local: Record<"revert" | "cause" | "adr" | "doc", HarvestPoint[]>;
     hotPaths: string[];
-    revertLinks: Record<string, { original?: string; reland?: string; pull?: number }>;
     causeLinks?: Record<string, { commit: string; paths: string[] }>;
+    revertLinks: Record<string, { original?: string; reland?: string; pull?: number }>;
   };
   gaps: string[];
 }

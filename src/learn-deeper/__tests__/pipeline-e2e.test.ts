@@ -119,7 +119,7 @@ const patternCases: Array<{ name: string; initial?: typeof good[]; repair?: type
     initial: [bad], repair: [bad], failure: "matches its own \"ok\" example" },
 ];
 
-function fixtureClient(current: () => { head: string; pulls: ReturnType<typeof pull>[] }) {
+function fixtureClient(current: () => { head: string; pulls: ReturnType<typeof pull>[] }, reviewedPulls?: number[]) {
   const fetch = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
     const path = new URL(String(url)).pathname;
     if (path === "/repos/acme/app") return Response.json({ full_name: "acme/app", default_branch: "main", private: false });
@@ -137,7 +137,10 @@ function fixtureClient(current: () => { head: string; pulls: ReturnType<typeof p
       })) });
     }
     const repository = Object.fromEntries([...query.matchAll(/(p\d+):pullRequest\(number:(\d+)\)/gu)]
-      .map(([, alias, number]) => [alias, current().pulls.find(pr => pr.number === Number(number)) ?? null]));
+      .map(([, alias, number]) => {
+        if (query.includes("HarvestChanges(")) reviewedPulls?.push(Number(number));
+        return [alias, current().pulls.find(pr => pr.number === Number(number)) ?? null];
+      }));
     return Response.json({ data: { repository } });
   });
   return new ForgeClient(source, "fixture-login", fetch);
@@ -290,9 +293,6 @@ function fixtureCheckout() {
   return { fixture, home, root, commit };
 }
 
-it("checks all of a pinned scope and rejects common patterns even with repeated support", async () => {
-  const { fixture, root, commit } = fixtureCheckout();
-  try {
 it.each([true, false])("learns from a linked local fix only with contrast proof (%s)", async proven => {
   const { fixture, home, root, commit } = fixtureCheckout();
   const repo = join(root, adapter);
@@ -361,6 +361,9 @@ it.each([true, false])("learns from a linked local fix only with contrast proof 
   } finally { rmSync(fixture, { recursive: true, force: true }); }
 }, 120_000);
 
+it("checks all of a pinned scope and rejects common patterns even with repeated support", async () => {
+  const { fixture, root, commit } = fixtureCheckout();
+  try {
     const before = "return fallback(label);", after = "return stable(label);";
     writeFileSync(join(root, adapter), after);
     for (let i = 0; i < 24; i++) writeFileSync(join(root, "src", `fixture-${i}.txt`), "Fixture\n");
@@ -481,7 +484,8 @@ it.each(patternCases)("$name", async ({ initial: triggers, repair, failure, repa
   const second = pull(40, at("2026-11-19T10:00:00Z"), [discussion(201, repeatGuidance, at("2026-11-18T10:00:00Z"))], { before, after });
   const later = pull(53, at("2026-11-24T10:00:00Z"), [discussion(301, weeklyRepeat, at("2026-11-23T10:00:00Z"))], { before, after });
   let head = after, pulls = [first, second], now = Date.parse(at("2026-11-20T10:00:00Z"));
-  const client = fixtureClient(() => ({ head, pulls }));
+  const reviewedPulls: number[] = [];
+  const client = fixtureClient(() => ({ head, pulls }), reviewedPulls);
   const patternCalls: Array<{ id: string; claim: string; previous?: { fields?: { when: unknown[] }; failures: string[] } }> = [];
   const model = vi.fn<typeof runModel>(async request => {
     const { prompt } = request;
@@ -676,7 +680,9 @@ it.each(patternCases)("$name", async ({ initial: triggers, repair, failure, repa
     // idle window, or the weekly run waits for agents that are only this test's own hook calls.
     now = Math.max(Date.parse(at("2026-11-27T10:00:00Z")), Date.now() + 11 * 60_000);
     pulls = [first, second, later];
+    reviewedPulls.length = 0;
     const weekly = await run(WEEKLY_KIND, JSON.parse(writer.setting(project, SCHEDULE)!));
+    expect(reviewedPulls).toEqual([53]);
     expect(weekly.rows).toMatchObject([{ claim: weeklyClaim, support: 2, status: "active" }]);
     expect(weekly.receipt.counts).toMatchObject({ "observations.conversation": 1, "gate.keep": 1 });
 

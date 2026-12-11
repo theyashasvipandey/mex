@@ -14,7 +14,7 @@ import { Plan, reviewWindow, type LearningPlan } from "./plan.js";
 import type { WeeklySchedule } from "./weekly-schedule.js";
 
 import { harvestClient } from "./pipeline.js";
-import { planHarvest, previewHarvest, type HarvestCursor } from "./harvest/index.js";
+import { planHarvest, type HarvestCursor } from "./harvest/index.js";
 import { propose } from "../knowledge/gate.js";
 import { snapshotNotes } from "../knowledge/personal-store.js";
 import type { BatchContext } from "../record/jobs.js";
@@ -58,9 +58,9 @@ export async function planWeekly(client: ForgeClient, schedule: WeeklySchedule, 
   const start = Math.min(Date.parse(schedule.since), Date.parse(cursor?.weekly?.window.since ?? schedule.since), now - 1);
   const window = { since: new Date(Math.max(Date.parse(bounds.since), start)).toISOString(), until: bounds.until };
   const deps = { client: harvestClient(client, schedule.source), tree };
-  const inventory = await planHarvest({ checkout: schedule.checkout, head: tree.head, defaultHead: tree.head, source: schedule.source,
+  // Weekly work uses automatic admission per call. It needs an inventory, not a second walk to quote the price.
+  const harvest = await planHarvest({ checkout: schedule.checkout, head: tree.head, defaultHead: tree.head, source: schedule.source,
     agent: schedule.agent, ...window, mode: "weekly", issues }, deps, cursor);
-  const harvest = await previewHarvest(inventory, deps, cursor);
   return Plan.parse({ checkout: schedule.checkout, origin: schedule.origin, source: schedule.source, visibility: schedule.visibility,
     agent: schedule.agent, setup: schedule.setup, preferred: schedule.preferred, head: tree.head, ...window,
     pulls: [], docs: [], gaps: harvest.gaps.slice(0, 12), estimate: Math.max(1, harvest.estimate), ceiling: Math.max(1, harvest.ceiling), harvest });

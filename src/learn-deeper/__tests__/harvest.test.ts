@@ -24,6 +24,7 @@ import { offerLearning } from "../offer.js";
 import { createLearnKind } from "../job.js";
 import { Plan } from "../plan.js";
 import { packUnits, prUnits, renderUnits } from "../pr-units.js";
+import { CURSOR_KEY } from "../pipeline.js";
 import { FRESH_MS } from "../review-read.js";
 import { sourceDigest } from "../source.js";
 import { parseTriage, triagePrompt } from "../triage.js";
@@ -1245,6 +1246,22 @@ describe("screen read reused by the job", () => {
       expect(asked.has(31)).toBe(true);
       expect(asked.has(71) || asked.has(72)).toBe(false);
       const open = writer();
+  it("continues an explicit learning offer without opening PRs past its saved cursor", async () => {
+    const { projectId, root } = prepare();
+    const open = writer();
+    try {
+      const point = { id: "31", at: normalized(fixture.merged.mergedAt) };
+      open.db.prepare("INSERT INTO settings VALUES(?,?,?)").run(projectId, CURSOR_KEY,
+        JSON.stringify({ sources: { merged: { oldest: point, newest: point } } }));
+      const lines = await offer(projectId, root, async () => false, true);
+      expect(lines.join("\n")).toContain("Deep analysis not started");
+      const queried = [...gate.seen].filter(key => key.startsWith("graphql\n")).join("\n");
+      expect(queried).toContain("pullRequest(number:41)");
+      expect(queried).not.toContain("pullRequest(number:31)");
+      expect(open.db.prepare("SELECT count(*) AS n FROM jobs").get()).toEqual({ n: 0 });
+    } finally { open.close(); finish(); }
+  }, OFFER_TIMEOUT);
+
       try {
         const job = jobOf(open);
         gate.count = true;
