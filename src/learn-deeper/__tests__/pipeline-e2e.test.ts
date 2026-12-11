@@ -8,7 +8,7 @@ import { setCheckoutEnabled, setPolicy } from "../../controls/index.js";
 import { buildIndex } from "../../file-index/build.js";
 import { defaultsScope, DEFAULTS_REPORT, DEFAULTS_SETTING } from "../../knowledge/agent-defaults.js";
 import { runCheck } from "../../knowledge/check.js";
-import { parseEntry } from "../../knowledge/entry.js";
+import { parseEntry, serializeEntry } from "../../knowledge/entry.js";
 import { propose } from "../../knowledge/gate.js";
 import { LEARNED_ALWAYS_ON_SETTING } from "../../knowledge/learned-scope.js";
 import { forget, tickLearned } from "../../knowledge/mutations.js";
@@ -27,7 +27,7 @@ import { PinnedTree } from "../git.js";
 import { harvestBatch, planHarvest, previewHarvest } from "../harvest/index.js";
 import type { Candidate } from "../harvest/types.js";
 import { createLearnKind } from "../job.js";
-import { learningProof, noteKey } from "../coverage.js";
+import { learningProof, makeNoteProof, noteKey } from "../coverage.js";
 import { gateReply, isGatePrompt } from "./fixtures/gate.js";
 import { promptObservations } from "./fixtures/observations.js";
 import { readObservations } from "../observations.js";
@@ -415,6 +415,7 @@ it.each(patternCases)("$name", async ({ initial: triggers, repair, failure, repa
   let head = after, pulls = [first, second], now = Date.parse(at("2026-11-20T10:00:00Z"));
   const client = fixtureClient(() => ({ head, pulls }));
   const patternCalls: Array<{ id: string; claim: string; previous?: { fields?: { when: unknown[] }; failures: string[] } }> = [];
+  const oldRules: string[] = [], newerRules: string[] = [];
   const model = vi.fn<typeof runModel>(async request => {
     const { prompt } = request;
     expect(prompt).not.toMatch(/Iris Example|Cedar Example|Fern Example/u);
@@ -433,6 +434,18 @@ it.each(patternCases)("$name", async ({ initial: triggers, repair, failure, repa
     }
     if (prompt.startsWith("You turn observations")) {
       const items = promptObservations(prompt);
+      if (oldRules.length && items.some(item => item.norm === weeklyClaim)) {
+        const listed = (JSON.parse(prompt.split("Existing rules and refusals:\n")[1]!.split("\n", 1)[0]!) as Array<{ id: string }>)
+          .map(row => row.id);
+        const unrelated = listed.filter(id => newerRules.includes(id));
+        // The old matches lead the list, ahead of every newer rule that shares nothing.
+        expect(unrelated.length).toBeGreaterThan(0);
+        for (const oldRule of oldRules) {
+          expect(listed).toContain(oldRule);
+          expect(listed.indexOf(oldRule)).toBeLessThan(listed.indexOf(unrelated[0]!));
+        }
+        expect(listed.length).toBeLessThanOrEqual(200);
+      }
       const groups = new Map<string, Array<{ id: string; norm: string; kind: string; stated_as_rule: boolean }>>();
       for (const item of items) {
         const group = groups.get(item.norm) ?? [];
@@ -603,6 +616,24 @@ it.each(patternCases)("$name", async ({ initial: triggers, repair, failure, repa
     expect(runCheck({ home, projectPath: checkout }).entries.find(item => item.id === doc.entryId)?.verdict).toBe("broken");
     forget(policy.entryId, "The rule was withdrawn.", { home, projectPath: checkout });
     expect(readObservations(writer.db, project, window.since).filter(item => item.normId === policy.entryId).map(item => item.forgotten)).toEqual([true, true]);
+
+    // Matches on file, symbol and source predate all 129 unrelated rules.
+    const baseEntry = parseEntry(snapshotNotes(writer, project).files.get(policy.entryId)!);
+    const insert = writer.db.prepare("INSERT INTO settings VALUES(?,?,?)");
+    for (let i = 0; i < 132; i++) {
+      const id = "mx_deep" + i.toString(16).padStart(32, "0");
+      const claim = `Follow fixture policy ${i}.`;
+      const matches = i === 0 || i === 130 || i === 131;
+      const raw = serializeEntry({ text: claim, mex: { ...baseEntry.mex, id, status: "proposed", retired: undefined,
+        created: matches ? "2020-01-01" : "2026-11-25",
+        checks: i === 130 ? [{ kind: "value", role: "supporting", target: { file: "other.ts", symbol: "MAX_ATTEMPTS" }, saw: { value: 3 }, files: {} }] : [],
+        scope: [i === 0 ? adapter : `fixtures/area${i}.ts`], one_line: claim,
+        source: i === 131 ? { type: "review", ref: "https://github.com/acme/app/pull/53", producer: "learn-deeper" }
+          : { type: "docs", ref: "fixtures/guide.md", producer: "learn-deeper" } } });
+      writeFileSync(join(home, "projects", project, "notes", id + ".md"), raw);
+      insert.run(project, noteKey(id), makeNoteProof(plan, raw, []));
+      (matches ? oldRules : newerRules).push(id);
+    }
 
     // The hook stamps sessions with the wall clock, so "a week later" must also be past the real session
     // idle window, or the weekly run waits for agents that are only this test's own hook calls.

@@ -24,6 +24,21 @@ const (
 // check stage: its snapshot is part of the key, so a refresh re-evaluates.
 // Unknown tells the caller to send a pointer. This check never writes verdicts.
 func CurrentLearnedVerdict(checkout, directory, project string, item *entries.Item, path, cachedInputs string, model bool, deadline time.Time) string {
+	return currentLearnedVerdict(checkout, directory, project, item, path, cachedInputs, model, deadline)
+}
+
+// CurrentStartVerdict requires live proof. Counts across a directory can
+// miss unsaved index updates, so they cannot establish truth on session start.
+func CurrentStartVerdict(checkout, directory, project string, item *entries.Item, deadline time.Time) string {
+	proof, err := OpenStartProof(checkout, directory, project, deadline)
+	if err != nil {
+		return Unknown
+	}
+	defer proof.Close()
+	return proof.Verdict(item)
+}
+
+func currentLearnedVerdict(checkout, directory, project string, item *entries.Item, path, cachedInputs string, model bool, deadline time.Time) string {
 	inTime := func() bool { return time.Now().Before(deadline) }
 	if !inTime() || len(item.Entry.Checks) == 0 {
 		return Unknown
@@ -145,6 +160,138 @@ func CurrentLearnedVerdict(checkout, directory, project string, item *entries.It
 	}
 	if model && result.Verdict == Changed {
 		return Held
+	}
+	return result.Verdict
+}
+
+// StartProof checks every always-on rule with one checkout, one index and one
+// URL record. The hook budget is the caller's deadline.
+type StartProof struct {
+	ev                           *Evaluator
+	directory, project, checkout string
+	closeRecords                 func()
+	closeIndex                   func()
+	indexTried                   bool
+	deadline                     time.Time
+}
+
+func OpenStartProof(checkout, directory, project string, deadline time.Time) (*StartProof, error) {
+	ev, err := NewEvaluator(checkout)
+	if err != nil {
+		return nil, err
+	}
+	ev.LimitDelivery(deadline)
+	closeRecords, _ := ev.useURLRecords(directory, project, false)
+	return &StartProof{ev: ev, directory: directory, project: project, checkout: checkout, closeRecords: closeRecords, deadline: deadline}, nil
+}
+
+func (p *StartProof) Close() {
+	if p.closeIndex != nil {
+		p.closeIndex()
+	}
+	if p.closeRecords != nil {
+		p.closeRecords()
+	}
+	_ = p.ev.Close()
+}
+
+func (p *StartProof) Verdict(item *entries.Item) string {
+	for _, c := range item.Entry.Checks {
+		if c.Kind == "symbol" || c.Kind == "scope" {
+			p.ensureIndex()
+			break
+		}
+	}
+	return p.ev.heldAtStart(item, p.deadline)
+}
+
+func (p *StartProof) ensureIndex() {
+	if p.indexTried {
+		return
+	}
+	p.indexTried = true
+	ix, err := index.Open(p.directory, p.project, p.checkout)
+	if err != nil {
+		return
+	}
+	p.ev.UseIndex(ix)
+	p.closeIndex = func() { _ = ix.Close() }
+}
+
+// heldAtStart proves a rule from the files on disk. A count across a directory
+// can miss an unsaved edit, so that kind of check is unknown rather than held.
+func (ev *Evaluator) heldAtStart(item *entries.Item, deadline time.Time) string {
+	inTime := func() bool { return time.Now().Before(deadline) }
+	if !inTime() || len(item.Entry.Checks) == 0 {
+		return Unknown
+	}
+	e := &Entry{ID: item.Entry.ID, Status: item.Entry.Status, When: item.Entry.When}
+	paths := map[string]bool{}
+	for _, c := range item.Entry.Checks {
+		c := Check(c)
+		switch c.Kind {
+		case "relation":
+			return Unknown
+		case "pattern":
+			if exactPatternFile(c.Target) == "" {
+				return Unknown
+			}
+		}
+		e.Checks = append(e.Checks, c)
+		for _, file := range targetFiles(c) {
+			paths[file] = true
+		}
+		if len(paths) > deliveryFiles {
+			return Unknown
+		}
+	}
+	for file := range paths {
+		if !inTime() {
+			return Unknown
+		}
+		if !ev.liveFile(file) || ev.files.read(file).err != nil {
+			return Unknown
+		}
+	}
+	for _, c := range e.Checks {
+		if !inTime() {
+			return Unknown
+		}
+		switch c.Kind {
+		case "scope":
+			glob := str(c.Target, "glob")
+			if ev.deliveryScopes[glob] {
+				continue
+			}
+			witness := false
+			if pathscope.Literal(glob) {
+				witness = ev.liveFile(pathscope.Normalize(glob))
+			} else if re, err := pathscope.CompileGlob(glob); err == nil {
+				for file := range paths {
+					witness = witness || re.MatchString(file) && ev.liveFile(file)
+				}
+				if !witness {
+					witness = ev.liveIndexedPath(glob)
+				}
+			}
+			if !witness {
+				return Unknown
+			}
+			ev.deliveryScopes[glob] = true
+		case "source":
+			if str(c.Target, "url") != "" && ev.urlCheck(c).Status == Floor {
+				return Unknown
+			}
+		}
+	}
+	result := ev.Evaluate(e)
+	if !inTime() {
+		return Unknown
+	}
+	for _, c := range result.Checks {
+		if c.Status == Floor || c.Kind == "symbol" && c.Status == Gone {
+			return Unknown
+		}
 	}
 	return result.Verdict
 }

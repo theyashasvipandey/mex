@@ -504,6 +504,27 @@ func TestRootCommandReachesAnAgentWithNoRuleFileForIt(t *testing.T) {
 	}
 }
 
+func TestRepoWideLearnedFileLinesAreSetAsideAndAreaLinesStay(t *testing.T) {
+	opts := setup(t)
+	opts.Deadline = time.Now().Add(time.Hour)
+	put(t, opts.Checkout, "package.json", `{"scripts":{"test":"vitest"}}`)
+	put(t, opts.Checkout, "src/app.ts", "export const ready = true\n")
+	checks := "\n    - kind: key\n      role: supporting\n      target: {file: package.json, pointer: /scripts/test}\n      saw: {value: vitest}\n      files: {}"
+	const wide, area = "Use the stable lane for releases.", "Keep src helpers small."
+	put(t, opts.Checkout, ".mex/learned/mx_deepwide1.md", entry("mx_deepwide1", wide, "rule", "**", checks))
+	put(t, opts.Checkout, ".mex/learned/mx_deeparea1.md", entry("mx_deeparea1", area, "rule", "src/**", checks))
+	text := "<!-- mex:generated -->\n- " + wide + " <!-- mex:mx_deepwide1 -->\n- " + area + " <!-- mex:mx_deeparea1 -->\n"
+	put(t, opts.Checkout, "AGENTS.md", text)
+	manifest(t, opts.Checkout, ".mex/native.json", "AGENTS.md", text)
+	r := build(t, opts)
+	if !strings.Contains(r.Retractions(), wide) || !strings.Contains(r.Retractions(), "MEX now checks learned rules before including them in the session brief.") {
+		t.Fatalf("repo-wide learned line was not set aside:\n%s", r.Text)
+	}
+	if strings.Contains(r.Retractions(), area) {
+		t.Fatalf("area learned line was set aside:\n%s", r.Text)
+	}
+}
+
 func TestLearnedEntriesStayOutOfStartAndWorkingSetBriefs(t *testing.T) {
 	opts := setup(t)
 	put(t, opts.Checkout, ".mex/learned/mx_deepteam.md", entry("mx_deepteam", "Learned team process.", "rule", "**", "[]"))

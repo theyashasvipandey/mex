@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -278,5 +279,101 @@ func TestSessionStartNamesEveryStaleRuleFileLine(t *testing.T) {
 	}
 	if pending, err := os.ReadDir(filepath.Join(f.dir, NativePendingFolder)); err != nil || len(pending) != 1 {
 		t.Fatalf("no rule-file rebuild asked for: %v %v", pending, err)
+	}
+}
+
+func TestSessionStartProvesAlwaysOnRulesAgainstTheWorktree(t *testing.T) {
+	for _, agent := range []string{"claude-code", "codex"} {
+		t.Run(agent, func(t *testing.T) {
+			f := newFixture(t)
+			f.agent, f.project = agent, "g-0123456789abcdef01234567"
+			root, err := place.RealPath(f.root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			f.root = root
+			const id, claim = "mx_deep0123456789abcdef0123456789abcdef", "Use the stable lane."
+			f.entry(spec{id: id, kind: "rule", source: "docs", ref: "config.json", evidence: "docs", oneLine: claim,
+				checks: []string{"    - kind: key\n      role: supporting\n      target: {file: config.json, pointer: /lane}\n      saw: {value: stable}\n      files: {}\n"}})
+			f.file("config.json", `{"lane":"stable"}`)
+			db, err := sql.Open("sqlite", filepath.Join(f.dir, "record.db"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer db.Close()
+			set := func(scope, key, value string) {
+				t.Helper()
+				if _, err := db.Exec("INSERT OR REPLACE INTO settings VALUES(?,?,?)", scope, key, value); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if _, err := db.Exec("CREATE TABLE settings(scope TEXT,key TEXT,value TEXT,PRIMARY KEY(scope,key))"); err != nil {
+				t.Fatal(err)
+			}
+			plan := fmt.Sprintf(`[{"id":%q,"level":"team","claim":"%x"}]`, id, sha256.Sum256([]byte(claim+"\x00**")))
+			set("checkout:"+f.root, "native.learned-start.v1", plan)
+			set(f.project, "learning.alwaysOn", "true")
+			mustHave(t, f.start("startup"), claim)
+			f.file("config.json", `{"lane":"current"}`)
+			f.session = "after-edit"
+			if ctx := f.start("startup"); strings.Contains(ctx, claim) {
+				t.Fatalf("the first session after a worktree edit received a stale rule: %s", ctx)
+			}
+			f.file("config.json", `{"lane":"stable"}`)
+			set(f.project, "learning.deep.refused."+id, "true")
+			f.session = "refused"
+			if ctx := f.start("startup"); strings.Contains(ctx, claim) {
+				t.Fatalf("the session received a refused rule: %s", ctx)
+			}
+			if _, err := db.Exec("DELETE FROM settings WHERE scope=? AND key=?", f.project, "learning.deep.refused."+id); err != nil {
+				t.Fatal(err)
+			}
+			for _, enabled := range []string{"false", "true"} {
+				set(f.project, "learning.alwaysOn", enabled)
+				samples := make([]time.Duration, 11)
+				for i := range samples {
+					f.session = fmt.Sprintf("timing-%s-%d", enabled, i)
+					start := time.Now()
+					f.start("startup")
+					samples[i] = time.Since(start)
+				}
+				sort.Slice(samples, func(i, j int) bool { return samples[i] < samples[j] })
+				t.Logf("SessionStart alwaysOn=%s: median %s, max %s (%d starts)", enabled, samples[len(samples)/2], samples[len(samples)-1], len(samples))
+			}
+		})
+	}
+}
+
+func TestSessionStartOmitsAnAlwaysOnRuleItCannotProve(t *testing.T) {
+	f := newFixture(t)
+	f.agent, f.project = "codex", "g-0123456789abcdef01234567"
+	root, err := place.RealPath(f.root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.root = root
+	const id, claim = "mx_deepfedcba9876543210fedcba9876543210", "Keep the stable marker in every file."
+	f.entry(spec{id: id, kind: "rule", source: "docs", ref: "config.json", evidence: "docs", oneLine: claim,
+		checks: []string{"    - kind: pattern\n      role: complete\n      target: {scope: \"**\", pattern: stable, match: literal, expect: present}\n      saw: {count: 1}\n      files: {}\n"}})
+	f.file("config.json", "{\"marker\":\"stable\"}\n")
+	db, err := sql.Open("sqlite", filepath.Join(f.dir, "record.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	if _, err := db.Exec("CREATE TABLE settings(scope TEXT,key TEXT,value TEXT,PRIMARY KEY(scope,key))"); err != nil {
+		t.Fatal(err)
+	}
+	plan := fmt.Sprintf(`[{"id":%q,"level":"team","claim":"%x"}]`, id, sha256.Sum256([]byte(claim+"\x00**")))
+	for _, row := range [][3]string{
+		{"checkout:" + f.root, "native.learned-start.v1", plan},
+		{f.project, "learning.alwaysOn", "true"},
+	} {
+		if _, err := db.Exec("INSERT OR REPLACE INTO settings VALUES(?,?,?)", row[0], row[1], row[2]); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if ctx := f.start("startup"); strings.Contains(ctx, claim) {
+		t.Fatalf("a rule with no live file proof was delivered as true: %s", ctx)
 	}
 }

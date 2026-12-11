@@ -129,8 +129,9 @@ type Item struct {
 	Scopes  []string `json:"-"`
 	// Kind and Title, the entry's one line without its label, name the item
 	// in the session record.
-	Kind  string `json:"-"`
-	Title string `json:"-"`
+	Kind     string `json:"-"`
+	Title    string `json:"-"`
+	AlwaysOn bool   `json:"-"`
 }
 
 type Result struct {
@@ -546,7 +547,7 @@ func Build(opts Options) (result Result, buildErr error) {
 		nativeDeadline = clock().Add(nativeCheckBudget)
 		evaluator.LimitDelivery(nativeDeadline)
 	}
-	retracted, loaded := map[string]bool{}, map[string]bool{}
+	retracted := map[string]bool{}
 	// Corrections take the team entries' room first: the rule files are
 	// rebuilt before the next session, and until then a stale line matters
 	// more than another entry.
@@ -582,7 +583,7 @@ func Build(opts Options) (result Result, buildErr error) {
 			verdict := check.Unknown
 			level, entryHash := "", ""
 			var matched *candidate
-			supported, cutOff := false, false
+			supported, cutOff, learnedInFile := false, false, false
 			for _, c := range nativeCandidates[id] {
 				e := c.entry
 				line := file.generated[id]
@@ -601,14 +602,14 @@ func Build(opts Options) (result Result, buildErr error) {
 					break
 				}
 				matched = &c
-				if e.Status == "active" && !retired[id] &&
+				// A repo-wide learned line was loaded before this check. Name it
+				// so the file is rebuilt; the brief delivers it only when it holds.
+				// An area rule stays supported while its own check holds.
+				learnedInFile = e.Learned() && len(e.When) == 0 && broadLearned(e)
+				if !learnedInFile && e.Status == "active" && !retired[id] &&
 					(verdict == check.Held || verdict == check.Unknown && len(e.Checks) == 0 && !e.Learned()) &&
 					ruleChanges.For(id, c.hash) == nil {
 					supported = true
-					if !loaded[id] && len(e.When) == 0 && broadLearned(e) && result.Coverage.Covers(id, opts.Agent, opts.Path) {
-						loaded[id] = true
-						result.NativeLoaded = append(result.NativeLoaded, Item{ID: id, Level: c.level})
-					}
 					break
 				}
 			}
@@ -630,6 +631,8 @@ func Build(opts Options) (result Result, buildErr error) {
 				switch {
 				case retired[id] || matched.entry.Status != "active":
 					why = "MEX no longer keeps this note."
+				case learnedInFile:
+					why = "MEX now checks learned rules before including them in the session brief."
 				default:
 					why = staleWhy(root, matched.entry, results[key], area, listed)
 				}
@@ -718,7 +721,7 @@ func Build(opts Options) (result Result, buildErr error) {
 		if e.Status != "active" || !matchesFallbackEntry(item, e) ||
 			!contains(e.Scope, scope) || e.Source.Type == "rule-file" || strength(e) == 4 ||
 			(e.Kind != "rule" && e.Kind != "decision" && e.Kind != "pitfall" && e.Kind != "procedure" && e.Kind != "recipe") ||
-			e.Learned() && (area != "" || len(e.When) != 0) {
+			e.Learned() {
 			return false
 		}
 		if c.level == "personal" {
@@ -870,6 +873,15 @@ func Build(opts Options) (result Result, buildErr error) {
 	result.Items = fillCommands(result.Items)
 	if result.Folder != nil {
 		result.Folder = fillCommands(result.Folder)
+	}
+	alwaysOn := checkedStartRules(opts, directory, personalState, nativeCandidates, func(c candidate) bool {
+		e := c.entry
+		return !retired[e.ID] && !retracted[e.ID] && !result.Coverage.Covers(e.ID, opts.Agent, opts.Path) &&
+			ruleChanges.For(e.ID, c.hash) == nil
+	}, itemFor)
+	result.Items = append(result.Items, alwaysOn...)
+	if result.Folder != nil {
+		result.Folder = append(result.Folder, alwaysOn...)
 	}
 	ids := []string{}
 	for _, item := range result.Items {

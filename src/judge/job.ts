@@ -6,6 +6,8 @@ import { globToRegExp } from "../file-index/glob.js";
 import { nativeBinary, type NativeReport } from "../knowledge/check.js";
 import { isLearnedEntry, validateEntry, type EntryCheck } from "../knowledge/entry.js";
 import { recordVerified } from "../knowledge/gate.js";
+import { learnedRefusalKey } from "../knowledge/mutations.js";
+import { rememberRenewedUrls } from "../learn-deeper/network-proof.js";
 import { assertNoSecrets, hasSecret } from "../knowledge/gates.js";
 import { runModel, ModelRunError, ModelWaitError, type ModelRequest, type ModelResult } from "../model-runner/index.js";
 import { isModelLaunchError, launchRetryPending, nextLaunchRetry, type LaunchRetry } from "../model-runner/errors.js";
@@ -36,13 +38,32 @@ function known(writer: RecordWriter, projectId: string, candidate: Candidate, ch
   catch { return false; }
   return !!writer.db.prepare("SELECT 1 FROM judgements WHERE project_id=? AND entry_id=? AND inputs_hash=?").get(projectId, candidate.item.id, previous.inputs_hash);
 }
+/**
+ * A renewal stores what the judge read. If a linked source moved on after the
+ * judge read it, keep the rule held back: the next observation gives new
+ * inputs for another judgment, so nothing is bought twice for the same inputs.
+ * Runs inside the save transaction.
+ */
+export function keepRenewable(writer: RecordWriter, projectId: string, results: Judgement[], batch: readonly Candidate[]): void {
+  for (const [index, judged] of results.entries()) {
+    if (judged.result !== "still-true" || !judged.rewrite) continue;
+    const candidate = batch.find(c => c.item.id === judged.id);
+    if (candidate && rememberRenewedUrls(writer, projectId, candidate.entry, judged.rewrite)) continue;
+    const { rewrite, ...rest } = judged;
+    void rewrite;
+    results[index] = { ...rest, result: "cannot-tell" };
+  }
+}
+
 function save(writer: RecordWriter, projectId: string, results: Judgement[], job: JobRow, batch: Candidate[], params: JudgeParams, sessionId?: string): boolean {
   writer.db.exec("BEGIN IMMEDIATE");
   try {
     const current = writer.db.prepare("SELECT state,owner,request FROM jobs WHERE id=?").get(job.id);
-    if (current?.state !== "running" || current.owner !== job.owner || current.request !== null || results.some(result => writer.setting(projectId, `knowledge.retired.${result.id}`))) {
+    if (current?.state !== "running" || current.owner !== job.owner || current.request !== null || results.some(result =>
+      writer.setting(projectId, `knowledge.retired.${result.id}`) || writer.setting(projectId, learnedRefusalKey(result.id)))) {
       writer.db.exec("COMMIT"); return false;
     }
+    keepRenewable(writer, projectId, results, batch);
     for (const result of results) {
       writer.db.prepare("INSERT OR IGNORE INTO judgements(project_id,entry_id,inputs_hash,result,at) VALUES(?,?,?,?,?)")
         .run(projectId, result.id, result.inputs_hash, result.result, result.at);
@@ -165,7 +186,8 @@ export function judgeCandidates(report: NativeReport, params: JudgeParams, home:
   for (const item of report.items ?? []) {
     if (ids.has(item.id)) duplicates.add(item.id);
     ids.add(item.id);
-    if (item.status !== "active" || item.level === "hint" || item.rule_evidence_pending || (item.verdict === "unknown" && !item.rule_evidence?.length) || writer.setting(projectId, `knowledge.retired.${item.id}`)) continue;
+    if (item.status !== "active" || item.level === "hint" || item.rule_evidence_pending || (item.verdict === "unknown" && !item.rule_evidence?.length)
+      || writer.setting(projectId, `knowledge.retired.${item.id}`) || writer.setting(projectId, learnedRefusalKey(item.id))) continue;
     const found = readCandidate(item, params.checkout, home, projectId);
     if (!found) continue;
     bytes += Buffer.byteLength(found.content);

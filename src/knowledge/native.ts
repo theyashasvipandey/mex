@@ -4,6 +4,7 @@
  * explicitly requested shared edits can force their matching native change.
  */
 import { existsSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { agentsInUse, liveSessions, type NativeAgent } from "./agents-in-use.js";
 import { currentVerdicts } from "./check.js";
@@ -29,6 +30,8 @@ export interface NativeRebuild extends Partial<NativeWrite> {
   selected: number;
   defaults?: DefaultsReport;
 }
+
+export const LEARNED_START_PLAN = "native.learned-start.v1";
 
 export interface RebuildOptions {
   /** Agents found during setup, before their first session in this checkout. */
@@ -112,15 +115,21 @@ export function rebuildNative(options: KnowledgeOptions, rebuild: RebuildOptions
     if (!scopes.has(scope)) scopes.set(scope, scopePathExists(project.root, scope));
     return scopes.get(scope);
   }));
-  const { selected } = selectNative(anchored, verdicts, { broadScope, learnedAlwaysOn: settings.learnedAlwaysOn && settings.on && !rebuild.sharedOnly });
+  const { selected: eligible } = selectNative(anchored, verdicts, { broadScope, learnedAlwaysOn: settings.learnedAlwaysOn && settings.on && !rebuild.sharedOnly });
+  // Repo-wide learned rules load before SessionStart can check them. They stay
+  // out of rule files; the brief proves the current text. Area rules stay in
+  // the path-scoped files they already used.
+  const learnedWide = eligible.filter(c => c.repoWide);
+  const selected = eligible.filter(c => !c.repoWide);
+  const learnedStart = learnedWide.map(({ entry: { mex }, level }) => ({
+    id: mex.id, level, claim: createHash("sha256").update([mex.one_line, ...mex.scope].join("\0")).digest("hex"),
+  }));
   const defaults = settings.registered && (rebuild.setupDefaults || settings.previous)
     ? selectAgentDefaults(project.root, { ...defaultsOptions,
-      generated: selected.filter(c => c.repoWide || c.entry.mex.scope.includes("**"))
-        .map(({ entry, repoWide }) => repoWide ? nativeRuleText(entry, true) : entry.text) })
+      generated: [...selected.filter(c => c.entry.mex.scope.includes("**")).map(({ entry }) => entry.text),
+        ...learnedWide.map(c => nativeRuleText(c.entry, true))] })
     : undefined;
-  // Team rules turned on by that choice go into this person's local files.
-  const planned = selected.map(c => c.level === "team" && c.repoWide ? { ...c, level: "personal" as const } : c);
-  const plan = planNative(project.root, agents, planned, settings.prDecisions, defaults?.rules, settings.on && !rebuild.sharedOnly);
+  const plan = planNative(project.root, agents, selected, settings.prDecisions, defaults?.rules, settings.on && !rebuild.sharedOnly);
   if (defaults?.rules.length && !agents.length && !defaults.report.unavailable.length) defaults.report.unavailable.push(NO_NATIVE_DEFAULTS);
   if (defaults?.rules.length && installedAgents.includes("claude-code") && agents.includes("claude-code") && !plan.files.some(file => file.agents.includes("claude-code") && file.defaultCount)
     && ownedByPerson(project.root, ".claude/rules/mex-local.md")) defaults.report.unavailable.push("Claude Code");
@@ -140,9 +149,13 @@ export function rebuildNative(options: KnowledgeOptions, rebuild: RebuildOptions
     const siblings = !projectDirectory ? [] : writer.db.prepare("SELECT path FROM checkouts WHERE project_id=? AND path<>? ORDER BY path LIMIT 256")
       .all(project.projectId, project.root).map(row => String(row.path));
     const result = writeNative(plan, { root: project.root, projectDirectory, writer,
+      preserveTrackedLearned: !rebuild.sharedOnly,
       siblingCheckouts: siblings, ...(rebuild.localOnly ? { only: "local" as const } : {}) });
     let wroteDefaults = plan.files.some(file => file.defaultCount > 0);
     if (settings.registered && !rebuild.sharedOnly) {
+      // The host can read its rule files before SessionStart runs. Keep only
+      // IDs here so the brief must prove the current text before delivering it.
+      saveNativeSetting(writer, scope, LEARNED_START_PLAN, settings.learnedAlwaysOn ? learnedStart : undefined);
       const fallbackSaved = saveNativeSetting(writer, scope, CODEX_FALLBACK, plan.fallback);
       wroteDefaults ||= fallbackSaved && plan.defaultsViaFallback === true;
       if (defaults && (wroteDefaults || settings.previous && !defaults.report.enabled)) {

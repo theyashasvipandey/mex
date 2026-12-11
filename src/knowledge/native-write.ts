@@ -303,6 +303,8 @@ export interface WriteOptions {
   projectDirectory?: string;
   /** Write and clean up only these files; the others' manifest is left alone. */
   only?: Sharing;
+  /** Tracked copies of legacy learned rules require a reviewed shared update. */
+  preserveTrackedLearned?: boolean;
   writer?: RecordWriter;
   siblingCheckouts?: readonly string[];
 }
@@ -438,6 +440,15 @@ export function writeNative(plan: NativePlan, options: WriteOptions): NativeWrit
       return line !== undefined && listed.has(line);
     };
     const isTracked = local ? localTracking(root, new Set([...paths, ...[...paths].filter(scopedAgents).map(scopeIgnorePath)])) : undefined;
+    const learnedIds = (text: string | undefined) => new Set(text ? [...text.matchAll(/<!--\s*(?:mex:)?(mx_deep[a-z0-9]+)\s*-->/gu)].map(match => match[1]!) : []);
+    // A committed generated file can carry a learned rule the person shared.
+    // Leave that file alone only when this write would remove one of those ids.
+    const dropsLearned = (path: string, current: string | undefined, next: string | undefined) => {
+      if (local || !options.preserveTrackedLearned || !current?.includes(GENERATED_MARK) || tracked(root, path) === false) return false;
+      const kept = learnedIds(next);
+      for (const id of learnedIds(current)) if (!kept.has(id)) return true;
+      return false;
+    };
     const fallbackScopes = new Set<string>();
     const protectedScopes = new Set<string>();
     if (isTracked) for (const path of paths) {
@@ -475,6 +486,12 @@ export function writeNative(plan: NativePlan, options: WriteOptions): NativeWrit
       const full = join(root, ...file.path.split("/"));
       const current = readText(full);
       if (current !== undefined && !current.includes(GENERATED_MARK)) { result.notes.push(`${file.path} is yours; not written.`); continue; }
+      if (current !== file.text && dropsLearned(file.path, current, file.text)) {
+        result.kept.push(file.path);
+        result.notes.push(`${file.path} has tracked learned rules. Update it through shared knowledge review.`);
+        if (before.files[file.path]) after.files[file.path] = before.files[file.path];
+        continue;
+      }
       if (current !== undefined && current !== file.text && hash(current) !== before.files[file.path]
         && !journalOwnsNativeFile(options.writer, full, current)) {
         result.kept.push(file.path);
@@ -522,6 +539,12 @@ export function writeNative(plan: NativePlan, options: WriteOptions): NativeWrit
       if (!existingParent(root, path)) continue;
       const full = join(root, ...path.split("/"));
       const current = readText(full);
+      if (dropsLearned(path, current, undefined)) {
+        result.kept.push(path);
+        result.notes.push(`${path} has tracked learned rules. Update it through shared knowledge review.`);
+        after.files[path] = wrote;
+        continue;
+      }
       if (current === undefined || hash(current) === wrote && current.includes(GENERATED_MARK)) {
         if (current !== undefined) { writeExact(options.writer, full, current, undefined); result.removed.push(path); }
         if (isTracked && scopedAgents(path)) unprotectScope(root, path, isTracked, options.writer);

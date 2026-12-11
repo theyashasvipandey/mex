@@ -21,7 +21,7 @@ import { publishNotes, readNotes, recoverNotes } from "./personal-store.js";
 import { anchorRequired, entryProducer, ownsEntryId, producer, producerEntryId, PRODUCER_IDS } from "./producers.js";
 import { references, repoFile, withoutEnvironment } from "./references.js";
 import { scanRuleFiles } from "./rule-files.js";
-import { claimHash, retiredClaimHashes, saveTombstone } from "./state.js";
+import { claimHash, localSettings, retiredClaimHashes, saveTombstone } from "./state.js";
 import { teamClaims } from "./team.js";
 
 export type { Accepted, AcceptedEntry, Conflict, Dropped, DropReason, GateContext, GateResult, Observation, ObserveChecks, Proposal, ProposedCheck, Sweep } from "./gate-types.js";
@@ -127,11 +127,10 @@ function observedRuns(p: Proposal, passes: ReadonlyMap<number, string>): Readonl
 }
 const backticked = (text: string) => [...text.matchAll(/`([^`\n]+)`/gu)].map(match => match[1]!.trim());
 
-/** Producers other than learn deeper always write active entries; learn deeper may wait for a tick, never demote. */
+/** Only new learned entries may take their initial status from the producer. */
 function proposedStatus(p: Proposal, old: KnowledgeEntry["mex"]["status"] | undefined): KnowledgeEntry["mex"]["status"] {
   if (p.status !== undefined && p.producer !== "learn-deeper") invalid("Only deep analysis proposes entries that wait for a tick.");
-  if (old === "active" || old === "retired") return old;
-  return p.producer === "learn-deeper" && p.status ? p.status : old ?? "active";
+  return old ?? p.status ?? "active";
 }
 
 function preflight(p: Proposal, tree: string, date: string, source: () => ReturnType<typeof references>,
@@ -515,8 +514,9 @@ function owns(writer: RecordWriter, project: string, entry: KnowledgeEntry, raw:
   const { id, source, kind } = entry.mex;
   if (!ownsEntryId(id, producer(owner)) || entryProducer(entry.mex) !== owner) return false;
   const proof = publication(writer, project, id);
-  if (proof) return proof.hash === digest(raw);
-  if (source.producer || source.type === "person" && /^mex edit(?: |$)/u.test(source.ref)) return false;
+  if (proof?.hash === digest(raw)) return true;
+  if (source.type === "person" && /^mex edit(?: |$)/u.test(source.ref)) return false;
+  if (owner !== "learn-deeper" && (proof || source.producer)) return false;
   if (owner === "setup-recipe") return kind === "recipe" && source.type === "config";
   if (owner !== "learn-deeper") return false;
   const legacy = writer.setting(project, noteKey(id));
@@ -615,6 +615,25 @@ function saveBatch(proposals: Proposal[], context: GateContext, special?: { entr
     const notes = new Map([...files].map(([id, raw]) => [id, parseEntry(raw)]));
     let active = activeClaims(project, notes, context);
     const forgotten = retiredClaimHashes(writer, projectId);
+    const refusals = proposals.some(p => p?.producer === "learn-deeper")
+      ? localSettings(writer, projectId, "learning.deep.refused.", 8192) : [];
+    const refusedIds = new Set(refusals.map(row => row.key.slice("learning.deep.refused.".length)));
+    const refusedClaims = new Set(refusals.flatMap(({ value }) => {
+      try {
+        const hashes: unknown = JSON.parse(value);
+        return Array.isArray(hashes) ? hashes.filter(hash => typeof hash === "string" && /^sha256:[a-f0-9]{64}$/u.test(hash)) : [];
+      } catch { return []; }
+    }));
+    const learnedClaims = new Map<string, string>();
+    const rememberClaim = (entry: KnowledgeEntry) => {
+      for (const text of [entry.text, entry.mex.one_line]) {
+        const hash = claimHash(text);
+        if (!learnedClaims.has(hash)) learnedClaims.set(hash, entry.mex.id);
+      }
+    };
+    if (proposals.some(p => p?.producer === "learn-deeper")) {
+      for (const entry of notes.values()) if (isLearnedEntry(entry.mex)) rememberClaim(entry);
+    }
     const retired = (id: string) => project.retired.has(id);
     const accepted: AcceptedEntry[] = [];
     const retiring = new Set<string>();
@@ -652,6 +671,13 @@ function saveBatch(proposals: Proposal[], context: GateContext, special?: { entr
       const { id, source } = p.entry.mex, owner = source.producer!;
       const old = notes.get(id), raw = files.get(id);
       if (retired(id) || forgotten.has(claimHash(p.entry.text))) return drop("forgotten");
+      if (owner === "learn-deeper" && (refusedIds.has(id) || refusedClaims.has(claimHash(p.entry.text))
+        || refusedClaims.has(claimHash(p.entry.mex.one_line)) || old?.mex.status === "retired"
+        || p.replaces && refusedIds.has(p.replaces))) return drop("forgotten");
+      if (owner === "learn-deeper" && !old) {
+        const match = learnedClaims.get(claimHash(p.entry.text)) ?? learnedClaims.get(claimHash(p.entry.mex.one_line));
+        if (match && match !== id) return drop("duplicate-entry", match);
+      }
       if (old && (!isActive(old) && old.mex.status !== "proposed" && old.mex.retired?.by !== sweepBy(owner))) return drop("forgotten");
       if (old && (!raw || !owns(writer, projectId, old, raw, owner))) return drop("duplicate-entry", "That entry was edited outside this producer.");
       if (p.replaces) {
@@ -670,6 +696,7 @@ function saveBatch(proposals: Proposal[], context: GateContext, special?: { entr
       if ("status" in p) return p;
       const failure = beforeChecks(p);
       if (failure) return failure;
+      if (p.entry.mex.source.producer === "learn-deeper" && notes.has(p.entry.mex.id)) return p;
       if (checks.length + p.checks.length <= 4096) {
         offsets.set(p, checks.length);
         checks.push(...p.checks);
@@ -697,6 +724,16 @@ function saveBatch(proposals: Proposal[], context: GateContext, special?: { entr
       if (context.maxAccepted !== undefined && accepted.length >= context.maxAccepted) return drop("quota");
       const failure = beforeChecks(p);
       if (failure) return failure;
+      const existing = notes.get(p.entry.mex.id);
+      if (existing && p.entry.mex.source.producer === "learn-deeper") {
+        if (approval) throw new KnowledgeError("STALE_PREVIEW", "The learned entry already exists.");
+        const id = existing.mex.id, prior = publication(writer, projectId, id);
+        const evidence = [...new Set([...(prior?.evidence ?? []), ...p.evidence])].slice(-32);
+        if (!isDeepStrictEqual(prior?.evidence ?? [], evidence)) save(id, { ...prior, hash: digest(files.get(id)!), evidence });
+        const result = { status: "accepted", entryId: id, change: "unchanged" } as const;
+        accepted.push({ ...result, entry: existing });
+        return result;
+      }
       const offset = offsets.get(p);
       const checkFailure = recheck(p, offset === undefined ? undefined : observed?.slice(offset, offset + p.checks.length));
       if (checkFailure) return checkFailure;
@@ -731,6 +768,7 @@ function saveBatch(proposals: Proposal[], context: GateContext, special?: { entr
         ...(p.sanitized.length ? { sanitized: p.sanitized } : {}) };
       files.set(id, raw);
       notes.set(id, entry);
+      if (source.producer === "learn-deeper") rememberClaim(entry);
       active = active.filter(other => other.level !== "personal" || other.entry.mex.id !== id);
       if (isActive(entry)) active.push(activeEntry(entry, "personal"));
       const approved = approval?.item.conflicts.filter(other => other.level !== "personal") ?? reviewed;
@@ -827,7 +865,7 @@ function saveBatch(proposals: Proposal[], context: GateContext, special?: { entr
       }
     }, { locked: true });
     else { context.onAccepted?.(writer, accepted, results); writer.db.exec("COMMIT"); }
-    const learned = accepted.filter(item => isLearnedEntry(item.entry.mex)).map(item => item.entry);
+    const learned = accepted.filter(item => item.change !== "unchanged" && isLearnedEntry(item.entry.mex)).map(item => item.entry);
     if (learned.length) {
       // A pinned proposal index is disposable. Remember the literals in the
       // live index too so its next refresh can evaluate the published checks.
@@ -910,9 +948,12 @@ export function vetRewrite(entry: KnowledgeEntry, original: KnowledgeEntry, mode
   const requests = candidate.checks.flatMap((c, i) => {
     if (!renew) return [c];
     if (!renew.has(i)) return [];
-    if (c.kind === "source" && "url" in c.target || c.kind === "symbol" && !isDeepStrictEqual(c.target, original.mex.checks[i]?.target)
-      || c.kind === "pattern" && isDeepStrictEqual(c.target, original.mex.checks[i]?.target)) return [c];
-    return [{ ...c, saw: undefined }];
+    // A symbol move may narrow a scope or move its pattern to another file.
+    // Record those new targets. A confirmation keeps the targets it judged.
+    if ((c.kind === "scope" || c.kind === "pattern") && !isDeepStrictEqual(c.target, original.mex.checks[i]?.target)) {
+      return [{ ...c, saw: undefined }];
+    }
+    return [c];
   });
   const owners = new Map(requests.map(c => [c, candidate.entry]));
   const failure = recheck({ ...candidate, checks: requests }, observations(requests, context, project, tree, owners));
@@ -920,6 +961,7 @@ export function vetRewrite(entry: KnowledgeEntry, original: KnowledgeEntry, mode
   if (renew) {
     const observed = candidate.entry.mex.checks;
     let i = 0;
+    candidate.entry.mex.source = original.mex.source;
     candidate.entry.mex.checks = preserved.map((check, index) => renew.has(index) ? observed[i++]! : check);
     try { serializeEntry(candidate.entry); } catch (error) { return drop("invalid", message(error)); }
   }

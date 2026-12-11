@@ -44,6 +44,7 @@ import { chunkCandidates, REUSED_READ, REVIEW_FILL_PROGRESS, reviewFillGroup, sc
 import { promptText, type PromptParts } from "./prompt-parts.js";
 import { packMore, packUnits, reviewUnits, renderUnits, unitKey, type OpenPack, type PRUnit } from "./pr-units.js";
 import { procedureParts, procedureProposal, procedureSamples, type ProcedureSample } from "./procedures.js";
+import { overlappingPrior } from "./prior-overlap.js";
 import { proveEntry, stoppingType, type ProofResult } from "./prove.js";
 import { routeEntry, type Routed } from "./route.js";
 import { sourceDigest, type Repository } from "./source.js";
@@ -58,11 +59,13 @@ const BEST_CALL_TIMEOUT_MS = 12 * 60_000;
 
 export const PIPELINE_LIMITS = { stagedFiles: 2000 } as const;
 const PITFALL_PATTERN_VERSION = 26;
+const WEEKLY_OVERLAP_VERSION = 27;
 export const Phase = z.enum(["harvest", "triage", "write", "finish"]);
 export const trialReceiptKey = (jobId: string) => "learning.deep.trials." + jobId;
 type TrialEntry = { id: string; issues?: number; procedure?: true; learned?: true; linter?: true; alternatives?: number };
 export const PipelineState = z.object({
-  version: z.union([z.literal(22), z.literal(23), z.literal(24), z.literal(COMPACT_TRIAGE_VERSION), z.literal(PITFALL_PATTERN_VERSION)]),
+  version: z.union([z.literal(22), z.literal(23), z.literal(24), z.literal(COMPACT_TRIAGE_VERSION), z.literal(PITFALL_PATTERN_VERSION),
+    z.literal(WEEKLY_OVERLAP_VERSION)]),
   phase: Phase, cursor: z.unknown().optional(),
   chunks: z.number().int().nonnegative(), harvestDone: z.boolean(), triaged: z.number().int().nonnegative(),
   early: z.boolean(), batches: z.number().int().nonnegative(), written: z.number().int().nonnegative(),
@@ -80,7 +83,7 @@ export function savedCursor(reader: { setting(scope: string, key: string): strin
 
 export const initialState = (cursor?: HarvestCursor): PipelineState =>
   // Older jobs keep their prompt bytes so a saved reply still matches.
-  ({ version: PITFALL_PATTERN_VERSION, phase: "harvest", cursor, chunks: 0, triaged: 0, early: false, harvestDone: false, batches: 0, written: 0, counts: {} });
+  ({ version: WEEKLY_OVERLAP_VERSION, phase: "harvest", cursor, chunks: 0, triaged: 0, early: false, harvestDone: false, batches: 0, written: 0, counts: {} });
 
 export function canTakeScreenRead(state: PipelineState): boolean {
   return state.phase === "harvest" && state.chunks === 0 && !state.harvestDone
@@ -817,7 +820,7 @@ async function publishDrafts(input: PipelineInput, name: string, drafts: DraftTo
       onAccepted(gate, accepted, results) {
         for (const acceptedEntry of accepted) {
           const selected = byId.get(acceptedEntry.entryId);
-          if (selected) record(gate, selected, acceptedEntry.entry, serializeEntry(acceptedEntry.entry));
+          if (selected && acceptedEntry.change !== "unchanged") record(gate, selected, acceptedEntry.entry, serializeEntry(acceptedEntry.entry));
         }
         for (const selected of drafts) {
           const old = selected.earlier;
@@ -853,7 +856,9 @@ async function writeWindow(input: PipelineInput, state: PipelineState, name: str
   // still promote otherwise unsupported one-off observations later.
   const selected = observations.length ? eligible.filter(item => name !== "early" || current.has(item.id)) : [];
   const savedNorms = priorNorms(input);
-  const earlier = savedNorms.slice(0, 128).map(({ id, claim, refused }) => ({ id, claim, refused }));
+  const earlier = input.weekly && state.version >= WEEKLY_OVERLAP_VERSION
+    ? overlappingPrior(savedNorms, candidates, selected)
+    : savedNorms.slice(0, 128).map(({ id, claim, refused }) => ({ id, claim, refused }));
   const counts = { ...state.counts };
   // Version 22 jobs retain their prompt bytes and batch boundaries so paid replies can be recovered.
   const legacy = state.version === 22;
