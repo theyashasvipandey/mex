@@ -377,3 +377,51 @@ func TestSessionStartOmitsAnAlwaysOnRuleItCannotProve(t *testing.T) {
 		t.Fatalf("a rule with no live file proof was delivered as true: %s", ctx)
 	}
 }
+
+func TestSessionStartWithholdsAStaleHandInRule(t *testing.T) {
+	f := newFixture(t)
+	f.agent, f.project = "claude-code", "g-0123456789abcdef01234567"
+	root, err := place.RealPath(f.root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.root = root
+	const heldID, heldClaim = "mx_deephandin0123456789abcdef012345", "Update the changelog before you commit."
+	const editID, editClaim = "mx_deepeditwhen0123456789abcdef0123", "Keep generatedClient out of new edits."
+	check := "    - kind: key\n      role: supporting\n      target: {file: config.json, pointer: /lane}\n      saw: {value: stable}\n      files: {}\n"
+	f.entry(spec{id: heldID, kind: "rule", source: "docs", ref: "config.json", evidence: "docs", oneLine: heldClaim,
+		when: []string{"hand-in:~hand-in"}, checks: []string{check}})
+	f.entry(spec{id: editID, kind: "rule", source: "docs", ref: "config.json", evidence: "docs", oneLine: editClaim,
+		when: []string{"hand-in:~hand-in", "anti:generatedClient()"}, checks: []string{check}})
+	f.file("config.json", `{"lane":"stable"}`)
+	db, err := sql.Open("sqlite", filepath.Join(f.dir, "record.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	if _, err := db.Exec("CREATE TABLE settings(scope TEXT,key TEXT,value TEXT,PRIMARY KEY(scope,key))"); err != nil {
+		t.Fatal(err)
+	}
+	plan := fmt.Sprintf(`[{"id":%q,"level":"team","claim":"%x"},{"id":%q,"level":"team","claim":"%x"}]`,
+		heldID, sha256.Sum256([]byte(heldClaim+"\x00**")), editID, sha256.Sum256([]byte(editClaim+"\x00**")))
+	for _, row := range [][3]string{
+		{"checkout:" + f.root, "native.learned-start.v1", plan},
+		{f.project, "learning.alwaysOn", "true"},
+	} {
+		if _, err := db.Exec("INSERT OR REPLACE INTO settings VALUES(?,?,?)", row[0], row[1], row[2]); err != nil {
+			t.Fatal(err)
+		}
+	}
+	brief := f.start("startup")
+	if !strings.Contains(brief, heldClaim) {
+		t.Fatalf("a held hand-in rule was left out of the brief: %s", brief)
+	}
+	if strings.Contains(brief, editClaim) {
+		t.Fatalf("a hand-in rule with an edit pattern was loaded at start: %s", brief)
+	}
+	f.file("config.json", `{"lane":"current"}`)
+	f.session = "after-edit"
+	if ctx := f.start("startup"); strings.Contains(ctx, heldClaim) || strings.Contains(ctx, editClaim) {
+		t.Fatalf("a stale hand-in rule was delivered as true: %s", ctx)
+	}
+}

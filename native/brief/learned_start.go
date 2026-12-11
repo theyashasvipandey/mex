@@ -14,6 +14,17 @@ import (
 
 const learnedStartTokens = 450
 
+// hasEditWhen is true when a trigger would fire on an edit. A hand-in marker
+// on its own does not: that rule is checked here with the other always-on lines.
+func hasEditWhen(when []entries.Trigger) bool {
+	for _, trigger := range when {
+		if trigger.Type != "hand-in" {
+			return true
+		}
+	}
+	return false
+}
+
 func checkedStartRules(opts Options, directory string, state *record.Reader, candidates map[string][]candidate,
 	available func(candidate) bool, itemFor func(candidate, string) Item) []Item {
 	if state == nil || opts.AgentID != "" {
@@ -57,7 +68,9 @@ func checkedStartRules(opts Options, directory string, state *record.Reader, can
 		}
 		for _, c := range candidates[target.ID] {
 			e := c.entry
-			if c.level != target.Level || !e.Learned() || e.Status != "active" || len(e.When) != 0 ||
+			// A hand-in marker is not an edit pattern. Any other trigger still
+			// belongs at the edit, not in the opening brief.
+			if c.level != target.Level || !e.Learned() || e.Status != "active" || hasEditWhen(e.When) ||
 				!validLine(e.OneLine) || !available(c) {
 				continue
 			}
