@@ -49,6 +49,10 @@ export function recentProposal(item: RecentFinding, plan: LearningPlan, model: W
 }
 
 function recentLink(source: RecentFinding["citations"][number]["source"], plan: LearningPlan): string {
+  if (source.kind === "revert" && source.candidate) {
+    const commit = source.candidate.id.slice("git:revert:".length);
+    return `https://${plan.source.host}/${plan.source.slug}/${plan.source.host === "gitlab.com" ? "-/" : ""}commit/${commit}`;
+  }
   if (source.kind !== "adr" && source.kind !== "doc" || !source.path) return source.link;
   const path = source.path.split("/").map(encodeURIComponent).join("/");
   const fragment = source.link.split("#", 2)[1];

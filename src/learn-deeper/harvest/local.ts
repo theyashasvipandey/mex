@@ -230,7 +230,8 @@ export async function rereadRecentLocal(plan: HarvestPlan, tree: PinnedTree, sou
   const commit = await commitAt(plan.checkout, point.id);
   if (!commit || !beforeRecentCutoff(commit.at, plan.until)) return [];
   const text = cleanText([commit.subject, commit.body.trim()].filter(Boolean).join("\n\n"), gaps, reviewers, 1600);
-  return text ? [newCandidate({ id: `git:revert:${point.id}`, kind: "revert", link: `https://${plan.source.host}/${plan.source.slug}/commit/${point.id}`,
+  const link = `https://${plan.source.host}/${plan.source.slug}/${plan.source.host === "gitlab.com" ? "-/" : ""}commit/${point.id}`;
+  return text ? [newCandidate({ id: `git:revert:${point.id}`, kind: "revert", link,
     hash: sourceDigest(text), at: commit.at, text, recentMessage: text, nodeIds: [], reviewers: [],
     changedPaths: (await changedPaths(plan.checkout, commit)).slice(0, 8) })] : [];
 }

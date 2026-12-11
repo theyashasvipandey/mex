@@ -1,13 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import { Reviewers } from "../reviewers.js";
-import { Gaps } from "../harvest/evidence.js";
+import { Gaps, newCandidate } from "../harvest/evidence.js";
 import { recentPull, type Change } from "../harvest/forge.js";
 import { finishRecentPulls } from "../harvest/index.js";
 import { emptyHarvestEvidence } from "../harvest/estimate.js";
 import type { HarvestCursor, HarvestPlan } from "../harvest/types.js";
 import { newestRecentPulls, parseRecent, recentInput, recentReservation, RECENT_PROMPT_BYTES, type RecentPull } from "../recent-decisions.js";
-import { recentProcess } from "../recent-publication.js";
+import { recentProcess, recentProposal } from "../recent-publication.js";
 import { duplicateMatcher } from "../existing-knowledge.js";
+import type { LearningPlan } from "../plan.js";
 
 const source = { host: "github.com" as const, slug: "example/renderer" };
 const until = "2026-05-10T00:00:00.000Z";
@@ -83,6 +84,22 @@ describe("recent decision evidence", () => {
     expect(parse(input, [finding("s2", quote)])?.decisions).toHaveLength(1);
     expect(parse(input, [finding("s2", "Never patch display filters here."), finding("s3", "Propose a patch."),
       finding("s999", quote)])?.decisions).toEqual([]);
+  });
+
+  it("takes revert evidence from the commit message and links to the source forge", () => {
+    const commit = "a".repeat(40);
+    const candidate = newCandidate({ id: "git:revert:" + commit, kind: "revert", at: old,
+      link: "https://github.com/example/renderer/commit/" + commit, hash: "capture",
+      text: "Discussion from a separate pull request.", recentMessage: quote,
+      changedPaths: ["src/filter.ts"], nodeIds: [], reviewers: [] });
+    const input = recentInput([], [candidate, { ...candidate, at: until, recentMessage: "After cutoff." }], until);
+    expect(input.prompt).toContain(quote);
+    expect(input.prompt).not.toMatch(/separate pull request|After cutoff/u);
+    const item = parse(input, [finding("s1", quote)])?.decisions[0];
+    expect(item).toBeDefined();
+    const plan = { source: { host: "gitlab.com", slug: source.slug } } as LearningPlan;
+    expect(recentProposal(item!, plan, { id: "fixture", version: "fixture" }, () => true).proposal.source.ref)
+      .toBe("https://gitlab.com/example/renderer/-/commit/" + commit);
   });
 
   it("checks newer accepted changes for explicit reversals and verifies claimed contradiction citations", () => {
