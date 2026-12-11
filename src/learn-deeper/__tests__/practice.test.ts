@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { entry } from "../../knowledge/__tests__/fixtures.js";
+import { parseEntry, serializeEntry } from "../../knowledge/entry.js";
 import { parseDocs, parseNorms, docsPrompt, normPrompt } from "../norm-writer.js";
+import { rescorePracticeNotes } from "../practice-refresh.js";
 import {
   parsePracticeCheck, practiceAfterSample, practiceDelivery, practiceFollows, practiceLine, scorePractice,
   shareFollows, uncheckedPractice, type MergedPull, type PracticeCheck, type PracticeRecord,
@@ -232,6 +235,22 @@ describe("weekly rescore", () => {
     const first = practiceAfterSample(uncheckedPractice(development), hit, until, at);
     expect(first.verdict).toBe("followed");
     expect(first.changed).toBeUndefined();
+  });
+
+  it("rewrites a saved note when the verdict flips and leaves it when the sample is the same", () => {
+    const raw = serializeEntry(entry("mx_practice01", {
+      source: { type: "review", ref: "https://github.com/acme/app/pull/1", producer: "learn-deeper", quote: "Target the development branch." },
+      evidence: "review", practice: followed,
+    }, "Target the development branch."));
+    const down = rescorePracticeNotes(new Map([["mx_practice01", raw]]), missed, until, at);
+    expect(down.changes).toEqual([{ id: "mx_practice01", from: "followed", to: "not-followed" }]);
+    expect(parseEntry(down.files.get("mx_practice01")!).mex.practice?.verdict).toBe("not-followed");
+    const up = rescorePracticeNotes(down.files, hit, "2026-06-08T00:00:00.000Z", "2026-06-08T00:00:00.000Z");
+    expect(up.changes).toEqual([{ id: "mx_practice01", from: "not-followed", to: "followed" }]);
+    const again = rescorePracticeNotes(up.files, hit, "2026-06-08T00:00:00.000Z", "2026-06-08T00:00:00.000Z");
+    expect(again.changes).toEqual([]);
+    expect(again.files.get("mx_practice01")).toBe(up.files.get("mx_practice01"));
+    expect(() => serializeEntry(entry("mx_practice02", { practice: { verdict: "followed" } as never }))).toThrow(/Invalid entry/u);
   });
 });
 

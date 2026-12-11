@@ -23,6 +23,7 @@ import { stoppingType } from "./prove.js";
 import { squash } from "./lesson-text.js";
 import type { WriterEntry } from "./write.js";
 import { learnedFileWhen } from "./follow.js";
+import { uncheckedPractice } from "./practice.js";
 import { LEARNED_TRIAL_LABEL } from "./trial-outcomes.js";
 import type { WriterModel } from "./entries.js";
 
@@ -209,6 +210,8 @@ export function routeEntry(proof: ProofResult, plan: { host: string; slug: strin
     evidenceClass: sourceType, evidence: members.map(candidate => candidate.id).slice(0, 32),
     anchors: { scope: scopes, ...(when.length ? { when } : {}) },
     checks, model, label: `${status === "active" ? LEARNED_TRIAL_LABEL : ""}${label(cluster)}`.slice(0, 80 - labelSuffix.length) + labelSuffix, status,
+    // Scored at the end of the run. Until then it is not handed in.
+    ...(draft.route === "process-rule" ? { practice: uncheckedPractice(draft.check) } : {}),
   };
   const patternCounts = new Map<string, number>();
   for (const item of stored) {

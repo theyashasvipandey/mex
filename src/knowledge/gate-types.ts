@@ -32,6 +32,8 @@ export interface Proposal {
    * The producer sets this only for a new entry. Review owns status changes.
    */
   status?: "active" | "proposed";
+  /** Learn deeper only: whether recent merged pull requests follow a process rule. */
+  practice?: Entry["practice"];
   /** Learn deeper's proven route. Only rejected triggers retained by the gate can pair. */
   decisionPairing?: DecisionPairingRole;
   lasts?: unknown;

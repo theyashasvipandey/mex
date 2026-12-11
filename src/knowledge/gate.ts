@@ -169,6 +169,7 @@ function preflight(p: Proposal, tree: string, date: string, source: () => Return
       status: proposedStatus(p, old?.status), created: old?.created ?? date,
       ...(old?.commit ? { commit: old.commit } : {}), ...(old?.supersedes ? { supersedes: old.supersedes } : {}),
       ...(old?.companions ? { companions: old.companions } : {}),
+      ...(p.practice ? { practice: p.practice } : old?.practice ? { practice: old.practice } : {}),
     } });
     if (p.producer === "learn-deeper" && quote !== undefined && sourceQuoteWordCount(quote) > KNOWLEDGE_LIMITS.sourceQuoteWords) {
       invalid("A learned source quote can contain at most 25 words.");
@@ -912,7 +913,8 @@ export function proposalFromEntry(entry: KnowledgeEntry, producer: Proposal["pro
     source: { type: m.source.type, ref: m.source.ref, quote: m.source.quote, text: options.sourceText },
     anchors: { scope: m.scope, when: m.when }, checks: m.checks.map(check => toProposedCheck(check)),
     model: options.model ?? m.source.model ?? "none", label: m.source.label, replaces: options.replaces,
-    evidence: options.evidence, ...(options.includeEvidenceClass ? { evidenceClass: m.evidence } : {}) };
+    evidence: options.evidence, ...(options.includeEvidenceClass ? { evidenceClass: m.evidence } : {}),
+    ...(m.practice ? { practice: m.practice } : {}) };
 }
 
 /** Revalidate an exact, pending personal Review proposal. Only Review authorizes this path. */

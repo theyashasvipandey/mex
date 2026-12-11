@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { Document, parseDocument, visit as visitYaml } from "yaml";
+import { PracticeRecordSchema } from "../learn-deeper/practice.js";
 import { ENTRY_KINDS, KNOWLEDGE_LIMITS, KnowledgeError } from "./contract.js";
 import { PRODUCER_IDS } from "./producers.js";
 export { ENTRY_KINDS, KNOWLEDGE_LIMITS, KnowledgeError } from "./contract.js";
@@ -120,6 +121,9 @@ const metadata = z.object({
   checks: z.array(CheckSchema).max(32), companions: z.array(EntryIdSchema).max(32).optional(),
   aliases: aliases.optional(), asks: asks.optional(), commit: commit.optional(), fix: fix.optional(),
   supersedes: z.array(EntryIdSchema).max(KNOWLEDGE_LIMITS.supersedes).optional(),
+  // Whether the team's newest merged pull requests follow a learned process rule.
+  // This is not a checkout verdict. An invalid record is refused with the entry.
+  practice: PracticeRecordSchema.optional(),
   // proposed: written by an agent and not yet in force; never delivered as accepted knowledge.
   status: z.enum(["active", "proposed", "retired"]),
   retired: z.object({ reason: line, by: line, at: date }).strict().optional(), created: date,

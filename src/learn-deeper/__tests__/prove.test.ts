@@ -617,13 +617,15 @@ describe("proving a learned rule", () => {
 
   it("makes a confirmed process rule repo-wide and routes an unconfirmed one as scoped prose", async () => {
     const cluster = clusterOf([thread(3, "packages/api/src/users.ts", { text: "Commit messages start with a conventional prefix." })]);
-    const process = await proveEntry(draft(cluster, { route: "process-rule", when: [], fix: undefined, scope: ["**"], claim: "Commit messages start with a conventional prefix.",
+    const branchCheck = { form: "commit-message" as const, types: ["feat" as const, "fix" as const] };
+    const process = await proveEntry(draft(cluster, { route: "process-rule", when: [], fix: undefined, scope: ["**"], check: branchCheck, claim: "Commit messages start with a conventional prefix.",
       clauses: [{ text: "Commit messages start with a conventional prefix.", quotes: [{ id: cluster.members[0]!.candidate.id, quote: "Commit messages start with a conventional prefix." }] }] }), cluster, context());
     expect(process.scope).toEqual(["**"]);
     expect(processConfirmed({ claim: "Name handlers after their route.", why: "" })).toBe(false);
     const routed = routeEntry(process, { host: "github.com", slug: "acme/app" }, { id: "best", version: "test" });
     if ("dropped" in routed) throw new Error(routed.dropped);
     expect(routed.proposal.anchors?.when).toContainEqual({ type: "hand-in", match: "structural", pattern: "hand-in" });
+    expect(routed.proposal.practice).toEqual({ verdict: "unchecked", form: "commit-message", check: branchCheck });
     expect(routed.route).toBe("process-rule");
     const files = tree({ [fixturePath]: "export const queueTransport = {};\n" });
     // The writer's "process" label does not route the claim. These words are a code rule.
@@ -639,6 +641,7 @@ describe("proving a learned rule", () => {
     if ("dropped" in trialRouted) throw new Error(trialRouted.dropped);
     expect(trialRouted.proposal.anchors?.scope).toEqual([fixturePath]);
     expect(trialRouted.proposal.anchors?.when ?? []).not.toContainEqual({ type: "hand-in", match: "structural", pattern: "hand-in" });
+    expect(trialRouted.proposal.practice).toBeUndefined();
     expect(trialRouted.proposal.label?.startsWith("Learned, trial.")).toBe(true);
 
     const processText = "Add a changelog fragment in `src/queue.ts` before you commit.";
@@ -654,6 +657,7 @@ describe("proving a learned rule", () => {
     if ("dropped" in processRouted) throw new Error(processRouted.dropped);
     expect(processRouted.proposal.anchors?.scope).toEqual([fixturePath]);
     expect(processRouted.proposal.anchors?.when).toContainEqual({ type: "hand-in", match: "structural", pattern: "hand-in" });
+    expect(processRouted.proposal.practice).toEqual({ verdict: "unchecked" });
     expect(processRouted.proposal.label?.startsWith("Learned, trial.")).toBe(true);
   });
 

@@ -36,6 +36,7 @@ import type { Candidate, HarvestCursor, HarvestDeps, HarvestPlan, ReviewFillEvid
 import { branchScope, staleDoc } from "./history-docs.js";
 import { networkGroups, networkProofKey, networkRowKey, readNetworkGroups } from "./network-proof.js";
 import { collectGateEvidence, gateBatches, gateParts, gateRuleLimit, parseGate, type GateEvidence, type GateRule, type GateVerdict } from "./norm-gate.js";
+import { refreshLearnedPractice } from "./practice-refresh.js";
 import { defaultRuleTexts, defaultsScope, DEFAULTS_REPORT, DEFAULTS_SETTING, parseDefaultsReport } from "../knowledge/agent-defaults.js";
 import { bundledDrafts, keptRepairs } from "./bundled.js";
 import { docsParts, normParts, packObservations, parseDocs, parseNorms, type Draft, type EarlierNorm } from "./norm-writer.js";
@@ -1244,6 +1245,9 @@ export async function runPipelineBatch(input: PipelineInput): Promise<{ state: P
       return result("Checked the learned rules", saved);
     }
     case "finish": {
+      // Score process rules once per window, before later finish steps return.
+      await refreshLearnedPractice({ writer: context.writer, project, until: plan.until,
+        at: new Date(deps.now()).toISOString(), gaps: input.gaps, client: deps.client });
       if (plan.procedures && context.writer.setting(project, "learning.procedures") === "true") {
         state.counts["trial.procedures"] ??= 0;
         const existing = load<ProcedureSample[]>(context, "procedures");
