@@ -181,10 +181,13 @@ export function commonFolder(paths: readonly string[]): string | undefined {
 
 const PROCESS_ARTIFACT = /\b(?:changelogs?|news (?:entry|fragment)s?|release[- ]notes|commit[- ]messages?|(?:pull[- ]requests?|PR)[- ](?:titles?|descriptions?|text|bod(?:y|ies)|templates?)|(?:target|release|default|stable|main|master|next|develop|trunk) branch(?:es)?|(?:version|release) bumps?|(?:CI|status) checks?|contributor licen[cs]e agreement|DCO sign[- ]off)\b/iu;
 const PROCESS_STEP = /\b(?:(?:on|for) (?:an? |the |each |every )?(?:pull[- ]requests?|PRs?)|(?:open(?:ing)?|submit(?:ting)?|fil(?:e|ing)|merg(?:e|ing)|review(?:ing)?) (?:an? |the |each |every )?(?:pull[- ]requests?|PRs?)|(?:cut(?:ting)?|tag(?:ging)?|publish(?:ing)?|prepar(?:e|ing)) (?:an? |the |each |every )?release|(?:git (?:commit|push|tag|rebase|merge)|(?:squash|rebase|sign) (?:your |the |all )?commits)|before (?:committing|pushing))\b/iu;
+const BRANCH_TARGET = /\b(?:target|land|send|merge|backport|submit|open)\b[^.!?]*?\b(?:[\w-]+\/[\w.-]+|v\d[\w.-]*)`? branch\b/iu;
+const CODE_ACTION = /^(?:(?:never|always|only|do not|don't) )?(?:parse|serialize|deserialize|encode|decode|render|cache|store)\b/iu;
 
 /** Check the action itself for a contribution artifact or a recognizable workflow step. */
 export function processConfirmed({ claim }: Pick<WriterEntry, "claim" | "why">): boolean {
-  return statesAction(claim, "rule") && (PROCESS_ARTIFACT.test(claim) || PROCESS_STEP.test(claim));
+  return statesAction(claim, "rule") && !CODE_ACTION.test(claim)
+    && (PROCESS_ARTIFACT.test(claim) || PROCESS_STEP.test(claim) || BRANCH_TARGET.test(claim));
 }
 
 function fixMarkers(snippet: string, before: string): string[] {
