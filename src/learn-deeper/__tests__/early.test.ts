@@ -84,14 +84,15 @@ it("saves the run's start before the first call and keeps it after a new owner t
 });
 
 it("splits a large empty reply once at PR boundaries before writing", async () => {
-  const f = splitFixture(call => call > 1);
+  const f = splitFixture(call => call > 2);
   try {
     const result = await f.run();
-    expect(f.prompts).toHaveLength(3);
-    expect(f.prompts[1]).toContain("=== PR #1 ");
-    expect(f.prompts[1]).not.toContain("=== PR #9 ");
-    expect(f.prompts[2]).toContain("=== PR #9 ");
-    expect(result.state.counts).toMatchObject({ "calls.triage": 3, "triage-splits": 1, "triage-kept": 2 });
+    expect(f.prompts).toHaveLength(4);
+    expect(f.prompts[1]).toBe(f.prompts[0]);
+    expect(f.prompts[2]).toContain("=== PR #1 ");
+    expect(f.prompts[2]).not.toContain("=== PR #9 ");
+    expect(f.prompts[3]).toContain("=== PR #9 ");
+    expect(result.state.counts).toMatchObject({ "calls.triage": 4, "triage-retried": 1, "triage-splits": 1, "triage-kept": 2 });
     expect(readObservations(f.writer.db, f.project, fixtureAt).map(item => item.pull).sort((a, b) => a! - b!)).toEqual([1, 9]);
   } finally { f.dispose(); }
 });
@@ -193,8 +194,8 @@ it("accepts empty halves instead of splitting a quiet batch down to single PRs",
   const f = splitFixture(() => false);
   try {
     const result = await f.run();
-    expect(f.prompts).toHaveLength(3);
-    expect(result.state.counts).toMatchObject({ "calls.triage": 3, "triage-splits": 1 });
+    expect(f.prompts).toHaveLength(4);
+    expect(result.state.counts).toMatchObject({ "calls.triage": 4, "triage-retried": 1, "triage-splits": 1 });
     expect(result.state.counts["triage-kept"] ?? 0).toBe(0);
     expect(readObservations(f.writer.db, f.project, fixtureAt)).toEqual([]);
   } finally { f.dispose(); }

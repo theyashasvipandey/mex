@@ -228,14 +228,14 @@ function checkCallStop(input: PipelineInput): void {
 }
 
 async function call(input: PipelineInput, name: string, prompt: string, role: "cheap" | "best", rules: number,
-  fixed = "", singleAttempt = false): Promise<Reply> {
+  fixed = "", singleAttempt = false, previousPromptHash?: () => string): Promise<Reply> {
   const { context, plan, deps, weekly } = input;
   const promptHash = sourceDigest(prompt);
   const saved = load<Reply>(context, `reply.${name}`);
   if (saved) {
     if (saved.lost) input.gaps.add("A paid model reply could not be recovered after an interruption.");
     // Earlier entries can change while a job is paused. A saved answer only describes its original questions.
-    return saved.promptHash === promptHash ? saved : { ...saved, text: "" };
+    return saved.promptHash === promptHash || previousPromptHash && saved.promptHash === previousPromptHash() ? saved : { ...saved, text: "" };
   }
   const { writer, job } = context;
   checkCallStop(input);
@@ -530,8 +530,10 @@ async function triage(input: PipelineInput, state: PipelineState, units: readonl
   candidates: ReadonlyMap<string, Candidate>, name: string, half = false): Promise<Observation[]> {
   const parts = triageParts(units, state.version);
   const prompt = promptText(parts);
+  // Replay earlier paid replies using the same line IDs, without sending the historical prompt again.
+  const previousPromptHash = () => sourceDigest(promptText(triageParts(units, state.version, true)));
   const read = async (suffix: string, optional: boolean, singleAttempt = false) => {
-    const result = await (optional ? retry : call)(input, name + suffix, prompt, "cheap", 0, fixedOf(parts), singleAttempt);
+    const result = await (optional ? retry : call)(input, name + suffix, prompt, "cheap", 0, fixedOf(parts), singleAttempt, previousPromptHash);
     if (!result) return;
     add(state.counts, "tokens.triage", result.tokens);
     add(state.counts, "calls.triage");
@@ -540,23 +542,23 @@ async function triage(input: PipelineInput, state: PipelineState, units: readonl
   const first = await read("", false);
   const invalid = (result: typeof first) => result?.parsed.response !== "valid";
   const empty = (result: typeof first) => !result?.parsed.observations.length;
+  const long = units.length > 1 && parts.evidence.length >= 24_000;
   let result = first;
-  if (first && !first.lost && !half && nearEmptyTriage(units, first.parsed)) {
+  let retryLost = false;
+  if (first && !first.lost && !half && (nearEmptyTriage(units, first.parsed) || long && !invalid(first) && empty(first))) {
     const again = await read(".retry", true, true);
     if (again) {
       add(state.counts, "triage-retried");
+      retryLost = !!again.lost;
       if (again.parsed.observations.length > first.parsed.observations.length) result = again;
     }
-  } else {
-    if (!first?.lost && invalid(first)) result = await read(".retry", true) ?? first;
-    // A very long batch with few items may still need shorter inputs. The halves do not split again.
-    if (!half && units.length > 1 && !result?.lost && (invalid(result) || empty(result))
-      && renderUnits(units).text.length >= 24_000) {
-      add(state.counts, "triage-splits");
-      const middle = Math.floor(units.length / 2);
-      return [...await triage(input, state, units.slice(0, middle), candidates, name + ".a", true),
-        ...await triage(input, state, units.slice(middle), candidates, name + ".b", true)];
-    }
+  } else if (!first?.lost && invalid(first)) result = await read(".retry", true) ?? first;
+  // A very long batch may need shorter inputs. The halves do not split again.
+  if (!half && long && !result?.lost && !retryLost && (invalid(result) || empty(result))) {
+    add(state.counts, "triage-splits");
+    const middle = Math.floor(units.length / 2);
+    return [...await triage(input, state, units.slice(0, middle), candidates, name + ".a", true),
+      ...await triage(input, state, units.slice(middle), candidates, name + ".b", true)];
   }
   for (const [reason, count] of Object.entries(result?.parsed.drops ?? {})) add(state.counts, "triage-dropped." + reason, count);
   if (invalid(result)) {
