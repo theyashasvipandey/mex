@@ -539,22 +539,32 @@ async function triage(input: PipelineInput, state: PipelineState, units: readonl
   const invalid = (result: typeof first) => result?.parsed.response !== "valid";
   const empty = (result: typeof first) => !result?.parsed.observations.length;
   const long = units.length > 1 && parts.evidence.length >= 24_000;
+  const started = (suffix: string) => load(input.context, "call." + name + suffix) || load(input.context, "reply." + name + suffix);
+  // The earlier prompt may have been long enough to split before it lost its code blocks.
+  const resumingSplit = !half && units.length > 1 && !!started(".a");
   let result = first;
-  let retryLost = false;
-  if (first && !first.lost && !half && nearEmptyTriage(units, first.parsed, long)) {
-    const again = await read(".retry", true, true);
-    if (again) {
-      add(state.counts, "triage-retried");
-      retryLost = !!again.lost;
-      if (again.parsed.observations.length > first.parsed.observations.length) result = again;
-    }
-  } else if (!first?.lost && invalid(first)) result = await read(".retry", true) ?? first;
+  let again: typeof first = undefined;
+  // A resumed split was already paid for. Do not buy a retry the earlier pass did not start.
+  if (!first?.lost && (!resumingSplit || started(".retry"))) {
+    if (first && !half && nearEmptyTriage(units, first.parsed, long)) {
+      again = await read(".retry", true, true);
+      if (again) {
+        add(state.counts, "triage-retried");
+        if (again.parsed.observations.length > first.parsed.observations.length) result = again;
+      }
+    } else if (invalid(first)) result = again = await read(".retry", true) ?? first;
+  }
   // A very long batch may need shorter inputs. The halves do not split again.
-  if (!half && long && !result?.lost && !retryLost && (invalid(result) || empty(result))) {
+  const sparseAfterRetry = !!again && !!result && nearEmptyTriage(units, result.parsed, long);
+  if (resumingSplit || (!half && long && !result?.lost && !again?.lost
+    && (invalid(result) || empty(result) || sparseAfterRetry))) {
     add(state.counts, "triage-splits");
     const middle = Math.floor(units.length / 2);
-    return [...await triage(input, state, units.slice(0, middle), candidates, name + ".a", true),
+    // The shorter read replaces the same id. A parent observation stays when its half found nothing.
+    const observations = [...(result?.parsed.observations ?? []),
+      ...await triage(input, state, units.slice(0, middle), candidates, name + ".a", true),
       ...await triage(input, state, units.slice(middle), candidates, name + ".b", true)];
+    return [...new Map(observations.map(item => [item.id, item])).values()];
   }
   for (const [reason, count] of Object.entries(result?.parsed.drops ?? {})) add(state.counts, "triage-dropped." + reason, count);
   if (invalid(result)) {
