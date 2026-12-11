@@ -625,18 +625,36 @@ describe("proving a learned rule", () => {
     if ("dropped" in routed) throw new Error(routed.dropped);
     expect(routed.proposal.anchors?.when).toContainEqual({ type: "hand-in", match: "structural", pattern: "hand-in" });
     expect(routed.route).toBe("process-rule");
+    const files = tree({ [fixturePath]: "export const queueTransport = {};\n" });
+    // The writer's "process" label does not route the claim. These words are a code rule.
     const parsed = parseNorms(JSON.stringify({ norms: [{ text: fixtureNorm, kind: "process", scope: ["repo"], support: ["o1"], patternable: false }] }),
       [observation(1, { stated_as_rule: false })], [], new Map(), [fixturePath]);
     expect(parsed.drops).toEqual({});
     const trial = parsed.drafts[0]!;
+    expect(trial.entry.route).toBe("code-rule");
     expect(trial.entry.scope).toEqual([fixturePath]);
-    const proved = await proveEntry(trial.entry, trial.support, context({ tree: tree({ [fixturePath]: "export const queueTransport = {};\n" }) }));
+    const proved = await proveEntry(trial.entry, trial.support, context({ tree: files }));
     expect(proved.dropped).toBeUndefined();
     const trialRouted = routeEntry(proved, { host: "github.com", slug: "acme/app" }, { id: "best", version: "test" });
     if ("dropped" in trialRouted) throw new Error(trialRouted.dropped);
     expect(trialRouted.proposal.anchors?.scope).toEqual([fixturePath]);
-    expect(trialRouted.proposal.anchors?.when).toContainEqual({ type: "hand-in", match: "structural", pattern: "hand-in" });
+    expect(trialRouted.proposal.anchors?.when ?? []).not.toContainEqual({ type: "hand-in", match: "structural", pattern: "hand-in" });
     expect(trialRouted.proposal.label?.startsWith("Learned, trial.")).toBe(true);
+
+    const processText = "Add a changelog fragment in `src/queue.ts` before you commit.";
+    const processParsed = parseNorms(JSON.stringify({ norms: [{ text: processText, kind: "conventions", scope: ["repo"], support: ["o1"], patternable: false }] }),
+      [observation(1, { stated_as_rule: false, norm: processText, quote: processText })], [], new Map(), [fixturePath]);
+    expect(processParsed.drops).toEqual({});
+    const processTrial = processParsed.drafts[0]!;
+    expect(processTrial.entry.route).toBe("process-rule");
+    expect(processTrial.entry.scope).toEqual([fixturePath]);
+    const processProved = await proveEntry(processTrial.entry, processTrial.support, context({ tree: files }));
+    expect(processProved.dropped).toBeUndefined();
+    const processRouted = routeEntry(processProved, { host: "github.com", slug: "acme/app" }, { id: "best", version: "test" });
+    if ("dropped" in processRouted) throw new Error(processRouted.dropped);
+    expect(processRouted.proposal.anchors?.scope).toEqual([fixturePath]);
+    expect(processRouted.proposal.anchors?.when).toContainEqual({ type: "hand-in", match: "structural", pattern: "hand-in" });
+    expect(processRouted.proposal.label?.startsWith("Learned, trial.")).toBe(true);
   });
 
   it("anchors a doc lesson to its quoted passage, complete when the doc is the only evidence", async () => {
