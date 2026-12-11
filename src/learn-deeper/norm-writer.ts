@@ -143,7 +143,7 @@ function toDraft(text: string, kind: z.infer<typeof NormKind>, scope: string[], 
   const decision = observations.length && observations.every(item => item.form === "decision");
   const ruledOut = observations.some(item => item.sourceKind === "closed-pr" || item.sourceKind === "issue")
     && decision && /\b(?:avoid|do not|don't|never|rather than|instead of)\b/iu.test(claim);
-  const process = kind === "process" || kind === "compatibility" && processConfirmed({ claim, why }) && /\b(?:branch|release|changelog|version)\b/iu.test(claim);
+  const process = processConfirmed({ claim, why });
   const route = process ? "process-rule" : ruledOut ? "ruled-out" : kind === "pitfall" ? "pitfall" : decision ? "decision" : "code-rule";
   const entryKind = route === "pitfall" ? "pitfall" : route === "decision" || route === "ruled-out" ? "decision" : "rule";
   if (!scope.length || !statesAction(claim, entryKind) || readsAsComment(claim) || stripHidden(text) !== text || hasSecret(text)) return;

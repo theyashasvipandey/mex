@@ -179,11 +179,12 @@ export function commonFolder(paths: readonly string[]): string | undefined {
   return common.length ? `${common.join("/")}/**` : undefined;
 }
 
-const PROCESS_WORDS = /\b(?:git|branch(?:es)?|commit(?: message)?s?|pull request|PR (?:title|description|text|body)|changelog|release(?: notes)?|version(?:ing| bump)?|tag|squash|rebase|merge|before pushing|push|CI|pipeline|sign[- ]off|DCO|semantic|conventional)\b/iu;
+const PROCESS_ARTIFACT = /\b(?:changelogs?|news (?:entry|fragment)s?|release[- ]notes|commit[- ]messages?|(?:pull[- ]requests?|PR)[- ](?:titles?|descriptions?|text|bod(?:y|ies)|templates?)|(?:target|release|default|stable|main|master|next|develop|trunk) branch(?:es)?|(?:version|release) bumps?|(?:CI|status) checks?|contributor licen[cs]e agreement|DCO sign[- ]off)\b/iu;
+const PROCESS_STEP = /\b(?:(?:on|for) (?:an? |the |each |every )?(?:pull[- ]requests?|PRs?)|(?:open(?:ing)?|submit(?:ting)?|fil(?:e|ing)|merg(?:e|ing)|review(?:ing)?) (?:an? |the |each |every )?(?:pull[- ]requests?|PRs?)|(?:cut(?:ting)?|tag(?:ging)?|publish(?:ing)?|prepar(?:e|ing)) (?:an? |the |each |every )?release|(?:git (?:commit|push|tag|rebase|merge)|(?:squash|rebase|sign) (?:your |the |all )?commits)|before (?:committing|pushing))\b/iu;
 
-/** A process rule's label is confirmed by its words; otherwise it is routed as scoped prose. */
-export function processConfirmed(entry: Pick<WriterEntry, "claim" | "why">): boolean {
-  return PROCESS_WORDS.test(`${entry.claim} ${entry.why}`);
+/** Check the action itself for a contribution artifact or a recognizable workflow step. */
+export function processConfirmed({ claim }: Pick<WriterEntry, "claim" | "why">): boolean {
+  return statesAction(claim, "rule") && (PROCESS_ARTIFACT.test(claim) || PROCESS_STEP.test(claim));
 }
 
 function fixMarkers(snippet: string, before: string): string[] {
