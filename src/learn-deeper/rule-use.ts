@@ -68,6 +68,15 @@ export function ruleUseLedger(hooks: RecordReader | undefined, project: string, 
       AND ${field("f.detail", "type")}='agent-report' AND ${field("f.detail", "entry_hash") }=?`,
     project, checkout, entry, after, revision)?.count ?? 0;
     const result: RuleUse = { heeded: 0, ignored: 0, wrong: 0, unresolved: 0, reports };
+    // A report that could not be tied to one firing still counts against the
+    // rule, once per session. A tied report is already on its receipt.
+    const untied = hooks.get<{ n: number }>(`SELECT count(DISTINCT d.session_id) AS n
+      FROM deliveries d JOIN followups f ON f.delivery_id=d.id
+      WHERE d.project_id=? AND d.checkout=? AND d.entry_id=? AND d.session_id LIKE 'mex:wrong:%'
+      AND f.kind='wrong' AND ${clock("f.ts")}>${clock("?")}
+      AND ${field("f.detail", "type")}='agent-report' AND ${field("f.detail", "entry_hash")}=?`,
+    project, checkout, entry, after, revision)?.n ?? 0;
+    result.wrong += untied;
     for (const row of rows) {
       if (row.moment === "anchor-touch") {
         if (row.outcome === "followed" && row.ended && (!result.followedAt || Date.parse(row.ended) > Date.parse(result.followedAt))) result.followedAt = row.ended;

@@ -2,7 +2,9 @@ package record
 
 import (
 	"context"
+	"database/sql"
 	"errors"
+	"strings"
 	"time"
 )
 
@@ -71,22 +73,31 @@ func SaveAgentRuleReport(location Location, entry, session, project, checkout, i
 		return err
 	}
 	if receipt == "" {
-		// The control receipt and report commit together. This receipt is
-		// bookkeeping for the report and does not enter delivery admission.
-		sessionID := "mex:wrong:" + invocation
+		// No single firing to attach to. Repeats in one named chat share a
+		// bookkeeping session, so the ignore ratio counts the chat once.
+		// With no chat id, each report is its own session.
+		sessionID := reportSessionID(session, invocation)
+		if sessionID == "" {
+			return errors.New("invalid report session")
+		}
 		stamp := now.UTC().Format(time.RFC3339)
-		if receipt, err = receiptID(); err != nil {
-			return err
-		}
-		if _, err = conn.ExecContext(ctx, `INSERT INTO sessions(session_id,agent,project_id,checkout,started_at,last_seen_at)
+		err = conn.QueryRowContext(ctx, `SELECT id FROM deliveries WHERE session_id=? AND entry_id=? AND moment='agent-report' LIMIT 1`, sessionID, entry).Scan(&receipt)
+		if errors.Is(err, sql.ErrNoRows) {
+			if receipt, err = receiptID(); err != nil {
+				return err
+			}
+			if _, err = conn.ExecContext(ctx, `INSERT OR IGNORE INTO sessions(session_id,agent,project_id,checkout,started_at,last_seen_at)
  VALUES(?,'cli',?,?,?,?)`, sessionID, project, checkout, stamp, stamp); err != nil {
-			return err
-		}
-		if _, err = conn.ExecContext(ctx, "INSERT INTO epochs(session_id,epoch,started_at,closed) VALUES(?,1,?,1)", sessionID, stamp); err != nil {
-			return err
-		}
-		if _, err = conn.ExecContext(ctx, `INSERT INTO deliveries(id,session_id,epoch,ts,moment,entry_id,form,tokens,action,project_id,checkout)
+				return err
+			}
+			if _, err = conn.ExecContext(ctx, "INSERT OR IGNORE INTO epochs(session_id,epoch,started_at,closed) VALUES(?,1,?,1)", sessionID, stamp); err != nil {
+				return err
+			}
+			if _, err = conn.ExecContext(ctx, `INSERT INTO deliveries(id,session_id,epoch,ts,moment,entry_id,form,tokens,action,project_id,checkout)
  VALUES(?, ?, 1, ?, 'agent-report', ?, 'pointer', 0, 'control', ?, ?)`, receipt, sessionID, stamp, entry, project, checkout); err != nil {
+				return err
+			}
+		} else if err != nil {
 			return err
 		}
 	}
@@ -97,4 +108,14 @@ func SaveAgentRuleReport(location Location, entry, session, project, checkout, i
 	}
 	_, err = conn.ExecContext(ctx, "COMMIT")
 	return err
+}
+
+func reportSessionID(session, invocation string) string {
+	if session != "" && !strings.ContainsRune(session, '\n') && len(session)+len("mex:wrong:") <= 512 {
+		return "mex:wrong:" + session
+	}
+	if invocation == "" || strings.ContainsRune(invocation, '\n') || len(invocation)+len("mex:wrong:") > 512 {
+		return ""
+	}
+	return "mex:wrong:" + invocation
 }

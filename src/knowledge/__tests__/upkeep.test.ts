@@ -484,6 +484,57 @@ it("counts a subagent edit only for the rule that subagent was shown, and rememb
   expect(use(item)).toEqual({ heeded: 1, ignored: 1, wrong: 0, unresolved: 2, reports: 0 });
 }, 90_000);
 
+it("counts an untied report once per session toward the ignore ratio", () => {
+  const once = save(learned("mx_untied1", { scope: ruleScope, when: [trigger], checks: [keyCheck] }));
+  const noisy = save(learned("mx_untied2", { scope: ruleScope, when: [trigger], checks: [keyCheck] }));
+  const quiet = save(learned("mx_untied3", { scope: ruleScope, when: [trigger], checks: [keyCheck] }));
+  setCheckoutEnabled(writer, checkout, true);
+  hook("claude-code", "schema", "SessionStart", { source: "startup" });
+  const hooks = new DatabaseSync(writer.location.hooks);
+  const at = "2026-11-20T00:00:00.000Z";
+  try {
+    const session = hooks.prepare("INSERT INTO sessions(session_id,agent,project_id,checkout,started_at,last_seen_at) VALUES(?,'cli',?,?,?,?)");
+    const epoch = hooks.prepare("INSERT INTO epochs(session_id,epoch,started_at,closed) VALUES(?,1,?,1)");
+    const deliver = hooks.prepare(`INSERT INTO deliveries(id,session_id,epoch,entry_id,project_id,checkout,ts,moment,action,form,tokens,detail)
+      VALUES(?,?,1,?,?,?,?,'agent-report','control','pointer',0,'')`);
+    const tied = hooks.prepare(`INSERT INTO deliveries(id,session_id,epoch,entry_id,project_id,checkout,ts,moment,action,form,tokens,detail)
+      VALUES(?,?,1,?,?,?,?,'bump','given','one-line',0,?)`);
+    const follow = hooks.prepare("INSERT INTO followups(delivery_id,ts,kind,detail) VALUES(?,?,'wrong',?)");
+    const report = (hash: string, invocation: string) => JSON.stringify({ type: "agent-report", entry_hash: hash, invocation });
+    session.run("mex:wrong:chat", project, checkout, at, at);
+    epoch.run("mex:wrong:chat", at);
+    deliver.run("chat-delivery", "mex:wrong:chat", once.id, project, checkout, at);
+    follow.run("chat-delivery", at, report(once.entry_hash, "a"));
+    follow.run("chat-delivery", at, report(once.entry_hash, "b"));
+    follow.run("chat-delivery", at, report("other-hash", "decoy"));
+    session.run("tied-chat", project, checkout, at, at);
+    epoch.run("tied-chat", at);
+    tied.run("tied-delivery", "tied-chat", once.id, project, checkout, at, JSON.stringify({ entry_hash: once.entry_hash, rule_path: "src/logger.ts", rule_cursor: 0 }));
+    follow.run("tied-delivery", at, report(once.entry_hash, "tied"));
+    for (let i = 0; i < 20; i++) {
+      const id = `noise:${i}`;
+      session.run(`mex:wrong:${id}`, project, checkout, at, at);
+      epoch.run(`mex:wrong:${id}`, at);
+      deliver.run(id, `mex:wrong:${id}`, noisy.id, project, checkout, at);
+      follow.run(id, at, report(noisy.entry_hash, id));
+    }
+    for (let i = 0; i < 19; i++) {
+      const id = `quiet:${i}`;
+      session.run(`mex:wrong:${id}`, project, checkout, at, at);
+      epoch.run(`mex:wrong:${id}`, at);
+      deliver.run(id, `mex:wrong:${id}`, quiet.id, project, checkout, at);
+      follow.run(id, at, report(quiet.entry_hash, id));
+    }
+  } finally { hooks.close(); }
+  expect(use(once)).toEqual({ heeded: 0, ignored: 0, wrong: 2, unresolved: 0, reports: 3 });
+  expect(use(noisy)).toEqual({ heeded: 0, ignored: 0, wrong: 20, unresolved: 0, reports: 20 });
+  expect(use(quiet)).toEqual({ heeded: 0, ignored: 0, wrong: 19, unresolved: 0, reports: 19 });
+  upkeepScan(writer, project, checkout, [once, noisy, quiet], Date.parse(at));
+  expect(JSON.parse(writer.setting(project, `learning.noise.${noisy.id}`)!)).toMatchObject({ ignored: 20, stops: 20 });
+  expect(writer.setting(project, `learning.noise.${quiet.id}`)).toBeUndefined();
+  expect(writer.setting(project, `learning.noise.${once.id}`)).toBeUndefined();
+});
+
 it("holds an explicitly reported revision in the current session without treating a prompt as a report", async () => {
   writeFileSync(join(checkout, "policy.json"), '{"active":true}');
   const item = save(learned("mx_reportuse", { scope: ruleScope, when: [trigger], checks: [keyCheck] }));
