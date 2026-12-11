@@ -14,6 +14,7 @@ import { openRecord, type RecordWriter } from "../record/index.js";
 import { readKey } from "./keys.js";
 import type { Rich } from "./rich.js";
 import { multiSelect } from "./select.js";
+import { practiceLine } from "../learn-deeper/practice.js";
 import type { ReviewRow } from "../learn-deeper/pipeline.js";
 import { LEARNED_TRIAL_LABEL } from "../learn-deeper/trial-outcomes.js";
 import type { WouldFireLine } from "../learn-deeper/would-fire.js";
@@ -135,8 +136,10 @@ function reviewDetails({ entry, row }: ReviewItem, ascii: boolean, rich?: Rich):
   const ref = clean(row.link || entry.mex.source.ref, ascii);
   const pr = /\/(?:pull|merge_requests)\/(\d+)(?:[/?#]|$)/u.exec(ref);
   const source = clean(row.label, ascii);
+  const evidence = clean(practiceLine(entry.mex.practice), ascii);
   return [
     rich ? rich.dim(`Why: ${rich.codeTint(why)}`) : `Why: ${why}`,
+    ...(evidence ? [evidence] : []),
     ...(fix ? [`Fix: ${fix.length > 120 ? fix.slice(0, 117) + "..." : fix}`] : []),
     rich ? `${pr ? rich.link(`PR #${pr[1]}`, ref) : rich.codeTint(ref)}${rich.dim(` · ${source}`)}`
       : `Source: ${pr ? `PR #${pr[1]} · ` : ""}${ref}${source ? ` · ${source}` : ""}`.replace(/·/gu, "-"),

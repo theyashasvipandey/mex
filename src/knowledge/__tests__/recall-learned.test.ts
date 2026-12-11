@@ -67,6 +67,26 @@ describe("recall by learned entry id", () => {
     expect(formatLearnedRecall(item)).not.toContain("Use the stable accessor.");
   });
 
+  it("withholds a rule the team's recent pull requests do not follow and keeps one they do", () => {
+    const missed = { verdict: "not-followed" as const, form: "base-branch" as const,
+      check: { form: "base-branch" as const, base: { anyOf: ["development"] } },
+      n: 10, follows: 0, newest: 10, prs: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1], until: "2026-05-01T00:00:00.000Z" };
+    const prepared = entry(id, { evidence: "review", source: evidence, one_line: "Use the stable accessor.", practice: missed }, "It normalizes shared keys.");
+    expand.mockReturnValue({ entry: prepared, level: "personal", label: "[learned]" });
+    readChecks.mockReturnValue({ items: [{ id, level: "personal", verdict: "held" }], results: [] });
+    const withheld = recallLearned(id, options)!;
+    expect(withheld.action).toBe("withheld");
+    expect(withheld).not.toHaveProperty("claim");
+    expect(formatLearnedRecall(withheld)).toContain("Followed in 0 of the team's last 10 matching pull requests.");
+    expect(formatLearnedRecall(withheld)).not.toContain("Use the stable accessor.");
+    const followed = { ...missed, verdict: "followed" as const, follows: 9 };
+    prepared.mex.practice = followed;
+    const given = recallLearned(id, options)!;
+    expect(given.action).toBe("given");
+    expect(formatLearnedRecall(given)).toContain("Followed in 9 of the team's last 10 matching pull requests.");
+    expect(formatLearnedRecall(given)).toContain("Use the stable accessor.");
+  });
+
   it("gives an unknown entry with a verified scope", () => {
     const item = subject("personal", "unknown", true);
     expect(item).toMatchObject({ verdict: "unknown", action: "given", fix });

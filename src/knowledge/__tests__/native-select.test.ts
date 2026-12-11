@@ -81,6 +81,23 @@ describe("layer A selection", () => {
       .toEqual(["mx_deeparea1", "mx_deepwide1", "mx_human01"]);
   });
 
+  it("leaves out a rule the team's recent pull requests do not follow", () => {
+    const missed = { verdict: "not-followed" as const, form: "base-branch" as const,
+      check: { form: "base-branch" as const, base: { anyOf: ["development"] } },
+      n: 10, follows: 0, newest: 10, prs: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1], until: "2026-05-01T00:00:00.000Z" };
+    const thin = { verdict: "too-few" as const, form: "co-change" as const,
+      check: { form: "co-change" as const, when: "tox.ini", also: ["pyproject.toml"] },
+      n: 0, follows: 0, newest: 0, prs: [] as number[], until: "2026-05-01T00:00:00.000Z" };
+    const on = { learnedAlwaysOn: true };
+    const missedRule = team(learned("mx_deepmiss", [1, 2], 20, { practice: missed }));
+    expect(selectNative([missedRule], held("mx_deepmiss"), on).skipped)
+      .toEqual([{ id: "mx_deepmiss", reason: "the team's recent pull requests do not follow it" }]);
+    const thinRule = team(learned("mx_deepthin", [1], 20, { practice: thin }));
+    const open = team(learned("mx_deepopen", [3], 20));
+    expect(selectNative([thinRule, open], held("mx_deepthin", "mx_deepopen"), on).selected.map(c => c.entry.mex.id))
+      .toEqual(["mx_deepopen", "mx_deepthin"]);
+  });
+
   it("keeps a hand-in process rule inside the always-on budget", () => {
     const handIn = { type: "hand-in" as const, match: "structural" as const, pattern: "hand-in" };
     const rule = team(learned("mx_deepproc", [1, 2], 20, { when: [handIn] }));

@@ -62,6 +62,7 @@ export function selectNative(candidates: Candidate[], verdicts: ReadonlyMap<stri
     const verdict = verdicts.get(`${c.level}/${m.id}`);
     if (m.status === "proposed") skip(c, "not yet accepted");
     else if (m.status !== "active") skip(c, "retired");
+    else if (isLearned(c.entry) && m.practice?.verdict === "not-followed") skip(c, "the team's recent pull requests do not follow it");
     else if (m.source.type === "rule-file") skip(c, "already in a rule file");
     else if (!KIND_ORDER.includes(m.kind)) skip(c, `a ${m.kind} isn't loaded every session`);
     else if (!STRONG.has(m.evidence)) skip(c, "evidence too weak");

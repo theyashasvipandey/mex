@@ -276,6 +276,8 @@ it("renders the entry rationale, short fix and source safely at 80 columns", asy
   const entry = parseEntry(raw);
   entry.text = "Use the checked decoder. It handles caf\u00e9 records and \x1b[31mrecovers\x1b[0m safely. " + "More context. ".repeat(8);
   entry.mex.fix = { snippet: "return checkedDecode(record);", path: "src/api.ts", commit: git("rev-parse", "HEAD"), lines: "1-1" };
+  entry.mex.practice = { verdict: "followed", form: "pr-title", check: { form: "pr-title", pattern: "." },
+    n: 10, follows: 9, newest: 10, prs: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1], until: "2026-05-01T00:00:00.000Z" };
   writeFileSync(notePath(result.entryId), serializeEntry(entry));
   await finishedRun([{ id: result.entryId, claim: "Old receipt claim", status: "proposed" }]);
   const lines: string[] = [];
@@ -283,6 +285,7 @@ it("renders the entry rationale, short fix and source safely at 80 columns", asy
     interactive: true, env: process.env, home, keys: async () => "q" });
   expect(lines).toContain("1. [ ] Use the checked decoder.");
   expect(lines.join(" ")).toContain("Why: It handles cafe records and recovers safely.");
+  expect(lines.join(" ")).toContain("Followed in 9 of the team's last 10 matching pull requests.");
   expect(lines).toContain("   Fix: return checkedDecode(record);");
   expect(lines.join(" ")).toContain("Source: PR #1 - https://github.com/acme/app/pull/1");
   expect(lines.every(line => line.length <= 80 && /^[ -~]*$/u.test(line))).toBe(true);

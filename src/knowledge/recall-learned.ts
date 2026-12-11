@@ -10,6 +10,7 @@ import { knowledgeProject, type KnowledgeOptions, type KnowledgeProject } from "
 import { KnowledgeError } from "./contract.js";
 import type { KnowledgeEntry } from "./entry.js";
 import { containedDirectory, readBoundedTextFile } from "./files.js";
+import { practiceLine } from "../learn-deeper/practice.js";
 import { hasSecret } from "./gates.js";
 import { BROAD_LEARNED_REASON, learnedScopeClassifier } from "./learned-scope.js";
 import { isLearned } from "./native-select.js";
@@ -127,7 +128,11 @@ export function describeLearnedRecall(item: StoredEntry, options: KnowledgeOptio
   if (verdict !== "held" && !checks.some(check => check.kind === "scope" && check.status === "pass")) {
     return { ...result, action: "withheld", message: `Withheld. MEX could not verify that the scope still applies.${boundary}` };
   }
-  return { ...result, action: "given", message: `${verdict === "held" ? "Current checks hold." : "The scope still applies. Other checks could not confirm the entry."}${boundary}`,
+  const evidence = practiceLine(mex.practice);
+  if (mex.practice?.verdict === "not-followed") {
+    return { ...result, action: "withheld", message: `Withheld. The team's recent pull requests do not follow this.${evidence ? " " + evidence : ""}` };
+  }
+  return { ...result, action: "given", message: `${verdict === "held" ? "Current checks hold." : "The scope still applies. Other checks could not confirm the entry."}${evidence ? " " + evidence : ""}${boundary}`,
     claim: mex.one_line, why: item.entry.text, ...(mex.fix ? { fix: mex.fix } : {}),
     ...(item.level === "personal" && mex.source.quote ? { quote: mex.source.quote } : {}),
     sources: sourceLinks(item.entry, item.level, options, project) };
