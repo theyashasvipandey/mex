@@ -817,7 +817,7 @@ async function publishDrafts(input: PipelineInput, name: string, drafts: DraftTo
       onAccepted(gate, accepted, results) {
         for (const acceptedEntry of accepted) {
           const selected = byId.get(acceptedEntry.entryId);
-          if (selected) record(gate, selected, acceptedEntry.entry, serializeEntry(acceptedEntry.entry));
+          if (selected && acceptedEntry.change !== "unchanged") record(gate, selected, acceptedEntry.entry, serializeEntry(acceptedEntry.entry));
         }
         for (const selected of drafts) {
           const old = selected.earlier;
