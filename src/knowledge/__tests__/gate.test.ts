@@ -179,6 +179,7 @@ describe("producer publication", () => {
       { observeChecks })).toMatchObject({ change: "unchanged" });
     expect(observeChecks).not.toHaveBeenCalled();
     expect(readFileSync(path, "utf8")).toBe(before);
+    expect(await save({ ...proposal, key: "renamed-schema", status: next })).toMatchObject({ reason: "duplicate-entry", detail: id });
     const reader = openRecordReadOnly(context)!;
     try {
       expect(JSON.parse(reader.setting(project.projectId, "knowledge.gate." + id)!).evidence).toEqual(["pull/1", "pull/2"]);

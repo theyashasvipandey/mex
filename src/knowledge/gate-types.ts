@@ -29,7 +29,7 @@ export interface Proposal {
   replaces?: string;
   /**
    * Learn deeper only: "proposed" writes a lesson that waits for a person's tick (one PR, one strong signal).
-   * A later proposal can promote it to active; nothing demotes an active entry.
+   * The producer sets this only for a new entry. Review owns status changes.
    */
   status?: "active" | "proposed";
   /** Learn deeper's proven route. Only rejected triggers retained by the gate can pair. */

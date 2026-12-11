@@ -624,6 +624,16 @@ function saveBatch(proposals: Proposal[], context: GateContext, special?: { entr
         return Array.isArray(hashes) ? hashes.filter(hash => typeof hash === "string" && /^sha256:[a-f0-9]{64}$/u.test(hash)) : [];
       } catch { return []; }
     }));
+    const learnedClaims = new Map<string, string>();
+    const rememberClaim = (entry: KnowledgeEntry) => {
+      for (const text of [entry.text, entry.mex.one_line]) {
+        const hash = claimHash(text);
+        if (!learnedClaims.has(hash)) learnedClaims.set(hash, entry.mex.id);
+      }
+    };
+    if (proposals.some(p => p?.producer === "learn-deeper")) {
+      for (const entry of notes.values()) if (isLearnedEntry(entry.mex)) rememberClaim(entry);
+    }
     const retired = (id: string) => project.retired.has(id);
     const accepted: AcceptedEntry[] = [];
     const retiring = new Set<string>();
@@ -664,6 +674,10 @@ function saveBatch(proposals: Proposal[], context: GateContext, special?: { entr
       if (owner === "learn-deeper" && (refusedIds.has(id) || refusedClaims.has(claimHash(p.entry.text))
         || refusedClaims.has(claimHash(p.entry.mex.one_line)) || old?.mex.status === "retired"
         || p.replaces && refusedIds.has(p.replaces))) return drop("forgotten");
+      if (owner === "learn-deeper" && !old) {
+        const match = learnedClaims.get(claimHash(p.entry.text)) ?? learnedClaims.get(claimHash(p.entry.mex.one_line));
+        if (match && match !== id) return drop("duplicate-entry", match);
+      }
       if (old && (!isActive(old) && old.mex.status !== "proposed" && old.mex.retired?.by !== sweepBy(owner))) return drop("forgotten");
       if (old && (!raw || !owns(writer, projectId, old, raw, owner))) return drop("duplicate-entry", "That entry was edited outside this producer.");
       if (p.replaces) {
@@ -754,6 +768,7 @@ function saveBatch(proposals: Proposal[], context: GateContext, special?: { entr
         ...(p.sanitized.length ? { sanitized: p.sanitized } : {}) };
       files.set(id, raw);
       notes.set(id, entry);
+      if (source.producer === "learn-deeper") rememberClaim(entry);
       active = active.filter(other => other.level !== "personal" || other.entry.mex.id !== id);
       if (isActive(entry)) active.push(activeEntry(entry, "personal"));
       const approved = approval?.item.conflicts.filter(other => other.level !== "personal") ?? reviewed;
@@ -850,7 +865,7 @@ function saveBatch(proposals: Proposal[], context: GateContext, special?: { entr
       }
     }, { locked: true });
     else { context.onAccepted?.(writer, accepted, results); writer.db.exec("COMMIT"); }
-    const learned = accepted.filter(item => isLearnedEntry(item.entry.mex)).map(item => item.entry);
+    const learned = accepted.filter(item => item.change !== "unchanged" && isLearnedEntry(item.entry.mex)).map(item => item.entry);
     if (learned.length) {
       // A pinned proposal index is disposable. Remember the literals in the
       // live index too so its next refresh can evaluate the published checks.
