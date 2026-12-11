@@ -459,7 +459,7 @@ func (ev *Evaluator) inputsHash(l Loaded, asOf string) string {
 			lines = append(lines, "url "+url+" "+captured+" "+row.State)
 			if row.State == "edited" {
 				// Another observation may be a different edit to the same baseline.
-				lines = append(lines, "url observed "+row.At)
+				lines = append(lines, "url observed "+row.At+" "+row.Hash)
 			}
 		}
 	}

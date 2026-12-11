@@ -948,9 +948,12 @@ export function vetRewrite(entry: KnowledgeEntry, original: KnowledgeEntry, mode
   const requests = candidate.checks.flatMap((c, i) => {
     if (!renew) return [c];
     if (!renew.has(i)) return [];
-    if (c.kind === "source" && "url" in c.target || c.kind === "symbol" && !isDeepStrictEqual(c.target, original.mex.checks[i]?.target)
-      || c.kind === "pattern" && isDeepStrictEqual(c.target, original.mex.checks[i]?.target)) return [c];
-    return [{ ...c, saw: undefined }];
+    // A symbol move may narrow a scope or move its pattern to another file.
+    // Record those new targets. A confirmation keeps the targets it judged.
+    if ((c.kind === "scope" || c.kind === "pattern") && !isDeepStrictEqual(c.target, original.mex.checks[i]?.target)) {
+      return [{ ...c, saw: undefined }];
+    }
+    return [c];
   });
   const owners = new Map(requests.map(c => [c, candidate.entry]));
   const failure = recheck({ ...candidate, checks: requests }, observations(requests, context, project, tree, owners));
@@ -958,6 +961,7 @@ export function vetRewrite(entry: KnowledgeEntry, original: KnowledgeEntry, mode
   if (renew) {
     const observed = candidate.entry.mex.checks;
     let i = 0;
+    candidate.entry.mex.source = original.mex.source;
     candidate.entry.mex.checks = preserved.map((check, index) => renew.has(index) ? observed[i++]! : check);
     try { serializeEntry(candidate.entry); } catch (error) { return drop("invalid", message(error)); }
   }
