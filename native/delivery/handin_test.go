@@ -114,6 +114,28 @@ func TestHandInStaysQuietInTheCasesThatMustNotFire(t *testing.T) {
 			t.Fatalf("cd-prefixed commit: %q", reply.Context)
 		}
 	})
+	t.Run("wrapped in a shell", func(t *testing.T) {
+		for _, command := range []string{
+			`bash -lc 'git commit -m save'`,
+			`sh -c 'git push'`,
+			`pwsh -Command 'gh pr create --title Add'`,
+		} {
+			f := newFixture(t)
+			f.heldLearned(processSpec(spec{}))
+			reply := handIn(f, command, "src/a.ts")
+			if reply.Decision != "" || !strings.Contains(reply.Context, "changelog") {
+				t.Fatalf("%s: %+v", command, reply)
+			}
+		}
+		f := newFixture(t)
+		f.heldLearned(processSpec(spec{}))
+		if reply := handIn(f, `bash -lc 'npm test'`, "src/a.ts"); reply.Context != "" || reply.Decision != "" {
+			t.Fatalf("wrapped npm test was a hand-in: %+v", reply)
+		}
+		if reply := handIn(f, `bash -lc 'echo git commit'`, "src/a.ts"); reply.Context != "" || reply.Decision != "" {
+			t.Fatalf("echo inside a shell was a hand-in: %+v", reply)
+		}
+	})
 	t.Run("untouched scope", func(t *testing.T) {
 		f := newFixture(t)
 		f.file("docs/guide.md", "guide\n")
