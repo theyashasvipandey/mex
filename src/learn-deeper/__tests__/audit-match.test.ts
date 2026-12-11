@@ -94,6 +94,7 @@ it("keeps prose and inline names while removing code blocks from every triage in
   const text = [first, "> ````ts", "> hiddenFence();", "> ```", "> ````", "",
     "```suggestion:-1+1", "hiddenSuggestion();", "```", "",
     "    @@ -1 +1 @@", "    -hiddenBefore();", "    +hiddenAfter();", "",
+    "One more detail.", "    -hiddenLooseOld();", "    +hiddenLooseNew();",
     "@@ -8 +8 @@", "-hiddenOld();", "+hiddenNew();", last].join("\r\n");
   const change = candidate(1, text, { prText: "Explain the tradeoff.\n\n~~~diff\n+hiddenDescription();\n~~~",
     lines: [{ id: "review", at: fixtureAt, role: "maintainer", text, hunk: "@@ -1 +1 @@\n+hiddenForgeHunk();" }],

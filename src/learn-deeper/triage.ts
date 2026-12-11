@@ -117,9 +117,9 @@ export function triagePrompt(units: readonly PRUnit[], version = COMPACT_TRIAGE_
   return promptText(triageParts(units, version));
 }
 
-export function nearEmptyTriage(units: readonly PRUnit[], result: ReturnType<typeof parseTriage>): boolean {
+export function nearEmptyTriage(units: readonly PRUnit[], result: ReturnType<typeof parseTriage>, long = false): boolean {
   return result.response === "valid" && result.observations.length <= 1
-    && units.reduce((items, unit) => items + unit.lines.length, 0) >= 20;
+    && (long || units.reduce((items, unit) => items + unit.lines.length, 0) >= 20);
 }
 
 /** Recover the original characters after matching the prototype's whitespace and Markdown normalization. */

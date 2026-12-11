@@ -545,7 +545,7 @@ async function triage(input: PipelineInput, state: PipelineState, units: readonl
   const long = units.length > 1 && parts.evidence.length >= 24_000;
   let result = first;
   let retryLost = false;
-  if (first && !first.lost && !half && (nearEmptyTriage(units, first.parsed) || long && !invalid(first) && empty(first))) {
+  if (first && !first.lost && !half && nearEmptyTriage(units, first.parsed, long)) {
     const again = await read(".retry", true, true);
     if (again) {
       add(state.counts, "triage-retried");

@@ -41,7 +41,8 @@ function withoutCode(text: string): string {
       omit.add(i);
     } else {
       before = after = 0;
-      if (/^(?:diff --git |index [a-f\d]+\.\.[a-f\d]+|--- [a/]|[+]{3} [b/])/u.test(line.trimStart())) omit.add(i);
+      if (/^(?:diff --git |index [a-f\d]+\.\.[a-f\d]+|--- (?:a\/|\/dev\/null)|[+]{3} (?:b\/|\/dev\/null))/u.test(line.trimStart())
+        || /^(?: {4,}|\t)[-+]\S/u.test(line)) omit.add(i);
     }
   }
   return omit.size ? lines.filter((_, i) => !omit.has(i)).join("\n").trim() : text;
