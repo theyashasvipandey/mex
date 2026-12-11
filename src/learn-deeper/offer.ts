@@ -6,7 +6,7 @@ import { CEILING_WAIT, recordedModelSpend } from "../model-runner/consent.js";
 import type { ModelSetup } from "../model-runner/index.js";
 import { agentName, detectAgents, modelAgent, runnableAgents, type AgentStatus, type RunnableAgent } from "../model-runner/agents.js";
 import { ensureBackground, markPending, queueJob } from "../record/background.js";
-import { openHooksReadOnly, openRecord, openRecordReadOnly, type CheckoutRow, type RecordReader } from "../record/index.js";
+import { openHooksReadOnly, openRecord, openRecordReadOnly, recordLocation, type CheckoutRow, type RecordReader } from "../record/index.js";
 import { ownerPid, processAlive, requestJob, type JobRow } from "../record/jobs.js";
 import { refreshOwnUsage } from "../record/own-usage.js";
 import { detectCaller } from "../repo-start/caller.js";
@@ -30,6 +30,7 @@ import { leftOutLines, mergeGapLines } from "./harvest/evidence.js";
 import { previewHarvest, planHarvest, type HarvestCapture } from "./harvest/index.js";
 import { harvestClient } from "./pipeline.js";
 import { savedCursor } from "./harvest/cursor.js";
+import { knownHotPaths } from "./coverage.js";
 import { saveScreenRead } from "./screen-read.js";
 import { reviewReadNotice, startReviewRead, type ReviewProgress, type ReviewResult, type ReviewRun, type ReviewSnapshot } from "./review-read.js";
 
@@ -539,7 +540,8 @@ export async function offerLearning(options: OfferOptions): Promise<void> {
         // The offer shows the fixed budget. The forecast and the empty tree scan are thrown away.
         harvest = { ...scanned, census: emptyCensus(), estimate: DEFAULT_HARVEST_BUDGET, ceiling: quoteCeiling(DEFAULT_HARVEST_BUDGET) };
       } else {
-        harvest = await previewHarvest(scanned, harvestDeps, cursor, capture);
+        const knownPaths = await knownHotPaths(tree, scanned.inventory.hotPaths, recordLocation({ create: false }).home, projectId);
+        harvest = await previewHarvest(scanned, { ...harvestDeps, knownPaths }, cursor, capture);
         if (capture.at && (!github || snapshot)) {
           kept = capture;
           keptReviewAt = snapshot?.checkedAt;

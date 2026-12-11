@@ -24,7 +24,7 @@ import { learningRunPrefix } from "../record/learning-rows.js";
 import { shortHash } from "../record/project.js";
 import { activityFor, saveActivity, sourceSubject, stageOfCall, type DeepActivity, type Subject } from "./activity.js";
 import { rememberNote, rememberObservationLinks, rememberObservations, rememberSetting } from "./cancel.js";
-import { coverageKey, learningProof, makeNoteProof, noteKey, readTeamCoverage, saveSourceReads, sourceRead, type SourceRef } from "./coverage.js";
+import { coverageKey, knownHotPaths, learningProof, makeNoteProof, noteKey, readTeamCoverage, saveSourceReads, sourceRead, type SourceRef } from "./coverage.js";
 import { dispositionKey, mergeDispositions, readDispositions, type CandidateDisposition } from "./dispositions.js";
 import type { WriterModel } from "./entries.js";
 import { Stopped } from "./forge.js";
@@ -95,6 +95,7 @@ export interface PipelineDeps {
   now: () => number;
   /** Forge access for the harvest; undefined for local-only runs. */
   client?: HarvestDeps["client"];
+  knownPaths?: HarvestDeps["knownPaths"];
   savedChange?: HarvestDeps["savedChange"];
   reviewCheckedAt?: () => number | undefined;
   tree: PinnedTree;
@@ -1123,6 +1124,14 @@ export async function runPipelineBatch(input: PipelineInput): Promise<{ state: P
   };
   switch (state.phase) {
     case "harvest": {
+      if (!deps.knownPaths && plan.harvest.inventory?.hotPaths.length) {
+        let paths = load<string[]>(context, "harvest.knownPaths");
+        if (!paths) {
+          paths = [...await knownHotPaths(deps.tree, plan.harvest.inventory.hotPaths, context.writer.location.home, project)];
+          save(context, "harvest.knownPaths", paths);
+        }
+        input = { ...input, deps: { ...deps, knownPaths: new Set(paths) } };
+      }
       if (!input.weekly && state.early) {
         await streamHarvest(input, state);
         return result("Sorted " + state.triaged + " batches of source units");

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import * as agents from "../../model-runner/agents.js";
 import { setCheckoutEnabled } from "../../controls/index.js";
+import { serializeEntry } from "../../knowledge/entry.js";
 import * as background from "../../record/background.js";
 import { openRecord, type RecordWriter } from "../../record/index.js";
 import { ownerId, registerJobKind, runOneBatch, type JobRow } from "../../record/jobs.js";
@@ -23,8 +24,8 @@ import { align, hunkSpan, RegionReader, reviewRegions } from "../harvest/regions
 import { offerLearning } from "../offer.js";
 import { createLearnKind } from "../job.js";
 import { Plan } from "../plan.js";
-import { packUnits, prUnits, renderUnits } from "../pr-units.js";
 import { CURSOR_KEY } from "../pipeline.js";
+import { packUnits, prUnits, renderUnits } from "../pr-units.js";
 import { FRESH_MS } from "../review-read.js";
 import { sourceDigest } from "../source.js";
 import { parseTriage, triagePrompt } from "../triage.js";
@@ -1090,14 +1091,14 @@ function pageKey(url: string, init?: RequestInit): string | undefined {
   return undefined;
 }
 
-async function freshRead(plan: HarvestPlan): Promise<Candidate[]> {
+async function freshRead(plan: HarvestPlan, knownPaths?: ReadonlySet<string>): Promise<Candidate[]> {
   const deps = forge();
   const tree = await PinnedTree.open(checkout, plan.head);
   if (!tree) throw new Error("The fixture revision could not be opened.");
   let cursor: HarvestCursor | undefined;
   const candidates: Candidate[] = [];
   for (let i = 0; i < 40; i++) {
-    const batch = await harvestBatch(plan, cursor, { client: deps.client, tree, included: candidates });
+    const batch = await harvestBatch(plan, cursor, { client: deps.client, tree, knownPaths, included: candidates });
     candidates.push(...batch.candidates);
     if (batch.done) return candidates;
     cursor = JSON.parse(JSON.stringify(batch.cursor)) as HarvestCursor;
@@ -1204,6 +1205,19 @@ describe("screen read reused by the job", () => {
   it("the job starts from the review read the offer made and does not request those pages again", async () => {
     const { projectId, root } = prepare();
     try {
+      const notes = join(home, ".mex", "projects", projectId, "notes");
+      mkdirSync(notes, { recursive: true });
+      const known = "src/changed.ts", unknown = "src/unchanged.ts";
+      for (const [id, scope, status] of [
+        ["mx_deepcovered1", ["src/change*.ts"], "active"], ["mx_deepcovered2", [unknown], "proposed"],
+        ["mx_deepcovered3", ["**"], "active"],
+      ] as const) {
+        const text = "Keep adapter retry limits explicit.";
+        writeFileSync(join(notes, id + ".md"), serializeEntry({ mex: {
+          id, kind: "rule", scope: [...scope], status, one_line: text, created: "2026-11-12",
+          checks: [], evidence: "review", source: { type: "review", producer: "learn-deeper", ref: "Fixture" },
+        }, text }));
+      }
       const lines = await offer(projectId, root, async () => true, true);
       expect(lines.join("\n"), lines.join("\n")).toContain("Deep analysis: queued");
       const open = writer();
@@ -1223,10 +1237,29 @@ describe("screen read reused by the job", () => {
         expect(gate.jobPages).toBe(0);
         const kept = storedCandidates(open, projectId, job.id);
         expect(kept.length).toBeGreaterThan(0);
-        const fresh = await freshRead(Plan.parse(JSON.parse(ran.params)).harvest as unknown as HarvestPlan);
+        const fresh = await freshRead(Plan.parse(JSON.parse(ran.params)).harvest as unknown as HarvestPlan, new Set([known]));
+        expect(thread(kept, 1)).toMatchObject({ path: known, weights: { hotUnknown: false } });
+        expect(thread(kept, 2)).toMatchObject({ path: unknown, weights: { hotUnknown: true } });
+        expect(kept.indexOf(thread(kept, 2))).toBeLessThan(kept.indexOf(thread(kept, 1)));
         expect(stableCandidates(kept).filter(item => item.id.startsWith("gh:"))).toEqual(stableCandidates(fresh).filter(item => item.id.startsWith("gh:")));
       } finally { open.close(); }
     } finally { finish(); }
+  }, OFFER_TIMEOUT);
+
+  it("continues an explicit learning offer without opening PRs past its saved cursor", async () => {
+    const { projectId, root } = prepare();
+    const open = writer();
+    try {
+      const point = { id: "31", at: normalized(fixture.merged.mergedAt) };
+      open.db.prepare("INSERT INTO settings VALUES(?,?,?)").run(projectId, CURSOR_KEY,
+        JSON.stringify({ sources: { merged: { oldest: point, newest: point } } }));
+      const lines = await offer(projectId, root, async () => false, true);
+      expect(lines.join("\n")).toContain("Deep analysis not started");
+      const queried = [...gate.seen].filter(key => key.startsWith("graphql\n")).join("\n");
+      expect(queried).toContain("pullRequest(number:41)");
+      expect(queried).not.toContain("pullRequest(number:31)");
+      expect(open.db.prepare("SELECT count(*) AS n FROM jobs").get()).toEqual({ n: 0 });
+    } finally { open.close(); finish(); }
   }, OFFER_TIMEOUT);
 
   it("never reads the pull requests bots opened, on screen or in the job", async () => {
@@ -1246,22 +1279,6 @@ describe("screen read reused by the job", () => {
       expect(asked.has(31)).toBe(true);
       expect(asked.has(71) || asked.has(72)).toBe(false);
       const open = writer();
-  it("continues an explicit learning offer without opening PRs past its saved cursor", async () => {
-    const { projectId, root } = prepare();
-    const open = writer();
-    try {
-      const point = { id: "31", at: normalized(fixture.merged.mergedAt) };
-      open.db.prepare("INSERT INTO settings VALUES(?,?,?)").run(projectId, CURSOR_KEY,
-        JSON.stringify({ sources: { merged: { oldest: point, newest: point } } }));
-      const lines = await offer(projectId, root, async () => false, true);
-      expect(lines.join("\n")).toContain("Deep analysis not started");
-      const queried = [...gate.seen].filter(key => key.startsWith("graphql\n")).join("\n");
-      expect(queried).toContain("pullRequest(number:41)");
-      expect(queried).not.toContain("pullRequest(number:31)");
-      expect(open.db.prepare("SELECT count(*) AS n FROM jobs").get()).toEqual({ n: 0 });
-    } finally { open.close(); finish(); }
-  }, OFFER_TIMEOUT);
-
       try {
         const job = jobOf(open);
         gate.count = true;
