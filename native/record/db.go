@@ -17,10 +17,11 @@ import (
 	"time"
 
 	"github.com/mex-memory/mex/native/internal/sqliteuri"
+	"github.com/mex-memory/mex/native/record/place"
 	"modernc.org/sqlite"
 )
 
-const SchemaVersion = 18
+const SchemaVersion = 19
 
 // Node adds record.db columns this reader does not use. Keep this at Node's RECORD_SCHEMA_VERSION.
 const RecordSchemaVersion = 9
@@ -56,6 +57,7 @@ var hookMigrationFiles = [...]string{
 	"0016_stop_evidence.sql",
 	"0017_session_activity.sql",
 	"0018_runner_parts.sql",
+	"0019_rule_use.sql",
 }
 
 type migration struct {
@@ -1026,4 +1028,15 @@ func (reader *Reader) HasSetting(scope, key string) (bool, error) {
 		return false, nil
 	}
 	return err == nil, err
+}
+
+// RuleReportPending binds a local hold to one checkout and exact rule.
+func (reader *Reader) RuleReportPending(project, checkout, entry, hash string) (bool, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), reader.budget.reader)
+	defer cancel()
+	var pending bool
+	err := reader.db.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM settings
+ WHERE scope=? AND key=? AND json_extract(CASE WHEN json_valid(value) THEN value END,'$.entryHash')=?)`,
+		project, "learning.report."+entry+"."+place.ShortHash(checkout), hash).Scan(&pending)
+	return pending, err
 }

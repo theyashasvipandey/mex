@@ -38,6 +38,8 @@ type DeliveryCandidate struct {
 	Detail, Parent                             string
 	Title, Kind, Level                         string
 	EntryHash, CorrectionFor                   string
+	RulePath                                   string
+	RuleEditKey                                string
 	Tokens                                     int
 	Reserved, Exempt                           bool
 	// Correction marks a short note that an entry given earlier in this
@@ -603,7 +605,21 @@ func (hooks *Hooks) CheckAndMark(req DeliveryRequest) (result DeliveryResult, er
 		if sends && c.Action != "shadow" && c.EntryHash != "" && len(c.EntryHash) <= 80 && len(req.Branch) <= 512 && len(req.Head) <= 64 {
 			var verdict, inputs string
 			_ = conn.QueryRowContext(ctx, "SELECT verdict,inputs_hash FROM verdicts WHERE project_id=? AND checkout=? AND entry_id=?", req.Session.ProjectID, req.Session.Checkout, c.EntryID).Scan(&verdict, &inputs)
-			data, _ := json.Marshal(AdviceContext{Version: 1, Branch: req.Branch, Head: req.Head, EntryHash: c.EntryHash, Verdict: verdict, InputsHash: inputs})
+			detail := AdviceContext{Version: 1, Branch: req.Branch, Head: req.Head, EntryHash: c.EntryHash, Verdict: verdict, InputsHash: inputs}
+			if c.RulePath != "" && len(c.RulePath) <= 384 {
+				var cursor int64
+				if err := conn.QueryRowContext(ctx, "SELECT coalesce((SELECT seq FROM sqlite_sequence WHERE name='journal'),0)").Scan(&cursor); err == nil {
+					detail.RulePath, detail.RuleCursor = c.RulePath, &cursor
+				}
+			}
+			data, _ := json.Marshal(detail)
+			c.Detail = string(data)
+		} else if c.Moment == "bump" && c.Action == "control" && c.Detail == "override" && ruleEditKey(c.RuleEditKey) {
+			data, _ := json.Marshal(struct {
+				EntryHash string `json:"entry_hash"`
+				Path      string `json:"rule_path"`
+				Key       string `json:"rule_edit_key"`
+			}{c.EntryHash, c.RulePath, c.RuleEditKey})
 			c.Detail = string(data)
 		}
 		_, err = conn.ExecContext(ctx, `INSERT INTO deliveries(id,session_id,agent_id,epoch,ts,moment,entry_id,form,tokens,action,content_hash,block_id,project_id,checkout,detail,title,kind,level,surface,lane) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, receipt, req.Session.SessionID, req.AgentID, e.Number, stamp, c.Moment, c.EntryID, c.Form, c.Tokens, c.Action, c.ContentHash, block, req.Session.ProjectID, req.Session.Checkout, c.Detail, c.Title, c.Kind, c.Level, c.Surface, c.Lane)
@@ -654,6 +670,15 @@ func (hooks *Hooks) CheckAndMark(req DeliveryRequest) (result DeliveryResult, er
 	if req.EndEpoch {
 		if err = countClosedProbes(ctx, conn, req, e.Number); err != nil {
 			return result, err
+		}
+		// Only an agent session's end bounds the edits a learned rule is
+		// judged on; a CLI recall closes a bookkeeping session of its own.
+		if req.AgentID == "" && req.Session.Agent != "cli" {
+			if _, err = conn.ExecContext(ctx, `INSERT INTO rule_use_ends VALUES(?,?)
+ ON CONFLICT(session_id) DO UPDATE SET ended_at=excluded.ended_at
+ WHERE rtrim(ended_at,'Z')<rtrim(excluded.ended_at,'Z')`, req.Session.SessionID, stamp); err != nil {
+				return result, err
+			}
 		}
 	}
 	e.AdmittedTokens = e.TokensSent + e.ReservedTokens

@@ -316,7 +316,7 @@ func Handle(ev contract.Event, env Environment) (reply contract.Reply, hookErr e
 				var prose []candidate
 				for _, c := range g.cands {
 					if c.moment == "prompt-arm" {
-						if !retirements.Allows(g.project, c.item) {
+						if !retirements.Allows(g.project, g.checkout, c.item) {
 							continue
 						}
 						arm := c
@@ -672,7 +672,7 @@ func collect(ev contract.Event, env Environment, anchors []Anchor, vocabulary *[
 				for _, p := range pointers {
 					for i := range g.snap.Items {
 						it := &g.snap.Items[i]
-						if it.Entry.ID == p.entry && retirements.Allows(g.project, it) {
+						if it.Entry.ID == p.entry && retirements.Allows(g.project, g.checkout, it) {
 							*vocabulary = append(*vocabulary, p.card)
 							break
 						}
@@ -684,7 +684,11 @@ func collect(ev contract.Event, env Environment, anchors []Anchor, vocabulary *[
 		hintGates := map[string]func(*entries.Item) bool{}
 		noise := noiseReader{directory: env.RecordDirectory}
 		defer noise.close()
-		vs := views(ev, env.Resolve)
+		var editClock time.Time
+		if !env.CaptureDisabled {
+			editClock = env.Now
+		}
+		vs := viewsAt(ev, env.Resolve, editClock)
 		vs = append(vs, shellDiffViews(ev, env, vs)...)
 		for _, v := range vs {
 			if v.blind {
@@ -841,7 +845,7 @@ func deliver(h *record.Hooks, ev contract.Event, env Environment, g *group, reti
 	fresh := g.cands[:0:0]
 	var onBranch blockState
 	for _, c := range g.cands {
-		if c.tier != tierPrompt && !retirements.Allows(g.project, c.item) {
+		if c.tier != tierPrompt && !retirements.Allows(g.project, g.checkout, c.item) {
 			continue
 		}
 		id := c.item.Entry.ID
@@ -937,7 +941,7 @@ func deliver(h *record.Hooks, ev contract.Event, env Environment, g *group, reti
 		for _, id := range ids {
 			c := best[id]
 			// Word overlap filters; only an exact anchor sends.
-			if c.tier != tierPrompt || (allowed[id] && promptAnchored(c.item, g.text) && retirements.Allows(g.project, c.item)) {
+			if c.tier != tierPrompt || (allowed[id] && promptAnchored(c.item, g.text) && retirements.Allows(g.project, g.checkout, c.item)) {
 				kept = append(kept, id)
 			}
 		}
@@ -1034,7 +1038,7 @@ func deliver(h *record.Hooks, ev contract.Event, env Environment, g *group, reti
 	}
 	companion := func(id string) *shaped {
 		it := byID[id]
-		if it == nil || it.Entry.Learned() || cov.covers(it) || !retirements.Allows(g.project, it) {
+		if it == nil || it.Entry.Learned() || cov.covers(it) || !retirements.Allows(g.project, g.checkout, it) {
 			return nil
 		}
 		s := shape(candidate{item: it, moment: "companion", tier: tierFolder}, verdictOf(id), senv)

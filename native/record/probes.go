@@ -10,11 +10,32 @@ import (
 	"strings"
 )
 
+func ruleEditKey(key string) bool {
+	if len(key) != sha256.Size*2 {
+		return false
+	}
+	_, err := hex.DecodeString(key)
+	return err == nil
+}
+
 // Probes contain receipt identities and closed kinds only. They never retain
 // the code, command or prompt that produced an observation.
 func observeProbes(ctx context.Context, c *sql.Conn, req DeliveryRequest, epoch int, stamp string) error {
 	observed := map[string]AdviceObservation{}
 	for _, o := range req.Probes {
+		if (o.Kind == "followed" || o.Kind == "missed") && ruleEditKey(o.Detail) {
+			// An edit can answer a receipt from before compaction. The journal
+			// joins the key to the same session and path during upkeep.
+			_, err := c.ExecContext(ctx, `INSERT INTO followups(delivery_id,ts,kind,detail)
+ SELECT d.id,?,?,? FROM deliveries d
+ WHERE d.id=? AND d.entry_id=? AND d.session_id=? AND d.agent_id=? AND d.project_id=? AND d.checkout=?
+ AND d.action='given' AND NOT EXISTS(SELECT 1 FROM followups f WHERE f.delivery_id=d.id AND f.kind=? AND f.detail=?)`,
+				stamp, o.Kind, o.Detail, o.ReceiptID, o.EntryID, req.Session.SessionID, req.AgentID, req.Session.ProjectID, req.Session.Checkout, o.Kind, o.Detail)
+			if err != nil {
+				return err
+			}
+			continue
+		}
 		if o.Kind == "edit" || o.Kind == "command" {
 			if !validEffect(o.Detail) || o.EntryID == "" || o.ReceiptID == "" || len(o.EntryID) > 128 || len(o.ReceiptID) > 128 {
 				return errors.New("invalid advice effect")
@@ -96,23 +117,71 @@ func probeCounter(ctx context.Context, c *sql.Conn, day, agent, kind string) err
 	return err
 }
 
-type ProbeRow struct{ ID, EntryID string }
+type ProbeRow struct {
+	ID, EntryID, RulePath, EntryHash string
+	Current                          bool
+}
 
 // ProbeEntries is bounded and called only after a delivery/lifecycle call has
 // already opened storage. A tool miss never opens SQLite to look for probes.
-func (h *Hooks) ProbeEntries(session, agent, project, checkout string) ([]ProbeRow, error) {
+// Reads stay on the current epoch. An edit also reads earlier receipts that
+// name a file, so a later edit can answer one from before compaction. That
+// older scan is skipped when the session has one epoch: the indexed current
+// epoch query already has every receipt, and the or-across-epochs plan was
+// the slow part of an ordinary edit.
+func (h *Hooks) ProbeEntries(session, agent, project, checkout string, ruleEdits ...bool) ([]ProbeRow, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), h.budget.reader)
 	defer cancel()
-	rows, err := h.db.QueryContext(ctx, `SELECT id,entry_id FROM deliveries WHERE session_id=? AND agent_id=? AND epoch=(SELECT max(epoch) FROM epochs WHERE session_id=? AND agent_id=?) AND project_id=? AND checkout=? AND action IN ('given','replaced') AND moment<>'correction' ORDER BY rowid DESC LIMIT 1000`, session, agent, session, agent, project, checkout)
+	edits := len(ruleEdits) > 0 && ruleEdits[0]
+	var maxEpoch, minEpoch sql.NullInt64
+	err := h.db.QueryRowContext(ctx, `SELECT max(epoch), min(epoch) FROM epochs WHERE session_id=? AND agent_id=?`, session, agent).Scan(&maxEpoch, &minEpoch)
 	if err != nil {
 		return nil, err
 	}
+	if !maxEpoch.Valid {
+		return nil, nil
+	}
+	query := `SELECT id,entry_id,'','',1 FROM deliveries WHERE session_id=? AND agent_id=? AND epoch=? AND project_id=? AND checkout=? AND action IN ('given','replaced') AND moment<>'correction' ORDER BY rowid DESC LIMIT 1000`
+	if edits {
+		query = `SELECT id,entry_id,
+ coalesce(json_extract(CASE WHEN action='given' AND json_valid(detail) THEN detail END,'$.rule_path'),''),
+ coalesce(json_extract(CASE WHEN action='given' AND json_valid(detail) THEN detail END,'$.entry_hash'),''),
+ 1
+ FROM deliveries WHERE session_id=? AND agent_id=? AND epoch=? AND project_id=? AND checkout=? AND action IN ('given','replaced') AND moment<>'correction' ORDER BY rowid DESC LIMIT 1000`
+	}
+	rows, err := h.db.QueryContext(ctx, query, session, agent, maxEpoch.Int64, project, checkout)
+	if err != nil {
+		return nil, err
+	}
+	out, err := scanProbeRows(rows)
+	if err != nil || !edits || !minEpoch.Valid || minEpoch.Int64 >= maxEpoch.Int64 || len(out) >= 1000 {
+		return out, err
+	}
+	rows, err = h.db.QueryContext(ctx, `SELECT id,entry_id,
+ coalesce(json_extract(CASE WHEN json_valid(detail) THEN detail END,'$.rule_path'),''),
+ coalesce(json_extract(CASE WHEN json_valid(detail) THEN detail END,'$.entry_hash'),''),
+ 0
+ FROM deliveries WHERE session_id=? AND agent_id=? AND epoch<? AND project_id=? AND checkout=?
+ AND action='given' AND moment<>'correction'
+ AND coalesce(json_extract(CASE WHEN json_valid(detail) THEN detail END,'$.rule_path'),'')<>''
+ ORDER BY rowid DESC LIMIT ?`, session, agent, maxEpoch.Int64, project, checkout, 1000-len(out))
+	if err != nil {
+		return nil, err
+	}
+	older, err := scanProbeRows(rows)
+	return append(out, older...), err
+}
+
+func scanProbeRows(rows *sql.Rows) ([]ProbeRow, error) {
 	var out []ProbeRow
+	var err error
 	for rows.Next() {
 		var r ProbeRow
-		if err = rows.Scan(&r.ID, &r.EntryID); err != nil {
+		var current sql.NullInt64
+		if err = rows.Scan(&r.ID, &r.EntryID, &r.RulePath, &r.EntryHash, &current); err != nil {
 			break
 		}
+		r.Current = current.Valid && current.Int64 != 0
 		out = append(out, r)
 	}
 	return out, errors.Join(err, rows.Err(), rows.Close())

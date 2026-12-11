@@ -219,7 +219,12 @@ func StopChecks(ev contract.Event, env Environment) (reply contract.Reply) {
 				}
 				return item
 			}
+			retirements := entries.Retirements{Directory: env.RecordDirectory}
+			defer retirements.Close()
 			supported := func(it *entries.Item, rel string) bool {
+				if !retirements.Allows(ev.ProjectID, ev.Checkout, it) {
+					return false
+				}
 				e := it.Entry
 				v, ok, err := h.VerdictOf(ev.ProjectID, ev.Checkout, e.ID)
 				if err != nil || (ok && (v.Verdict == broken || v.Verdict == changed)) {

@@ -43,12 +43,12 @@ const sweepBy = (id: Proposal["producer"]) => id === "setup-recipe" ? "mex setup
 const isActive = (e: KnowledgeEntry) => e.mex.status === "active";
 
 export function recordVerified(writer: RecordWriter, project: string, id: string,
-  how: "check" | "judge" | "person" | "followed", at = new Date()): void {
+  how: "check" | "judge" | "person" | "followed", at = new Date(), entryHash?: string): void {
   const key = verifiedKey(EntryIdSchema.parse(id)), verified = at.toISOString();
   writer.db.prepare(`INSERT INTO settings(scope,key,value) VALUES(?,?,?)
     ON CONFLICT(scope,key) DO UPDATE SET value=excluded.value
     WHERE COALESCE(CASE WHEN json_valid(settings.value) THEN json_extract(settings.value,'$.at') END, '') <= ?`)
-    .run(project, key, JSON.stringify({ at: verified, how }), verified);
+    .run(project, key, JSON.stringify({ at: verified, how, ...(entryHash ? { entryHash } : {}) }), verified);
 }
 
 interface Candidate {

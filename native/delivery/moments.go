@@ -7,7 +7,9 @@ import (
 	"regexp"
 	"strings"
 	"sync"
+	"time"
 
+	"github.com/mex-memory/mex/native/capture"
 	"github.com/mex-memory/mex/native/delivery/entries"
 	"github.com/mex-memory/mex/native/index"
 	"github.com/mex-memory/mex/native/internal/contract"
@@ -48,7 +50,10 @@ type toolView struct {
 	removed          string // bounded old edit text
 	removedTruncated bool
 	added            string // text the call adds: edit new, write content, patch additions
-	blind            bool   // a shell write whose new bytes are not in the command
+	editKey          string
+	knownEdit        bool
+	appended         bool
+	blind            bool // a shell write whose new bytes are not in the command
 	created          bool
 	failed           bool
 	unknown          bool // the agent gave no exit status (Codex 0.165 shell output)
@@ -133,6 +138,10 @@ func plainRel(checkout, p string) (string, bool) {
 
 // views turns the event's tools into toolViews, each in its own repo.
 func views(ev contract.Event, resolve Resolver) []toolView {
+	return viewsAt(ev, resolve, time.Time{})
+}
+
+func viewsAt(ev contract.Event, resolve Resolver, at time.Time) []toolView {
 	tools := ev.Batch
 	if ev.Tool != nil {
 		tools = append([]contract.Tool{*ev.Tool}, tools...)
@@ -144,6 +153,9 @@ func views(ev contract.Event, resolve Resolver) []toolView {
 	for i := range tools {
 		t := tools[i]
 		base := toolView{name: t.Name, output: t.Output, project: ev.ProjectID, checkout: ev.Checkout, start: 1, subagent: ev.AgentID != ""}
+		if !at.IsZero() && (t.Name == contract.ToolEdit || t.Name == contract.ToolWrite || t.Name == contract.ToolPatch || t.Name == contract.ToolShell) {
+			base.editKey = capture.RuleEditKey(ev, t, at)
+		}
 		if t.Input.Offset != nil {
 			base.start = max(1, *t.Input.Offset)
 		}
@@ -201,7 +213,13 @@ func views(ev contract.Event, resolve Resolver) []toolView {
 					out = append(out, v)
 				}
 				if t.Output == nil || (t.Output.OK && !t.Output.Interrupted) {
-					out = append(out, shellWriteViews(t.Input.Command, filepath.FromSlash(ev.Cwd), ev, t.Output, resolve)...)
+					writes := shellWriteViews(t.Input.Command, filepath.FromSlash(ev.Cwd), ev, t.Output, resolve)
+					// One write, and a result the host actually reported. A blind
+					// write still gets no outcome: the bytes are not in the command.
+					if len(writes) == 1 && len(shellparse.Segments(t.Input.Command)) == 1 && shellResultKnown(ev.Agent, base, t.Output) {
+						writes[0].editKey = base.editKey
+					}
+					out = append(out, writes...)
 				}
 			}
 		case contract.ToolPatch:
@@ -217,6 +235,7 @@ func views(ev contract.Event, resolve Resolver) []toolView {
 					b.WriteByte('\n')
 				}
 				v.added = b.String()
+				v.knownEdit = len(f.Hunks) > 0 || f.Kind == "delete"
 				v.created = f.Kind == "add"
 				if resolve != nil {
 					v.project, v.checkout = resolve(v.path, true)
@@ -224,6 +243,13 @@ func views(ev contract.Event, resolve Resolver) []toolView {
 				out = append(out, v)
 			}
 		default:
+			if v, ok := structuredEdit(ev, t, base, at); ok {
+				if resolve != nil {
+					v.project, v.checkout = resolve(v.path, true)
+				}
+				out = append(out, v)
+				continue
+			}
 			if t.Input.Path == "" {
 				continue
 			}
@@ -236,10 +262,12 @@ func views(ev contract.Event, resolve Resolver) []toolView {
 				}
 				if t.Input.New != nil {
 					base.added = *t.Input.New
+					base.knownEdit = t.Input.Old != nil
 				}
 			case contract.ToolWrite:
 				if t.Input.Content != nil {
 					base.added = *t.Input.Content
+					base.knownEdit = true
 				}
 				base.created = writeCreated(t)
 			}
@@ -256,6 +284,20 @@ func views(ev contract.Event, resolve Resolver) []toolView {
 		}
 	}
 	return out
+}
+
+// shellResultKnown is true when this host's event is a finished successful
+// command. Codex prints "Exit code:" on a command that actually finished; a
+// missing line has also been seen on a failed command, so it is not proof.
+// Other hosts send success and failure as different events.
+func shellResultKnown(agent string, base toolView, output *contract.ToolOutput) bool {
+	if output == nil || !output.OK || output.Interrupted || output.Background || base.failed {
+		return false
+	}
+	if agent == "codex" && base.unknown {
+		return false
+	}
+	return true
 }
 
 // shellWriteViews is a write made through the shell. The new text is the
@@ -282,7 +324,7 @@ func shellWriteViews(command, cwd string, ev contract.Event, output *contract.To
 		if _, ok := relTo(check, path); !ok {
 			continue
 		}
-		v := toolView{name: contract.ToolWrite, path: path, project: project, checkout: check, command: command, blind: !w.Visible}
+		v := toolView{name: contract.ToolWrite, path: path, project: project, checkout: check, command: command, blind: !w.Visible, appended: w.Append}
 		if w.Visible {
 			text := w.Text
 			if w.Append && ev.Kind == contract.PreTool {
@@ -294,6 +336,7 @@ func shellWriteViews(command, cwd string, ev contract.Event, output *contract.To
 				}
 			}
 			v.added = text
+			v.knownEdit = true
 		}
 		if output != nil && output.OK {
 			v.output = &contract.ToolOutput{OK: true}

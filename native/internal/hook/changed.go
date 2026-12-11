@@ -88,6 +88,20 @@ func noteChanged(ev contract.Event, recordDirectory string, edits []fileEdit, no
 			state.StopEdits = state.StopEdits[len(state.StopEdits)-maxStopEdits:]
 		}
 	})
+	if ev.AgentID == "" {
+		return
+	}
+	// Stop already merges this file's edits. The main session only needs the
+	// paths, so a hand-in and a test card see the file the subagent changed.
+	parent := ev
+	parent.AgentID = ""
+	updateChanged(changedPath(recordDirectory, parent), func(state *changeState) {
+		for _, edit := range edits {
+			if edit.indexed {
+				state.Lines.Apply(edit.path, edit.ranges, edit.placed)
+			}
+		}
+	})
 }
 
 func noteShellChanged(file string, changes delivery.ChangedLines, mtimes map[string]int64) {
