@@ -407,7 +407,7 @@ describe("harvest", () => {
     const row = { ...fixture.closed[0].reviews.nodes[0], id: "PRR_compact", submittedAt: reviewWindow.until, body: undefined };
     const late = "2026-11-15T00:00:01Z";
     const body = "Use a separate name for each adapter.";
-    const client = { ...forge().client, repo: source, graphql: vi.fn(async (_query: string) => ({
+    const client = { repo: source, anonymous: false, get: async () => undefined, graphql: vi.fn(async (_query: string) => ({
       nodes: [{ id: row.id, body, updatedAt: reviewWindow.until, lastEditedAt: late }],
     })) };
     await readSpokenText(client, new Map([[row.id, row]]));
@@ -545,6 +545,14 @@ describe("harvest", () => {
     expect(paths).toEqual(expect.arrayContaining(["docs/html/development/architecture/overview.rst", "docs/working-on-transport.md"]));
     expect(candidates.find(candidate => candidate.path === "docs/html/development/architecture/overview.rst")?.text)
       .toBe("The transport queues requests before dispatch.");
+  }, GIT_FIXTURE_TIMEOUT);
+
+  it("drops documents changed after the end of the window", async () => {
+    const { candidates } = await drain(options({ until: "2026-11-01T10:00:00Z" }), forge());
+    const paths = new Set(candidates.map(candidate => candidate.path));
+    expect(paths).toContain("docs/deployment-guide.md");
+    expect(paths).not.toContain("docs/working-on-transport.md");
+    expect(paths).not.toContain("docs/adr/001-transport.md");
   }, GIT_FIXTURE_TIMEOUT);
 
   it("stops at the run allowance, resumes without duplicate IDs, and reads weekly points strictly newer", async () => {

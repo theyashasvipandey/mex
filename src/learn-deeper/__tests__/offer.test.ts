@@ -53,7 +53,7 @@ beforeEach(() => {
   git("init", "-qb", "main");
   writeFileSync(join(root, "CONTRIBUTING.md"), "# Development\n\nYou must run tests before releasing.\n");
   git("add", "CONTRIBUTING.md");
-  git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false", "commit", "-qm", "Add contributor guide");
+  commitFixture("Add contributor guide");
   const writer = openRecord({ isNetwork: () => false, projectPath: root });
   try {
     const checkout = setCheckoutEnabled(writer, root, true);
@@ -74,12 +74,44 @@ function git(...args: string[]): string {
   return execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 }
 
+function commitFixture(message: string, ...options: string[]): void {
+  git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false", "commit", ...options, "-qm", message);
+}
+
 it("names a failed tree listing after Git resolves the revision", async () => {
   vi.spyOn(PinnedTree, "open").mockResolvedValue(undefined);
   const lines: string[] = [];
   await offerLearning({ root, projectId, dryRun: true, interactive: false, write: line => lines.push(line),
     remote: { ok: true, repo: { host: "github.com", slug: "example/project" } } });
   expect(lines).toEqual(["Deep analysis later: Git couldn't list the files in the current revision."]);
+});
+
+it("refuses a backdated learning window before reading a newer checkout", async () => {
+  const write = vi.fn();
+  const open = vi.spyOn(PinnedTree, "open");
+  const remote = { ok: true, repo: { host: "github.com" as const, slug: "example/project" } };
+  const now = Date.now();
+  try {
+    vi.setSystemTime(now - 24 * 60 * 60_000);
+    await offerLearning({ root, projectId, dryRun: true, interactive: false, write, remote });
+  } finally { vi.useRealTimers(); }
+  expect(write.mock.calls.flat()).toEqual([
+    "Deep analysis later: the current Git commit is newer than the learning window. Use a checkout from within the window.",
+  ]);
+  expect(open).not.toHaveBeenCalled();
+  expect(fetch).not.toHaveBeenCalled();
+  assertNoLearningSaved();
+});
+
+it("opens a checkout during a normal run even if the commit date is ahead of the clock", async () => {
+  vi.stubEnv("GIT_COMMITTER_DATE", new Date(Date.now() + 24 * 60 * 60_000).toISOString());
+  commitFixture("Record the next release", "--allow-empty");
+  const open = vi.spyOn(PinnedTree, "open").mockResolvedValue(undefined);
+  const write = vi.fn();
+  await offerLearning({ root, projectId, dryRun: true, interactive: false, write,
+    remote: { ok: true, repo: { host: "github.com", slug: "example/project" } } });
+  expect(open).toHaveBeenCalledWith(root, git("rev-parse", "HEAD").trim());
+  expect(write.mock.calls.flat()).toEqual(["Deep analysis later: Git couldn't list the files in the current revision."]);
 });
 
 function assertNoLearningSaved(): void {

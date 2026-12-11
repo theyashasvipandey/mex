@@ -110,6 +110,7 @@ it("keeps contributor docs the raw bound would drop when their quote still fits"
     [doc, "# Development\n\nYou must run smoke tests.\n\n## Release\n\nYou must update the changelog."],
   ]);
   const tree = new PinnedTree(checkout, head, new Map([[adr, head], [doc, head]]));
+  vi.spyOn(tree, "lastChanged").mockResolvedValue(at);
   vi.spyOn(tree, "read").mockImplementation(async path => bodies.get(path));
   // These numbers are the uncalibrated quote of the two decision sections alone.
   // The raw bound used to stop there and leave the contributor file out.
@@ -177,6 +178,7 @@ it("includes evidence the quote can afford when the raw bound cannot, and the ra
   const body = ["# Development", "", "Keep the queue in one place.", "",
     ...Array.from({ length: sections }, (_, i) => `## Rule ${i + 1}\n\nKeep the queue in one place.`)].join("\n");
   const tree = new PinnedTree(checkout, head, new Map([[path, head]]));
+  vi.spyOn(tree, "lastChanged").mockResolvedValue(at);
   vi.spyOn(tree, "read").mockImplementation(async file => file === path ? body : undefined);
   const plan: HarvestPlan = {
     checkout, head, defaultHead: head, id: "sections", source: { host: "github.com", slug: "example/transport" },

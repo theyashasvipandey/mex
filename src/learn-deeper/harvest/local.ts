@@ -218,7 +218,9 @@ export async function localCandidates(plan: HarvestPlan, source: HarvestSource, 
     raw: string; reviewers: string[]; nodeIds: string[]; commentHashes: Record<string, string>;
   }): Promise<Candidate[]> {
   if (source === "adr" || source === "doc") {
-    const body = await tree.read(point.id);
+    const changed = await tree.lastChanged(point.id);
+    if (changed && changed > plan.until) return [];
+    const body = changed ? await tree.read(point.id) : undefined;
     if (body === undefined) { gaps.messages.add("Some contributor documents were missing or exceeded the read limit."); return []; }
     return documentCandidates(point, source, body, reviewers, gaps);
   }

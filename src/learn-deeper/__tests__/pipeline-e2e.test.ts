@@ -155,6 +155,7 @@ it.each(["claude-code", "codex"] as const)("publishes the first triage window's 
     CLAUDE_CONFIG_DIR: join(home, "claude"), CODEX_HOME: join(home, "codex"), GH_TOKEN: "forge-fixture-token" })) vi.stubEnv(key, value);
   const git = (...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: "pipe" }).trim();
   const commit = (subject: string, date: string) => {
+    vi.stubEnv("GIT_COMMITTER_DATE", date);
     git("add", adapter, "DEVELOPMENT.md", "docs/developer/api-keys.mdx");
     git("-c", "commit.gpgsign=false", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", subject, "--date", date);
     return git("rev-parse", "HEAD");

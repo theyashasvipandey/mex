@@ -18,9 +18,10 @@ import { screenMode } from "../repo-start/screen.js";
 import { startSpinner, type Spinner } from "../repo-start/spinner.js";
 import { TerminalBlock } from "../repo-start/select.js";
 import { basename } from "node:path";
+import { performance } from "node:perf_hooks";
 import { setTimeout as delay } from "node:timers/promises";
 import { ForgeClient, hostToken, SourceError, Stopped } from "./forge.js";
-import { PinnedTree, readRemote, repoPath, revision, type RemoteRead } from "./git.js";
+import { command, GIT_METADATA_MS, PinnedTree, readRemote, repoPath, revision, type RemoteRead } from "./git.js";
 import { hosts } from "./hosts.js";
 import { estimateMinutes, LEARN_COMMAND, LEARN_KIND, Plan, quoteCeiling,
   reviewWindow, type LearningPlan } from "./plan.js";
@@ -419,6 +420,17 @@ export async function offerLearning(options: OfferOptions): Promise<void> {
     let agent: LearningPlan["agent"] = selected?.id === "claude-code" ? "claude-code" : "codex";
     const head = await revision(root);
     if (!head) { write("Deep analysis later: the current Git revision couldn't be read."); return; }
+    // A live window can be stamped before setup finishes. A frozen window predates the process's real start.
+    const until = Date.parse(window.until);
+    if (until < performance.timeOrigin) {
+      const date = await command(root, "git", ["show", "-s", "--format=%cI", head, "--"], undefined, 64 << 10, GIT_METADATA_MS);
+      const committed = Date.parse(date?.trim() ?? "");
+      if (!Number.isFinite(committed)) { write("Deep analysis later: Git couldn't read the current commit date."); return; }
+      if (committed > until) {
+        write("Deep analysis later: the current Git commit is newer than the learning window. Use a checkout from within the window.");
+        return;
+      }
+    }
     const tree = await PinnedTree.open(root, head);
     if (!tree) { write("Deep analysis later: Git couldn't list the files in the current revision."); return; }
     const github = repo.host === "github.com";
