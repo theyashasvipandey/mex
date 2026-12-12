@@ -230,6 +230,9 @@ describe("recent decision evidence", () => {
     ];
     const current = pull(4, quote, fresh);
     const input = recentInput([reverted, current], [], until);
+    expect(input.prompt).toContain("When two or more PRs establish the same decision, report it as one finding.");
+    expect(input.prompt).toContain("Compare related PRs even if all the attempted fixes were closed or reverted.");
+    expect(input.prompt).toContain("when a PR that was not reverted also supports it");
     const review = [...input.sources.values()].find(source => source.where === "review")!;
     const description = [...input.sources.values()].find(source => source.where === "description")!;
     const cite = [...input.sources.values()].find(source => source.pull === 4 && source.cite)!;
