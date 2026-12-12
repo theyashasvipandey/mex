@@ -40,8 +40,9 @@ export interface Proposal {
 }
 
 export type DropReason = "invalid" | "inactive-producer" | "secret" | "undefined-command" | "no-anchor"
-  | "quote-not-found" | "forgotten" | "duplicate-entry" | "duplicate-rule-line" | "check-fails" | "checks-unavailable" | "quota";
-export type Dropped = { status: "dropped"; reason: DropReason; detail?: string };
+  | "quote-not-found" | "forgotten" | "duplicate-entry" | "duplicate-rule-line" | "check-fails" | "checks-unavailable" | "quota"
+  | "unknown-name";
+export type Dropped = { status: "dropped"; reason: DropReason; detail?: string; names?: readonly string[] };
 export type Accepted = { status: "accepted"; entryId: string; change: "new" | "updated" | "unchanged";
   sanitized?: Array<"text" | "oneLine" | "checks" | "quote"> };
 export type Conflict = { status: "review"; reason: "contradiction"; conflictsWith: string[]; reviewId: string };
