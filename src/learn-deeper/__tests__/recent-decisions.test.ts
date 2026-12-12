@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { Reviewers } from "../reviewers.js";
 import { Gaps, newCandidate } from "../harvest/evidence.js";
@@ -5,7 +6,7 @@ import { recentPull, type Change } from "../harvest/forge.js";
 import { finishRecentPulls } from "../harvest/index.js";
 import { emptyHarvestEvidence } from "../harvest/estimate.js";
 import type { HarvestCursor, HarvestPlan } from "../harvest/types.js";
-import { newestRecentPulls, parseRecent, recentInput, recentReservation, RECENT_PROMPT_BYTES, type RecentPull } from "../recent-decisions.js";
+import { newestRecentPulls, parseRecent, recentDiagnosis, recentInput, recentReservation, RECENT_PROMPT_BYTES, type RecentPull, type RecentSource } from "../recent-decisions.js";
 import { recentProcess, recentProposal } from "../recent-publication.js";
 import { duplicateMatcher } from "../existing-knowledge.js";
 import type { LearningPlan } from "../plan.js";
@@ -171,5 +172,118 @@ describe("recent decision evidence", () => {
     expect(get).not.toHaveBeenCalled();
     expect(cursor.recentPulls?.map(item => item.point.id)).toEqual(["7", "3"]);
     expect(cursor.recentRefs).toEqual([current, older].map(({ source, point }) => ({ source, point })));
+  });
+});
+
+const fixtureText = (name: string) => readFileSync(new URL("./fixtures/" + name, import.meta.url), "utf8");
+const paparazziSources = new Map((JSON.parse(fixtureText("recent-paparazzi-sources.json")) as RecentSource[]).map(source => [source.id, source]));
+const cheapReply = fixtureText("recent-paparazzi-cheap.txt");
+const bestReply = fixtureText("recent-paparazzi-best.txt");
+const cheapHeadlines = [
+  "Limit maintained framework integrations to JUnit 4 and 5",
+  "Use version-based task inputs for version-determined layoutlib content",
+  "Keep instrumentation out of the proposed ByteBuddy migration",
+  "Fail snapshot tests when exceptions occur during effects",
+  "Do not add a Paparazzi main-dispatcher watchdog",
+  "Do not move accessibility rendering tests into the sample module",
+  "Do not disable caching to mask the plugin test cache issue",
+];
+const headlines = (text: string) => parseRecent(text, paparazziSources, () => false)?.decisions.map(item => item.headline);
+
+describe("recorded recent replies", () => {
+  it("keeps the decisions in the recorded cheap reply, including the layoutlib version rule", () => {
+    const parsed = parseRecent(cheapReply, paparazziSources, () => false)!;
+    expect(parsed.decisions.map(item => item.headline)).toEqual(cheapHeadlines);
+    for (const item of parsed.decisions) for (const citation of item.citations) expect(citation.source.text).toContain(citation.quote);
+    const moved = parsed.decisions.find(item => item.headline.startsWith("Do not move accessibility"))!;
+    const model = (JSON.parse(cheapReply) as { findings: { headline: string; evidence: { quote: string }[] }[] })
+      .findings.find(item => item.headline === moved.headline)!.evidence[0]!.quote;
+    // The reply collapsed a double space. The stored quote is the source text, which the reply itself is not.
+    expect(moved.citations[0]!.source.text).toContain(moved.citations[0]!.quote);
+    expect(moved.citations[0]!.source.text).not.toContain(model);
+  });
+
+  it("keeps the decisions in the recorded best-tier reply", () => {
+    expect(headlines(bestReply)).toEqual([
+      "Use the Android KMP library plugin under AGP 9",
+      "Maintain test integrations only for JUnit 4 and 5",
+      "Track layoutlib by version, not by binary contents",
+      "Scope Paparazzi to Android tests in KMP",
+      "Do not migrate AGP ASM workarounds to Byte Buddy",
+      "Leave main-dispatcher policing to consumers",
+      "Fix cache inputs rather than disabling caching",
+    ]);
+  });
+
+  it("reads the recorded reply from a fence or a sentence in front of it", () => {
+    expect(headlines("Here is the result:\n```json\n" + cheapReply.trim() + "\n```\n")).toEqual(cheapHeadlines);
+  });
+
+  it("keeps the recorded reply when a finding carries an extra key", () => {
+    const body = JSON.parse(cheapReply) as { findings: Record<string, unknown>[]; note?: string };
+    body.note = "extra";
+    for (const item of body.findings) {
+      item.confidence = 0.5;
+      (item.evidence as Record<string, unknown>[])[0]!.note = "extra";
+    }
+    expect(headlines(JSON.stringify(body))).toEqual(cheapHeadlines);
+  });
+
+  it("clamps a long headline, reason, and instruction instead of dropping the reply", () => {
+    const body = JSON.parse(cheapReply) as { findings: { headline: string; why: string; for_agent: string }[] };
+    body.findings.forEach((item, index) => {
+      const extra = ` detail${index}`.repeat(40);
+      item.headline += extra;
+      item.why += extra;
+      item.for_agent += extra;
+    });
+    const parsed = parseRecent(JSON.stringify(body), paparazziSources, () => false)!;
+    expect(parsed.decisions).toHaveLength(cheapHeadlines.length);
+    for (const original of cheapHeadlines) {
+      const item = parsed.decisions.find(decision => decision.headline.startsWith(original));
+      expect(item?.headline.length, original).toBeLessThanOrEqual(80);
+      expect(item?.why.length, original).toBeLessThanOrEqual(240);
+      expect(item?.for_agent.length, original).toBeLessThanOrEqual(200);
+    }
+  });
+
+  it("drops one invented quote and keeps the other recorded decisions", () => {
+    const body = JSON.parse(cheapReply) as { findings: { headline: string; evidence: { quote: string }[] }[] };
+    const dropped = body.findings[0]!.headline;
+    body.findings[0]!.evidence[0]!.quote = "This sentence was never written in the discussion.";
+    const kept = headlines(JSON.stringify(body));
+    expect(kept).not.toContain(dropped);
+    expect(kept).toContain("Use version-based task inputs for version-determined layoutlib content");
+  });
+
+  it("stores a clipped excerpt of a long verbatim quote and rejects one that cuts a condition", () => {
+    const passage = "Keep the cache enabled unless the task inputs have changed since the last successful run and the lockfile still matches the resolved versions exactly today with ordinary module names and fixture labels added here.";
+    const input = recentInput([pull(3, passage)], [], until);
+    const id = [...input.sources.values()].find(item => item.cite)!.id;
+    const kept = parse(input, [finding(id, passage, "Keep the cache enabled unless the task inputs have changed.")])?.decisions[0];
+    const excerpt = kept?.citations[0]?.quote ?? "";
+    expect(excerpt.split(/\s+/u).filter(Boolean)).toHaveLength(25);
+    expect(excerpt).toContain("unless the task inputs have changed");
+    expect(passage.startsWith(excerpt)).toBe(true);
+    expect(parse(input, [finding(id, "Keep the cache enabled")])?.decisions).toEqual([]);
+  });
+
+  it("keeps the first findings when the reply has more than the envelope holds", () => {
+    const input = recentInput([pull(3)], [], until);
+    const id = [...input.sources.values()].find(item => item.cite)!.id;
+    const row = finding(id, quote);
+    expect(parse(input, Array.from({ length: 33 }, () => ({ ...row, extra: true })))?.decisions).toHaveLength(1);
+  });
+
+  it("keeps lines before a secret and drops a reply that is only a secret", () => {
+    const secret = "ghp_" + "b".repeat(24);
+    expect(recentDiagnosis("The reply was prose.\n" + secret + "\nand more")).toBe("The reply was prose.\n");
+    expect(recentDiagnosis(secret)).toBe("");
+    expect(recentDiagnosis("a".repeat(20_100))).toHaveLength(20_000);
+    const input = recentInput([pull(3)], [], until);
+    const id = [...input.sources.values()].find(item => item.cite)!.id;
+    const parsed = parse(input, [{ ...finding(id, quote), why: "Chosen. " + secret }]);
+    expect(parsed?.decisions).toEqual([]);
+    expect(JSON.stringify(parsed)).not.toContain(secret);
   });
 });

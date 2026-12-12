@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { tokenCount } from "../model-runner/consent.js";
-import { hasSecret, stripHidden } from "../knowledge/gates.js";
+import { firstSecretOffset, hasSecret, stripHidden } from "../knowledge/gates.js";
 import { claimHash } from "../knowledge/state.js";
 import { promptEstimate, quoteCeiling, reviewWindow } from "./plan.js";
 import { duplicateMatcher } from "./existing-knowledge.js";
@@ -103,16 +103,82 @@ export function recentInput(pulls: readonly RecentPull[], local: readonly Candid
   return { prompt: evidence ? parts.join("\n") : "", sources };
 }
 
-const quote = z.string().trim().min(10).max(400).refine(text => text.split(/\s+/u).length <= 25);
-const citation = z.object({ source: z.string().max(16), quote }).strict();
+// A verbatim quote can be the whole cited passage. The stored excerpt is clipped later.
+const quote = z.string().trim().min(10).max(2_000);
+const citation = z.object({ source: z.string().max(16), quote });
 const finding = z.object({
   headline: z.string().trim().min(4).max(80), why: z.string().trim().min(1).max(240),
   for_agent: z.string().trim().min(10).max(200),
   kind: z.enum(["decided", "ruled_out", "watch_out", "process"]),
   evidence: z.array(citation).min(1).max(6),
   superseded_by: z.array(citation).max(6).optional(),
-}).strict();
-const response = z.object({ findings: z.array(z.unknown()).max(32) }).strict();
+});
+const response = z.object({ findings: z.array(z.unknown()).max(32) });
+const QUOTE_WORDS = 25;
+const QUOTE_CHARS = 400;
+export const recentUnparsedKey = (jobId: string) => `learning.deep.recent.unparsed.${jobId}`;
+
+/** Ask once more, without sending the rejected reply back. */
+export function recentRepairPrompt(prompt: string): string {
+  return "The previous reply was not JSON. Return only the JSON object, with no other text.\n\n" + prompt;
+}
+
+/** Text kept when a reply cannot be read. Stops before a secret. */
+export function recentDiagnosis(text: string): string {
+  const clean = stripHidden(text);
+  const secret = firstSecretOffset(clean);
+  const end = secret === undefined ? clean.length : secret === 0 ? 0 : clean.lastIndexOf("\n", Math.max(0, secret - 1)) + 1;
+  const body = clean.slice(0, end);
+  if (!body.trim() || hasSecret(body)) return "";
+  return body.length <= 20_000 ? body : body.slice(0, 20_000);
+}
+
+function clipField(value: unknown, max: number, min: number): unknown {
+  if (typeof value !== "string") return value;
+  const text = squash(stripHidden(value));
+  if (text.length <= max) return text;
+  const limit = text.slice(0, max);
+  const space = limit.lastIndexOf(" ");
+  return (space >= min ? limit.slice(0, space) : limit).trim();
+}
+
+function wordPrefix(text: string, count: number): string {
+  let words = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (!/\s/u.test(text[i]!) && (i === 0 || /\s/u.test(text[i - 1]!))) {
+      words++;
+      if (words > count) return text.slice(0, i).trimEnd();
+    }
+  }
+  return text;
+}
+
+/** The source's own characters, shortened when the model quoted more than the excerpt we keep. */
+function storedQuote(source: string, recovered: string): string | undefined {
+  if (!unclippedQuote(recovered, source, true)) return undefined;
+  const total = recovered.split(/\s+/u).filter(Boolean).length;
+  if (total <= QUOTE_WORDS && recovered.length <= QUOTE_CHARS) return recovered;
+  for (let count = Math.min(QUOTE_WORDS, total); count <= total; count++) {
+    const prefix = wordPrefix(recovered, count);
+    if (prefix.length < 10) continue;
+    if (prefix.length > QUOTE_CHARS && count < total) continue;
+    if (unclippedQuote(prefix, source, true)) return prefix;
+  }
+  return undefined;
+}
+
+function prepareFinding(row: unknown): unknown {
+  if (!row || typeof row !== "object" || Array.isArray(row)) return row;
+  const item = row as Record<string, unknown>;
+  return { ...item, headline: clipField(item.headline, 80, 4), why: clipField(item.why, 240, 1), for_agent: clipField(item.for_agent, 200, 10) };
+}
+
+function prepareReply(value: unknown): unknown {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+  const findings = (value as { findings?: unknown }).findings;
+  if (!Array.isArray(findings)) return value;
+  return { ...(value as Record<string, unknown>), findings: findings.slice(0, 32).map(prepareFinding) };
+}
 type Citation = { source: RecentSource; quote: string };
 export type RecentFinding = z.infer<typeof finding> & { citations: Citation[]; date: string; support: number };
 const processFormat = /\b(?:branch(?:es)? (?:names?|prefix(?:es)?)|(?:name|prefix) (?:your |all |new )?branch(?:es)?)\b/iu;
@@ -126,13 +192,15 @@ function reverses(instruction: string, newer: string): boolean {
 
 function cited(item: z.infer<typeof citation>, sources: ReadonlyMap<string, RecentSource>): Citation | undefined {
   const source = sources.get(item.source);
-  // findQuote recovers the original characters. Require the same characters in the answer.
-  if (!source || findQuote(source.text, item.quote, false) !== item.quote) return;
-  return { source, quote: item.quote };
+  // findQuote recovers the source characters, including when the answer only changed spacing.
+  const recovered = source && findQuote(source.text, item.quote, false);
+  const quote = recovered ? storedQuote(source.text, recovered) : undefined;
+  if (!source || !quote) return;
+  return { source, quote };
 }
 
 export function parseRecent(text: string, sources: ReadonlyMap<string, RecentSource>, duplicate: (text: string, line: string) => boolean) {
-  const result = response.safeParse(replyJson(text));
+  const result = response.safeParse(prepareReply(replyJson(text)));
   if (!result.success) return undefined;
   const ranked: RecentFinding[] = [];
   const superseded = new Map<string, number>();
