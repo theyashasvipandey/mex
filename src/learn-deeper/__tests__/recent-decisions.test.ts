@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { Reviewers } from "../reviewers.js";
 import { Gaps, newCandidate } from "../harvest/evidence.js";
-import { recentPull, type Change } from "../harvest/forge.js";
+import { captureChanges, changes, readSpokenText, recentPull, type Change } from "../harvest/forge.js";
 import { finishRecentPulls } from "../harvest/index.js";
 import { emptyHarvestEvidence } from "../harvest/estimate.js";
 import type { HarvestCursor, HarvestPlan } from "../harvest/types.js";
@@ -34,6 +34,44 @@ const parse = (input: ReturnType<typeof recentInput>, findings: object[], duplic
   parseRecent(JSON.stringify({ findings }), input.sources, duplicate);
 
 describe("recent decision evidence", () => {
+  it.each(["capture", "reread"])("keeps a decision in the third closed-thread comment on %s", async mode => {
+    const decision = "Refactor accessibility snapshots during the alpha.";
+    const replies = [
+      act("Move accessibility results into a report.", { id: "suggestion" }),
+      act("Can we keep the extension interface small?", { id: "question" }),
+      act(decision, { id: "decision", authorAssociation: "COLLABORATOR" }),
+      act("Replace the proposed workaround.", { id: "lateEdit", lastEditedAt: until }),
+      act("Keep the workaround in the extension.", { id: "fifth" }),
+    ];
+    const { item, row } = change({ closedAt: fresh }, fresh);
+    const graphql = vi.fn(async (query: string, vars: Record<string, unknown>) => {
+      if (query.includes("HarvestCommentText")) {
+        return { nodes: (vars.ids as string[]).map(id => replies.find(reply => reply.id === id)) };
+      }
+      const limit = Number(/comments\(first:(\d+)\)/u.exec(query)?.[1]);
+      expect(query).not.toContain("after:");
+      const nodes = replies.slice(0, limit).map(reply =>
+        mode === "capture" ? { ...reply, body: undefined, lastEditedAt: undefined } : reply);
+      return { repository: { p0: { ...row, reviewThreads: { nodes: [{
+        path: "src/filter.ts", comments: { nodes, pageInfo: { hasNextPage: limit < replies.length } },
+      }] } } } };
+    });
+    const client = { repo: source, anonymous: false, graphql, get: vi.fn(async () => { throw new Error("Unexpected REST read"); }) };
+    const capture = mode === "capture" ? await captureChanges(client, [item]) : undefined;
+    if (capture) await readSpokenText(client, capture.spoken);
+    const [loaded] = await changes(client, [item], new Gaps(), () => true, capture?.rows);
+    const input = recentInput([captured(loaded!)!], [], until);
+    const third = [...input.sources.values()].find(item => item.node === "decision");
+    expect(third).toMatchObject({ text: decision, cite: true, path: "src/filter.ts" });
+    const result = finding(third!.id, decision);
+    expect(parse(input, [{ ...result, scope: "files" }])?.decisions).toMatchObject([{ for_agent: decision, scope: "files" }]);
+    expect(parse(input, [{ ...result, scope: "repo" }])?.decisions).toEqual([]);
+    expect(input.prompt).not.toMatch(/Replace the proposed workaround|Keep the workaround in the extension/u);
+    expect(graphql.mock.calls[0]?.[0]).toContain("comments(first:4)");
+    expect(graphql).toHaveBeenCalledTimes(mode === "capture" ? 2 : 1);
+    expect(client.get).not.toHaveBeenCalled();
+  });
+
   it("admits only team comments before the cutoff and marks resolved or outdated review threads", () => {
     const value = change({ comments: { nodes: [
       act(quote),
@@ -49,13 +87,43 @@ describe("recent decision evidence", () => {
       act("Use the replacement filter.", { id: "thread", authorAssociation: "COLLABORATOR" }),
     ] } }];
     expect(captured(value)?.texts.map(({ node, cite, actedOn }) => [node, cite, actedOn])).toEqual([
-      [undefined, false, undefined], ["node1", true, undefined], ["thread", true, true],
+      [undefined, false, undefined], ["node1", true, undefined], ["self", false, undefined], ["thread", true, true],
     ]);
     for (const state of ["closed", "merged"] as const) {
       expect(captured(change({}, until, state))).toBeUndefined();
       expect(captured(change({}, "2026-05-11T00:00:00.000Z", state))).toBeUndefined();
     }
     expect(captured(change({ mergedAt: old }))).toBeUndefined();
+  });
+
+  it("keeps a team author's comments on a closed PR as context only", () => {
+    const remark = "The layoutlib crash stopped after re-recording the snapshots.";
+    const author = { __typename: "User", login: "AUTHOR" };
+    const own = { author, authorAssociation: "COLLABORATOR" };
+    const row = {
+      comments: { nodes: [
+        act(remark, { ...own, id: "rerecord" }),
+        act("A later result after re-recording.", { ...own, id: "late", createdAt: until }),
+        act("A later edit after re-recording.", { ...own, id: "edited", lastEditedAt: "2026-05-11T00:00:00.000Z" }),
+        act("A contributor's own conclusion.", { ...own, id: "outsider", authorAssociation: "CONTRIBUTOR" }),
+      ] },
+      reviews: { nodes: [act("An author review summary.", { ...own, id: "selfReview" })] },
+    };
+    const closed = change(row);
+    closed.threads = [{ path: "src/filter.ts", comments: { nodes: [
+      act("The re-recorded fixture passes locally.", { ...own, id: "selfThread" }),
+    ] } }];
+    const unit = captured(closed)!;
+    expect(recentInput([unit], [], until).prompt).toBe("");
+    const input = recentInput([unit, pull(4)], [], until);
+    const context = [...input.sources.values()].find(item => item.node === "rerecord");
+    expect(context).toMatchObject({ cite: false, where: "comment", text: remark });
+    expect(input.prompt).toContain(remark);
+    expect(input.prompt).toContain("The re-recorded fixture passes locally.");
+    expect(input.prompt).not.toMatch(/A later|own conclusion|review summary/u);
+    expect(parse(input, [finding(context!.id, remark, "Re-record snapshots after upgrading layoutlib.")])?.decisions).toEqual([]);
+    const merged = { ...closed, item: { ...closed.item, source: "merged" as const } };
+    expect(captured(merged)?.texts.some(item => item.node === "rerecord" || item.node === "selfThread")).toBe(false);
   });
 
   it("keeps the newest changes in each state and bounds UTF-8 prompt bytes", () => {
@@ -162,6 +230,9 @@ describe("recent decision evidence", () => {
     ];
     const current = pull(4, quote, fresh);
     const input = recentInput([reverted, current], [], until);
+    expect(input.prompt).toContain("When two or more PRs establish the same decision, report it as one finding.");
+    expect(input.prompt).toContain("Compare related PRs even if all the attempted fixes were closed or reverted.");
+    expect(input.prompt).toContain("when a PR that was not reverted also supports it");
     const review = [...input.sources.values()].find(source => source.where === "review")!;
     const description = [...input.sources.values()].find(source => source.where === "description")!;
     const cite = [...input.sources.values()].find(source => source.pull === 4 && source.cite)!;

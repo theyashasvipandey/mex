@@ -371,7 +371,7 @@ function growPreviewWidth(client: Client, items: number): void {
 
 function closedThreadFields(compact: boolean): string {
   return `id path isOutdated isResolved
-    comments(first:2){pageInfo{hasNextPage} nodes{${compact ? compactCommon : `${common} diffHunk`} isCopilotCodeReview}}`;
+    comments(first:${REPLIES}){pageInfo{hasNextPage} nodes{${compact ? compactCommon : `${common} diffHunk`} isCopilotCodeReview}}`;
 }
 
 function changeFields(items: ForgeItem[], compact: boolean, threadWidth?: number): string {
@@ -554,7 +554,9 @@ export function recentPull(change: Change, plan: Pick<HarvestPlan, "source" | "u
     const at = timestamp(fact.submittedAt ?? fact.createdAt);
     const updated = timestamp(fact.updatedAt);
     const edited = timestamp(fact.lastEditedAt);
-    if (!who?.human || who.login === author.login || associatedWriter(fact.authorAssociation) !== true
+    // An author can explain why they dropped their proposal without independently confirming a team decision.
+    const own = who?.login === author.login;
+    if (!who?.human || (own && (source !== "closed" || where === "review")) || associatedWriter(fact.authorAssociation) !== true
       || !node || !raw || !at || !beforeRecentCutoff(at, plan.until) || updated && !beforeRecentCutoff(updated, plan.until)
       || edited && !beforeRecentCutoff(edited, plan.until)
       || fact.state === "PENDING" || fact.isMinimized === true || fact.isCopilotCodeReview === true) return;
@@ -564,7 +566,7 @@ export function recentPull(change: Change, plan: Pick<HarvestPlan, "source" | "u
     const hunk = where === "thread" ? string(fact.diffHunk) : undefined;
     const code = hunk && safeRaw(hunk) !== undefined
       ? clean(hunk.split("\n").filter(line => !line.startsWith("@@")).slice(-8).join("\n"), 500) : undefined;
-    texts.push({ text, at, cite: true, node, hash: evidenceDigest([raw]), link: id ? link + "#" + fragment + id : link, path, actedOn, where, code });
+    texts.push({ text, at, cite: !own, node, hash: evidenceDigest([raw]), link: id ? link + "#" + fragment + id : link, path, actedOn, where, code });
   };
   for (const rowComment of connection(row.comments).nodes) add(rowComment, "comment", "issuecomment-");
   for (const review of connection(row.reviews).nodes) add(review, "review", "pullrequestreview-");
