@@ -1005,7 +1005,7 @@ async function publishRecent(input: PipelineInput, state: PipelineState, recent:
     } catch { return []; }
   }));
   const items = recent.decisions.filter(item => !known(item.for_agent, item.for_agent))
-    .map(item => recentProposal(item, plan, recent.model, path => deps.tree.has(path)));
+    .flatMap(item => recentProposal(item, plan, recent.model, path => deps.tree.has(path)) ?? []);
   for (const item of items) if (writer.setting(project, learnedTrialKey(item.id)) === "permanent") {
     item.proposal.label = item.proposal.label?.replace(LEARNED_TRIAL_LABEL, "");
   }

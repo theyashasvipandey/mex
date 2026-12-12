@@ -177,7 +177,7 @@ it("keeps a failed recent reply without its secret after the run rows are cleare
   let attempt = 0;
   const model = vi.fn<typeof runModel>(async request => {
     attempt++;
-    expect(request.role).toBe("cheap");
+    expect(request.role).toBe("best");
     if (attempt === 2) expect(request.prompt).not.toContain(secret);
     return { ...reply({}), text: prose };
   });

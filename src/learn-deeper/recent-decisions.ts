@@ -115,6 +115,7 @@ const finding = z.object({
   headline: z.string().trim().min(4).max(80), why: z.string().trim().min(1).max(240),
   for_agent: z.string().trim().min(10).max(200),
   kind: z.enum(["decided", "ruled_out", "watch_out", "process"]),
+  scope: z.enum(["repo", "files"]).optional(),
   evidence: z.array(citation).min(1).max(6),
   superseded_by: z.array(citation).max(6).optional(),
 });
@@ -175,7 +176,11 @@ function storedQuote(source: string, recovered: string): string | undefined {
 function prepareFinding(row: unknown): unknown {
   if (!row || typeof row !== "object" || Array.isArray(row)) return row;
   const item = row as Record<string, unknown>;
-  return { ...item, headline: clipField(item.headline, 80, 4), why: clipField(item.why, 240, 1), for_agent: clipField(item.for_agent, 200, 10) };
+  const instruction = typeof item.for_agent === "string" ? squash(stripHidden(item.for_agent)) : item.for_agent;
+  const clipped = clipField(instruction, 200, 10);
+  const for_agent = typeof instruction === "string" && typeof clipped === "string" && clipped !== instruction
+    && !unclippedQuote(clipped, instruction, true) ? instruction : clipped;
+  return { ...item, headline: clipField(item.headline, 80, 4), why: clipField(item.why, 240, 1), for_agent };
 }
 
 function prepareReply(value: unknown): unknown {
@@ -224,8 +229,12 @@ export function parseRecent(text: string, sources: ReadonlyMap<string, RecentSou
       return match?.source.cite && !match.source.reverted && !match.quote.includes("[reviewer]")
         && unclippedQuote(match.quote, match.source.text, true) && !polarityMismatch(data.for_agent, match.quote) ? [match] : [];
     });
-    if (!citations.length) continue;
-    const date = citations.map(({ source }) => source.completed && source.completed > source.at ? source.completed : source.at).sort().at(-1)!;
+    // Each quote can supply a different part of the instruction.
+    if (citations.length !== data.evidence.length) continue;
+    const pulls = citations.filter(({ source }) => source.pull !== undefined);
+    // An edit to an ADR does not make the PR that established a decision newer.
+    const date = (pulls.length ? pulls : citations).map(({ source }) =>
+      source.completed && source.completed > source.at ? source.completed : source.at).sort().at(-1)!;
     const newer = (source: RecentSource) => !!source.completed && source.completed > date;
     const reported = data.superseded_by?.flatMap(item => {
       const match = cited(item, sources);
@@ -240,7 +249,9 @@ export function parseRecent(text: string, sources: ReadonlyMap<string, RecentSou
     if (duplicate(data.for_agent, data.for_agent)) continue;
     const kind = data.kind === "process" || processConfirmed({ claim: data.for_agent, why: data.why })
       || processFormat.test(data.for_agent) ? "process" : data.kind;
-    const support = new Set(citations.map(({ source }) => source.pull).filter(Boolean)).size;
+    const support = new Set(pulls.map(({ source }) => source.pull)).size;
+    if (kind !== "process" && (!support || data.scope === "repo" && support < 2
+      && !citations.some(({ source }) => source.kind === "doc" || source.kind === "adr"))) continue;
     ranked.push({ ...data, kind, citations, date, support });
   }
   if (!valid && result.data.findings.length) return undefined;
