@@ -87,13 +87,43 @@ describe("recent decision evidence", () => {
       act("Use the replacement filter.", { id: "thread", authorAssociation: "COLLABORATOR" }),
     ] } }];
     expect(captured(value)?.texts.map(({ node, cite, actedOn }) => [node, cite, actedOn])).toEqual([
-      [undefined, false, undefined], ["node1", true, undefined], ["thread", true, true],
+      [undefined, false, undefined], ["node1", true, undefined], ["self", false, undefined], ["thread", true, true],
     ]);
     for (const state of ["closed", "merged"] as const) {
       expect(captured(change({}, until, state))).toBeUndefined();
       expect(captured(change({}, "2026-05-11T00:00:00.000Z", state))).toBeUndefined();
     }
     expect(captured(change({ mergedAt: old }))).toBeUndefined();
+  });
+
+  it("keeps a team author's comments on a closed PR as context only", () => {
+    const remark = "The layoutlib crash stopped after re-recording the snapshots.";
+    const author = { __typename: "User", login: "AUTHOR" };
+    const own = { author, authorAssociation: "COLLABORATOR" };
+    const row = {
+      comments: { nodes: [
+        act(remark, { ...own, id: "rerecord" }),
+        act("A later result after re-recording.", { ...own, id: "late", createdAt: until }),
+        act("A later edit after re-recording.", { ...own, id: "edited", lastEditedAt: "2026-05-11T00:00:00.000Z" }),
+        act("A contributor's own conclusion.", { ...own, id: "outsider", authorAssociation: "CONTRIBUTOR" }),
+      ] },
+      reviews: { nodes: [act("An author review summary.", { ...own, id: "selfReview" })] },
+    };
+    const closed = change(row);
+    closed.threads = [{ path: "src/filter.ts", comments: { nodes: [
+      act("The re-recorded fixture passes locally.", { ...own, id: "selfThread" }),
+    ] } }];
+    const unit = captured(closed)!;
+    expect(recentInput([unit], [], until).prompt).toBe("");
+    const input = recentInput([unit, pull(4)], [], until);
+    const context = [...input.sources.values()].find(item => item.node === "rerecord");
+    expect(context).toMatchObject({ cite: false, where: "comment", text: remark });
+    expect(input.prompt).toContain(remark);
+    expect(input.prompt).toContain("The re-recorded fixture passes locally.");
+    expect(input.prompt).not.toMatch(/A later|own conclusion|review summary/u);
+    expect(parse(input, [finding(context!.id, remark, "Re-record snapshots after upgrading layoutlib.")])?.decisions).toEqual([]);
+    const merged = { ...closed, item: { ...closed.item, source: "merged" as const } };
+    expect(captured(merged)?.texts.some(item => item.node === "rerecord" || item.node === "selfThread")).toBe(false);
   });
 
   it("keeps the newest changes in each state and bounds UTF-8 prompt bytes", () => {
