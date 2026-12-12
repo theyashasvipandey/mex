@@ -728,6 +728,23 @@ func TestHandInNamesTheRecentMerges(t *testing.T) {
 	}
 }
 
+func TestHandInRecognizesTowncrierWithoutAnExplicitMarker(t *testing.T) {
+	const line = "Add a Towncrier fragment for every behavior change."
+	for _, tc := range []struct{ name, practice string }{
+		{"followed", followedPracticeYAML},
+		{"unchecked", uncheckedPracticeYAML},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newFixture(t)
+			f.heldLearned(processSpec(spec{oneLine: line, when: []string{}, practice: tc.practice}))
+			reply := handIn(f, "git commit -m save", "src/a.ts")
+			if strings.Contains(reply.Context, line) != (tc.name == "followed") {
+				t.Fatalf("unexpected hand-in context: %q", reply.Context)
+			}
+		})
+	}
+}
+
 func TestHandInMissesStayCheap(t *testing.T) {
 	f := newFixture(t)
 	f.heldLearned(processSpec(spec{}))

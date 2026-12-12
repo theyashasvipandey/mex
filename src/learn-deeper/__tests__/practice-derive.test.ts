@@ -1,4 +1,5 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { entry } from "../../knowledge/__tests__/fixtures.js";
@@ -9,7 +10,7 @@ import { candidate, observation } from "./fixtures/observations.js";
 import { recentInput, parseRecent, type RecentPull } from "../recent-decisions.js";
 import { recentProposal } from "../recent-publication.js";
 import { parseDocs, parseNorms, type Draft } from "../norm-writer.js";
-import { derivePracticeCheck } from "../practice-derive.js";
+import { derivePracticeCheck, towncrierDirectory } from "../practice-derive.js";
 import { refreshLearnedPractice, rescorePracticeNotes, storedLearningUntil } from "../practice-refresh.js";
 import { handInProcessRule, practiceFollows, uncheckedPractice, type MergedPull, type PracticeCheck } from "../practice.js";
 import { routeEntry } from "../route.js";
@@ -19,6 +20,7 @@ import type { ProofResult } from "../prove.js";
 const development = "Open pull requests against the upstream `development` branch.";
 const body = "In the pull request body, explain the problem, what the code solves, and how the fix works.";
 const branchName = "Name the contribution branch `<your name>/<feature|bug>/<short descriptor>`.";
+const towncrierRule = "Add a towncrier fragment for every behavior change, including small bug fixes; documentation-only changes do not require one.";
 
 function pull(over: Partial<MergedPull> = {}): MergedPull {
   return {
@@ -102,18 +104,37 @@ describe("deriving a merge check from the rule text", () => {
 
   it("reads a changelog co-change only when both paths are named", () => {
     const fragment = derived("When `src/**` changes, add a changelog fragment under `.changelog/`.");
-    expect(fragment).toMatchObject({ form: "co-change", when: "src/**", also: [".changelog/**"] });
-    expect(practiceFollows(fragment, pull({ files: ["src/a.ts"] }))).toBe(false);
-    expect(practiceFollows(fragment, pull({ files: ["src/a.ts", ".changelog/123.fix.md"] }))).toBe(true);
+    expect(fragment).toMatchObject({ form: "co-change", when: "src/**", also: [".changelog/**"], addedOnly: true });
+    expect(practiceFollows(fragment, pull({ files: ["src/a.ts"], addedFiles: [] }))).toBe(false);
+    expect(practiceFollows(fragment, pull({ files: ["src/a.ts", ".changelog/123.fix.md"], addedFiles: [".changelog/123.fix.md"] }))).toBe(true);
     expect(practiceFollows(fragment, pull({ files: ["README.md"] }))).toBeNull();
     const file = derived("When `migrations/**` changes, add a changelog entry to `CHANGELOG.md`.");
     expect(practiceFollows(file, pull({ files: ["migrations/001.sql", "CHANGELOG.md"] }))).toBe(true);
     expect(practiceFollows(file, pull({ files: ["migrations/001.sql"] }))).toBe(false);
     const kept = derived("When `src/**` changes, add a fragment under `.changelog/` and do not edit `CHANGELOG.md`.");
-    expect(kept).toMatchObject({ form: "co-change", also: [".changelog/**"] });
+    expect(kept).toMatchObject({ form: "co-change", also: [".changelog/**"], without: "CHANGELOG.md" });
     expect(derivePracticeCheck("Add a changelog entry for transport changes.")).toBeUndefined();
     expect(derivePracticeCheck("Do not edit `CHANGELOG.md`.")).toBeUndefined();
     expect(derivePracticeCheck("Put fragments for coordinated packages in the root `.changelog/`.")).toBeUndefined();
+  });
+
+  it("requires a new fragment on production code changes and checks the direct-edit ban", () => {
+    const fragment = derived("Add a Towncrier fragment in `.changelog/` instead of editing `CHANGELOG.md` directly.");
+    const file = ".changelog/12.fixed";
+    const code = pull({ files: ["src/a.py", file], addedFiles: [file] });
+    expect(practiceFollows(fragment, code)).toBe(true);
+    expect(practiceFollows(fragment, { ...code, addedFiles: [] })).toBe(false);
+    expect(practiceFollows(fragment, { ...code, addedFiles: undefined })).toBe("unknown");
+    expect(practiceFollows(fragment, { ...code, filesTruncated: true })).toBe("unknown");
+    expect(practiceFollows(fragment, { ...code, files: [...code.files, "CHANGELOG.md"] })).toBe(false);
+    expect(practiceFollows(fragment, { ...code, files: ["docs/a.md", "tests/test_a.py", file] })).toBeNull();
+    const localFile = "packages/a/" + file;
+    expect(practiceFollows(fragment, pull({ files: ["packages/a/src/a.py", localFile], addedFiles: [localFile] }))).toBe(true);
+    const release = pull({ title: "[stable] Prepare patch release 2.1", files: ["src/version.py", "CHANGELOG.md"], addedFiles: [] });
+    expect(practiceFollows(fragment, release)).toBeNull();
+    expect(practiceFollows(fragment, { ...release, files: [...release.files, "src/a.py"] })).toBe(false);
+    expect(practiceFollows(fragment, { ...release, title: "Fix malformed versions" })).toBe(false);
+    expect(derivePracticeCheck("Add a Towncrier fragment in `.changelog/` for security changes.")).toBeUndefined();
   });
 
   it("reads a named body heading and skips a body rule that names none", () => {
@@ -230,6 +251,20 @@ describe("rescore saved notes", () => {
     ...[5, 6, 7, 8, 9, 10].map(number => merged(number, "master", until)),
   ];
 
+  it("scores a Towncrier rule without a saved field using the pinned configuration", () => {
+    const id = "mx_deepfragment1";
+    const notes = new Map([[id, saved(id, towncrierRule)]]);
+    const directory = towncrierDirectory('[tool.towncrier]\ndirectory = "changes"');
+    const sample = Array.from({ length: 10 }, (_, i) => ({
+      ...merged(i + 1, "main", early), files: ["src/a.ts", "changes/7.fixed"], addedFiles: ["changes/7.fixed"],
+    }));
+    expect(towncrierDirectory('[tool.towncrier]\ndirectory = "../changes"')).toBeUndefined();
+    const unchecked = rescorePracticeNotes(notes, sample, until, at);
+    expect(parseEntry(unchecked.files.get(id)!).mex.practice).toEqual({ verdict: "unchecked" });
+    const scored = rescorePracticeNotes(notes, sample, until, at, directory);
+    expect(parseEntry(scored.files.get(id)!).mex.practice).toMatchObject({ verdict: "followed", follows: 10, newest: 10 });
+  });
+
   it("derives a missing check, ignores merges at the cutoff, and does not rewrite a note twice", () => {
     const id = "mx_deepdevrule1";
     const first = rescorePracticeNotes(new Map([[id, saved(id, development)]]), window, until, at);
@@ -265,8 +300,7 @@ describe("rescore saved notes", () => {
   it("reads the learn job's stored window and asks for merges without calling a model", async () => {
     const source = readFileSync(new URL("../practice-refresh.ts", import.meta.url), "utf8");
     expect(source).not.toMatch(/model-runner|Date\.now/u);
-    mkdirSync("C:/mex-test-tmp/da2/scratch/pc", { recursive: true });
-    const root = mkdtempSync(join("C:/mex-test-tmp/da2/scratch/pc", "record-"));
+    const root = mkdtempSync(join(tmpdir(), "mex-practice-record-"));
     const writer = openRecord({ home: join(root, "mex"), isNetwork: () => false });
     try {
       const project = writer.register(projectIdentity(root)).id;
@@ -275,17 +309,26 @@ describe("rescore saved notes", () => {
       insert.run("job-new", project, "learn-deeper", "done with gaps", "2026-05-23T00:00:00.000Z", "2026-05-23T00:01:54.080Z", JSON.stringify({ until }));
       expect(storedLearningUntil(writer, project)).toBe(until);
       const id = "mx_deepdevrule1";
-      publishNotes(writer, project, snapshotNotes(writer, project), new Map([[id, saved(id, development)]]), () => {});
+      const fragmentId = "mx_deepfragment1";
+      publishNotes(writer, project, snapshotNotes(writer, project), new Map([
+        [id, saved(id, development)], [fragmentId, saved(fragmentId, towncrierRule)],
+      ]), () => {});
       let calls = 0;
       const gaps = new Set<string>();
       const input = {
         writer, project, until, at, gaps,
+        tree: { read: async (path: string) => path === "pyproject.toml" ? '[tool.towncrier]\ndirectory = "changes"' : undefined },
         client: { anonymous: false, repo: { host: "github.com" as const, slug: "acme/app" }, graphql: async () => { calls += 1; throw new Error("stop"); } },
       };
       await refreshLearnedPractice(input);
       expect(calls).toBeGreaterThan(0);
       expect(gaps.size).toBeGreaterThan(0);
-      expect(parseEntry(snapshotNotes(writer, project).files.get(id)!).mex.practice).toBeUndefined();
+      expect(parseEntry(snapshotNotes(writer, project).files.get(id)!).mex.practice).toEqual(
+        uncheckedPractice({ form: "base-branch", base: { anyOf: ["development"] } }),
+      );
+      expect(parseEntry(snapshotNotes(writer, project).files.get(fragmentId)!).mex.practice).toMatchObject({
+        verdict: "unchecked", check: { form: "co-change", also: ["**/changes/**"], addedOnly: true },
+      });
       const seen = calls;
       await refreshLearnedPractice(input);
       expect(calls).toBe(seen);

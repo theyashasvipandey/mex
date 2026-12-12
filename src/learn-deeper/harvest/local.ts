@@ -1,7 +1,7 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { isTestFile } from "../../file-index/classify.js";
 import { Stopped } from "../forge.js";
 import { command, GIT_METADATA_MS, historyPrefix, PinnedTree } from "../git.js";
+import { isProductionPath } from "../production-path.js";
 import { Reviewers } from "../reviewers.js";
 import { sourceDigest, validAt } from "../source.js";
 import { docKind, documentCandidates, documentPathKind } from "./documents.js";
@@ -29,7 +29,6 @@ function revertedSubject(subject: string): string | undefined {
 export function revertedPulls(inventory: Pick<HarvestPlan["inventory"], "revertLinks">): Set<number> {
   return new Set(Object.values(inventory.revertLinks ?? {}).flatMap(link => link.pull !== undefined && !link.reland ? [link.pull] : []));
 }
-const codeExtension = /\.(?:[cm]?[jt]sx?|pyi?|rs|go|rb|php|java|kt|kts|cs|fs|vb|swift|scala|c|cc|cpp|cxx|h|hh|hpp|m|mm|lua|exs?|erl|hrl|clj[cs]?|cljs|dart|vue|svelte|zig|sol|r|sh|bash|sql|css|scss|less|html|htm|pl|pm|ps1|ml|mli|hs|groovy)$/iu;
 
 interface Commit { id: string; at: string; parent?: string; subject: string; body: string; paths: string[]; }
 type LocalSource = keyof HarvestPlan["inventory"]["local"];
@@ -44,9 +43,7 @@ async function bodyRevertTarget(root: string, record: Commit): Promise<string | 
 }
 
 export function productionPath(path: string): boolean {
-  return safePath(path) && codeExtension.test(path) && !isTestFile(path)
-    && !/(?:^|\/)(?:\.[^/]+|docs?|examples?|fixtures?|testdata|mocks?|benchmarks?|vendor|node_modules|config|configs|scripts|build|dist|generated|__generated__)\//iu.test(path)
-    && !/(?:^|\/)(?:[^/]+[._-](?:config|conf|test|spec|mock|gen|generated|min)|(?:config|setup|conftest)|test_[^/]+)\.[^/]+$|_(?:test|gen)\.go$|\.pb\.go$/iu.test(path);
+  return safePath(path) && isProductionPath(path);
 }
 
 export function pullNumber(subject: string, body = ""): number | undefined {
