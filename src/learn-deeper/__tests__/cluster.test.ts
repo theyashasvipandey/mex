@@ -22,6 +22,19 @@ it("accepts an undisputed general rule and rejects a vague or disputed single PR
   expect(parse([observation(1, { response: "disputed" })]).drops).toEqual({ support: 1 });
 });
 
+it("requires independent verbatim recent process evidence for an unnamed repo-wide policy", () => {
+  const rule = "Add a changelog fragment to every pull request.";
+  const recent = (pull: number, quote = rule) => {
+    const item = observation(pull, { quote, norm: rule, kind: "process", stated_as_rule: false, form: "decision", scope: ["**"] });
+    return { ...item, source: { ...item.source, id: "recent:" + item.source.id } };
+  };
+  const first = recent(1), second = recent(2);
+  const draft = (items: ReturnType<typeof observation>[]) => parse(items, undefined, { text: rule, kind: "process", scope: "repo" });
+  expect(draft([first, second]).drafts[0]?.entry.route).toBe("process-rule");
+  expect(draft([first, { ...second, pull: 1 }]).drafts).toEqual([]);
+  expect(draft([first, recent(2, "A changelog fragment would help.")]).drops).toEqual({ unnamed: 1 });
+});
+
 it.each([
   ["Use the retry queue for dispatch.", "process", "code-rule"],
   ["Release the lock after the queue drains.", "process", "code-rule"],

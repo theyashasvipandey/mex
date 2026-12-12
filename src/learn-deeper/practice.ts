@@ -396,16 +396,19 @@ export function nextPractice(previous: PracticeRecord, scored: PracticeRecord, a
   return { ...scored, changed: { from: previous.verdict, to: scored.verdict, at } };
 }
 
-/**
- * What an agent is allowed to hear. `withhold` means the team visibly does not
- * follow it, so no route may say it is true. `hand-in` is the only route that
- * also requires a followed verdict. Other routes keep a rule that is unchecked
- * or has too few matching merges, and a rule learned before this check existed.
- */
-export function practiceDelivery(record: PracticeRecord | undefined): "hand-in" | "other" | "nowhere" {
+// Keep the version syntax in step with VersionPinned in the hook.
+const pinnedRelease = /\b(?:v\d+|\d+\.(?:\d+|x)|(?:release|releases|maintenance|stable)[/_-]v?\d+|(?:version|release|branch)\s+[<=>~^]*v?\d+)\b|\b\d+\.\*|\b\d+\s+(?:branch|release|version)\b/iu;
+
+export function versionPinned(line: string): boolean {
+  return pinnedRelease.test(line.replaceAll("`", ""));
+}
+
+/** Only a followed rule is eligible to stop hand-in. */
+export function practiceDelivery(record: PracticeRecord | undefined, line = ""): "hand-in" | "hand-in-context" | "other" | "nowhere" {
   if (record?.verdict === "not-followed") return "nowhere";
   if (record?.verdict === "followed") return "hand-in";
-  return "other";
+  if (versionPinned(line)) return "nowhere";
+  return record?.verdict === "too-few" ? "other" : "hand-in-context";
 }
 
 const previousLine: Record<PracticeVerdict, string> = {

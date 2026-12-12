@@ -161,6 +161,15 @@ function namedInRepo(text: string, sources: readonly string[], paths: readonly s
   });
 }
 
+function corroboratedRecentProcess(text: string, observations: readonly Observation[]): boolean {
+  const { claim, why } = claimAndWhy(text);
+  if (!processConfirmed({ claim, why })) return false;
+  // A process can be specific to this team without naming a file or tool.
+  // Two independent verbatim statements anchor it to this repo.
+  return new Set(observations.flatMap(item => item.kind === "process" && item.source.id.startsWith("recent:")
+    && item.pull !== undefined && squash(item.quote) === claim ? [item.pull] : [])).size >= 2;
+}
+
 /** A valid writer check wins. An invalid one is dropped. A missing one is read from the text. */
 function assignPracticeCheck(draft: Draft, rawCheck: unknown): void {
   const entry = draft.entry;
@@ -242,7 +251,8 @@ export function parseNorms(text: string, items: readonly Observation[], earlier:
       if (!files) { drop("support"); continue; }
       scopes = files;
     } else scopes = scopeFor(scope, paths);
-    if (!namedInRepo(text, observations.flatMap(item => [item.quote, item.norm]), paths) && !narrowsRepo(scopes, paths)) { drop("unnamed"); continue; }
+    if (!namedInRepo(text, observations.flatMap(item => [item.quote, item.norm]), paths) && !narrowsRepo(scopes, paths)
+      && !corroboratedRecentProcess(text, observations)) { drop("unnamed"); continue; }
     const supporting = local ? observations.filter(item => localFix(candidates.get(item.source.id))) : observations;
     const members = supporting.map(item => observedCandidate(item, candidates));
     const source = observations.some(item => item.pull !== undefined) ? "review" : "history";

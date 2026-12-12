@@ -87,6 +87,17 @@ describe("recall by learned entry id", () => {
     expect(formatLearnedRecall(given)).toContain("Use the stable accessor.");
   });
 
+  it("withholds a version pin even when its original source still holds", () => {
+    const line = "Target `4.2` for ordinary bug-fix PRs.";
+    const prepared = entry(id, { evidence: "review", source: evidence, one_line: line, practice: { verdict: "unchecked" } }, line);
+    expand.mockReturnValue({ entry: prepared, level: "personal", label: "[learned]" });
+    readChecks.mockReturnValue({ items: [{ id, level: "personal", verdict: "held" }], results: [] });
+    const item = recallLearned(id, options)!;
+    expect(item.action).toBe("withheld");
+    expect(item).not.toHaveProperty("claim");
+    expect(formatLearnedRecall(item)).not.toContain(line);
+  });
+
   it("gives an unknown entry with a verified scope", () => {
     const item = subject("personal", "unknown", true);
     expect(item).toMatchObject({ verdict: "unknown", action: "given", fix });

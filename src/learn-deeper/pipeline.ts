@@ -752,7 +752,8 @@ async function evaluateDrafts(input: PipelineInput, name: string, counts: Pipeli
 
 type DraftToPublish = { routed: Routed; draft: Draft; earlier?: SavedNorm };
 
-async function publishDrafts(input: PipelineInput, name: string, drafts: DraftToPublish[], counts: PipelineState["counts"]): Promise<number> {
+async function publishDrafts(input: PipelineInput, name: string, drafts: DraftToPublish[], counts: PipelineState["counts"],
+  candidates: readonly Candidate[]): Promise<number> {
   const { context, plan, deps } = input, project = context.job.project_id!;
   const retired = retiredClaimHashes(context.writer, project);
   drafts = drafts.filter(({ routed, draft, earlier }) => {
@@ -768,7 +769,7 @@ async function publishDrafts(input: PipelineInput, name: string, drafts: DraftTo
     const p = item.routed.proposal;
     return [p.id ?? producerEntryId(p.producer, p.key), item];
   }));
-  const current = new Set(allCandidates(context, input.state).map(candidate => candidate.id));
+  const current = new Set(candidates.map(candidate => candidate.id));
   let saved = 0;
   const areas = publications.flatMap(({ routed }) => [routed.proposal.fix?.path, ...routed.sources.map(member => member.path)]
     .filter((path): path is string => path !== undefined));
@@ -935,7 +936,7 @@ async function writeWindow(input: PipelineInput, state: PipelineState, name: str
     const routed = routeEntry(item.proof, input.plan.origin, item.draft.model, verdict === "keep");
     return "dropped" in routed ? [] : [{ draft: { ...item.draft, support: item.proof.cluster }, routed, earlier: item.old }];
   });
-  const number = await publishDrafts(input, name, publish, counts);
+  const number = await publishDrafts(input, name, publish, counts, candidates);
   state.counts = counts;
   return number;
 }
