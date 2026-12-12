@@ -42,7 +42,7 @@ it("publishes the exact checked decision, retires a missing one, and honors mex 
     paths: [path], texts: [{ at, cite: true, text: quote, link, node: "team_node", hash: sourceDigest(quote) }] }];
   let keep = true;
   const model = vi.fn<typeof runModel>(async request => {
-    expect(request.prompt).toContain("Find up to 8 team decisions");
+    expect(request.prompt).toContain("Find up to 8 things this team decided");
     expect(request.prompt).toContain(quote);
     if (request.consented) {
       const admission = await acquireModelAdmission({ agent: request.agent, model: "fixture",
@@ -220,7 +220,7 @@ it("shows a recent process finding at hand-in after the ordinary writer saves it
       expect(support).toHaveLength(2);
       return reply({ norms: [{ text: rule, kind: "process", scope: "repo", patternable: false, support }] });
     }
-    expect(prompt).toContain("Find up to 8 team decisions");
+    expect(prompt).toContain("Find up to 8 things this team decided");
     return reply({ findings: [{ headline: "Keep changelog fragments", for_agent: rule, why: "Keep change history.",
       kind: "process", evidence: ["s3", "s4"].map(source => ({ source, quote: rule })) }] });
   });

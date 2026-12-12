@@ -72,6 +72,17 @@ describe("recent decision evidence", () => {
     expect(client.get).not.toHaveBeenCalled();
   });
 
+  it("asks for what the team turned down, at decision level, most valuable first", () => {
+    // Measured on five repos: this wording kept catches and halved wrong lines against the earlier one.
+    const { prompt } = recentInput([pull(1)], [], until);
+    expect(prompt).toContain("could not tell from reading the code");
+    expect(prompt).toContain("PRs closed without merging");
+    expect(prompt).toContain("Too small (never)");
+    expect(prompt).toContain("Too generic (never)");
+    expect(prompt).toContain("most valuable first");
+    expect(prompt).toContain("what to do instead");
+  });
+
   it("admits only team comments before the cutoff and marks resolved or outdated review threads", () => {
     const value = change({ comments: { nodes: [
       act(quote),
@@ -230,8 +241,8 @@ describe("recent decision evidence", () => {
     ];
     const current = pull(4, quote, fresh);
     const input = recentInput([reverted, current], [], until);
-    expect(input.prompt).toContain("When two or more PRs establish the same decision, report it as one finding.");
-    expect(input.prompt).toContain("Compare related PRs even if all the attempted fixes were closed or reverted.");
+    expect(input.prompt).toContain("When several PRs show the same decision, report it once and cite each of them.");
+    expect(input.prompt).toContain("the same kind of proposal turned down more than once");
     expect(input.prompt).toContain("when a PR that was not reverted also supports it");
     const review = [...input.sources.values()].find(source => source.where === "review")!;
     const description = [...input.sources.values()].find(source => source.where === "description")!;
