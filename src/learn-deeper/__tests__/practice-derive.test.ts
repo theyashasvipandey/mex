@@ -1,11 +1,17 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { entry } from "../../knowledge/__tests__/fixtures.js";
+import { parseEntry, serializeEntry } from "../../knowledge/entry.js";
+import { publishNotes, snapshotNotes } from "../../knowledge/personal-store.js";
+import { openRecord, projectIdentity } from "../../record/index.js";
 import { candidate, observation } from "./fixtures/observations.js";
 import { recentInput, parseRecent, type RecentPull } from "../recent-decisions.js";
 import { recentProposal } from "../recent-publication.js";
 import { parseDocs, parseNorms, type Draft } from "../norm-writer.js";
 import { derivePracticeCheck } from "../practice-derive.js";
-import { handInProcessRule, practiceFollows, type MergedPull, type PracticeCheck } from "../practice.js";
+import { refreshLearnedPractice, rescorePracticeNotes, storedLearningUntil } from "../practice-refresh.js";
+import { handInProcessRule, practiceFollows, uncheckedPractice, type MergedPull, type PracticeCheck } from "../practice.js";
 import { routeEntry } from "../route.js";
 import type { LearningPlan } from "../plan.js";
 import type { ProofResult } from "../prove.js";
@@ -197,6 +203,96 @@ describe("checks on every route hand-in would show", () => {
       verdict: "unchecked", form: "head-branch", check: { form: "head-branch", prefixes: ["feat/", "fix/"] },
     });
     expect(propose("Do not patch display filters here.").practice).toBeUndefined();
+  });
+});
+
+function saved(id: string, oneLine: string, over: Parameters<typeof entry>[1] = {}) {
+  return serializeEntry(entry(id, {
+    kind: "rule", scope: ["**"], status: "active", evidence: "review", one_line: oneLine,
+    source: { type: "review", ref: "https://github.com/acme/app/pull/1", producer: "learn-deeper" },
+    ...over,
+  }, oneLine));
+}
+
+function merged(number: number, base: string, mergedAt: string): MergedPull {
+  return {
+    number, mergedAt, title: "fix: thing", body: "Notes.\n", base, head: `feat/${number}`,
+    files: ["src/a.ts"], filesTruncated: false, commits: ["fix: thing"], commitsTruncated: false, bot: false,
+  };
+}
+
+describe("rescore saved notes", () => {
+  const until = "2026-05-22T23:59:59.736Z";
+  const at = "2026-05-23T00:01:54.080Z";
+  const early = "2026-05-01T00:00:00.000Z";
+  const window = [
+    ...[1, 2, 3, 4].map(number => merged(number, "development", early)),
+    ...[5, 6, 7, 8, 9, 10].map(number => merged(number, "master", until)),
+  ];
+
+  it("derives a missing check, ignores merges at the cutoff, and does not rewrite a note twice", () => {
+    const id = "mx_deepdevrule1";
+    const first = rescorePracticeNotes(new Map([[id, saved(id, development)]]), window, until, at);
+    expect(first.changes).toEqual([{ id, from: "absent", to: "too-few" }]);
+    expect(parseEntry(first.files.get(id)!).mex.practice).toMatchObject({
+      verdict: "too-few", form: "base-branch", n: 4, follows: 4, until,
+    });
+    const again = rescorePracticeNotes(first.files, window, until, at);
+    expect(again.changes).toEqual([]);
+    expect(again.files.get(id)).toBe(first.files.get(id));
+  });
+
+  it("keeps a stored check, leaves a code rule untouched, and only marks a branch that is not a pull-request base", () => {
+    const kept = "mx_deepstored01";
+    const code = "mx_deepgifrule1";
+    const sdk = "mx_deepflutter1";
+    const banned = "mx_deepbanned01";
+    const files = new Map([
+      [kept, saved(kept, development, { practice: uncheckedPractice({ form: "base-branch", base: { anyOf: ["main"] } }) })],
+      [code, saved(code, "Pass `--local-engine` to select the engine variant.")],
+      [sdk, saved(sdk, "Use the `master` branch of `BlueBubblesApp/flutter` as the Flutter SDK.")],
+      [banned, saved(banned, branchName, { when: [{ type: "anti", match: "literal", pattern: "queueTransport" }] })],
+    ]);
+    const scored = rescorePracticeNotes(files, [merged(1, "development", early)], until, at);
+    expect(parseEntry(scored.files.get(kept)!).mex.practice?.check).toEqual({ form: "base-branch", base: { anyOf: ["main"] } });
+    expect(scored.files.get(code)).toBe(files.get(code));
+    expect(scored.files.get(banned)).toBe(files.get(banned));
+    expect(parseEntry(scored.files.get(sdk)!).mex.practice).toEqual({ verdict: "unchecked" });
+    const again = rescorePracticeNotes(scored.files, [merged(1, "development", early)], until, at);
+    expect(again.files.get(sdk)).toBe(scored.files.get(sdk));
+  });
+
+  it("reads the learn job's stored window and asks for merges without calling a model", async () => {
+    const source = readFileSync(new URL("../practice-refresh.ts", import.meta.url), "utf8");
+    expect(source).not.toMatch(/model-runner|Date\.now/u);
+    mkdirSync("C:/mex-test-tmp/da2/scratch/pc", { recursive: true });
+    const root = mkdtempSync(join("C:/mex-test-tmp/da2/scratch/pc", "record-"));
+    const writer = openRecord({ home: join(root, "mex"), isNetwork: () => false });
+    try {
+      const project = writer.register(projectIdentity(root)).id;
+      const insert = writer.db.prepare("INSERT INTO jobs(id,project_id,kind,state,created_at,updated_at,params) VALUES(?,?,?,?,?,?,?)");
+      insert.run("job-old", project, "learn-deeper", "done", "2026-01-01T00:00:00.000Z", "2026-01-01T00:00:00.000Z", JSON.stringify({ until: "2020-01-01T00:00:00.000Z" }));
+      insert.run("job-new", project, "learn-deeper", "done with gaps", "2026-05-23T00:00:00.000Z", "2026-05-23T00:01:54.080Z", JSON.stringify({ until }));
+      expect(storedLearningUntil(writer, project)).toBe(until);
+      const id = "mx_deepdevrule1";
+      publishNotes(writer, project, snapshotNotes(writer, project), new Map([[id, saved(id, development)]]), () => {});
+      let calls = 0;
+      const gaps = new Set<string>();
+      const input = {
+        writer, project, until, at, gaps,
+        client: { anonymous: false, repo: { host: "github.com" as const, slug: "acme/app" }, graphql: async () => { calls += 1; throw new Error("stop"); } },
+      };
+      await refreshLearnedPractice(input);
+      expect(calls).toBeGreaterThan(0);
+      expect(gaps.size).toBeGreaterThan(0);
+      expect(parseEntry(snapshotNotes(writer, project).files.get(id)!).mex.practice).toBeUndefined();
+      const seen = calls;
+      await refreshLearnedPractice(input);
+      expect(calls).toBe(seen);
+    } finally {
+      writer.close();
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
 

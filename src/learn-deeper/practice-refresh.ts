@@ -5,16 +5,30 @@
  * the team stopped.
  */
 import { isDeepStrictEqual } from "node:util";
-import { parseEntry, serializeEntry } from "../knowledge/entry.js";
+import { parseEntry, serializeEntry, type KnowledgeEntry } from "../knowledge/entry.js";
+import { isLearned } from "../knowledge/native-select.js";
 import { publishNotes, snapshotNotes, type NoteSnapshot } from "../knowledge/personal-store.js";
 import type { RecordWriter } from "../record/index.js";
+import { LEARN_KIND } from "./plan.js";
+import { derivePracticeCheck } from "./practice-derive.js";
 import { fetchPracticeSample } from "./practice-sample.js";
-import { practiceAfterSample, type MergedPull } from "./practice.js";
+import { PRACTICE_TIME, handInProcessRule, practiceAfterSample, uncheckedPractice, type MergedPull, type PracticeRecord } from "./practice.js";
 
 const UNTIL_KEY = "learning.practice.until";
 const gapLine = "Recent merged pull requests could not be read, so process rules keep their last check.";
 
-export function rescorePracticeNotes(files: ReadonlyMap<string, string>, pulls: readonly MergedPull[], until: string, at: string): {
+function shownAtHandIn(entry: KnowledgeEntry): boolean {
+  return handInProcessRule({
+    learned: isLearned(entry), kind: entry.mex.kind, oneLine: entry.mex.one_line, when: entry.mex.when,
+  });
+}
+
+/**
+ * Score saved notes on `pulls`. A missing sample (`undefined`) does not change a
+ * verdict. A note hand-in would show still gains an unchecked field when its
+ * text names no check. A check already stored is kept; the text is not read over it.
+ */
+export function rescorePracticeNotes(files: ReadonlyMap<string, string>, pulls: readonly MergedPull[] | undefined, until: string, at: string): {
   files: Map<string, string>; changes: Array<{ id: string; from: string; to: string }>;
 } {
   const next = new Map(files);
@@ -24,12 +38,24 @@ export function rescorePracticeNotes(files: ReadonlyMap<string, string>, pulls: 
     try { entry = parseEntry(raw); }
     catch { continue; }
     const previous = entry.mex.practice;
-    if (!previous?.check) continue;
-    const scored = practiceAfterSample(previous, pulls, until, at);
-    if (isDeepStrictEqual(scored, previous)) continue;
+    const process = shownAtHandIn(entry);
+    if (entry.mex.status === "retired" && !previous?.check) continue;
+    if (!previous?.check && !process) continue;
+    const derived = previous?.check || entry.mex.status === "retired" ? undefined : derivePracticeCheck(entry.mex.one_line);
+    let scored: PracticeRecord;
+    if (previous?.check) {
+      if (!pulls) continue;
+      scored = practiceAfterSample(previous, pulls, until, at);
+    } else if (derived) {
+      if (!pulls) continue;
+      scored = practiceAfterSample(uncheckedPractice(derived), pulls, until, at);
+    } else if (process && !previous) {
+      scored = { verdict: "unchecked" };
+    } else continue;
+    if (previous && isDeepStrictEqual(scored, previous)) continue;
     try {
       next.set(id, serializeEntry({ ...entry, mex: { ...entry.mex, practice: scored } }));
-      if (scored.verdict !== previous.verdict) changes.push({ id, from: previous.verdict, to: scored.verdict });
+      if (!previous || scored.verdict !== previous.verdict) changes.push({ id, from: previous?.verdict ?? "absent", to: scored.verdict });
     } catch { /* Keep the note that was already saved. */ }
   }
   return { files: next, changes };
@@ -37,10 +63,25 @@ export function rescorePracticeNotes(files: ReadonlyMap<string, string>, pulls: 
 
 function needsSample(files: ReadonlyMap<string, string>): boolean {
   for (const raw of files.values()) {
-    try { if (parseEntry(raw).mex.practice?.check) return true; }
-    catch { /* A note that does not parse is not scored. */ }
+    try {
+      const entry = parseEntry(raw);
+      if (entry.mex.practice?.check) return true;
+      if (entry.mex.status !== "retired" && shownAtHandIn(entry) && derivePracticeCheck(entry.mex.one_line)) return true;
+    } catch { /* A note that does not parse is not scored. */ }
   }
   return false;
+}
+
+/** The learn job's stored window, not the clock now. A later job of the same kind wins. */
+export function storedLearningUntil(writer: RecordWriter, project: string): string | undefined {
+  const row = writer.db.prepare(
+    "SELECT params FROM jobs WHERE project_id=? AND kind=? ORDER BY updated_at DESC LIMIT 1",
+  ).get(project, LEARN_KIND) as { params: string } | undefined;
+  if (!row) return undefined;
+  try {
+    const until = (JSON.parse(row.params) as { until?: unknown }).until;
+    return typeof until === "string" && PRACTICE_TIME.test(until) ? until : undefined;
+  } catch { return undefined; }
 }
 
 function remember(writer: RecordWriter, project: string, until: string): void {
@@ -56,17 +97,17 @@ export async function refreshLearnedPractice(input: {
   let before: NoteSnapshot;
   try { before = snapshotNotes(input.writer, input.project); }
   catch { return; }
-  if (!needsSample(before.files) || input.writer.setting(input.project, UNTIL_KEY) === input.until) return;
+  const sampleNeeded = needsSample(before.files) && input.writer.setting(input.project, UNTIL_KEY) !== input.until;
   const client = input.client;
   let sample: MergedPull[] | undefined;
-  if (client && !client.anonymous) {
+  if (sampleNeeded && client && !client.anonymous) {
     try { sample = await fetchPracticeSample(client.graphql, client.repo, input.until); }
     catch { sample = undefined; }
   }
-  if (!sample) {
+  // A failed read is not evidence the team stopped. Record the window and leave stored verdicts.
+  if (sampleNeeded && !sample) {
     input.gaps.add(gapLine);
     remember(input.writer, input.project, input.until);
-    return;
   }
   const scored = rescorePracticeNotes(before.files, sample, input.until, input.at);
   const changed = [...scored.files].some(([id, raw]) => raw !== before.files.get(id));
@@ -75,5 +116,5 @@ export async function refreshLearnedPractice(input: {
   } catch {
     input.gaps.add("A process rule's check against recent merges could not be saved.");
   }
-  remember(input.writer, input.project, input.until);
+  if (sample) remember(input.writer, input.project, input.until);
 }

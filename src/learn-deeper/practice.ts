@@ -18,7 +18,9 @@ export const PRACTICE_FORMS = ["base-branch", "head-branch", "pr-title", "pr-bod
 export const PRACTICE_VERDICTS = ["followed", "not-followed", "too-few", "unchecked"] as const;
 
 const PATTERN_MAX = 200;
-const isoTime = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/u;
+/** The clock on a practice record and on a learn job's stored window. */
+export const PRACTICE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/u;
+const isoTime = PRACTICE_TIME;
 
 /** A pattern is refused when it cannot be compiled or nests unbounded repetition. */
 export function safePattern(pattern: string): RegExp | undefined {
