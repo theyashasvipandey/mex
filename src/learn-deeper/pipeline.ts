@@ -32,7 +32,7 @@ import { revision, type PinnedTree } from "./git.js";
 import { candidateSignal, mergeGapLines } from "./harvest/evidence.js";
 import { censusQuote, PATTERNS_PER_BATCH, packDocumentSources } from "./harvest/estimate.js";
 import { fillReviewBatch, finishRecentPulls, harvestBatch } from "./harvest/index.js";
-import { parseRecent, recentInput, RECENT_SETTING, type RecentPull } from "./recent-decisions.js";
+import { parseRecent, recentDiagnosis, recentInput, recentRepairPrompt, recentUnparsedKey, RECENT_SETTING, type RecentPull } from "./recent-decisions.js";
 import { recentProcess, recentProposal } from "./recent-publication.js";
 import { duplicateMatcher, existingKnowledge } from "./existing-knowledge.js";
 import { isRecentDecision } from "../knowledge/recent-decision.js";
@@ -936,9 +936,19 @@ async function writeWindow(input: PipelineInput, state: PipelineState, name: str
   return number;
 }
 
+function keepUnparsedReply({ context }: PipelineInput, text: string): void {
+  const safe = recentDiagnosis(text);
+  if (!safe) return;
+  const { writer, job } = context;
+  save(context, "recent.unparsed", safe);
+  writer.db.prepare(`INSERT INTO settings(scope,key,value)
+    SELECT ?,?,? FROM jobs WHERE id=? AND owner=? AND state='running'
+    ON CONFLICT(scope,key) DO UPDATE SET value=excluded.value`)
+    .run(job.project_id!, recentUnparsedKey(job.id), JSON.stringify(safe), job.id, job.owner);
+}
+
 async function readRecent(input: PipelineInput) {
   const { context, deps, plan } = input;
-  const project = context.job.project_id!;
   const { prompt, sources } = recentInput(load<RecentPull[]>(context, "recent.pulls") ?? [],
     load<Candidate[]>(context, "recent.local") ?? [], plan.until);
   if (!prompt) return { decisions: [], process: [], superseded: new Map<string, number>(),
@@ -951,9 +961,28 @@ async function readRecent(input: PipelineInput) {
   });
   if (!reply) return { model: { id: "unknown", version: "unknown" }, tokens: 0, calls: 0 };
   const existing = await existingKnowledge(deps.tree);
-  const result = parseRecent(reply.text, sources, existing);
-  if (!result) input.gaps.add("Recent decisions could not be checked.");
-  return { ...result, model: reply.model, tokens: reply.tokens, calls: 1 };
+  let text = reply.text;
+  let result = parseRecent(text, sources, existing);
+  let calls = 1, tokens = reply.tokens, model = reply.model;
+  // One more try when the reply is not JSON. A JSON reply with nothing usable is kept for diagnosis.
+  if (!result && replyJson(text) === undefined && text.trim()) {
+    try {
+      const repair = await call(input, "recent.decisions.repair", recentRepairPrompt(prompt), "cheap", 0, "", true);
+      calls++;
+      tokens += repair.tokens;
+      model = repair.model;
+      text = repair.text || text;
+      result = parseRecent(repair.text, sources, existing);
+    } catch (error) {
+      keepUnparsedReply(input, text);
+      throw error;
+    }
+  }
+  if (!result) {
+    input.gaps.add("Recent decisions could not be checked.");
+    keepUnparsedReply(input, text);
+  }
+  return { ...result, model, tokens, calls };
 }
 
 async function publishRecent(input: PipelineInput, state: PipelineState, recent: NonNullable<Awaited<ReturnType<typeof readRecent>>>): Promise<number> {

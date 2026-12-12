@@ -6,15 +6,16 @@ import { tickLearned } from "../../knowledge/mutations.js";
 import { snapshotNotes } from "../../knowledge/personal-store.js";
 import { acquireModelAdmission } from "../../model-runner/budget-queue.js";
 import { recordedModelSpend } from "../../model-runner/consent.js";
+import { ModelRunError } from "../../model-runner/errors.js";
 import type { runModel } from "../../model-runner/index.js";
 import { enqueueJob, ownerId } from "../../record/jobs.js";
-import { learningRunPrefix } from "../../record/learning-rows.js";
+import { clearLearningRows, learningRunPrefix } from "../../record/learning-rows.js";
 import { ZERO } from "../../record/usage.js";
 import { PinnedTree } from "../git.js";
 import { planHarvest } from "../harvest/index.js";
 import { initialState, runPipelineBatch } from "../pipeline.js";
 import { LEARN_KIND, reviewWindow } from "../plan.js";
-import { RECENT_SETTING, type RecentPull } from "../recent-decisions.js";
+import { recentUnparsedKey, RECENT_SETTING, type RecentPull } from "../recent-decisions.js";
 import { sourceDigest } from "../source.js";
 import { WEEKLY_KIND } from "../weekly-schedule.js";
 import { commit, hook, notes, openWeekly, original, reply, repo, useLearningFixture } from "./fixtures/learning.js";
@@ -99,4 +100,137 @@ it("publishes the exact checked decision, retires a missing one, and honors mex 
     expect(JSON.parse(writer.setting(project, RECENT_SETTING)!).targets).toEqual([]);
     expect(hook("SessionStart", "after-wrong", { source: "startup" })).not.toContain(quote);
   } finally { writer.close(); }
+});
+
+const teamQuote = "Keep filter changes in the upstream renderer.";
+let recentCase = 0;
+
+async function runRecent(model: ReturnType<typeof vi.fn<typeof runModel>>) {
+  recentCase++;
+  const path = "renderer-" + recentCase + ".ts";
+  writeFileSync(join(repo, path), "export const renderer = " + recentCase + ";\n");
+  const head = commit("Add " + path);
+  const tree = (await PinnedTree.open(repo, head))!;
+  const writer = openWeekly();
+  try {
+    const project = writer.checkout(repo)!.project_id;
+    const window = reviewWindow();
+    const at = new Date(Date.parse(window.until) - 60_000).toISOString();
+    const pulls: RecentPull[] = [{ source: "closed", point: { id: "47", at }, title: "Change display filters",
+      paths: [path], texts: [{ at, cite: true, text: teamQuote, link: "https://github.com/example/memory/pull/47", node: "team_node" }] }];
+    const agent = "codex" as const;
+    const harvest = await planHarvest({ checkout: repo, head, source: original, agent, ...window,
+      mode: "backfill", recentDecisions: true }, { tree });
+    const plan = { checkout: repo, head, origin: original, source: original, visibility: "private" as const,
+      agent, setup: "mixed" as const, preferred: [], pulls: [], docs: [], sessions: [], refresh: false, gaps: [],
+      ...window, estimate: harvest.estimate, ceiling: harvest.ceiling, harvest: { ...harvest } };
+    const { job } = enqueueJob(writer, { kind: LEARN_KIND, projectId: project });
+    const claimed = { ...job, state: "running" as const, owner: ownerId("foreground") };
+    writer.db.prepare("UPDATE jobs SET state='running',owner=? WHERE id=?").run(claimed.owner, job.id);
+    writer.db.prepare("INSERT INTO settings VALUES(?,?,?)").run(project, learningRunPrefix(job.id) + "recent.pulls", JSON.stringify(pulls));
+    const gaps = new Set<string>();
+    let out: Awaited<ReturnType<typeof runPipelineBatch>> | undefined, error: unknown;
+    try {
+      out = await runPipelineBatch({ context: { writer, job: claimed, params: {}, checkpoint: undefined }, plan,
+        state: { ...initialState(), phase: "write", harvestDone: true }, weekly: false, gaps,
+        deps: { model, tree, now: () => Date.parse(window.until) } });
+    } catch (caught) { error = caught; }
+    writer.db.prepare("UPDATE jobs SET state='done' WHERE id=?").run(job.id);
+    return { writer, project, job, gaps, out, error };
+  } catch (error) {
+    writer.close();
+    throw error;
+  }
+}
+
+it("asks once more on the cheap tier when the recent reply is not JSON", async () => {
+  const secret = "ghp_" + "a".repeat(24);
+  let attempt = 0;
+  const model = vi.fn<typeof runModel>(async request => {
+    expect(request.role).toBe("cheap");
+    expect(request.purpose).toBe("learn-deeper-filter");
+    attempt++;
+    if (attempt === 1) {
+      expect(request.prompt.startsWith("The previous reply was not JSON")).toBe(false);
+      return { ...reply({}), text: "Here is my reasoning.\n" + secret };
+    }
+    expect(request.prompt.startsWith("The previous reply was not JSON. Return only the JSON object, with no other text.\n\n")).toBe(true);
+    expect(request.prompt).not.toContain(secret);
+    return reply({ findings: [{ headline: "Display filters live upstream", for_agent: teamQuote,
+      why: "The team maintains the display filters upstream.", kind: "decided", evidence: [{ source: "s2", quote: teamQuote }] }] });
+  });
+  const result = await runRecent(model);
+  try {
+    expect(result.error).toBeUndefined();
+    expect(model).toHaveBeenCalledTimes(2);
+    expect(result.out?.results).toBe(1);
+    expect(result.gaps.has("Recent decisions could not be checked.")).toBe(false);
+    expect(result.writer.setting(result.project, recentUnparsedKey(result.job.id))).toBeUndefined();
+  } finally { result.writer.close(); }
+});
+
+it("keeps a failed recent reply without its secret after the run rows are cleared", async () => {
+  const secret = "ghp_" + "a".repeat(24);
+  const prose = "The reply was prose.\n" + secret + "\nand more";
+  let attempt = 0;
+  const model = vi.fn<typeof runModel>(async request => {
+    attempt++;
+    expect(request.role).toBe("cheap");
+    if (attempt === 2) expect(request.prompt).not.toContain(secret);
+    return { ...reply({}), text: prose };
+  });
+  const result = await runRecent(model);
+  try {
+    expect(result.error).toBeUndefined();
+    expect(model).toHaveBeenCalledTimes(2);
+    expect(result.gaps.has("Recent decisions could not be checked.")).toBe(true);
+    const stored = result.writer.setting(result.project, recentUnparsedKey(result.job.id));
+    expect(stored).not.toContain(secret);
+    expect(JSON.parse(stored!)).toBe("The reply was prose.\n");
+    const runKey = learningRunPrefix(result.job.id) + "recent.unparsed";
+    expect(JSON.parse(result.writer.setting(result.project, runKey)!)).toBe("The reply was prose.\n");
+    clearLearningRows(result.writer.db, result.project, result.job.id);
+    expect(result.writer.setting(result.project, runKey)).toBeUndefined();
+    expect(JSON.parse(result.writer.setting(result.project, recentUnparsedKey(result.job.id))!)).toBe("The reply was prose.\n");
+  } finally { result.writer.close(); }
+});
+
+it("does not ask again when the reply is blank, empty, or JSON with nothing to read", async () => {
+  const wrong = vi.fn<typeof runModel>(async () => reply({ note: "no findings" }));
+  const wrongRun = await runRecent(wrong);
+  try {
+    expect(wrong).toHaveBeenCalledTimes(1);
+    expect(wrongRun.gaps.has("Recent decisions could not be checked.")).toBe(true);
+    expect(JSON.parse(wrongRun.writer.setting(wrongRun.project, recentUnparsedKey(wrongRun.job.id))!)).toContain("no findings");
+  } finally { wrongRun.writer.close(); }
+
+  const empty = vi.fn<typeof runModel>(async () => reply({ findings: [] }));
+  const emptyRun = await runRecent(empty);
+  try {
+    expect(empty).toHaveBeenCalledTimes(1);
+    expect(emptyRun.gaps.has("Recent decisions could not be checked.")).toBe(false);
+    expect(emptyRun.writer.setting(emptyRun.project, recentUnparsedKey(emptyRun.job.id))).toBeUndefined();
+  } finally { emptyRun.writer.close(); }
+
+  const blank = vi.fn<typeof runModel>(async () => ({ ...reply({}), text: "   " }));
+  const blankRun = await runRecent(blank);
+  try {
+    expect(blank).toHaveBeenCalledTimes(1);
+    expect(blankRun.gaps.has("Recent decisions could not be checked.")).toBe(true);
+    expect(blankRun.writer.setting(blankRun.project, recentUnparsedKey(blankRun.job.id))).toBeUndefined();
+  } finally { blankRun.writer.close(); }
+
+  let attempts = 0;
+  const failing = vi.fn<typeof runModel>(async () => {
+    attempts++;
+    if (attempts === 1) return { ...reply({}), text: "not json" };
+    throw new ModelRunError("failed");
+  });
+  const failed = await runRecent(failing);
+  try {
+    expect(failed.error).toBeUndefined();
+    expect(failing).toHaveBeenCalledTimes(2);
+    expect(failed.gaps.has("Recent decisions could not be checked.")).toBe(true);
+    expect(JSON.parse(failed.writer.setting(failed.project, recentUnparsedKey(failed.job.id))!)).toBe("not json");
+  } finally { failed.writer.close(); }
 });
