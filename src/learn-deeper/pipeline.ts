@@ -954,7 +954,7 @@ async function readRecent(input: PipelineInput) {
   if (!prompt) return { decisions: [], process: [], superseded: new Map<string, number>(),
     model: { id: "unknown", version: "unknown" }, tokens: 0, calls: 0 };
   input.subject = { subject: "Recent team decisions" };
-  const reply = await call(input, "recent.decisions", prompt, "cheap", 0, "", true).catch(error => {
+  const reply = await call(input, "recent.decisions", prompt, "best", 0, "", true).catch(error => {
     if (!(error instanceof ModelWaitError) || error.reason !== "cap" || !input.weekly) throw error;
     input.gaps.add("Recent decisions did not fit this week's token allowance.");
     return undefined;
@@ -967,7 +967,7 @@ async function readRecent(input: PipelineInput) {
   // One more try when the reply is not JSON. A JSON reply with nothing usable is kept for diagnosis.
   if (!result && replyJson(text) === undefined && text.trim()) {
     try {
-      const repair = await call(input, "recent.decisions.repair", recentRepairPrompt(prompt), "cheap", 0, "", true);
+      const repair = await call(input, "recent.decisions.repair", recentRepairPrompt(prompt), "best", 0, "", true);
       calls++;
       tokens += repair.tokens;
       model = repair.model;
@@ -1005,7 +1005,7 @@ async function publishRecent(input: PipelineInput, state: PipelineState, recent:
     } catch { return []; }
   }));
   const items = recent.decisions.filter(item => !known(item.for_agent, item.for_agent))
-    .map(item => recentProposal(item, plan, recent.model, path => deps.tree.has(path)));
+    .flatMap(item => recentProposal(item, plan, recent.model, path => deps.tree.has(path)) ?? []);
   for (const item of items) if (writer.setting(project, learnedTrialKey(item.id)) === "permanent") {
     item.proposal.label = item.proposal.label?.replace(LEARNED_TRIAL_LABEL, "");
   }

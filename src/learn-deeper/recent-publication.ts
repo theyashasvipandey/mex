@@ -19,9 +19,10 @@ export function recentProposal(item: RecentFinding, plan: LearningPlan, model: W
     || b.source.at.localeCompare(a.source.at));
   const [{ source: first, quote }] = citations;
   const files = [...new Set(citations.flatMap(({ source }) =>
-    source.path && source.pull !== undefined && hasPath(source.path) ? [source.path] : source.paths))]
+    source.pull === undefined ? [] : source.path ? [source.path] : source.paths))]
     .filter(path => !/[*?\[\]{}]/u.test(path) && hasPath(path)).slice(0, 8);
-  const scope = files.length ? files : ["**"];
+  const scope = item.scope === "repo" ? ["**"] : files;
+  if (!scope.length) return undefined;
   const checks: ProposedCheck[] = scope.map(glob => ({ kind: "scope", role: "complete", target: { glob } }));
   const reviews = new Map<string, { url: string; hash: string; nodes: string[] }>();
   const links = new Set<string>();

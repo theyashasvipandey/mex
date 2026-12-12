@@ -197,7 +197,7 @@ describe("checks on every route hand-in would show", () => {
       const id = [...input.sources.values()].find(item => item.cite)!.id;
       const item = parseRecent(JSON.stringify({ findings: [{ headline: "Branch names", why: "The team chose this shape.", kind: "ruled_out", evidence: [{ source: id, quote: text }], for_agent: text }] }), input.sources, () => false)?.decisions[0];
       expect(item?.kind).not.toBe("process");
-      return recentProposal(item!, { source } as LearningPlan, { id: "fixture", version: "fixture" }, () => true).proposal;
+      return recentProposal(item!, { source } as LearningPlan, { id: "fixture", version: "fixture" }, () => true)!.proposal;
     };
     expect(propose("Use a `feat/` or `fix/` branch.").practice).toEqual({
       verdict: "unchecked", form: "head-branch", check: { form: "head-branch", prefixes: ["feat/", "fix/"] },

@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"slices"
 	"strings"
 	"time"
 
@@ -65,7 +66,7 @@ func checkedStartRules(opts Options, directory string, state *record.Reader, can
 		for _, c := range candidates[target.ID] {
 			e := c.entry
 			if c.level != "personal" || !target.Matches(e.ID, c.hash) || !e.RecentDecision() ||
-				e.Status != "active" || !available(c) {
+				e.Status != "active" || !slices.Contains(e.Scope, "**") || !available(c) {
 				continue
 			}
 			forgotten, err := state.HasSetting(opts.ProjectID, "knowledge.retired."+e.ID)

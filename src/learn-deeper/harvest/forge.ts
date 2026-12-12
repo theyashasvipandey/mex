@@ -371,7 +371,7 @@ function growPreviewWidth(client: Client, items: number): void {
 
 function closedThreadFields(compact: boolean): string {
   return `id path isOutdated isResolved
-    comments(first:2){pageInfo{hasNextPage} nodes{${compact ? compactCommon : common} isCopilotCodeReview}}`;
+    comments(first:2){pageInfo{hasNextPage} nodes{${compact ? compactCommon : `${common} diffHunk`} isCopilotCodeReview}}`;
 }
 
 function changeFields(items: ForgeItem[], compact: boolean, threadWidth?: number): string {
@@ -542,39 +542,44 @@ export function recentPull(change: Change, plan: Pick<HarvestPlan, "source" | "u
   if (source === "issue" || !beforeRecentCutoff(point.at, plan.until)
     || source === "closed" && (row.state !== "CLOSED" || row.mergedAt != null)) return;
   const author = person(row.author);
-  if (!author) return;
+  if (!author?.human) return;
   for (const thread of threads) for (const comment of connection(thread.comments).nodes) person(comment.author, reviewers);
   const link = `https://github.com/${plan.source.slug}/pull/${point.id}`;
   const clean = (value: string, limit = 800) => cleanText(value, gaps, reviewers, limit);
   const title = clean(string(row.title) ?? "", 180) ?? "";
   const paths = changedFiles(row).slice(0, 8);
   const texts: RecentText[] = [];
-  const add = (fact: Raw, fragment: string, path?: string, actedOn?: boolean) => {
+  const add = (fact: Raw, where: NonNullable<RecentText["where"]>, fragment: string, path?: string, actedOn?: boolean) => {
     const who = person(fact.author), node = nodeId(fact.id), raw = string(fact.body);
     const at = timestamp(fact.submittedAt ?? fact.createdAt);
     const updated = timestamp(fact.updatedAt);
+    const edited = timestamp(fact.lastEditedAt);
     if (!who?.human || who.login === author.login || associatedWriter(fact.authorAssociation) !== true
       || !node || !raw || !at || !beforeRecentCutoff(at, plan.until) || updated && !beforeRecentCutoff(updated, plan.until)
+      || edited && !beforeRecentCutoff(edited, plan.until)
       || fact.state === "PENDING" || fact.isMinimized === true || fact.isCopilotCodeReview === true) return;
     const text = clean(raw);
     if (!text || trivialDiscussion(text)) return;
     const id = databaseId(fact.fullDatabaseId);
-    texts.push({ text, at, cite: true, node, hash: evidenceDigest([raw]), link: id ? link + "#" + fragment + id : link, path, actedOn });
+    const hunk = where === "thread" ? string(fact.diffHunk) : undefined;
+    const code = hunk && safeRaw(hunk) !== undefined
+      ? clean(hunk.split("\n").filter(line => !line.startsWith("@@")).slice(-8).join("\n"), 500) : undefined;
+    texts.push({ text, at, cite: true, node, hash: evidenceDigest([raw]), link: id ? link + "#" + fragment + id : link, path, actedOn, where, code });
   };
-  for (const rowComment of connection(row.comments).nodes) add(rowComment, "issuecomment-");
-  for (const review of connection(row.reviews).nodes) add(review, "pullrequestreview-");
+  for (const rowComment of connection(row.comments).nodes) add(rowComment, "comment", "issuecomment-");
+  for (const review of connection(row.reviews).nodes) add(review, "review", "pullrequestreview-");
   for (const thread of threads) if (safePath(thread.path)) {
-    for (const comment of connection(thread.comments).nodes) add(comment, "discussion_r", thread.path, thread.isResolved === true || thread.isOutdated === true);
+    for (const comment of connection(thread.comments).nodes) add(comment, "thread", "discussion_r", thread.path, thread.isResolved === true || thread.isOutdated === true);
   }
   texts.sort((a, b) => b.at.localeCompare(a.at) || (a.node ?? "").localeCompare(b.node ?? ""));
   const raw = string(row.body) ?? "";
   const edited = timestamp(row.lastEditedAt);
-  const description = author.human && (!edited || beforeRecentCutoff(edited, plan.until)) && safeRaw(raw) !== undefined
-    ? clean(authored(raw, template)) : "";
+  const description = (!edited || beforeRecentCutoff(edited, plan.until)) && safeRaw(raw) !== undefined
+    ? clean(authored(raw, template), 1200) : "";
   const node = nodeId(row.id);
   if (description) texts.unshift({ text: description, at: point.at, cite: !!node && source === "merged"
-    && associatedWriter(row.authorAssociation) === true, link, node, hash: evidenceDigest([raw]) });
-  return { source, point, title, paths, texts: [...new Map(texts.map(item => [item.node, item])).values()].slice(0, 5) };
+    && associatedWriter(row.authorAssociation) === true, link, node, hash: evidenceDigest([raw]), where: "description" });
+  return { source, point, title, paths, texts: [...new Map(texts.map(item => [item.node, item])).values()].slice(0, 24) };
 }
 
 /**

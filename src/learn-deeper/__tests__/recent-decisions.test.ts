@@ -78,6 +78,36 @@ describe("recent decision evidence", () => {
     expect([...sources.values()].every(item => item.text.length <= 800)).toBe(true);
   });
 
+  it("keeps discussion from older sampled PRs when newer discussions fill the prompt", () => {
+    const pulls = Array.from({ length: 40 }, (_, index) => {
+      const unit = pull(index + 1, quote, old, "merged");
+      unit.texts = Array.from({ length: 24 }, () => ({ ...unit.texts[0]!, text: quote.repeat(30) }));
+      return unit;
+    });
+    const { prompt, sources } = recentInput(pulls, [], until);
+    expect(Buffer.byteLength(prompt)).toBeLessThanOrEqual(RECENT_PROMPT_BYTES);
+    expect(new Set([...sources.values()].filter(item => item.cite).map(item => item.pull)).size).toBe(40);
+    expect(prompt).toContain('"pr":"p1"');
+  });
+
+  it("keeps more than five team remarks, with inline code for context only", () => {
+    const comments = Array.from({ length: 6 }, (_, index) => act("Use the upstream display filter for case " + index + ".", { id: "review" + index }));
+    comments.push(act("A comment edited after the cutoff.", { id: "late", lastEditedAt: until }));
+    const value = change({ comments: { nodes: comments } });
+    value.threads = [{ path: "src/filter.ts", comments: { nodes: [
+      act(quote, { id: "thread", diffHunk: "@@ -2 +2 @@\n+Call the local display filter." }),
+      act("Keep font validation in the renderer.", { id: "private", diffHunk: "ghp_" + "a".repeat(30) }),
+    ] } }];
+    const unit = captured(value)!;
+    const input = recentInput([unit], [], until);
+    expect(unit.texts.filter(text => text.where === "comment")).toHaveLength(6);
+    expect(input.prompt).toContain('"code":"+Call the local display filter."');
+    expect(input.prompt).not.toMatch(/@@|ghp_|after the cutoff/u);
+    const thread = [...input.sources.values()].find(item => item.node === "thread")!;
+    expect(parse(input, [finding(thread.id, "Call the local display filter.")])?.decisions).toEqual([]);
+    expect(captured(change({ author: { __typename: "Bot", login: "example[bot]" } }))).toBeUndefined();
+  });
+
   it("rejects paraphrases, foreign citations, and quoted proposal descriptions", () => {
     const unit = pull(3);
     unit.texts.push({ at: old, cite: false, text: "Propose a patch." });
@@ -87,20 +117,82 @@ describe("recent decision evidence", () => {
       finding("s999", quote)])?.decisions).toEqual([]);
   });
 
-  it("takes revert evidence from the commit message and links to the source forge", () => {
+  it("takes revert evidence from the commit message and requires recent PR support", () => {
     const commit = "a".repeat(40);
     const candidate = newCandidate({ id: "git:revert:" + commit, kind: "revert", at: old,
       link: "https://github.com/example/renderer/commit/" + commit, hash: "capture",
       text: "Discussion from a separate pull request.", recentMessage: quote,
       changedPaths: ["src/filter.ts"], nodeIds: [], reviewers: [] });
-    const input = recentInput([], [candidate, { ...candidate, at: until, recentMessage: "After cutoff." }], until);
+    const input = recentInput([pull(3)], [candidate, { ...candidate, at: until, recentMessage: "After cutoff." }], until);
     expect(input.prompt).toContain(quote);
     expect(input.prompt).not.toMatch(/separate pull request|After cutoff/u);
-    const item = parse(input, [finding("s1", quote)])?.decisions[0];
+    const revert = finding("s2", quote);
+    expect(parse(input, [revert])?.decisions).toEqual([]);
+    const item = parse(input, [{ ...revert, evidence: [...revert.evidence, { source: "s3", quote }] }])?.decisions[0];
     expect(item).toBeDefined();
     const plan = { source: { host: "gitlab.com", slug: source.slug } } as LearningPlan;
-    expect(recentProposal(item!, plan, { id: "fixture", version: "fixture" }, () => true).proposal.source.ref)
-      .toBe("https://gitlab.com/example/renderer/-/commit/" + commit);
+    expect(recentProposal(item!, plan, { id: "fixture", version: "fixture" }, () => true)?.links)
+      .toContain("https://gitlab.com/example/renderer/-/commit/" + commit);
+  });
+
+  it("keeps one instruction with both PRs and requires every quote and independent support for repo scope", () => {
+    const repair = "Fix display filters in the upstream renderer.";
+    const input = recentInput([pull(3), pull(4, repair, fresh, "merged")], [], until);
+    const first = [...input.sources.values()].find(source => source.pull === 3 && source.cite)!;
+    const second = [...input.sources.values()].find(source => source.pull === 4 && source.cite)!;
+    const instruction = "Fix display filter bugs in the upstream renderer and avoid local patches.";
+    const row = { ...finding(first.id, quote, instruction), scope: "repo",
+      evidence: [{ source: first.id, quote }, { source: second.id, quote: repair }] };
+    const plan = { source, origin: source } as LearningPlan;
+    const model = { id: "fixture", version: "fixture" };
+    const checked = parse(input, [row])!.decisions[0]!;
+    expect(checked).toMatchObject({ support: 2, for_agent: instruction, citations: [{ quote }, { quote: repair }] });
+    expect(recentProposal(checked, plan, model, () => true)?.proposal).toMatchObject({
+      oneLine: instruction, anchors: { scope: ["**"] }, evidence: [second.link, first.link],
+    });
+    expect(parse(input, [{ ...row, evidence: [row.evidence[0], row.evidence[0]] }])?.decisions).toEqual([]);
+    expect(parse(input, [{ ...row, evidence: [row.evidence[0], { source: second.id, quote: "Use a new renderer." }] }])?.decisions).toEqual([]);
+  });
+
+  it("combines an objection from a reverted PR with current support and excludes its old description", () => {
+    const reverted = { ...pull(3, quote, old, "merged"), reverted: true as const };
+    reverted.texts = [
+      { ...reverted.texts[0]!, where: "description", text: "Patch display filters in this repository." },
+      { ...reverted.texts[0]!, where: "review" },
+    ];
+    const current = pull(4, quote, fresh);
+    const input = recentInput([reverted, current], [], until);
+    const review = [...input.sources.values()].find(source => source.where === "review")!;
+    const description = [...input.sources.values()].find(source => source.where === "description")!;
+    const cite = [...input.sources.values()].find(source => source.pull === 4 && source.cite)!;
+    expect(description.cite).toBe(false);
+    expect(parse(input, [finding(review.id, quote)])?.decisions).toEqual([]);
+    const both = { ...finding(review.id, quote), scope: "repo",
+      evidence: [{ source: review.id, quote }, { source: cite.id, quote }] };
+    expect(parse(input, [both])?.decisions).toMatchObject([{ support: 2, citations: [{ quote }, { quote }] }]);
+  });
+
+  it("leaves an old ADR on the document path and does not widen advice for a removed file", () => {
+    const path = "docs/adr/0001.md";
+    const adr = newCandidate({ id: "doc:" + path, kind: "adr", at: old, link: path, path,
+      hash: "capture", text: quote, nodeIds: [], reviewers: [] });
+    const input = recentInput([pull(3)], [adr], until);
+    const adrId = [...input.sources.values()].find(source => source.kind === "adr")!.id;
+    const prId = [...input.sources.values()].find(source => source.kind === "closed" && source.cite)!.id;
+    expect(parse(input, [finding(adrId, quote)])?.decisions).toEqual([]);
+    const scoped = parse(input, [finding(prId, quote)])!.decisions[0]!;
+    const plan = { source } as LearningPlan;
+    const model = { id: "fixture", version: "fixture" };
+    expect(recentProposal(scoped, plan, model, () => true)?.proposal.anchors?.scope).toEqual(["src/filter.ts"]);
+    expect(recentProposal(scoped, plan, model, () => false)).toBeUndefined();
+  });
+
+  it("drops an overlong instruction whose condition would be cut off", () => {
+    const input = recentInput([pull(3)], [], until);
+    const instruction = "Do not patch display filters " + "in the renderer ".repeat(13) + "unless its upstream support has ended.";
+    expect(parse(input, [finding("s2", quote, instruction)])).toBeUndefined();
+    const short = "Do not patch display filters here.";
+    expect(parse(input, [finding("s2", quote, short + " " + "Display adapter detail. ".repeat(9))])?.decisions).toHaveLength(1);
   });
 
   it("checks newer accepted changes for explicit reversals and verifies claimed contradiction citations", () => {
@@ -118,6 +210,22 @@ describe("recent decision evidence", () => {
     expect(parse(newDirection, [{ ...restated, superseded_by: [{ source: "p9", quote: "An invented reversal" }] }])?.decisions).toHaveLength(1);
   });
 
+  it("does not let an ADR edit hide a later merge that reverses the cited PR", () => {
+    const path = "docs/adr/0001.md";
+    const adr = newCandidate({ id: "doc:" + path, kind: "adr", at: "2026-05-09T00:00:00.000Z", link: path, path,
+      hash: "capture", text: quote, nodeIds: [], reviewers: [] });
+    const original = pull(3);
+    const changed = { ...pull(9, "Patch display filters.", fresh, "merged"), title: "Patch display filters." };
+    for (const source of ["closed", "merged"] as const) {
+      const input = recentInput([original, { ...changed, source }], [adr], until);
+      const evidence = [...input.sources.values()].filter(item => item.cite && item.text === quote)
+        .map(item => ({ source: item.id, quote }));
+      const result = parse(input, [{ ...finding("", quote), scope: "repo", evidence }])!;
+      expect(result.decisions).toHaveLength(source === "closed" ? 1 : 0);
+      expect(result.superseded.size).toBe(source === "closed" ? 0 : 1);
+    }
+  });
+
   it("routes a changelog policy to the ordinary writer and drops existing instructions", () => {
     const policy = "Write changelog entries as separate fragments.";
     const input = recentInput([pull(3, policy)], [], until);
@@ -125,6 +233,17 @@ describe("recent decision evidence", () => {
     expect(result.decisions).toEqual([]);
     expect(recentProcess(result.process).observations).toMatchObject([{ quote: policy, kind: "process", pull: 3 }]);
     expect(parse(input, [finding("s2", policy)], duplicateMatcher([policy]))?.process).toEqual([]);
+  });
+
+  it("routes branch targeting to the process writer if the reply calls it a technical decision", () => {
+    const policy = "Target the oldest maintained branch for bug fixes.";
+    const input = recentInput([pull(3, policy)], [], until);
+    const result = parse(input, [finding("s2", policy)])!;
+    expect(result.decisions).toEqual([]);
+    expect(recentProcess(result.process).observations).toMatchObject([{ quote: policy, kind: "process", pull: 3 }]);
+    const code = "Use an early return in the oldest handler branch.";
+    const codeInput = recentInput([pull(3, code)], [], until);
+    expect(parse(codeInput, [finding("s2", code)])?.decisions).toHaveLength(1);
   });
 
   it("ranks newer findings first, breaking date ties by distinct support, and keeps eight", () => {
@@ -203,13 +322,12 @@ describe("recorded recent replies", () => {
     expect(moved.citations[0]!.source.text).not.toContain(model);
   });
 
-  it("keeps the decisions in the recorded best-tier reply", () => {
+  it("keeps the fully quoted decisions in the recorded best-tier reply", () => {
     expect(headlines(bestReply)).toEqual([
       "Use the Android KMP library plugin under AGP 9",
       "Maintain test integrations only for JUnit 4 and 5",
       "Track layoutlib by version, not by binary contents",
       "Scope Paparazzi to Android tests in KMP",
-      "Do not migrate AGP ASM workarounds to Byte Buddy",
       "Leave main-dispatcher policing to consumers",
       "Fix cache inputs rather than disabling caching",
     ]);

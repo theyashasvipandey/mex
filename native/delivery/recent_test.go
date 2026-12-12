@@ -55,8 +55,12 @@ func TestRecentDecisionsUseTheBriefBudgetAndFallBackAtTheFirstMatchingRead(t *te
 				file := fmt.Sprintf("src/filter%d.ts", i+1)
 				paths[id] = f.file(file, "export const filter = true")
 				line := fmt.Sprintf("Keep policy %d in the display adapter because the renderer uses separate configuration for preview, reporting, and versioned output.", i+1)
+				scope := "**"
+				if i == 7 {
+					scope = file
+				}
 				f.entry(spec{id: id, kind: "decision", source: "review", ref: "https://github.com/example/renderer/pull/47", evidence: "review",
-					label: "Learned, trial. Recent decision. Display adapter policy", producer: "learn-deeper", level: "personal", scope: file, oneLine: line, checks: checks})
+					label: "Learned, trial. Recent decision. Display adapter policy", producer: "learn-deeper", level: "personal", scope: scope, oneLine: line, checks: checks})
 				raw, err := os.ReadFile(filepath.Join(f.home, "projects", f.project, "notes", id+".md"))
 				if err != nil {
 					t.Fatal(err)
@@ -118,15 +122,22 @@ func TestRecentDecisionsUseTheBriefBudgetAndFallBackAtTheFirstMatchingRead(t *te
 				t.Fatalf("read decision repeated on edit: %s", repeated)
 			}
 
+			f.session = "scoped-with-room"
+			plan(targets[7:], future)
+			if scopedStart := f.start("startup"); strings.Contains(scopedStart, "Keep policy 8") {
+				t.Fatalf("file advice was sent at start with room in the brief: %s", scopedStart)
+			}
+			mustHave(t, action(lastRead), "Keep policy 8")
+
 			f.session = "superseded"
-			plan(targets[:1], time.Now().Add(-time.Hour))
-			if expired := f.start("startup") + action(read(paths[targets[0].ID], "")); strings.Contains(expired, "Display adapter policy") {
+			plan(targets[7:], time.Now().Add(-time.Hour))
+			if expired := f.start("startup") + action(lastRead); strings.Contains(expired, "Display adapter policy") {
 				t.Fatalf("expired decision was delivered: %s", expired)
 			}
 			f.session = "unproven"
-			plan(targets[:1], future)
+			plan(targets[7:], future)
 			f.file("policy.json", "{\"lane\":\"other\"}")
-			if stale := f.start("startup") + action(read(paths[targets[0].ID], "")); strings.Contains(stale, "Display adapter policy") {
+			if stale := f.start("startup") + action(lastRead); strings.Contains(stale, "Display adapter policy") {
 				t.Fatalf("unproven decision was delivered: %s", stale)
 			}
 		})

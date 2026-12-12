@@ -22,7 +22,8 @@ export function recentReservation(agent: HarvestPlan["agent"], prompt?: string) 
 }
 
 export type RecentPullRef = { source: "merged" | "closed"; point: HarvestPoint; reverted?: true };
-export interface RecentText { text: string; at: string; cite: boolean; link?: string; node?: string; hash?: string; path?: string; actedOn?: boolean }
+export interface RecentText { text: string; at: string; cite: boolean; link?: string; node?: string; hash?: string; path?: string; actedOn?: boolean;
+  where?: "description" | "comment" | "review" | "thread"; code?: string }
 export interface RecentPull extends RecentPullRef { title: string; paths: string[]; texts: RecentText[] }
 export interface RecentSource extends RecentText { id: string; kind: "merged" | "closed" | "revert" | "doc" | "adr"; link: string;
   paths: string[]; pull?: number; completed?: string; candidate?: Candidate; reverted?: boolean }
@@ -58,8 +59,8 @@ export function recentInput(pulls: readonly RecentPull[], local: readonly Candid
   };
   const add = (source: Omit<RecentSource, "id">, ceiling?: number) => {
     const id = "s" + (sources.size + 1);
-    const { text, at, cite, actedOn, path } = source;
-    if (!append({ id, at, cite, actedOn, path, text }, ceiling)) return;
+    const { text, at, cite, actedOn, path, where, code, pull } = source;
+    if (!append({ id, pr: "p" + pull, at, cite, actedOn, path, where, text, code }, ceiling)) return;
     evidence ||= cite;
     sources.set(id, { ...source, id });
   };
@@ -92,11 +93,16 @@ export function recentInput(pulls: readonly RecentPull[], local: readonly Candid
       text, link: candidate.link, paths: candidate.kind === "revert" ? candidate.changedPaths ?? [] : [],
       path: candidate.path, candidate });
   }
-  for (const { point, source, texts, paths, reverted } of selected) {
-    if (!append({ discussion: "p" + point.id })) break;
-    for (const item of texts) {
-      if (!beforeRecentCutoff(item.at, until)) continue;
-      add({ ...item, text: item.text.slice(0, 800), kind: source, completed: point.at, pull: Number(point.id),
+  // Give each PR a chance to contribute before spending the remaining space on longer discussions.
+  const discussions = selected.map(pull => ({ ...pull, texts: pull.texts.filter(item => beforeRecentCutoff(item.at, until)) }));
+  const rounds = Math.max(0, ...discussions.map(pull => pull.texts.length));
+  for (let index = 0; index < rounds && bytes < RECENT_PROMPT_BYTES; index++) {
+    for (const { point, source, texts, paths, reverted } of discussions) {
+      const item = texts[index];
+      if (!item) continue;
+      const cite = item.cite && (!reverted || item.where === "comment" || item.where === "review" || item.where === "thread");
+      add({ ...item, cite, text: item.text.slice(0, item.where === "description" ? 1200 : 800),
+        kind: source, completed: point.at, pull: Number(point.id),
         paths: [...new Set([...(item.path ? [item.path] : []), ...paths])], link: item.link ?? "", reverted });
     }
   }
@@ -110,6 +116,7 @@ const finding = z.object({
   headline: z.string().trim().min(4).max(80), why: z.string().trim().min(1).max(240),
   for_agent: z.string().trim().min(10).max(200),
   kind: z.enum(["decided", "ruled_out", "watch_out", "process"]),
+  scope: z.enum(["repo", "files"]).optional(),
   evidence: z.array(citation).min(1).max(6),
   superseded_by: z.array(citation).max(6).optional(),
 });
@@ -170,7 +177,11 @@ function storedQuote(source: string, recovered: string): string | undefined {
 function prepareFinding(row: unknown): unknown {
   if (!row || typeof row !== "object" || Array.isArray(row)) return row;
   const item = row as Record<string, unknown>;
-  return { ...item, headline: clipField(item.headline, 80, 4), why: clipField(item.why, 240, 1), for_agent: clipField(item.for_agent, 200, 10) };
+  const instruction = typeof item.for_agent === "string" ? squash(stripHidden(item.for_agent)) : item.for_agent;
+  const clipped = clipField(instruction, 200, 10);
+  const for_agent = typeof instruction === "string" && typeof clipped === "string" && clipped !== instruction
+    && !unclippedQuote(clipped, instruction, true) ? instruction : clipped;
+  return { ...item, headline: clipField(item.headline, 80, 4), why: clipField(item.why, 240, 1), for_agent };
 }
 
 function prepareReply(value: unknown): unknown {
@@ -182,6 +193,7 @@ function prepareReply(value: unknown): unknown {
 type Citation = { source: RecentSource; quote: string };
 export type RecentFinding = z.infer<typeof finding> & { citations: Citation[]; date: string; support: number };
 const processFormat = /\b(?:branch(?:es)? (?:names?|prefix(?:es)?)|(?:name|prefix) (?:your |all |new )?branch(?:es)?)\b/iu;
+const releaseBranch = /\b(?:oldest|earliest) (?:affected |maintained |supported |release )+branch\b/iu;
 
 function reverses(instruction: string, newer: string): boolean {
   if (polarityMismatch(instruction, newer)) return true;
@@ -216,11 +228,17 @@ export function parseRecent(text: string, sources: ReadonlyMap<string, RecentSou
       || !statesAction(data.for_agent)) continue;
     const citations = data.evidence.flatMap(item => {
       const match = cited(item, sources);
-      return match?.source.cite && !match.source.reverted && !match.quote.includes("[reviewer]")
+      return match?.source.cite && !match.quote.includes("[reviewer]")
         && unclippedQuote(match.quote, match.source.text, true) && !polarityMismatch(data.for_agent, match.quote) ? [match] : [];
     });
-    if (!citations.length) continue;
-    const date = citations.map(({ source }) => source.completed && source.completed > source.at ? source.completed : source.at).sort().at(-1)!;
+    // Each quote can supply a different part of the instruction.
+    if (citations.length !== data.evidence.length) continue;
+    const pulls = citations.filter(({ source }) => source.pull !== undefined);
+    const current = pulls.filter(({ source }) => !source.reverted);
+    if (!current.length && pulls.length) continue;
+    // An edit to an ADR does not make the PR that established a decision newer.
+    const date = (current.length ? current : citations).map(({ source }) =>
+      source.completed && source.completed > source.at ? source.completed : source.at).sort().at(-1)!;
     const newer = (source: RecentSource) => !!source.completed && source.completed > date;
     const reported = data.superseded_by?.flatMap(item => {
       const match = cited(item, sources);
@@ -234,8 +252,10 @@ export function parseRecent(text: string, sources: ReadonlyMap<string, RecentSou
     }
     if (duplicate(data.for_agent, data.for_agent)) continue;
     const kind = data.kind === "process" || processConfirmed({ claim: data.for_agent, why: data.why })
-      || processFormat.test(data.for_agent) ? "process" : data.kind;
-    const support = new Set(citations.map(({ source }) => source.pull).filter(Boolean)).size;
+      || processFormat.test(data.for_agent) || releaseBranch.test(data.for_agent) ? "process" : data.kind;
+    const support = new Set(pulls.map(({ source }) => source.pull)).size;
+    if (kind !== "process" && (!support || data.scope === "repo" && support < 2
+      && !citations.some(({ source }) => source.kind === "doc" || source.kind === "adr"))) continue;
     ranked.push({ ...data, kind, citations, date, support });
   }
   if (!valid && result.data.findings.length) return undefined;
