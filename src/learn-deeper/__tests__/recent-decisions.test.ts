@@ -154,6 +154,24 @@ describe("recent decision evidence", () => {
     expect(parse(input, [{ ...row, evidence: [row.evidence[0], { source: second.id, quote: "Use a new renderer." }] }])?.decisions).toEqual([]);
   });
 
+  it("combines an objection from a reverted PR with current support and excludes its old description", () => {
+    const reverted = { ...pull(3, quote, old, "merged"), reverted: true as const };
+    reverted.texts = [
+      { ...reverted.texts[0]!, where: "description", text: "Patch display filters in this repository." },
+      { ...reverted.texts[0]!, where: "review" },
+    ];
+    const current = pull(4, quote, fresh);
+    const input = recentInput([reverted, current], [], until);
+    const review = [...input.sources.values()].find(source => source.where === "review")!;
+    const description = [...input.sources.values()].find(source => source.where === "description")!;
+    const cite = [...input.sources.values()].find(source => source.pull === 4 && source.cite)!;
+    expect(description.cite).toBe(false);
+    expect(parse(input, [finding(review.id, quote)])?.decisions).toEqual([]);
+    const both = { ...finding(review.id, quote), scope: "repo",
+      evidence: [{ source: review.id, quote }, { source: cite.id, quote }] };
+    expect(parse(input, [both])?.decisions).toMatchObject([{ support: 2, citations: [{ quote }, { quote }] }]);
+  });
+
   it("leaves an old ADR on the document path and does not widen advice for a removed file", () => {
     const path = "docs/adr/0001.md";
     const adr = newCandidate({ id: "doc:" + path, kind: "adr", at: old, link: path, path,

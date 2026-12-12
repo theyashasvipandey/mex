@@ -100,7 +100,8 @@ export function recentInput(pulls: readonly RecentPull[], local: readonly Candid
     for (const { point, source, texts, paths, reverted } of discussions) {
       const item = texts[index];
       if (!item) continue;
-      add({ ...item, text: item.text.slice(0, item.where === "description" ? 1200 : 800),
+      const cite = item.cite && (!reverted || item.where === "comment" || item.where === "review" || item.where === "thread");
+      add({ ...item, cite, text: item.text.slice(0, item.where === "description" ? 1200 : 800),
         kind: source, completed: point.at, pull: Number(point.id),
         paths: [...new Set([...(item.path ? [item.path] : []), ...paths])], link: item.link ?? "", reverted });
     }
@@ -226,14 +227,16 @@ export function parseRecent(text: string, sources: ReadonlyMap<string, RecentSou
       || !statesAction(data.for_agent)) continue;
     const citations = data.evidence.flatMap(item => {
       const match = cited(item, sources);
-      return match?.source.cite && !match.source.reverted && !match.quote.includes("[reviewer]")
+      return match?.source.cite && !match.quote.includes("[reviewer]")
         && unclippedQuote(match.quote, match.source.text, true) && !polarityMismatch(data.for_agent, match.quote) ? [match] : [];
     });
     // Each quote can supply a different part of the instruction.
     if (citations.length !== data.evidence.length) continue;
     const pulls = citations.filter(({ source }) => source.pull !== undefined);
+    const current = pulls.filter(({ source }) => !source.reverted);
+    if (!current.length && pulls.length) continue;
     // An edit to an ADR does not make the PR that established a decision newer.
-    const date = (pulls.length ? pulls : citations).map(({ source }) =>
+    const date = (current.length ? current : citations).map(({ source }) =>
       source.completed && source.completed > source.at ? source.completed : source.at).sort().at(-1)!;
     const newer = (source: RecentSource) => !!source.completed && source.completed > date;
     const reported = data.superseded_by?.flatMap(item => {
