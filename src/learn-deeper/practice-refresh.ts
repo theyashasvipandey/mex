@@ -9,8 +9,9 @@ import { parseEntry, serializeEntry, type KnowledgeEntry } from "../knowledge/en
 import { isLearned } from "../knowledge/native-select.js";
 import { publishNotes, snapshotNotes, type NoteSnapshot } from "../knowledge/personal-store.js";
 import type { RecordWriter } from "../record/index.js";
+import type { PinnedTree } from "./git.js";
 import { LEARN_KIND } from "./plan.js";
-import { derivePracticeCheck } from "./practice-derive.js";
+import { derivePracticeCheck, towncrierDirectory } from "./practice-derive.js";
 import { fetchPracticeSample } from "./practice-sample.js";
 import { PRACTICE_TIME, handInProcessRule, practiceAfterSample, uncheckedPractice, type MergedPull, type PracticeRecord } from "./practice.js";
 
@@ -28,7 +29,8 @@ function shownAtHandIn(entry: KnowledgeEntry): boolean {
  * verdict. A note hand-in would show still gains an unchecked field when its
  * text names no check. A check already stored is kept; the text is not read over it.
  */
-export function rescorePracticeNotes(files: ReadonlyMap<string, string>, pulls: readonly MergedPull[] | undefined, until: string, at: string): {
+export function rescorePracticeNotes(files: ReadonlyMap<string, string>, pulls: readonly MergedPull[] | undefined, until: string, at: string,
+  fragmentDirectory?: string): {
   files: Map<string, string>; changes: Array<{ id: string; from: string; to: string }>;
 } {
   const next = new Map(files);
@@ -41,13 +43,12 @@ export function rescorePracticeNotes(files: ReadonlyMap<string, string>, pulls: 
     const process = shownAtHandIn(entry);
     if (entry.mex.status === "retired" && !previous?.check) continue;
     if (!previous?.check && !process) continue;
-    const derived = previous?.check || entry.mex.status === "retired" ? undefined : derivePracticeCheck(entry.mex.one_line);
+    const derived = previous?.check || entry.mex.status === "retired" ? undefined : derivePracticeCheck(entry.mex.one_line, fragmentDirectory);
     let scored: PracticeRecord;
     if (previous?.check) {
       if (!pulls) continue;
       scored = practiceAfterSample(previous, pulls, until, at);
     } else if (derived) {
-      if (!pulls) continue;
       scored = practiceAfterSample(uncheckedPractice(derived), pulls, until, at);
     } else if (process && !previous) {
       scored = { verdict: "unchecked" };
@@ -61,12 +62,12 @@ export function rescorePracticeNotes(files: ReadonlyMap<string, string>, pulls: 
   return { files: next, changes };
 }
 
-function needsSample(files: ReadonlyMap<string, string>): boolean {
+function needsSample(files: ReadonlyMap<string, string>, fragmentDirectory?: string): boolean {
   for (const raw of files.values()) {
     try {
       const entry = parseEntry(raw);
       if (entry.mex.practice?.check) return true;
-      if (entry.mex.status !== "retired" && shownAtHandIn(entry) && derivePracticeCheck(entry.mex.one_line)) return true;
+      if (entry.mex.status !== "retired" && shownAtHandIn(entry) && derivePracticeCheck(entry.mex.one_line, fragmentDirectory)) return true;
     } catch { /* A note that does not parse is not scored. */ }
   }
   return false;
@@ -92,12 +93,16 @@ function remember(writer: RecordWriter, project: string, until: string): void {
 /** One sample per learning window. Later steps of the same run reuse the marker. */
 export async function refreshLearnedPractice(input: {
   writer: RecordWriter; project: string; until: string; at: string; gaps: Set<string>;
+  tree?: Pick<PinnedTree, "read">;
   client?: { anonymous: boolean; repo: { host: string; slug: string }; graphql: (query: string, variables: Record<string, unknown>) => Promise<unknown> };
 }): Promise<void> {
   let before: NoteSnapshot;
   try { before = snapshotNotes(input.writer, input.project); }
   catch { return; }
-  const sampleNeeded = needsSample(before.files) && input.writer.setting(input.project, UNTIL_KEY) !== input.until;
+  const fragmentDirectory = [...before.files.values()].some(raw => /\btowncrier\b/iu.test(raw))
+    ? towncrierDirectory(await input.tree?.read("pyproject.toml"))
+    : undefined;
+  const sampleNeeded = needsSample(before.files, fragmentDirectory) && input.writer.setting(input.project, UNTIL_KEY) !== input.until;
   const client = input.client;
   let sample: MergedPull[] | undefined;
   if (sampleNeeded && client && !client.anonymous) {
@@ -109,7 +114,7 @@ export async function refreshLearnedPractice(input: {
     input.gaps.add(gapLine);
     remember(input.writer, input.project, input.until);
   }
-  const scored = rescorePracticeNotes(before.files, sample, input.until, input.at);
+  const scored = rescorePracticeNotes(before.files, sample, input.until, input.at, fragmentDirectory);
   const changed = [...scored.files].some(([id, raw]) => raw !== before.files.get(id));
   try {
     if (changed) publishNotes(input.writer, input.project, before, scored.files, () => {});

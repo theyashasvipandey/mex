@@ -36,7 +36,7 @@ const (
 
 // The same words prove.ts uses to confirm a process rule. Already-saved rules
 // have no hand-in marker until the next learn; a code pattern still wins.
-var processWords = lazy(`(?i)\b(?:git|branch(?:es)?|commit(?: message)?s?|pull request|PR (?:title|description|text|body)|changelog|release(?: notes)?|version(?:ing| bump)?|tag|squash|rebase|merge|before pushing|push|CI|pipeline|sign[- ]off|DCO|semantic|conventional)\b`)
+var processWords = lazy(`(?i)\b(?:git|branch(?:es)?|commit(?: message)?s?|pull request|PR (?:title|description|text|body)|changelog|towncrier|release(?: notes)?|version(?:ing| bump)?|tag|squash|rebase|merge|before pushing|push|CI|pipeline|sign[- ]off|DCO|semantic|conventional)\b`)
 
 var pathInText = lazy(`(?:[\w.@+-]+/)+[\w.@*+-]+|\b[\w.@+-]+\.(?:md|mdx|txt|json|ya?ml|toml)\b`)
 

@@ -1429,7 +1429,7 @@ export async function runPipelineBatch(input: PipelineInput): Promise<{ state: P
     case "finish": {
       // Score process rules once per window, before later finish steps return.
       await refreshLearnedPractice({ writer: context.writer, project, until: plan.until,
-        at: new Date(deps.now()).toISOString(), gaps: input.gaps, client: deps.client });
+        at: new Date(deps.now()).toISOString(), gaps: input.gaps, client: deps.client, tree: deps.tree });
       if (plan.procedures && context.writer.setting(project, "learning.procedures") === "true") {
         state.counts["trial.procedures"] ??= 0;
         const existing = load<ProcedureSample[]>(context, "procedures");

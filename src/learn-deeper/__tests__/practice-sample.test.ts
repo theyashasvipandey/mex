@@ -9,7 +9,9 @@ function row(number: number, mergedAt: string, bot = false, commitsTruncated = f
   return {
     number, mergedAt, title: "fix: thing", body: "Notes", baseRefName: "main", headRefName: "feat/thing",
     author: { __typename: bot ? "Bot" : "User" },
-    files: { totalCount: 1, pageInfo: { hasNextPage: false }, nodes: [{ path: "src/a.ts" }] },
+    files: { totalCount: 2, pageInfo: { hasNextPage: false }, nodes: [
+      { path: "src/a.ts", changeType: "MODIFIED" }, { path: ".changelog/12.fixed", changeType: "ADDED" },
+    ] },
     commits: { totalCount: commitsTruncated ? 5 : 1, pageInfo: { hasNextPage: commitsTruncated }, nodes: [{ commit: { messageHeadline: "fix: thing" } }] },
   };
 }
@@ -38,6 +40,7 @@ function graphql(queries: string[]) {
     const numbers = [...query.matchAll(/pullRequest\(number: (\d+)\)/gu)].map(match => Number(match[1]));
     expect(query).toContain(`commits(first: ${PRACTICE_COMMIT_CAP})`);
     expect(query).toContain(`files(first: ${PRACTICE_FILE_CAP})`);
+    expect(query).toContain("nodes { path changeType }");
     const repository: Record<string, unknown> = {};
     for (const number of numbers) repository[`n${number}`] = world.find(item => item.number === number);
     return { repository };
@@ -51,6 +54,7 @@ describe("practice sample", () => {
     expect(sample?.map(item => item.number)).toEqual([2, 1]);
     expect(sample?.find(item => item.number === 2)?.bot).toBe(true);
     expect(sample?.find(item => item.number === 2)?.commitsTruncated).toBe(true);
+    expect(sample?.find(item => item.number === 2)?.addedFiles).toEqual([".changelog/12.fixed"]);
     expect(sample?.some(item => item.number === 3)).toBe(false);
     expect(queries.some(query => query.includes("PracticeDetail"))).toBe(true);
   });

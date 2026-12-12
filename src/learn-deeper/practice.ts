@@ -10,6 +10,7 @@
  */
 import { z } from "zod";
 import { globToRegExp } from "../file-index/glob.js";
+import { isProductionPath } from "./production-path.js";
 
 export const PRACTICE_SAMPLE = 100;
 export const PRACTICE_NEWEST = 10;
@@ -67,6 +68,7 @@ export const PracticeCheckSchema = z.union([
   }).strict(),
   z.object({
     form: z.literal("co-change"), when: glob, also: z.array(glob).min(1).max(4), appliesWhen: appliesWhen.optional(),
+    productionOnly: z.literal(true).optional(), addedOnly: z.literal(true).optional(), without: glob.optional(),
   }).strict(),
 ]).superRefine((check, ctx) => {
   if (check.form === "head-branch" && check.prefixes === undefined && check.pattern === undefined) {
@@ -140,7 +142,7 @@ export function uncheckedPractice(check?: PracticeCheck): PracticeRecord {
  * has to stay the same, or a rule hand-in would show can be saved with no
  * practice field and never scored.
  */
-const HAND_IN_PROCESS_WORDS = /\b(?:git|branch(?:es)?|commit(?: message)?s?|pull request|PR (?:title|description|text|body)|changelog|release(?: notes)?|version(?:ing| bump)?|tag|squash|rebase|merge|before pushing|push|CI|pipeline|sign[- ]off|DCO|semantic|conventional)\b/iu;
+const HAND_IN_PROCESS_WORDS = /\b(?:git|branch(?:es)?|commit(?: message)?s?|pull request|PR (?:title|description|text|body)|changelog|towncrier|release(?: notes)?|version(?:ing| bump)?|tag|squash|rebase|merge|before pushing|push|CI|pipeline|sign[- ]off|DCO|semantic|conventional)\b/iu;
 const HAND_IN_CODE_PATTERN = new Set(["anti", "required", "rejected", "creates"]);
 
 export function handInProcessRule(entry: {
@@ -166,6 +168,8 @@ export interface MergedPull {
   head: string;
   files: string[];
   filesTruncated: boolean;
+  /** Omitted when the forge did not identify which paths were added. */
+  addedFiles?: string[];
   commits: string[];
   commitsTruncated: boolean;
   /** Kept in the sample. Scoring does not drop a bot. */
@@ -208,6 +212,14 @@ function pathsMatch(globs: readonly string[], pull: MergedPull): boolean | "unkn
   return pull.filesTruncated ? "unknown" : false;
 }
 
+function changesProductionCode(path: string, title: string): boolean {
+  if (!isProductionPath(path)) return false;
+  // Release preparation often rewrites version constants across packages.
+  // Other source files in the same pull request still count.
+  return !(/(?:^|\/)(?:__)?version(?:__)?\.[^/]+$/iu.test(path)
+    && /^(?:\[[^\]\n]+\]\s*)?(?:prepare (?:a )?(?:patch )?release\b|(?:update|bump) (?:the )?version\b)/iu.test(title));
+}
+
 /** null: this pull request is not a case of the rule. unknown: the fields we needed were cut off. */
 export function practiceApplies(check: PracticeCheck, pull: MergedPull): PracticeFlag {
   const when = check.appliesWhen;
@@ -227,9 +239,9 @@ export function practiceApplies(check: PracticeCheck, pull: MergedPull): Practic
     if (paths === "unknown") return "unknown";
   }
   if (check.form === "co-change") {
-    const triggered = pathsMatch([check.when], pull);
-    if (triggered === false) return null;
-    if (triggered === "unknown") return "unknown";
+    const whenPath = globToRegExp(check.when);
+    const triggered = pull.files.some(path => whenPath.test(path) && (!check.productionOnly || changesProductionCode(path, pull.title)));
+    if (!triggered) return pull.filesTruncated ? "unknown" : null;
   }
   return true;
 }
@@ -312,9 +324,13 @@ export function practiceFollows(check: PracticeCheck, pull: MergedPull): Practic
       return saw && pull.commitsTruncated ? "unknown" : saw;
     }
     case "co-change": {
-      const present = check.also.every(glob => pull.files.some(file => matchesGlob(glob, file)));
-      if (present) return true;
-      return pull.filesTruncated ? "unknown" : false;
+      const without = check.without;
+      if (without && pull.files.some(file => matchesGlob(without, file))) return false;
+      const files = check.addedOnly ? pull.addedFiles : pull.files;
+      if (!files) return "unknown";
+      const present = check.also.every(glob => files.some(file => matchesGlob(glob, file)));
+      if (!present) return pull.filesTruncated ? "unknown" : false;
+      return without && pull.filesTruncated ? "unknown" : true;
     }
     default:
       return "unknown";

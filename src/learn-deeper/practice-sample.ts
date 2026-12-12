@@ -34,7 +34,7 @@ function detailQuery(numbers: readonly number[]): string {
   const fields = numbers.map(number => `n${number}: pullRequest(number: ${number}) {
     number title body mergedAt baseRefName headRefName
     author { __typename }
-    files(first: ${PRACTICE_FILE_CAP}) { totalCount pageInfo { hasNextPage } nodes { path } }
+    files(first: ${PRACTICE_FILE_CAP}) { totalCount pageInfo { hasNextPage } nodes { path changeType } }
     commits(first: ${PRACTICE_COMMIT_CAP}) { totalCount pageInfo { hasNextPage } nodes { commit { messageHeadline } } }
   }`).join("\n");
   return `query PracticeDetail($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { ${fields} } }`;
@@ -148,6 +148,18 @@ function texts(value: unknown, read: (node: Record<string, unknown>) => string |
   return { values, truncated: info.hasNextPage || (typeof total === "number" && total > values.length) };
 }
 
+function addedPaths(value: unknown): string[] | undefined {
+  const nodes = asRecord(value)?.nodes;
+  if (!Array.isArray(nodes)) return undefined;
+  const added: string[] = [];
+  for (const node of nodes) {
+    const file = asRecord(node);
+    if (typeof file?.path !== "string" || typeof file.changeType !== "string") return undefined;
+    if (file.changeType === "ADDED") added.push(file.path);
+  }
+  return added;
+}
+
 async function details(ask: (query: string, variables: Record<string, unknown>) => Promise<unknown>, owner: string, name: string, numbers: readonly number[]): Promise<MergedPull[] | undefined> {
   const pulls: MergedPull[] = [];
   let batch = DETAIL_BATCH;
@@ -161,6 +173,7 @@ async function details(ask: (query: string, variables: Record<string, unknown>) 
         const row = asRecord(repository[`n${number}`]);
         if (!row) return undefined;
         const files = texts(row.files, node => typeof node.path === "string" ? node.path : undefined);
+        const addedFiles = addedPaths(row.files);
         const commits = texts(row.commits, node => {
           const subject = asRecord(node.commit)?.messageHeadline;
           return typeof subject === "string" ? subject : undefined;
@@ -175,6 +188,7 @@ async function details(ask: (query: string, variables: Record<string, unknown>) 
           base: typeof row.baseRefName === "string" ? row.baseRefName : "",
           head: typeof row.headRefName === "string" ? row.headRefName : "",
           files: files.values, filesTruncated: files.truncated,
+          ...(addedFiles ? { addedFiles } : {}),
           commits: commits.values, commitsTruncated: commits.truncated,
           bot: asRecord(row.author)?.__typename === "Bot",
           ...(body.length > 100_000 ? { bodyTruncated: true } : {}),

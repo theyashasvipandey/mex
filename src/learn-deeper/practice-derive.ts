@@ -3,6 +3,7 @@
  * Scoring still does not call a model. A sentence that names two forms, or
  * that only hints at a form, stays unchecked: one check would score half the rule.
  */
+import { parse } from "smol-toml";
 import { parsePracticeCheck, type PracticeCheck } from "./practice.js";
 
 const BRANCH = /^[A-Za-z0-9._/-]{1,200}$/u;
@@ -249,6 +250,46 @@ function asGlob(path: string): string {
   return glob;
 }
 
+const fragmentDirectory = /^(?:[\w.-]+\/)*[\w.-]+\/?$/u;
+
+function directoryGlob(path: string): string | undefined {
+  const dir = path.replace(/^\.\//u, "").replace(/\/$/u, "");
+  if (!fragmentDirectory.test(dir) || dir.split("/").some(part => part === "." || part === "..")) return undefined;
+  return dir + "/**";
+}
+
+/** Read the configured location without assuming a Towncrier directory name. */
+export function towncrierDirectory(config: string | undefined): string | undefined {
+  if (!config) return undefined;
+  try {
+    const tool = parse(config).tool;
+    if (!tool || typeof tool !== "object" || !("towncrier" in tool)) return undefined;
+    const towncrier = tool.towncrier;
+    if (!towncrier || typeof towncrier !== "object" || !("directory" in towncrier)) return undefined;
+    return typeof towncrier.directory === "string" && directoryGlob(towncrier.directory) ? towncrier.directory : undefined;
+  } catch { return undefined; }
+}
+
+function deriveFragment(sentence: string, configuredDirectory?: string): PracticeCheck | undefined {
+  // A code change is the observable proxy for a behavior change. A rule for a
+  // particular package, file, or kind of change needs its own trigger instead.
+  if (!/^(?:add|include|create|write)\s+(?:an?\s+)?(?:towncrier|changelog)\s+fragment\b/iu.test(sentence)) return undefined;
+  const contrast = /\s+(?:instead of|rather than)\s+(?:editing|changing|updating)\s+(?:the\s+)?`(CHANGELOG(?:\.md|\.rst)?)`(?:\s+directly)?[.!]?$/iu;
+  const without = contrast.exec(sentence)?.[1];
+  const rule = sentence.replace(contrast, "");
+  const match = /^(?:add|include|create|write)\s+(?:an?\s+)?(towncrier|changelog)\s+fragment(?:\s+(?:in|under)\s+`([^`]+)`)?(?:\s+for\s+(?:every|each)\s+(?:behaviou?r|code)\s+change(?:,\s*including\s+small\s+bug\s+fixes)?)?(?:;\s*documentation-only changes do not require one)?[.!]?$/iu.exec(rule);
+  if (!match) return undefined;
+  const dir = match[2] ?? (match[1]!.toLowerCase() === "towncrier" ? configuredDirectory : undefined);
+  const glob = dir && directoryGlob(dir);
+  if (!glob) return undefined;
+  // A bare directory name can name the fragment directory of an independent package.
+  const target = glob.indexOf("/") === glob.lastIndexOf("/") ? "**/" + glob : glob;
+  return {
+    form: "co-change", when: "**", productionOnly: true, addedOnly: true, also: [target],
+    ...(without ? { without: "**/" + without } : {}),
+  };
+}
+
 function deriveCoChange(sentence: string): PracticeCheck | undefined {
   if (!aboutChangelog(sentence) || !/\b(?:when|if|for)\b/iu.test(sentence)) return undefined;
   if (sentenceProhibits(sentence) && !/\b(?:add|include|put|write|create)\b/iu.test(sentence)) return undefined;
@@ -264,7 +305,15 @@ function deriveCoChange(sentence: string): PracticeCheck | undefined {
   const changelog = paths.filter(item => isChangelog(item.raw) && !item.forbidden);
   const triggers = paths.filter(item => !isChangelog(item.raw));
   if (!changelog.length || changelog.length > 4 || triggers.length !== 1) return undefined;
-  return { form: "co-change", when: asGlob(triggers[0]!.raw), also: changelog.map(item => asGlob(item.raw)) };
+  const addsFragment = /\b(?:add|include|create|write)\b[^;.!?]*\bfragments?\b/iu.test(sentence)
+    && changelog.every(item => /(?:^|\/)\.changelog\/?$/u.test(item.raw));
+  const forbidden = paths.filter(item => item.forbidden && isChangelog(item.raw));
+  if (forbidden.length > 1) return undefined;
+  return {
+    form: "co-change", when: asGlob(triggers[0]!.raw), also: changelog.map(item => asGlob(item.raw)),
+    ...(addsFragment ? { addedOnly: true } : {}),
+    ...(forbidden[0] ? { without: asGlob(forbidden[0].raw) } : {}),
+  };
 }
 
 function deriveHeading(sentence: string): PracticeCheck | undefined {
@@ -284,12 +333,13 @@ function mentionsBranchFrom(sentence: string): boolean {
 }
 
 /** One check, or none. A valid check the writer emitted is applied by the caller, not here. */
-export function derivePracticeCheck(text: string): PracticeCheck | undefined {
+export function derivePracticeCheck(text: string, fragmentDirectory?: string): PracticeCheck | undefined {
   const found: PracticeCheck[] = [];
   let branchFrom = false;
   for (const sentence of sentencesOf(text)) {
     if (mentionsBranchFrom(sentence)) branchFrom = true;
-    const forms = [deriveBase, deriveHead, deriveCommit, deriveTitle, deriveCoChange, deriveHeading].flatMap(derive => {
+    const forms = [deriveBase, deriveHead, deriveCommit, deriveTitle, deriveCoChange, deriveHeading,
+      (sentence: string) => deriveFragment(sentence, fragmentDirectory)].flatMap(derive => {
       const check = derive(sentence);
       return check ? [check] : [];
     });
