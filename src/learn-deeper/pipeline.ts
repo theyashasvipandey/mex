@@ -1,4 +1,4 @@
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
 import { automaticWorkEnabled, checkoutOn } from "../controls/index.js";
@@ -981,6 +981,12 @@ async function readRecent(input: PipelineInput) {
   if (!result) {
     input.gaps.add("Recent decisions could not be checked.");
     keepUnparsedReply(input, text);
+  }
+  // Eval only: keep the raw reply and its sources so filters can be replayed offline.
+  if (process.env.MEX_EVAL_RECENT_DUMP) {
+    writeFileSync(process.env.MEX_EVAL_RECENT_DUMP, JSON.stringify({ until: plan.until, prompt, text, sources: [...sources.entries()],
+      kept: result ? [...(result.decisions ?? []), ...(result.process ?? [])].map(item => item.for_agent) : null,
+      superseded: result ? [...result.superseded.entries()] : null, model, tokens, calls }));
   }
   return { ...result, model, tokens, calls };
 }
