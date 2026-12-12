@@ -22,7 +22,8 @@ export function recentReservation(agent: HarvestPlan["agent"], prompt?: string) 
 }
 
 export type RecentPullRef = { source: "merged" | "closed"; point: HarvestPoint; reverted?: true };
-export interface RecentText { text: string; at: string; cite: boolean; link?: string; node?: string; hash?: string; path?: string; actedOn?: boolean }
+export interface RecentText { text: string; at: string; cite: boolean; link?: string; node?: string; hash?: string; path?: string; actedOn?: boolean;
+  where?: "description" | "comment" | "review" | "thread"; code?: string }
 export interface RecentPull extends RecentPullRef { title: string; paths: string[]; texts: RecentText[] }
 export interface RecentSource extends RecentText { id: string; kind: "merged" | "closed" | "revert" | "doc" | "adr"; link: string;
   paths: string[]; pull?: number; completed?: string; candidate?: Candidate; reverted?: boolean }
@@ -58,8 +59,8 @@ export function recentInput(pulls: readonly RecentPull[], local: readonly Candid
   };
   const add = (source: Omit<RecentSource, "id">, ceiling?: number) => {
     const id = "s" + (sources.size + 1);
-    const { text, at, cite, actedOn, path } = source;
-    if (!append({ id, at, cite, actedOn, path, text }, ceiling)) return;
+    const { text, at, cite, actedOn, path, where, code, pull } = source;
+    if (!append({ id, pr: "p" + pull, at, cite, actedOn, path, where, text, code }, ceiling)) return;
     evidence ||= cite;
     sources.set(id, { ...source, id });
   };
@@ -92,11 +93,15 @@ export function recentInput(pulls: readonly RecentPull[], local: readonly Candid
       text, link: candidate.link, paths: candidate.kind === "revert" ? candidate.changedPaths ?? [] : [],
       path: candidate.path, candidate });
   }
-  for (const { point, source, texts, paths, reverted } of selected) {
-    if (!append({ discussion: "p" + point.id })) break;
-    for (const item of texts) {
-      if (!beforeRecentCutoff(item.at, until)) continue;
-      add({ ...item, text: item.text.slice(0, 800), kind: source, completed: point.at, pull: Number(point.id),
+  // Give each PR a chance to contribute before spending the remaining space on longer discussions.
+  const discussions = selected.map(pull => ({ ...pull, texts: pull.texts.filter(item => beforeRecentCutoff(item.at, until)) }));
+  const rounds = Math.max(0, ...discussions.map(pull => pull.texts.length));
+  for (let index = 0; index < rounds && bytes < RECENT_PROMPT_BYTES; index++) {
+    for (const { point, source, texts, paths, reverted } of discussions) {
+      const item = texts[index];
+      if (!item) continue;
+      add({ ...item, text: item.text.slice(0, item.where === "description" ? 1200 : 800),
+        kind: source, completed: point.at, pull: Number(point.id),
         paths: [...new Set([...(item.path ? [item.path] : []), ...paths])], link: item.link ?? "", reverted });
     }
   }

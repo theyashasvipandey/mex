@@ -78,6 +78,36 @@ describe("recent decision evidence", () => {
     expect([...sources.values()].every(item => item.text.length <= 800)).toBe(true);
   });
 
+  it("keeps discussion from older sampled PRs when newer discussions fill the prompt", () => {
+    const pulls = Array.from({ length: 40 }, (_, index) => {
+      const unit = pull(index + 1, quote, old, "merged");
+      unit.texts = Array.from({ length: 24 }, () => ({ ...unit.texts[0]!, text: quote.repeat(30) }));
+      return unit;
+    });
+    const { prompt, sources } = recentInput(pulls, [], until);
+    expect(Buffer.byteLength(prompt)).toBeLessThanOrEqual(RECENT_PROMPT_BYTES);
+    expect(new Set([...sources.values()].filter(item => item.cite).map(item => item.pull)).size).toBe(40);
+    expect(prompt).toContain('"pr":"p1"');
+  });
+
+  it("keeps more than five team remarks, with inline code for context only", () => {
+    const comments = Array.from({ length: 6 }, (_, index) => act("Use the upstream display filter for case " + index + ".", { id: "review" + index }));
+    comments.push(act("A comment edited after the cutoff.", { id: "late", lastEditedAt: until }));
+    const value = change({ comments: { nodes: comments } });
+    value.threads = [{ path: "src/filter.ts", comments: { nodes: [
+      act(quote, { id: "thread", diffHunk: "@@ -2 +2 @@\n+Call the local display filter." }),
+      act("Keep font validation in the renderer.", { id: "private", diffHunk: "ghp_" + "a".repeat(30) }),
+    ] } }];
+    const unit = captured(value)!;
+    const input = recentInput([unit], [], until);
+    expect(unit.texts.filter(text => text.where === "comment")).toHaveLength(6);
+    expect(input.prompt).toContain('"code":"+Call the local display filter."');
+    expect(input.prompt).not.toMatch(/@@|ghp_|after the cutoff/u);
+    const thread = [...input.sources.values()].find(item => item.node === "thread")!;
+    expect(parse(input, [finding(thread.id, "Call the local display filter.")])?.decisions).toEqual([]);
+    expect(captured(change({ author: { __typename: "Bot", login: "example[bot]" } }))).toBeUndefined();
+  });
+
   it("rejects paraphrases, foreign citations, and quoted proposal descriptions", () => {
     const unit = pull(3);
     unit.texts.push({ at: old, cite: false, text: "Propose a patch." });
