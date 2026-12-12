@@ -128,7 +128,9 @@ terminal it retires a personal rule, or previews a team one, as before.
 
 A process rule also carries a check a merged pull request can show: the base branch, the head branch, the title,
 a body heading, the commit subjects, or two paths that change together. A command, or anything a pull request
-does not show, has no check. At the end of a learning run, and again on the weekly run, MEX reads the newest
+does not show, has no check. When the writer leaves the check out, MEX reads one from the rule text if the
+sentence clearly names a single form, and keeps a check the writer did give. A learned rule hand-in would show
+is scored the same way, even when it was not saved on the process route. At the end of a learning run, and again on the weekly run, MEX reads the newest
 100 merged pull requests from before that window and scores the check. It needs at least 5 matching pull
 requests, and at least 70% of the newest 10 of those (or of all of them, when fewer than 10 match). The count
 is an integer test, `follows * 10 >= newest * 7`, so 7 of 10 counts and 6 of 10 does not. A pull request

@@ -18,7 +18,9 @@ export const PRACTICE_FORMS = ["base-branch", "head-branch", "pr-title", "pr-bod
 export const PRACTICE_VERDICTS = ["followed", "not-followed", "too-few", "unchecked"] as const;
 
 const PATTERN_MAX = 200;
-const isoTime = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/u;
+/** The clock on a practice record and on a learn job's stored window. */
+export const PRACTICE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/u;
+const isoTime = PRACTICE_TIME;
 
 /** A pattern is refused when it cannot be compiled or nests unbounded repetition. */
 export function safePattern(pattern: string): RegExp | undefined {
@@ -128,6 +130,31 @@ export function parsePracticeCheck(value: unknown): PracticeCheck | undefined {
 /** A process rule waiting for a sample. No check means the pull request cannot show the rule. */
 export function uncheckedPractice(check?: PracticeCheck): PracticeRecord {
   return check ? { verdict: "unchecked", form: check.form, check } : { verdict: "unchecked" };
+}
+
+/**
+ * The same decision as hand-in (`processRule` in native/delivery/handin.go).
+ * A learned rule, decision, or procedure is shown there when its line names a
+ * contribution step, unless a code pattern already delivers it at the edit.
+ * A hand-in marker wins over that pattern, as it does in Go. The word list
+ * has to stay the same, or a rule hand-in would show can be saved with no
+ * practice field and never scored.
+ */
+const HAND_IN_PROCESS_WORDS = /\b(?:git|branch(?:es)?|commit(?: message)?s?|pull request|PR (?:title|description|text|body)|changelog|release(?: notes)?|version(?:ing| bump)?|tag|squash|rebase|merge|before pushing|push|CI|pipeline|sign[- ]off|DCO|semantic|conventional)\b/iu;
+const HAND_IN_CODE_PATTERN = new Set(["anti", "required", "rejected", "creates"]);
+
+export function handInProcessRule(entry: {
+  learned: boolean;
+  kind: string;
+  oneLine: string;
+  when?: ReadonlyArray<{ type: string }> | undefined;
+}): boolean {
+  if (!entry.learned) return false;
+  const when = entry.when ?? [];
+  if (when.some(trigger => trigger.type === "hand-in")) return true;
+  if (entry.kind !== "rule" && entry.kind !== "decision" && entry.kind !== "procedure") return false;
+  if (when.some(trigger => HAND_IN_CODE_PATTERN.has(trigger.type))) return false;
+  return HAND_IN_PROCESS_WORDS.test(entry.oneLine);
 }
 
 export interface MergedPull {
