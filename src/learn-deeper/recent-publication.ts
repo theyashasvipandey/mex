@@ -7,6 +7,8 @@ import { newCandidate } from "./harvest/evidence.js";
 import type { Candidate } from "./harvest/types.js";
 import { squash } from "./lesson-text.js";
 import type { LearningPlan } from "./plan.js";
+import { derivePracticeCheck } from "./practice-derive.js";
+import { handInProcessRule, uncheckedPractice } from "./practice.js";
 import type { RecentFinding } from "./recent-decisions.js";
 import { sourceDigest } from "./source.js";
 import type { Observation } from "./triage.js";
@@ -40,8 +42,11 @@ export function recentProposal(item: RecentFinding, plan: LearningPlan, model: W
   for (const { url, hash } of reviews.values()) checks.push({ kind: "source", role: "supporting", target: { url }, saw: { hash } });
   const id = producerEntryId("learn-deeper", JSON.stringify([plan.source.host, plan.source.slug.toLowerCase(), "recent decision", claimHash(item.for_agent)]));
   const type = first.kind === "adr" || first.kind === "doc" ? "docs" : "review";
+  // Recent decisions are not labeled process rules, but hand-in still shows one whose line names a contribution step.
+  const practice = handInProcessRule({ learned: true, kind: "decision", oneLine: item.for_agent, when: undefined })
+    ? uncheckedPractice(derivePracticeCheck(item.for_agent)) : undefined;
   const proposal: Proposal = { producer: "learn-deeper", id, kind: "decision", status: "active", model,
-    text: item.for_agent + "\n\n" + item.why, oneLine: item.for_agent,
+    text: item.for_agent + "\n\n" + item.why, oneLine: item.for_agent, ...(practice ? { practice } : {}),
     label: (LEARNED_TRIAL_LABEL + RECENT_DECISION_LABEL + item.headline).slice(0, 80),
     source: { type, ref: recentLink(first, plan), quote, text: first.text }, evidenceClass: type,
     evidence: [...links], anchors: { scope }, checks };

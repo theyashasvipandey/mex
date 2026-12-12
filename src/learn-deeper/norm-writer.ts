@@ -13,7 +13,8 @@ import { submissionPolicyReferences } from "./submission-policy.js";
 import { followPaths, learnedFollowUpsEnabled } from "./follow.js";
 import { promptText, type PromptParts } from "./prompt-parts.js";
 import { findQuote, NormKind, NormScope, type Observation } from "./triage.js";
-import { parsePracticeCheck } from "./practice.js";
+import { derivePracticeCheck } from "./practice-derive.js";
+import { handInProcessRule, parsePracticeCheck } from "./practice.js";
 import { WriterEntry } from "./write.js";
 import { docWriter, normWriter } from "./writer-prompts.js";
 
@@ -160,6 +161,23 @@ function namedInRepo(text: string, sources: readonly string[], paths: readonly s
   });
 }
 
+/** A valid writer check wins. An invalid one is dropped. A missing one is read from the text. */
+function assignPracticeCheck(draft: Draft, rawCheck: unknown): void {
+  const entry = draft.entry;
+  // The process route gains its hand-in marker later. Other routes are scored when hand-in would show them anyway.
+  const scored = entry.route === "process-rule" || handInProcessRule({
+    learned: true, kind: entry.kind, oneLine: entry.claim, when: entry.when,
+  });
+  if (!scored) return;
+  if (rawCheck !== undefined) {
+    const emitted = parsePracticeCheck(rawCheck);
+    if (emitted) draft.entry.check = emitted;
+    return;
+  }
+  const derived = derivePracticeCheck(entry.claim);
+  if (derived) draft.entry.check = derived;
+}
+
 function observedCandidate(observation: Observation, candidates: ReadonlyMap<string, Candidate>): Candidate {
   const { source, sourceKind, at, pull, quote } = observation;
   const current = candidates.get(source.id);
@@ -236,9 +254,8 @@ export function parseNorms(text: string, items: readonly Observation[], earlier:
       draft.entry.alternatives = data.data.alternatives;
       const follow = followPaths(data.data.follow);
       if (follow.length) draft.entry.follow = follow;
-      // An invalid check is dropped. The rule is kept, and nothing is guessed in its place.
-      const practice = draft.entry.route === "process-rule" ? parsePracticeCheck(data.data.check) : undefined;
-      if (practice) draft.entry.check = practice;
+      // An invalid check is dropped. The rule is kept. A missing check is read from the text, not guessed past it.
+      assignPracticeCheck(draft, data.data.check);
       drafts.push(draft);
     } else drop("invalid-claim-or-scope");
   }
@@ -260,8 +277,7 @@ export function parseDocs(text: string, candidates: readonly Candidate[], paths:
     if (hasSecret(quote)) { drop("secret"); continue; }
     const draft = toDraft(text, kind, scopeFor(scope, paths), [candidate], [{ id: candidate.id, quote }], [], "docs", false);
     if (draft) {
-      const practice = draft.entry.route === "process-rule" ? parsePracticeCheck(data.data.check) : undefined;
-      if (practice) draft.entry.check = practice;
+      assignPracticeCheck(draft, data.data.check);
       drafts.push(draft);
     } else drop("invalid-claim-or-scope");
   }
@@ -271,7 +287,7 @@ export function parseDocs(text: string, candidates: readonly Candidate[], paths:
       && entry.clauses[0]?.quotes.some(citation => citation.id === candidate.id && citation.quote === quote))) continue;
     if (hasSecret(quote) || !doc.safeParse({ source: candidate.path, text, quote, kind: "process", scope: "repo" }).success) continue;
     const draft = toDraft(text, "process", ["**"], [candidate], [{ id: candidate.id, quote }], [], "docs", false);
-    if (draft) drafts.push(draft);
+    if (draft) { assignPracticeCheck(draft, undefined); drafts.push(draft); }
   }
   return { drafts, drops };
 }

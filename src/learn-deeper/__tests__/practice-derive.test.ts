@@ -1,7 +1,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { candidate, observation } from "./fixtures/observations.js";
+import { recentInput, parseRecent, type RecentPull } from "../recent-decisions.js";
+import { recentProposal } from "../recent-publication.js";
+import { parseDocs, parseNorms, type Draft } from "../norm-writer.js";
 import { derivePracticeCheck } from "../practice-derive.js";
 import { handInProcessRule, practiceFollows, type MergedPull, type PracticeCheck } from "../practice.js";
+import { routeEntry } from "../route.js";
+import type { LearningPlan } from "../plan.js";
+import type { ProofResult } from "../prove.js";
 
 const development = "Open pull requests against the upstream `development` branch.";
 const body = "In the pull request body, explain the problem, what the code solves, and how the fix works.";
@@ -121,6 +128,75 @@ describe("deriving a merge check from the rule text", () => {
     expect(source).not.toMatch(/model-runner|from ["'].*\/(?:network|reply|stage-calls)\.js/u);
     expect(derivePracticeCheck(development)).not.toBeInstanceOf(Promise);
     expect(derivePracticeCheck(development)).toEqual(derivePracticeCheck(development));
+  });
+});
+
+function routed(draft: Draft) {
+  const proof: ProofResult = {
+    cluster: draft.support, draft: draft.entry, pairs: [], claim: draft.entry.claim, reasons: [],
+    quotes: draft.entry.clauses[0]!.quotes, scope: draft.entry.scope, when: draft.entry.when,
+    notAlwaysFollowed: false, alternatives: [], failures: [],
+  };
+  const result = routeEntry(proof, { host: "github.com", slug: "acme/app" }, { id: "fixture", version: "fixture" });
+  if ("dropped" in result) throw new Error(result.dropped);
+  return result;
+}
+
+describe("checks on every route hand-in would show", () => {
+  const paths = ["src/queue.ts"];
+  const written = (text: string, check?: unknown) => parseNorms(JSON.stringify({ norms: [{
+    text, kind: "api-design", scope: "repo", patternable: false, support: ["o1"], ...(check === undefined ? {} : { check }),
+  }] }), [observation(1, { norm: text, quote: text, stated_as_rule: true })], [], new Map(), paths);
+
+  it("keeps a valid writer check and does not replace an invalid one", () => {
+    expect(written(development).drafts[0]?.entry.check).toEqual({ form: "base-branch", base: { anyOf: ["development"] } });
+    expect(written(development, { form: "base-branch", base: { anyOf: ["main"] } }).drafts[0]?.entry.check)
+      .toEqual({ form: "base-branch", base: { anyOf: ["main"] } });
+    const invalid = written(development, { form: "label" });
+    expect(invalid.drafts).toHaveLength(1);
+    expect(invalid.drafts[0]?.entry.check).toBeUndefined();
+    expect(routed(written(development).drafts[0]!).proposal.practice).toMatchObject({ verdict: "unchecked", form: "base-branch" });
+  });
+
+  it("scores a document rule that was not saved on the process route", () => {
+    const doc = (text: string) => {
+      const source = candidate(1, text, { kind: "doc", path: "CONTRIBUTING.md" });
+      const parsed = parseDocs(JSON.stringify({ rules: [{ source: "CONTRIBUTING.md", text, quote: text, kind: "api-design", scope: "repo" }] }), [source], paths);
+      expect(parsed.drops).toEqual({});
+      return parsed.drafts[0]!;
+    };
+    const named = doc(branchName);
+    expect(named.entry.route).toBe("code-rule");
+    expect(named.entry.check?.form).toBe("head-branch");
+    const proposal = routed(named).proposal;
+    expect(proposal.anchors?.when ?? []).not.toContainEqual({ type: "hand-in", match: "structural", pattern: "hand-in" });
+    expect(proposal.practice).toMatchObject({ verdict: "unchecked", form: "head-branch" });
+    const base = doc(development);
+    expect(base.entry.route).toBe("process-rule");
+    expect(routed(base).proposal.practice).toEqual({
+      verdict: "unchecked", form: "base-branch", check: { form: "base-branch", base: { anyOf: ["development"] } },
+    });
+  });
+
+  it("scores a recent decision whose line names a branch, and leaves a code decision alone", () => {
+    const until = "2026-05-10T00:00:00.000Z";
+    const old = "2026-05-03T00:00:00.000Z";
+    const source = { host: "github.com" as const, slug: "example/renderer" };
+    const pull = (text: string): RecentPull => ({
+      source: "closed", point: { id: "3", at: old }, paths: ["src/filter.ts"], title: "Discussion",
+      texts: [{ at: old, cite: true, text, link: "https://github.com/example/renderer/pull/3", node: "team3" }],
+    });
+    const propose = (text: string) => {
+      const input = recentInput([pull(text)], [], until);
+      const id = [...input.sources.values()].find(item => item.cite)!.id;
+      const item = parseRecent(JSON.stringify({ findings: [{ headline: "Branch names", why: "The team chose this shape.", kind: "ruled_out", evidence: [{ source: id, quote: text }], for_agent: text }] }), input.sources, () => false)?.decisions[0];
+      expect(item?.kind).not.toBe("process");
+      return recentProposal(item!, { source } as LearningPlan, { id: "fixture", version: "fixture" }, () => true).proposal;
+    };
+    expect(propose("Use a `feat/` or `fix/` branch.").practice).toEqual({
+      verdict: "unchecked", form: "head-branch", check: { form: "head-branch", prefixes: ["feat/", "fix/"] },
+    });
+    expect(propose("Do not patch display filters here.").practice).toBeUndefined();
   });
 });
 

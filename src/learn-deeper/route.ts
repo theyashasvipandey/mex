@@ -23,7 +23,7 @@ import { stoppingType } from "./prove.js";
 import { squash } from "./lesson-text.js";
 import type { WriterEntry } from "./write.js";
 import { learnedFileWhen } from "./follow.js";
-import { uncheckedPractice } from "./practice.js";
+import { handInProcessRule, uncheckedPractice } from "./practice.js";
 import { LEARNED_TRIAL_LABEL } from "./trial-outcomes.js";
 import type { WriterModel } from "./entries.js";
 
@@ -201,9 +201,13 @@ export function routeEntry(proof: ProofResult, plan: { host: string; slug: strin
   // Shown when work is handed in. It is not matched against an edit.
   const handIn = draft.route === "process-rule" ? [{ type: "hand-in" as const, match: "structural" as const, pattern: "hand-in" }] : [];
   const when = [...(stored.length ? stored.map(({ type, match, pattern }) => ({ type, match, pattern })) : []), ...learnedFileWhen(draft.follow), ...handIn];
+  const oneLine = proof.claim.slice(0, KNOWLEDGE_LIMITS.oneLineCharacters);
+  const kind = convertedPitfall ? "rule" : draft.kind;
+  // Score every rule hand-in would show, including one the writer did not label a process rule.
+  const practice = handInProcessRule({ learned: true, kind, oneLine, when }) ? uncheckedPractice(draft.check) : undefined;
   const proposal: Proposal = {
     producer: "learn-deeper", ...(cluster.earlier ? { id: cluster.earlier } : { key }),
-    kind: convertedPitfall ? "rule" : draft.kind as Proposal["kind"], text, oneLine: proof.claim.slice(0, KNOWLEDGE_LIMITS.oneLineCharacters),
+    kind: kind as Proposal["kind"], text, oneLine,
     ...(draft.aliases.length ? { aliases: draft.aliases } : {}),
     ...(proof.fix && fixKinds.has(draft.kind) ? { fix: { ...proof.fix, path: slashPath(proof.fix.path) } } : {}),
     source: { type: sourceType, ref, ...(kept ? { quote: kept.quote, text: kept.text } : {}) },
@@ -211,7 +215,7 @@ export function routeEntry(proof: ProofResult, plan: { host: string; slug: strin
     anchors: { scope: scopes, ...(when.length ? { when } : {}) },
     checks, model, label: `${status === "active" ? LEARNED_TRIAL_LABEL : ""}${label(cluster)}`.slice(0, 80 - labelSuffix.length) + labelSuffix, status,
     // Scored at the end of the run. Until then it is not handed in.
-    ...(draft.route === "process-rule" ? { practice: uncheckedPractice(draft.check) } : {}),
+    ...(practice ? { practice } : {}),
   };
   const patternCounts = new Map<string, number>();
   for (const item of stored) {
