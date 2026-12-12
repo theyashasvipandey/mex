@@ -48,10 +48,21 @@ export function recentProposal(item: RecentFinding, plan: LearningPlan, model: W
     ? uncheckedPractice(derivePracticeCheck(item.for_agent)) : undefined;
   const proposal: Proposal = { producer: "learn-deeper", id, kind: "decision", status: "active", model,
     text: item.for_agent + "\n\n" + item.why, oneLine: item.for_agent, ...(practice ? { practice } : {}),
-    label: (LEARNED_TRIAL_LABEL + RECENT_DECISION_LABEL + item.headline).slice(0, 80),
+    label: (LEARNED_TRIAL_LABEL + RECENT_DECISION_LABEL + item.headline).slice(0, 80).trimEnd(),
     source: { type, ref: recentLink(first, plan), quote, text: first.text }, evidenceClass: type,
     evidence: [...links], anchors: { scope }, checks };
   return { proposal, id, item, groups: [...reviews.values()].map(group => ({ ...group, complete: true })), links: [...links] };
+}
+
+/** A file scope needs a witness in the same pinned index the gate checks. */
+export function retainRecentScopes(proposal: Proposal, indexed: ReadonlySet<string>): Proposal {
+  const scope = proposal.anchors?.scope;
+  if (!scope || scope.includes("**")) return proposal;
+  const proven = scope.filter(path => indexed.has(path));
+  // Keep a wholly unproven scope for the gate to reject and diagnose.
+  if (!proven.length || proven.length === scope.length) return proposal;
+  return { ...proposal, anchors: { ...proposal.anchors, scope: proven },
+    checks: proposal.checks?.filter(check => check.kind !== "scope" || indexed.has(check.target.glob)) };
 }
 
 function recentLink(source: RecentFinding["citations"][number]["source"], plan: LearningPlan): string {

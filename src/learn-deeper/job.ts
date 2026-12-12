@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
+import { publicationDrops } from "./publication-drops.js";
 import { automaticWorkEnabled, checkoutOn } from "../controls/index.js";
 import { KnowledgeError } from "../knowledge/entry.js";
 import { recoverNotes } from "../knowledge/personal-store.js";
@@ -163,7 +164,9 @@ export function createLearnKind(dependencies: Partial<Dependencies> = {}, weekly
       }
     },
     details(job, reader) {
-      return reader.all<{ summary: string }>("SELECT summary FROM job_results WHERE job_id=? ORDER BY batch DESC LIMIT 1", job.id)[0]?.summary;
+      const summary = reader.all<{ summary: string }>("SELECT summary FROM job_results WHERE job_id=? ORDER BY batch DESC LIMIT 1", job.id)[0]?.summary;
+      const drops = job.project_id ? publicationDrops(reader, job.project_id, job.id) : [];
+      return [summary, ...drops.map(row => `Did not save ${row.entryId} (${row.reason}). ${row.detail}`)].filter(Boolean).join("\n") || undefined;
     },
     display(job, reader) {
       const { outcome, gaps, rawPurged } = checkpoint(job);

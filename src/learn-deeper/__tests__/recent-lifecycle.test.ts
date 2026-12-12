@@ -14,6 +14,7 @@ import { ZERO } from "../../record/usage.js";
 import { PinnedTree } from "../git.js";
 import { planHarvest } from "../harvest/index.js";
 import { initialState, runPipelineBatch } from "../pipeline.js";
+import { publicationDrops } from "../publication-drops.js";
 import { LEARN_KIND, reviewWindow } from "../plan.js";
 import { recentUnparsedKey, RECENT_SETTING, type RecentPull } from "../recent-decisions.js";
 import { sourceDigest } from "../source.js";
@@ -105,12 +106,10 @@ it("publishes the exact checked decision, retires a missing one, and honors mex 
 const teamQuote = "Keep filter changes in the upstream renderer.";
 let recentCase = 0;
 
-async function runRecent(model: ReturnType<typeof vi.fn<typeof runModel>>) {
+async function runRecent(model: ReturnType<typeof vi.fn<typeof runModel>>, prepare?: (pull: RecentPull) => void) {
   recentCase++;
   const path = "renderer-" + recentCase + ".ts";
   writeFileSync(join(repo, path), "export const renderer = " + recentCase + ";\n");
-  const head = commit("Add " + path);
-  const tree = (await PinnedTree.open(repo, head))!;
   const writer = openWeekly();
   try {
     const project = writer.checkout(repo)!.project_id;
@@ -118,6 +117,9 @@ async function runRecent(model: ReturnType<typeof vi.fn<typeof runModel>>) {
     const at = new Date(Date.parse(window.until) - 60_000).toISOString();
     const pulls: RecentPull[] = [{ source: "closed", point: { id: "47", at }, title: "Change display filters",
       paths: [path], texts: [{ at, cite: true, text: teamQuote, link: "https://github.com/example/memory/pull/47", node: "team_node" }] }];
+    prepare?.(pulls[0]!);
+    const head = commit("Add " + path);
+    const tree = (await PinnedTree.open(repo, head))!;
     const agent = "codex" as const;
     const harvest = await planHarvest({ checkout: repo, head, source: original, agent, ...window,
       mode: "backfill", recentDecisions: true }, { tree });
@@ -142,6 +144,48 @@ async function runRecent(model: ReturnType<typeof vi.fn<typeof runModel>>) {
     throw error;
   }
 }
+
+it("saves a recent decision with a clipped label and a mixed file scope", async () => {
+  const model = vi.fn<typeof runModel>(async () => reply({ findings: [{
+    headline: "Keep official framework support to JUnit 4 and 5",
+    for_agent: teamQuote, why: "The upstream renderer owns filters.", kind: "decided", evidence: [{ source: "s2", quote: teamQuote }],
+  }] }));
+  const result = await runRecent(model, pull => {
+    writeFileSync(join(repo, "snapshot.png"), Buffer.from([0, 1, 2]));
+    writeFileSync(join(repo, "package-lock.json"), "{}");
+    pull.paths.unshift("snapshot.png", "package-lock.json");
+  });
+  try {
+    expect(result.error).toBeUndefined();
+    expect(result.out?.results).toBe(1);
+    const [entry] = notes(result.writer, result.job);
+    expect(entry?.mex.scope).toEqual([expect.stringMatching(/^renderer-\d+\.ts$/u)]);
+    expect(entry?.mex.checks).toEqual([expect.objectContaining({ kind: "scope", target: { glob: entry?.mex.scope[0] } })]);
+    expect(entry?.mex.source.label?.endsWith(" ")).toBe(false);
+    expect(publicationDrops(result.writer, result.project, result.job.id)).toEqual([]);
+  } finally { result.writer.close(); }
+});
+
+it("keeps a private publish-drop reason when no scoped file can be checked", async () => {
+  const model = vi.fn<typeof runModel>(async () => reply({ findings: [{
+    headline: "Keep filters upstream", for_agent: teamQuote, why: "The upstream renderer owns filters.",
+    kind: "decided", evidence: [{ source: "s2", quote: teamQuote }],
+  }] }));
+  const result = await runRecent(model, pull => {
+    writeFileSync(join(repo, "private-snapshot.png"), Buffer.from([0, 1, 2]));
+    pull.paths = ["private-snapshot.png"];
+  });
+  try {
+    expect(result.error).toBeUndefined();
+    expect(result.out?.results).toBe(0);
+    expect(notes(result.writer, result.job)).toEqual([]);
+    clearLearningRows(result.writer.db, result.project, result.job.id);
+    const drops = publicationDrops(result.writer, result.project, result.job.id);
+    expect(drops).toEqual([{ entryId: expect.stringMatching(/^mx_deep/u), reason: "check-fails",
+      detail: "A scoped file was missing from the check tree." }]);
+    expect(JSON.stringify(drops)).not.toMatch(/private-snapshot|upstream renderer/u);
+  } finally { result.writer.close(); }
+});
 
 it("uses the writer tier for the recent decision call and its one JSON retry", async () => {
   const secret = "ghp_" + "a".repeat(24);
