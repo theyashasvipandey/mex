@@ -126,6 +126,14 @@ describe("scoring the newest merges", () => {
     expect(practiceDelivery(scored)).toBe("other");
   });
 
+  it("withholds unchecked version pins and keeps general branch guidance as context", () => {
+    expect(practiceDelivery(uncheckedPractice(), "Use the oldest maintained branch.")).toBe("hand-in-context");
+    for (const line of ["Target `4.2` for bug fixes.", "Use the 4.x branch.", "Merge into release/4.", "Use version 4."]) {
+      expect(practiceDelivery(uncheckedPractice(), line)).toBe("nowhere");
+      expect(practiceDelivery(scorePractice(development, pulls(10, () => ({ base: "development" })), until), line)).toBe("hand-in");
+    }
+  });
+
   it("follows when only the newest 10 match, and does not when only the older ones match", () => {
     const rising = pulls(100, number => ({ base: number > 90 ? "development" : "master" }));
     const rose = scorePractice(development, rising, until);
@@ -255,10 +263,10 @@ describe("weekly rescore", () => {
 });
 
 describe("what is delivered", () => {
-  it("hands in only a followed rule", () => {
-    expect(practiceDelivery(undefined)).toBe("other");
-    expect(practiceDelivery(uncheckedPractice())).toBe("other");
-    expect(practiceDelivery(uncheckedPractice(development))).toBe("other");
+  it("hands in unchecked practice as context", () => {
+    expect(practiceDelivery(undefined)).toBe("hand-in-context");
+    expect(practiceDelivery(uncheckedPractice())).toBe("hand-in-context");
+    expect(practiceDelivery(uncheckedPractice(development))).toBe("hand-in-context");
     expect(practiceLine(uncheckedPractice())).toBe("Merged pull requests cannot show whether the team follows this.");
   });
 });

@@ -172,7 +172,8 @@ function preflight(p: Proposal, tree: string, date: string, source: () => Return
       ...(old?.companions ? { companions: old.companions } : {}),
       ...(p.practice ? { practice: p.practice } : old?.practice ? { practice: old.practice } : {}),
     } });
-    if (p.producer === "learn-deeper" && quote !== undefined && sourceQuoteWordCount(quote) > KNOWLEDGE_LIMITS.sourceQuoteWords) {
+    if (p.producer === "learn-deeper" && quote !== undefined && !isRecentDecision(entry)
+      && sourceQuoteWordCount(quote) > KNOWLEDGE_LIMITS.sourceQuoteWords) {
       invalid("A learned source quote can contain at most 25 words.");
     }
     serializeEntry(entry);

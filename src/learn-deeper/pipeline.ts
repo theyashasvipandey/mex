@@ -4,6 +4,7 @@ import { z } from "zod";
 import { automaticWorkEnabled, checkoutOn } from "../controls/index.js";
 import { buildIndex } from "../file-index/build.js";
 import { globToRegExp } from "../file-index/glob.js";
+import { openIndex } from "../file-index/read.js";
 import { indexDirectory } from "../file-index/store.js";
 import { registerLiterals } from "../knowledge/check.js";
 import { isLearnedEntry, parseEntry, serializeEntry } from "../knowledge/entry.js";
@@ -26,6 +27,7 @@ import { activityFor, saveActivity, sourceSubject, stageOfCall, type DeepActivit
 import { rememberNote, rememberObservationLinks, rememberObservations, rememberSetting } from "./cancel.js";
 import { coverageKey, knownHotPaths, learningProof, makeNoteProof, noteKey, readTeamCoverage, saveSourceReads, sourceRead, type SourceRef } from "./coverage.js";
 import { dispositionKey, mergeDispositions, readDispositions, type CandidateDisposition } from "./dispositions.js";
+import { recordPublicationDrops } from "./publication-drops.js";
 import type { WriterModel } from "./entries.js";
 import { Stopped } from "./forge.js";
 import { revision, type PinnedTree } from "./git.js";
@@ -33,7 +35,7 @@ import { candidateSignal, mergeGapLines } from "./harvest/evidence.js";
 import { censusQuote, PATTERNS_PER_BATCH, packDocumentSources } from "./harvest/estimate.js";
 import { fillReviewBatch, finishRecentPulls, harvestBatch } from "./harvest/index.js";
 import { parseRecent, recentDiagnosis, recentInput, recentRepairPrompt, recentUnparsedKey, RECENT_SETTING, type RecentPull } from "./recent-decisions.js";
-import { recentProcess, recentProposal } from "./recent-publication.js";
+import { recentProcess, recentProposal, retainRecentScopes } from "./recent-publication.js";
 import { duplicateMatcher, existingKnowledge } from "./existing-knowledge.js";
 import { isRecentDecision } from "../knowledge/recent-decision.js";
 import type { Candidate, HarvestCursor, HarvestDeps, HarvestPlan, ReviewFillEvidence, ReviewFillGroup } from "./harvest/types.js";
@@ -465,8 +467,9 @@ async function writeProcedure(input: PipelineInput, project: string, index: numb
       const live = gate.db.prepare("SELECT owner,state FROM jobs WHERE id=?").get(context.job.id);
       if (live?.owner !== context.job.owner || live?.state !== "running") throw new Error("Learning lost its job before saving.");
     },
-    onAccepted(gate, accepted) {
+    onAccepted(gate, accepted, results) {
       count = accepted.length;
+      recordPublicationDrops(gate, project, context.job.id, [proposal], results);
       const set = gate.db.prepare("INSERT INTO settings(scope,key,value) VALUES(?,?,?) ON CONFLICT(scope,key) DO UPDATE SET value=excluded.value");
       for (const item of accepted) {
         const rows = reviewRows(gate, project, context.job.id);
@@ -749,7 +752,8 @@ async function evaluateDrafts(input: PipelineInput, name: string, counts: Pipeli
 
 type DraftToPublish = { routed: Routed; draft: Draft; earlier?: SavedNorm };
 
-async function publishDrafts(input: PipelineInput, name: string, drafts: DraftToPublish[], counts: PipelineState["counts"]): Promise<number> {
+async function publishDrafts(input: PipelineInput, name: string, drafts: DraftToPublish[], counts: PipelineState["counts"],
+  candidates: readonly Candidate[]): Promise<number> {
   const { context, plan, deps } = input, project = context.job.project_id!;
   const retired = retiredClaimHashes(context.writer, project);
   drafts = drafts.filter(({ routed, draft, earlier }) => {
@@ -765,7 +769,7 @@ async function publishDrafts(input: PipelineInput, name: string, drafts: DraftTo
     const p = item.routed.proposal;
     return [p.id ?? producerEntryId(p.producer, p.key), item];
   }));
-  const current = new Set(allCandidates(context, input.state).map(candidate => candidate.id));
+  const current = new Set(candidates.map(candidate => candidate.id));
   let saved = 0;
   const areas = publications.flatMap(({ routed }) => [routed.proposal.fix?.path, ...routed.sources.map(member => member.path)]
     .filter((path): path is string => path !== undefined));
@@ -849,6 +853,7 @@ async function publishDrafts(input: PipelineInput, name: string, drafts: DraftTo
           record(gate, selected, old.entry, old.raw, old);
           add(counts, "support-updates");
         }
+        recordPublicationDrops(gate, project, context.job.id, proposals, results);
         for (const result of results) if (result.status === "dropped") add(counts, "producer-dropped." + result.reason);
         add(counts, "saved", saved);
         counts["proven-share"] = (counts["proven-code-norms"] ?? 0) / Math.max(1, counts["code-norms"] ?? 0);
@@ -931,7 +936,7 @@ async function writeWindow(input: PipelineInput, state: PipelineState, name: str
     const routed = routeEntry(item.proof, input.plan.origin, item.draft.model, verdict === "keep");
     return "dropped" in routed ? [] : [{ draft: { ...item.draft, support: item.proof.cluster }, routed, earlier: item.old }];
   });
-  const number = await publishDrafts(input, name, publish, counts);
+  const number = await publishDrafts(input, name, publish, counts, candidates);
   state.counts = counts;
   return number;
 }
@@ -1021,7 +1026,7 @@ async function publishRecent(input: PipelineInput, state: PipelineState, recent:
     gate.db.prepare("INSERT INTO settings VALUES(?,?,?) ON CONFLICT(scope,key) DO UPDATE SET value=excluded.value").run(project, name, raw);
   };
   let live = prior.files, saved = 0;
-  const publish = (checked: PublicationChecks = {}) => propose(proposals, {
+  const publish = (checked: PublicationChecks = {}, checkedProposals = proposals) => propose(checkedProposals, {
     projectPath: plan.checkout, home: writer.location.home, ...checked,
     validate(gate) {
       ensureOwner(input, gate);
@@ -1066,11 +1071,18 @@ async function publishRecent(input: PipelineInput, state: PipelineState, recent:
       setValue(gate, RECENT_SETTING, JSON.stringify({ targets, expires: new Date(Date.parse(plan.until) + 9 * 86_400_000).toISOString() }));
       saved = targets.length;
       add(state.counts, "saved", saved);
+      recordPublicationDrops(gate, project, job.id, checkedProposals, results);
       for (const result of results) if (result.status === "dropped") add(state.counts, "producer-dropped." + result.reason);
       set.run(project, key(job, "recent.done"), JSON.stringify({ saved, counts: state.counts }));
     },
   });
-  if (items.length) await withPublicationChecks(input, proposals, [], publish);
+  if (items.length) await withPublicationChecks(input, proposals, [], checked => {
+    const index = checked.checkIndex && checked.checkTree ? openIndex({ ...checked.checkIndex, checkout: checked.checkTree }) : undefined;
+    let indexed: Set<string>;
+    try { indexed = new Set(index?.indexedPaths()); }
+    finally { index?.close(); }
+    return publish(checked, proposals.map(proposal => retainRecentScopes(proposal, indexed)));
+  });
   else await publish();
   return saved;
 }

@@ -110,6 +110,12 @@ func HandIn(ev contract.Event, env Environment) contract.Reply {
 		item := &full.Items[i]
 		byID[[2]string{item.Level, item.Entry.ID}] = item
 	}
+	followed := func(it *entries.Item) bool {
+		item := byID[[2]string{it.Level, it.Entry.ID}]
+		return item != nil && item.Hash == it.Hash && item.Entry.PracticeFollowed()
+	}
+	// Context from unchecked rules must leave room for followed rules.
+	sort.SliceStable(fresh, func(i, j int) bool { return followed(fresh[i]) && !followed(fresh[j]) })
 	noise := noiseReader{directory: env.RecordDirectory}
 	defer noise.close()
 	retirements := entries.Retirements{Directory: env.RecordDirectory}
@@ -149,7 +155,7 @@ func HandIn(ev contract.Event, env Environment) contract.Reply {
 			continue
 		}
 		item := byID[[2]string{it.Level, it.Entry.ID}]
-		if item == nil || item.Hash != it.Hash || !followedPractice(item.Entry) {
+		if item == nil || item.Hash != it.Hash || !handInPractice(item.Entry) {
 			continue
 		}
 		verdict, ok, err := h.VerdictOf(ev.ProjectID, ev.Checkout, it.Entry.ID)
@@ -236,7 +242,7 @@ func HandIn(ev contract.Event, env Environment) contract.Reply {
 // A trial never is: learning has not confirmed it, so it stays a reminder.
 // Mined evidence stops only with a complete check, the same bar as an edit.
 func handInStops(it *entries.Item) bool {
-	if it == nil || it.Entry == nil {
+	if it == nil || it.Entry == nil || !it.Entry.PracticeFollowed() {
 		return false
 	}
 	e := it.Entry
@@ -280,13 +286,10 @@ func changedFiles(checkout string, lines ChangedLines) []string {
 	return out
 }
 
-// Hand-in shows a process rule only when the newest matching merges follow it.
-// A missing verdict is not a pass: rules learned before this check stay quiet here.
-func followedPractice(e *entries.Entry) bool {
-	if e == nil || e.Practice == nil || e.Practice.Verdict != "followed" || e.Practice.Follows == nil || e.Practice.Newest == nil || *e.Practice.Newest < 1 {
-		return false
-	}
-	return *e.Practice.Follows*10 >= *e.Practice.Newest*7
+// Unchecked practice can inform hand-in when the entry's other checks hold.
+// A version pin needs positive evidence from the team's current practice.
+func handInPractice(e *entries.Entry) bool {
+	return e.PracticeFollowed() || !e.VersionPinned() && (e.Practice == nil || e.Practice.Verdict == "unchecked")
 }
 
 func processRule(e *entries.Entry) bool {
@@ -351,7 +354,7 @@ func handInText(it *entries.Item) string {
 	if label != e.Source.Label {
 		trial = " (learned, trial)"
 	}
-	if e.Practice != nil && e.Practice.Verdict == "followed" && e.Practice.Follows != nil && e.Practice.Newest != nil && *e.Practice.Newest > 0 {
+	if e.PracticeFollowed() {
 		fmt.Fprintf(&b, "\nFollowed in %d of the team's last %d matching pull requests.", *e.Practice.Follows, *e.Practice.Newest)
 	}
 	fmt.Fprintf(&b, "\nLearned from %s%s · `mex recall %s`", learnedEvidence(label), trial, e.ID)

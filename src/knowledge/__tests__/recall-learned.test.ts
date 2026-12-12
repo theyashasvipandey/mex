@@ -31,10 +31,11 @@ function subject(level: "personal" | "team", verdict: "held" | "changed" | "brok
 }
 
 describe("recall by learned entry id", () => {
-  it("returns a broad filename rule and explains its always-on setting", () => {
+  it("recalls a filename rule without describing it as eligible for session start", () => {
     const item = subject("personal", "held", false, "**/*.go");
-    expect(item).toMatchObject({ claim: "Use the stable accessor.", deliveryReason: BROAD_LEARNED_REASON });
-    expect(formatLearnedRecall(item)).toContain(BROAD_LEARNED_REASON);
+    expect(item).toMatchObject({ claim: "Use the stable accessor." });
+    expect(item).not.toHaveProperty("deliveryReason");
+    expect(formatLearnedRecall(subject("personal", "held"))).toContain(BROAD_LEARNED_REASON);
   });
 
   it("prints the current claim, why, code, provenance, label and personal quote", () => {
@@ -85,6 +86,17 @@ describe("recall by learned entry id", () => {
     expect(given.action).toBe("given");
     expect(formatLearnedRecall(given)).toContain("Followed in 9 of the team's last 10 matching pull requests.");
     expect(formatLearnedRecall(given)).toContain("Use the stable accessor.");
+  });
+
+  it("withholds a version pin even when its original source still holds", () => {
+    const line = "Target `4.2` for ordinary bug-fix PRs.";
+    const prepared = entry(id, { evidence: "review", source: evidence, one_line: line, practice: { verdict: "unchecked" } }, line);
+    expand.mockReturnValue({ entry: prepared, level: "personal", label: "[learned]" });
+    readChecks.mockReturnValue({ items: [{ id, level: "personal", verdict: "held" }], results: [] });
+    const item = recallLearned(id, options)!;
+    expect(item.action).toBe("withheld");
+    expect(item).not.toHaveProperty("claim");
+    expect(formatLearnedRecall(item)).not.toContain(line);
   });
 
   it("gives an unknown entry with a verified scope", () => {

@@ -3,7 +3,8 @@
  * needs. Only these go into the agents' own rule files.
  */
 import type { KnowledgeEntry } from "./entry.js";
-import { BROAD_LEARNED_REASON, coversMostCode } from "./learned-scope.js";
+import { versionPinned } from "../learn-deeper/practice.js";
+import { BROAD_LEARNED_REASON, coversMostCode, learnedStartScope } from "./learned-scope.js";
 import { isRecentDecision } from "./recent-decision.js";
 export { LEARNED_ALWAYS_ON_SETTING } from "./learned-scope.js";
 
@@ -48,7 +49,7 @@ function hasEditWhen(when: ReadonlyArray<{ type: string }> | undefined): boolean
 
 export interface Selection { selected: Candidate[]; skipped: Array<{ id: string; reason: string }>; }
 export interface SelectOptions {
-  /** The person turned on learning.alwaysOn. Without it, repo-wide learned rules stay in recall. */
+  /** Whether repo-wide learned rules can load in the session brief. */
   learnedAlwaysOn?: boolean;
   broadScope?: (scopes: readonly string[]) => boolean;
 }
@@ -69,6 +70,8 @@ export function selectNative(candidates: Candidate[], verdicts: ReadonlyMap<stri
     else if (!KIND_ORDER.includes(m.kind)) skip(c, `a ${m.kind} isn't loaded every session`);
     else if (!STRONG.has(m.evidence)) skip(c, "evidence too weak");
     else if (isLearned(c.entry) && hasEditWhen(m.when)) skip(c, "delivered at the matching edit");
+    else if (isLearned(c.entry) && versionPinned(m.one_line)) skip(c, "names a specific release or version");
+    else if (isLearned(c.entry) && !learnedStartScope(m.scope)) skip(c, "scoped to files, not an area");
     else {
       const repoWide = isLearned(c.entry) && broadScope(m.scope);
       if (repoWide && !options.learnedAlwaysOn) skip(c, BROAD_LEARNED_REASON);
@@ -99,17 +102,21 @@ function evidenceRank({ mex }: KnowledgeEntry, support: number): number {
   return support;
 }
 
-/** Keep whole learned rules within the same estimated token budget across levels. */
-function withinLearnedBudget(selected: Candidate[], skip: (c: Candidate, reason: string) => void): Candidate[] {
-  const repoWide = (c: Candidate) => c.repoWide;
-  const ranked = selected.filter(repoWide).map(c => {
+/** The brief tries the strongest rules first when recent decisions leave room. */
+export function rankLearnedStart(candidates: Candidate[]): Candidate[] {
+  return candidates.map(c => {
     const support = learnedSupport(c.entry);
     return { c, support, evidence: evidenceRank(c.entry, support), kind: KIND_ORDER.indexOf(c.entry.mex.kind) };
   }).sort((a, b) => b.evidence - a.evidence || b.support - a.support || a.kind - b.kind
-    || a.c.entry.mex.id.localeCompare(b.c.entry.mex.id) || Number(b.c.level === "team") - Number(a.c.level === "team"));
+    || a.c.entry.mex.id.localeCompare(b.c.entry.mex.id) || Number(b.c.level === "team") - Number(a.c.level === "team")).map(({ c }) => c);
+}
+
+/** Keep whole learned rules within the same estimated token budget across levels. */
+function withinLearnedBudget(selected: Candidate[], skip: (c: Candidate, reason: string) => void): Candidate[] {
+  const repoWide = (c: Candidate) => c.repoWide;
   const out = new Set<Candidate>();
   let tokens = 0;
-  for (const { c } of ranked) {
+  for (const c of rankLearnedStart(selected.filter(repoWide))) {
     const cost = Math.ceil((Buffer.byteLength(nativeItem(c.entry, c.repoWide)) + 1) / 4);
     if (tokens + cost > MAX_LEARNED_ALWAYS_ON_TOKENS) {
       skip(c, "over the always-on budget for learned rules; available through recall");

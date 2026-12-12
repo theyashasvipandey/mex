@@ -11,8 +11,12 @@ import (
 const recentLabel = "Recent decision. "
 
 func (e *Entry) RecentDecision() bool {
-	return e.Kind == "decision" && e.Source.Producer == "learn-deeper" &&
-		strings.HasPrefix(strings.TrimPrefix(e.Source.Label, "Learned, trial. "), recentLabel)
+	return recentDecision(e.Kind, e.Source.Producer, e.Source.Label)
+}
+
+func recentDecision(kind, producer, label string) bool {
+	return kind == "decision" && producer == "learn-deeper" &&
+		strings.HasPrefix(strings.TrimPrefix(label, "Learned, trial. "), recentLabel)
 }
 
 func RecentDecisionLine(e *Entry) string {

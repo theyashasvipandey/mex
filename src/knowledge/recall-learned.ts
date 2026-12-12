@@ -10,9 +10,9 @@ import { knowledgeProject, type KnowledgeOptions, type KnowledgeProject } from "
 import { KnowledgeError } from "./contract.js";
 import type { KnowledgeEntry } from "./entry.js";
 import { containedDirectory, readBoundedTextFile } from "./files.js";
-import { practiceLine } from "../learn-deeper/practice.js";
+import { practiceDelivery, practiceLine, versionPinned } from "../learn-deeper/practice.js";
 import { hasSecret } from "./gates.js";
-import { BROAD_LEARNED_REASON, learnedScopeClassifier } from "./learned-scope.js";
+import { BROAD_LEARNED_REASON, learnedScopeClassifier, learnedStartScope } from "./learned-scope.js";
 import { isLearned } from "./native-select.js";
 import { claimHash } from "./state.js";
 import { expand, personalSnapshot, type StoredEntry } from "./store.js";
@@ -105,8 +105,10 @@ export function describeLearnedRecall(item: StoredEntry, options: KnowledgeOptio
   const mex: KnowledgeEntry["mex"] & { fix?: Fix } = item.entry.mex;
   const label = mex.source.label ? `${item.label} ${mex.source.label}` : item.label;
   const broadScope = learnedScopeClassifier({ checkout: project.root, projectId: project.projectId, recordDirectory: project.location.directory });
+  const canStart = !mex.when?.some(trigger => trigger.type !== "hand-in") && !versionPinned(mex.one_line)
+    && mex.practice?.verdict !== "not-followed" && learnedStartScope(mex.scope) && broadScope(mex.scope);
   const result = { id, level: item.level, label, verdict,
-    ...(!mex.when?.length && broadScope(mex.scope) ? { deliveryReason: BROAD_LEARNED_REASON } : {}) };
+    ...(canStart ? { deliveryReason: BROAD_LEARNED_REASON } : {}) };
   const reader = openRecordReadOnly(options);
   try {
     const target = reader && reportTarget(project, item.entry, item.level);
@@ -131,6 +133,9 @@ export function describeLearnedRecall(item: StoredEntry, options: KnowledgeOptio
   const evidence = practiceLine(mex.practice);
   if (mex.practice?.verdict === "not-followed") {
     return { ...result, action: "withheld", message: `Withheld. The team's recent pull requests do not follow this.${evidence ? " " + evidence : ""}` };
+  }
+  if (practiceDelivery(mex.practice, mex.one_line) === "nowhere") {
+    return { ...result, action: "withheld", message: "Withheld. A specific release or version needs confirmation from recent pull requests." };
   }
   return { ...result, action: "given", message: `${verdict === "held" ? "Current checks hold." : "The scope still applies. Other checks could not confirm the entry."}${evidence ? " " + evidence : ""}${boundary}`,
     claim: mex.one_line, why: item.entry.text, ...(mex.fix ? { fix: mex.fix } : {}),

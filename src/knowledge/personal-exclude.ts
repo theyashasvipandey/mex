@@ -334,7 +334,8 @@ export function healPersonalExclude(root: string, options: {
 }
 
 /** What every `mex` command runs. No Git call when the recorded files are still in place. */
-export function healPersonalRulesIn(cwd: string): string[] {
+/** searchBudgetMs is for tests that must not depend on machine speed. */
+export function healPersonalRulesIn(cwd: string, options: { searchBudgetMs?: number } = {}): string[] {
   try {
     if (!commandNeedsPersonalExcludeHeal(cwd)) return [];
     const found = gitRoot(cwd);
@@ -347,7 +348,7 @@ export function healPersonalRulesIn(cwd: string): string[] {
       const projectDirectory = join(writer.location.home, "projects", checkout.project_id);
       const parked = takeParkedPersonalExclude(projectDirectory);
       const fresh = personalExcludeNeedsWork(root, new Set(Object.keys(hashesFor(projectDirectory, root)).filter(path => path === "AGENTS.md" || path.endsWith("/AGENTS.md"))))
-        ? healPersonalExclude(root, { projectDirectory, writer }).notes : [];
+        ? healPersonalExclude(root, { projectDirectory, writer, searchBudgetMs: options.searchBudgetMs }).notes : [];
       const seen = new Set<string>();
       const notes = [...parked, ...fresh].filter(note => seen.has(note.key) ? false : (seen.add(note.key), true));
       rememberPersonalExclude(projectDirectory, notes);

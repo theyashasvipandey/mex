@@ -878,7 +878,7 @@ func Build(opts Options) (result Result, buildErr error) {
 	alwaysOn := checkedStartRules(opts, directory, personalState, nativeCandidates, func(c candidate) bool {
 		e := c.entry
 		return !retired[e.ID] && !retracted[e.ID] && !result.Coverage.Covers(e.ID, opts.Agent, opts.Path) &&
-			ruleChanges.For(e.ID, c.hash) == nil
+			ruleChanges.For(e.ID, c.hash) == nil && !evaluator.MissingScope(e.Scope)
 	}, itemFor)
 	result.Items = append(result.Items, alwaysOn...)
 	if result.Folder != nil {

@@ -5,7 +5,7 @@ const trials = {
   "learning.stopCheck": ["MEX checks changed code against scoped prose rules in the background, within the 3% automatic allowance.", "MEX skips prose rule checks after Stop and spends no tokens on them."],
   "learning.procedures": ["Deep analysis can name procedures from co-changes, with up to five cheap calls within the 3% automatic allowance.", "Deep analysis skips procedure naming and spends no tokens on it."],
   "learning.prDecisions": ["MEX rule files ask for a Decisions section in PR descriptions. This adds no model call.", "MEX rule files omit the PR Decisions instruction. This costs no tokens."],
-  "learning.alwaysOn": ["MEX checks repo-wide learned rules at session start and can include up to 450 tokens in the brief. This adds no model call.", "Use mex recall to read repo-wide learned rules. MEX leaves them out of new session briefs."],
+  "learning.alwaysOn": ["MEX checks broad learned rules at session start. They share up to 450 tokens with recent decisions. On by default. No model calls.", "MEX leaves these learned rules out of new session briefs. Use mex recall to read them."],
   "learning.deep.issues": ["Deep analysis can read qualifying closed issues within its estimated budget.", "Deep analysis skips closed issues and spends no tokens on them."],
 } as const;
 

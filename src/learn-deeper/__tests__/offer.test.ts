@@ -670,9 +670,10 @@ it("renders saved review counts while the worker is still reading", async () => 
   registerJobKind(createLearnKind({ model }));
   try {
     // Where one batch ends depends on machine speed now that sorting starts while reading continues.
-    // Step the job until it reads comment text, as the background worker would.
-    for (let step = 0; step < 5 && !duringRead.mock.calls.length; step++) {
-      expect(await runOneBatch(writer, ownerId("foreground"), { only: new Set([job.id]) })).toBe("ran");
+    // Step the job until it reads comment text, as the background worker would. A slow machine needs
+    // more batches, so stop on the read or when the job has no batch left, not after a fixed count.
+    for (let step = 0; step < 200 && !duringRead.mock.calls.length; step++) {
+      if (await runOneBatch(writer, ownerId("foreground"), { only: new Set([job.id]) }) !== "ran") break;
     }
     expect(duringRead).toHaveBeenCalledWith(5);
     const live = readActivity({ home: writer.location.home }, job.id);
