@@ -140,7 +140,7 @@ describe("deriving a merge check from the rule text", () => {
 function routed(draft: Draft) {
   const proof: ProofResult = {
     cluster: draft.support, draft: draft.entry, pairs: [], claim: draft.entry.claim, reasons: [],
-    quotes: draft.entry.clauses[0]!.quotes, scope: draft.entry.scope, when: draft.entry.when,
+    quotes: draft.entry.clauses[0]!.quotes, scope: draft.entry.scope, when: [],
     notAlwaysFollowed: false, alternatives: [], failures: [],
   };
   const result = routeEntry(proof, { host: "github.com", slug: "acme/app" }, { id: "fixture", version: "fixture" });

@@ -271,8 +271,8 @@ function deriveHeading(sentence: string): PracticeCheck | undefined {
   if (sentenceProhibits(sentence)) return undefined;
   const filled = /\b(?:fill(?:\s+in)?|complete|must not be empty|not left empty)\b/iu.test(sentence);
   const quoted = /\b(?:in|under|add|include|use|fill(?:\s+in)?|complete)\s+(?:the\s+|a\s+|an\s+)?`([^`\n#]{1,80})`\s+(?:section|heading)\b/iu.exec(sentence);
-  const named = !quoted && /\b(?:section|heading)\s+(?:called|named|titled)\s+`([^`\n#]{1,80})`/iu.exec(sentence);
-  const plain = !quoted && !named && /\b(?:in|under)\s+the\s+([A-Z][A-Za-z0-9][A-Za-z0-9 /-]{0,80}?)\s+(?:section|heading)\b/u.exec(sentence);
+  const named = quoted ? null : /\b(?:section|heading)\s+(?:called|named|titled)\s+`([^`\n#]{1,80})`/iu.exec(sentence);
+  const plain = quoted || named ? null : /\b(?:in|under)\s+the\s+([A-Z][A-Za-z0-9][A-Za-z0-9 /-]{0,80}?)\s+(?:section|heading)\b/u.exec(sentence);
   const heading = (quoted?.[1] ?? named?.[1] ?? plain?.[1])?.trim().replace(/\s+/gu, " ");
   if (!heading || heading.length > 120 || /[#\r\n]/u.test(heading)) return undefined;
   if (/^(?:section|heading|body|pull request body)$/iu.test(heading)) return undefined;
