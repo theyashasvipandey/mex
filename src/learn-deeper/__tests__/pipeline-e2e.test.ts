@@ -739,6 +739,7 @@ it.each(patternCases)("$name", async ({ initial: triggers, repair, failure, repa
     const ageReview = (id: string) => writer.db.prepare("SELECT reason, state FROM review WHERE project_id=? AND id GLOB ?").get(project, `learning.upkeep.age.${id}.*`);
     const calls = model.mock.calls.length;
     expect(writer.setting(project, LEARNED_ALWAYS_ON_SETTING)).toBeUndefined();
+    setPolicy(writer, project, LEARNED_ALWAYS_ON_SETTING, false);
     now += 7 * 86_400_000;
     await run(WEEKLY_KIND, JSON.parse(writer.setting(project, SCHEDULE)!));
     expect(ageReview(old.entryId)).toBeUndefined();
@@ -746,15 +747,16 @@ it.each(patternCases)("$name", async ({ initial: triggers, repair, failure, repa
     expect(parseEntry(snapshotNotes(writer, project).files.get(old.entryId)!).mex.status).toBe("active");
     expect(parseEntry(snapshotNotes(writer, project).files.get(broad.entryId)!).mex.status).toBe("active");
 
-    setPolicy(writer, project, LEARNED_ALWAYS_ON_SETTING, true);
+    writer.db.prepare("DELETE FROM settings WHERE scope=? AND key=?").run(project, LEARNED_ALWAYS_ON_SETTING);
     now += 7 * 86_400_000;
     await run(WEEKLY_KIND, JSON.parse(writer.setting(project, SCHEDULE)!));
     const notes = snapshotNotes(writer, project).files;
-    for (const { entryId } of [old, broad]) {
-      expect(ageReview(entryId)).toMatchObject({ reason: "This rule has gone 90 days without verification.", state: "pending" });
-      expect(parseEntry(notes.get(entryId)!).mex.status).toBe("active");
-      expect(writer.setting(project, `knowledge.retired.${entryId}`)).toBeUndefined();
-    }
+    expect(ageReview(old.entryId)).toMatchObject({ reason: "This rule has gone 90 days without verification.", state: "pending" });
+    expect(parseEntry(notes.get(old.entryId)!).mex.status).toBe("active");
+    expect(writer.setting(project, `knowledge.retired.${old.entryId}`)).toBeUndefined();
+    expect(ageReview(broad.entryId)).toBeUndefined();
+    expect(parseEntry(notes.get(broad.entryId)!).mex.status).toBe("active");
+    expect(writer.setting(project, `knowledge.retired.${broad.entryId}`)).toBeUndefined();
     expect(ageReview(anchored.entryId)).toBeUndefined();
     expect(parseEntry(notes.get(anchored.entryId)!).mex.status).toBe("active");
     const laterCalls = model.mock.calls.slice(calls);

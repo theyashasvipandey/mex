@@ -214,7 +214,7 @@ export function routeEntry(proof: ProofResult, plan: { host: string; slug: strin
     evidenceClass: sourceType, evidence: members.map(candidate => candidate.id).slice(0, 32),
     anchors: { scope: scopes, ...(when.length ? { when } : {}) },
     checks, model, label: `${status === "active" ? LEARNED_TRIAL_LABEL : ""}${label(cluster)}`.slice(0, 80 - labelSuffix.length) + labelSuffix, status,
-    // Scored at the end of the run. Until then it is not handed in.
+    // Scored at the end of the run. Until then it can only add context.
     ...(practice ? { practice } : {}),
   };
   const patternCounts = new Map<string, number>();

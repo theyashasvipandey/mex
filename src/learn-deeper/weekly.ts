@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { openHooksReadOnly, type RecordWriter } from "../record/index.js";
 import { isLearnedEntry, parseEntry } from "../knowledge/entry.js";
 import { stageAgeReview, unanchored, UNANCHORED_MAX_MS } from "../knowledge/upkeep.js";
-import { LEARNED_ALWAYS_ON_SETTING, learnedScopeClassifier } from "../knowledge/learned-scope.js";
+import { learnedAlwaysOn, LEARNED_ALWAYS_ON_SETTING, learnedScopeClassifier, learnedStartScope } from "../knowledge/learned-scope.js";
 import { tombstone } from "../knowledge/state.js";
 import { enqueueJob } from "../record/jobs.js";
 import { readTeamCoverage, teamRetired, type TeamCoverage } from "./coverage.js";
@@ -11,6 +11,7 @@ import { ForgeClient, object, SourceError } from "./forge.js";
 import { PinnedTree } from "./git.js";
 import { hosts } from "./hosts.js";
 import { Plan, reviewWindow, type LearningPlan } from "./plan.js";
+import { versionPinned } from "./practice.js";
 import type { WeeklySchedule } from "./weekly-schedule.js";
 
 import { harvestClient } from "./pipeline.js";
@@ -119,14 +120,14 @@ export async function sweepExpiredTrials({ writer, job }: BatchContext, plan: Le
     try {
       const live = writer.db.prepare("SELECT owner,state FROM jobs WHERE id=?").get(job.id);
       if (live?.owner !== job.owner || live?.state !== "running") throw new Error("Learning lost its job before saving.");
-      const alwaysOn = writer.setting(project, LEARNED_ALWAYS_ON_SETTING) === "true";
+      const alwaysOn = learnedAlwaysOn(writer.setting(project, LEARNED_ALWAYS_ON_SETTING));
       const expired: Array<{ id: string; created: string; entryHash: string }> = [];
       try {
         for (const raw of snapshotNotes(writer, project).files.values()) {
           const entry = parseEntry(raw), { id, created, status, source, scope, when } = entry.mex;
           if (status !== "active" || !isLearnedEntry(entry.mex) || !source.label?.startsWith(LEARNED_TRIAL_LABEL)
             || now - Date.parse(created) < UNANCHORED_MAX_MS || !unanchored(entry) || tombstone(writer, project, id)) continue;
-          if (!alwaysOn && !when?.length && broadScope(scope)) continue;
+          if (!when?.length && broadScope(scope) && (!alwaysOn || !learnedStartScope(scope) || versionPinned(entry.mex.one_line))) continue;
           if (hooks?.get("SELECT 1 FROM deliveries WHERE project_id=? AND entry_id=? AND action='given' LIMIT 1", project, id)) continue;
           expired.push({ id, created, entryHash: sourceDigest(raw) });
         }

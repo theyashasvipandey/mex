@@ -3,6 +3,7 @@ import { Document, parseDocument, visit as visitYaml } from "yaml";
 import { PracticeRecordSchema } from "../learn-deeper/practice.js";
 import { ENTRY_KINDS, KNOWLEDGE_LIMITS, KnowledgeError } from "./contract.js";
 import { PRODUCER_IDS } from "./producers.js";
+import { isRecentDecision, RECENT_QUOTE_CHARS } from "./recent-decision.js";
 export { ENTRY_KINDS, KNOWLEDGE_LIMITS, KnowledgeError } from "./contract.js";
 
 /** Internal entry-file v0 contract. Location, verdicts and usage are not entry fields. */
@@ -129,9 +130,13 @@ const metadata = z.object({
   retired: z.object({ reason: line, by: line, at: date }).strict().optional(), created: date,
 }).strict().superRefine((m, ctx) => {
   if (m.source.type === "person" && !m.source.quote) ctx.addIssue({ code: "custom", path: ["source", "quote"], message: "A person source requires the exact typed quote" });
-  if (m.source.type !== "person" && m.source.quote !== undefined && isLearnedEntry(m)
-    && (sourceQuoteWordCount(m.source.quote) === 0 || sourceQuoteWordCount(m.source.quote) > KNOWLEDGE_LIMITS.sourceQuoteWords)) {
-    ctx.addIssue({ code: "custom", path: ["source", "quote"], message: "Expected a source quote of at most 25 words" });
+  if (m.source.type !== "person" && m.source.quote !== undefined && isLearnedEntry(m)) {
+    const words = sourceQuoteWordCount(m.source.quote);
+    const recent = isRecentDecision({ mex: m });
+    if (!words || (recent ? m.source.quote.length > RECENT_QUOTE_CHARS : words > KNOWLEDGE_LIMITS.sourceQuoteWords)) {
+      ctx.addIssue({ code: "custom", path: ["source", "quote"],
+        message: recent ? "Expected a source quote of at most 400 characters" : "Expected a source quote of at most 25 words" });
+    }
   }
   if (m.fix && !["rule", "pitfall", "decision"].includes(m.kind)) {
     ctx.addIssue({ code: "custom", path: ["fix"], message: "Only rules, pitfalls and decisions can carry a fix" });

@@ -47,12 +47,13 @@ function fixture(scope = "**") {
 }
 
 describe("learning.alwaysOn", () => {
-  it("is off by default: learned repo-wide rules stay out of rule files", () => {
+  it("plans a checked repo-wide rule by default and keeps it out of native rule files", () => {
     const f = fixture();
     rebuildNative(f.options, { force: true });
     expect(f.read(".claude/rules/mex.md")).toContain("<!-- mex:mx_team01 -->");
     expect(f.read(".claude/rules/mex.md")).not.toContain("mx_deepwide1");
     expect(f.read(".claude/rules/mex-local.md")).not.toContain("mx_deepwide1");
+    expect(f.plan()).toEqual([{ id: "mx_deepwide1", level: "team", claim: expect.stringMatching(/^[a-f0-9]{64}$/u) }]);
   });
 
   it("when turned on, stores IDs for the session brief and keeps text out of rule files", () => {
@@ -72,6 +73,16 @@ describe("learning.alwaysOn", () => {
     rebuildNative(f.options, { force: true });
     expect(f.read(".claude/rules/mex-local.md")).not.toContain("mx_deepwide1");
     expect(f.plan()).toBeNull();
+  });
+
+  it("orders the session plan by evidence before entry ID", () => {
+    const f = fixture();
+    const other = entry("mx_deeparea1", {
+      source: { type: "docs", ref: "CONTRIBUTING.md", producer: "learn-deeper" }, evidence: "docs",
+    }, "Keep release notes in the contributor guide.");
+    writeFileSync(join(f.root, ".mex", "learned", "mx_deeparea1.md"), serializeEntry(other));
+    rebuildNative(f.options, { force: true });
+    expect(f.plan().map(({ id }: { id: string }) => id)).toEqual(["mx_deepwide1", "mx_deeparea1"]);
   });
 
   it("keeps an area rule in its rule file and sends only the repo-wide rule to the session plan", () => {
@@ -95,7 +106,7 @@ describe("learning.alwaysOn", () => {
   });
 });
 
-it("includes an indexed broad Go rule in the session plan", async () => {
+it("keeps an indexed broad Go rule out of the session plan", async () => {
   const f = fixture("**/*.go");
   for (let i = 0; i < 6; i++) writeFileSync(join(f.root, `source${i}.go`), "package main\n");
   for (let i = 0; i < 14; i++) writeFileSync(join(f.root, `client${i}.ts`), "export const client = 1;\n");
@@ -108,7 +119,7 @@ it("includes an indexed broad Go rule in the session plan", async () => {
     setLearningTrial(writer, "learning.alwaysOn", "on", f.root);
     const on = rebuildNative(f.options, { force: true, agents: ["claude-code"] });
     expect(on.selected).toBe(1);
-    expect(f.plan()).toEqual([{ id: "mx_deepwide1", level: "team", claim: expect.stringMatching(/^[a-f0-9]{64}$/u) }]);
+    expect(f.plan()).toEqual([]);
     expect(f.read(".claude/rules/mex-local.md")).not.toContain("mx_deepwide1");
     expect(f.read(".claude/rules/mex-local.md")).not.toContain("paths:");
     expect(f.read(".claude/rules/mex.md")).not.toContain("mx_deepwide1");

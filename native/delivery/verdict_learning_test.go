@@ -56,6 +56,11 @@ func TestNotFollowedLearnedRuleLeavesEveryShapedRoute(t *testing.T) {
 			if tc.action == "given" && !strings.Contains(got.full, "Use the checked loader.") {
 				t.Fatalf("given without its text: %q", got.full)
 			}
+			it.Entry.OneLine = "Use release/4 for changes to the loader."
+			pinned := shape(candidate{item: it, rel: "src/a.ts"}, held, senv)
+			if (pinned.action == "given") != (tc.name == "followed") {
+				t.Fatalf("release pin did not require followed practice: %+v", pinned)
+			}
 		})
 	}
 }

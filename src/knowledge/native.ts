@@ -13,8 +13,8 @@ import { parseEntry } from "./entry.js";
 import { containedDirectory, readEntryFile, personalReadGuard, scopePathExists } from "./files.js";
 import { gateStoredEntry } from "./gates.js";
 import { CODEX_FALLBACK, ownedByPerson, planNative } from "./native-plan.js";
-import { learnedScopeClassifier } from "./learned-scope.js";
-import { LEARNED_ALWAYS_ON_SETTING, nativeRuleText, selectNative, type Candidate } from "./native-select.js";
+import { learnedAlwaysOn, learnedScopeClassifier, LEARNED_ALWAYS_ON_SETTING } from "./learned-scope.js";
+import { nativeRuleText, rankLearnedStart, selectNative, type Candidate } from "./native-select.js";
 import { writeNative, type NativeWrite } from "./native-write.js";
 import { references } from "./references.js";
 import { teamEntries } from "./team.js";
@@ -81,7 +81,7 @@ export function rebuildNative(options: KnowledgeOptions, rebuild: RebuildOptions
       on: (checkout ? checkoutOn(checkout, rebuild.now) : !reader)
         && reader?.setting("global", "enabled") !== "false" && (options.env ?? process.env).MEX_OFF !== "1",
       prDecisions: reader?.setting(project.projectId, "learning.prDecisions") === "true",
-      learnedAlwaysOn: reader?.setting(project.projectId, LEARNED_ALWAYS_ON_SETTING) === "true",
+      learnedAlwaysOn: learnedAlwaysOn(reader?.setting(project.projectId, LEARNED_ALWAYS_ON_SETTING)),
       defaultsOn: reader?.setting(project.projectId, DEFAULTS_SETTING) !== "off",
       previous: parseDefaultsReport(reader?.setting(scope, DEFAULTS_REPORT)),
     };
@@ -119,7 +119,7 @@ export function rebuildNative(options: KnowledgeOptions, rebuild: RebuildOptions
   // Repo-wide learned rules load before SessionStart can check them. They stay
   // out of rule files; the brief proves the current text. Area rules stay in
   // the path-scoped files they already used.
-  const learnedWide = eligible.filter(c => c.repoWide);
+  const learnedWide = rankLearnedStart(eligible.filter(c => c.repoWide));
   const selected = eligible.filter(c => !c.repoWide);
   const learnedStart = learnedWide.map(({ entry: { mex }, level }) => ({
     id: mex.id, level, claim: createHash("sha256").update([mex.one_line, ...mex.scope].join("\0")).digest("hex"),

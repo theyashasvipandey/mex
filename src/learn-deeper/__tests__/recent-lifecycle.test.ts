@@ -1,6 +1,8 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it, vi } from "vitest";
+import { buildIndex } from "../../file-index/build.js";
+import { runCheck } from "../../knowledge/check.js";
 import { buildKnowledgeCommands } from "../../knowledge/cli.js";
 import { tickLearned } from "../../knowledge/mutations.js";
 import { snapshotNotes } from "../../knowledge/personal-store.js";
@@ -9,15 +11,19 @@ import { recordedModelSpend } from "../../model-runner/consent.js";
 import { ModelRunError } from "../../model-runner/errors.js";
 import type { runModel } from "../../model-runner/index.js";
 import { enqueueJob, ownerId } from "../../record/jobs.js";
+import { openRecordReadOnly } from "../../record/index.js";
 import { clearLearningRows, learningRunPrefix } from "../../record/learning-rows.js";
 import { ZERO } from "../../record/usage.js";
 import { PinnedTree } from "../git.js";
 import { planHarvest } from "../harvest/index.js";
+import { createLearnKind } from "../job.js";
 import { initialState, runPipelineBatch } from "../pipeline.js";
+import { publicationDropsKey, readPublicationDrops } from "../publication-drops.js";
 import { LEARN_KIND, reviewWindow } from "../plan.js";
 import { recentUnparsedKey, RECENT_SETTING, type RecentPull } from "../recent-decisions.js";
 import { sourceDigest } from "../source.js";
 import { WEEKLY_KIND } from "../weekly-schedule.js";
+import { gateReply, isGatePrompt } from "./fixtures/gate.js";
 import { commit, hook, notes, openWeekly, original, reply, repo, useLearningFixture } from "./fixtures/learning.js";
 
 useLearningFixture();
@@ -105,12 +111,10 @@ it("publishes the exact checked decision, retires a missing one, and honors mex 
 const teamQuote = "Keep filter changes in the upstream renderer.";
 let recentCase = 0;
 
-async function runRecent(model: ReturnType<typeof vi.fn<typeof runModel>>) {
+async function runRecent(model: ReturnType<typeof vi.fn<typeof runModel>>, prepare?: (pull: RecentPull, pulls: RecentPull[]) => void) {
   recentCase++;
   const path = "renderer-" + recentCase + ".ts";
   writeFileSync(join(repo, path), "export const renderer = " + recentCase + ";\n");
-  const head = commit("Add " + path);
-  const tree = (await PinnedTree.open(repo, head))!;
   const writer = openWeekly();
   try {
     const project = writer.checkout(repo)!.project_id;
@@ -118,6 +122,9 @@ async function runRecent(model: ReturnType<typeof vi.fn<typeof runModel>>) {
     const at = new Date(Date.parse(window.until) - 60_000).toISOString();
     const pulls: RecentPull[] = [{ source: "closed", point: { id: "47", at }, title: "Change display filters",
       paths: [path], texts: [{ at, cite: true, text: teamQuote, link: "https://github.com/example/memory/pull/47", node: "team_node" }] }];
+    prepare?.(pulls[0]!, pulls);
+    const head = commit("Add " + path);
+    const tree = (await PinnedTree.open(repo, head))!;
     const agent = "codex" as const;
     const harvest = await planHarvest({ checkout: repo, head, source: original, agent, ...window,
       mode: "backfill", recentDecisions: true }, { tree });
@@ -142,6 +149,110 @@ async function runRecent(model: ReturnType<typeof vi.fn<typeof runModel>>) {
     throw error;
   }
 }
+
+it("saves a recent decision with a clipped label and a mixed file scope", async () => {
+  const model = vi.fn<typeof runModel>(async () => reply({ findings: [{
+    headline: "Keep official framework support to JUnit 4 and 5",
+    for_agent: teamQuote, why: "The upstream renderer owns filters.", kind: "decided", evidence: [{ source: "s2", quote: teamQuote }],
+  }] }));
+  const result = await runRecent(model, pull => {
+    writeFileSync(join(repo, "snapshot.png"), Buffer.from([0, 1, 2]));
+    writeFileSync(join(repo, "package-lock.json"), "{}");
+    pull.paths.unshift("snapshot.png", "package-lock.json");
+  });
+  try {
+    expect(result.error).toBeUndefined();
+    expect(result.out?.results).toBe(1);
+    const [entry] = notes(result.writer, result.job);
+    expect(entry?.mex.scope).toEqual([expect.stringMatching(/^renderer-\d+\.ts$/u)]);
+    expect(entry?.mex.checks).toEqual([expect.objectContaining({ kind: "scope", target: { glob: entry?.mex.scope[0] } })]);
+    expect(entry?.mex.source.label?.endsWith(" ")).toBe(false);
+    expect(readPublicationDrops(result.writer.setting(result.project, publicationDropsKey(result.job.id)))).toEqual([]);
+  } finally { result.writer.close(); }
+});
+
+it("keeps a private publish-drop reason when no scoped file can be checked", async () => {
+  const model = vi.fn<typeof runModel>(async () => reply({ findings: [{
+    headline: "Keep filters upstream", for_agent: teamQuote, why: "The upstream renderer owns filters.",
+    kind: "decided", evidence: [{ source: "s2", quote: teamQuote }],
+  }] }));
+  const result = await runRecent(model, pull => {
+    writeFileSync(join(repo, "private-snapshot.png"), Buffer.from([0, 1, 2]));
+    pull.paths = ["private-snapshot.png"];
+  });
+  try {
+    expect(result.error).toBeUndefined();
+    expect(result.out?.results).toBe(0);
+    expect(notes(result.writer, result.job)).toEqual([]);
+    clearLearningRows(result.writer.db, result.project, result.job.id);
+    const drops = readPublicationDrops(result.writer.setting(result.project, publicationDropsKey(result.job.id)));
+    expect(drops).toEqual([{ entryId: expect.stringMatching(/^mx_deep/u), reason: "check-fails",
+      detail: "A scoped file was missing from the check tree." }]);
+    expect(JSON.stringify(drops)).not.toMatch(/private-snapshot|upstream renderer/u);
+    const reader = openRecordReadOnly({ home: result.writer.location.home })!;
+    try { expect(createLearnKind().details?.(result.job, reader)).toContain(drops[0]!.detail); }
+    finally { reader.close(); }
+  } finally { result.writer.close(); }
+});
+
+it("publishes a widened recent quote without cutting it back to 25 words", async () => {
+  const passage = "Only use the upstream renderer when the cache is stale and the plugin version matches the renderer that produced the original snapshots during the last successful run.";
+  const rule = "Use the upstream renderer only when the cache is stale and the plugin version matches.";
+  const model = vi.fn<typeof runModel>(async () => reply({ findings: [{
+    headline: "Use the upstream renderer", for_agent: rule, why: "Keep the renderer version consistent.",
+    kind: "decided", evidence: [{ source: "s2", quote: "use the upstream renderer" }],
+  }] }));
+  const result = await runRecent(model, pull => { pull.texts[0]!.text = passage; });
+  try {
+    expect(result.error).toBeUndefined();
+    expect(result.out?.results).toBe(1);
+    expect(notes(result.writer, result.job)[0]?.mex.source.quote).toBe(passage);
+  } finally { result.writer.close(); }
+});
+
+it("shows a recent process finding at hand-in after the ordinary writer saves it unchecked", async () => {
+  const rule = "Add a changelog fragment to every pull request.";
+  const model = vi.fn<typeof runModel>(async ({ prompt }) => {
+    if (isGatePrompt(prompt)) return reply(gateReply(prompt));
+    if (prompt.startsWith("You turn observations")) {
+      const support = prompt.split("\n").filter(line => /^\{"id":"o\d+"/u.test(line))
+        .map(line => JSON.parse(line).id as string);
+      expect(support).toHaveLength(2);
+      return reply({ norms: [{ text: rule, kind: "process", scope: "repo", patternable: false, support }] });
+    }
+    expect(prompt).toContain("Find up to 8 team decisions");
+    return reply({ findings: [{ headline: "Keep changelog fragments", for_agent: rule, why: "Keep change history.",
+      kind: "process", evidence: ["s3", "s4"].map(source => ({ source, quote: rule })) }] });
+  });
+  const result = await runRecent(model, (pull, pulls) => {
+    const link = "https://github.com/example/memory/pull/";
+    const text = { ...pull.texts[0]!, text: rule, link: link + "47", hash: sourceDigest(rule) };
+    pull.texts = [text];
+    pulls.push({ ...pull, point: { ...pull.point, id: "48" },
+      texts: [{ ...text, node: "team_other_node", link: link + "48" }] });
+  });
+  try {
+    expect(result.error).toBeUndefined();
+    expect(result.out?.results, JSON.stringify(result.out?.state.counts)).toBe(1);
+    const [entry] = notes(result.writer, result.job);
+    expect(entry?.mex).toMatchObject({ kind: "rule", status: "active", one_line: rule,
+      when: [{ type: "hand-in" }], practice: { verdict: "unchecked" } });
+
+    const session = "recent-process", path = "package.json";
+    await buildIndex({ root: repo, projectId: result.project, recordDirectory: result.writer.location.directory, workers: 0 });
+    hook("SessionStart", session, { source: "startup" });
+    expect(runCheck({ projectPath: repo }).entries).toContainEqual(expect.objectContaining({ id: entry?.mex.id, verdict: "held" }));
+    const commit = { tool_name: "Bash", tool_input: { command: "git commit -m save" } };
+    expect(hook("PreToolUse", session, commit)).not.toContain(rule);
+    hook("PostToolUse", session, {
+      tool_name: "apply_patch", tool_response: "Success. Updated the following files:\nM " + path + "\n",
+      tool_input: { command: "*** Begin Patch\n*** Update File: " + path + "\n@@\n+ \n*** End Patch" },
+    });
+    const reminder = hook("PreToolUse", session, commit);
+    expect(reminder).toContain(rule);
+    expect(reminder).not.toContain('"deny"');
+  } finally { result.writer.close(); }
+});
 
 it("uses the writer tier for the recent decision call and its one JSON retry", async () => {
   const secret = "ghp_" + "a".repeat(24);

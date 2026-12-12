@@ -702,7 +702,7 @@ func TestHandInScoresTheNextCommit(t *testing.T) {
 	})
 }
 
-func TestHandInWithholdsARuleWithoutAFollowedVerdict(t *testing.T) {
+func TestHandInShowsUncheckedRulesAsContext(t *testing.T) {
 	for _, tc := range []struct{ name, practice string }{
 		{"not-followed", notFollowedPracticeYAML},
 		{"too-few", tooFewPracticeYAML},
@@ -712,10 +712,55 @@ func TestHandInWithholdsARuleWithoutAFollowedVerdict(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			f := newFixture(t)
 			f.heldLearned(processSpec(spec{practice: tc.practice}))
-			if reply := handIn(f, "git commit -m save", "src/a.ts"); reply.Context != "" || reply.Decision != "" {
-				t.Fatalf("handed in without a followed verdict: %+v", reply)
+			reply := handInOn(f, denying(f), "git commit -m save", "src/a.ts")
+			context := tc.name == "unchecked" || tc.name == "missing"
+			if (reply.Context != "") != context || reply.Decision != "" || strings.Contains(reply.Context, "Followed in") {
+				t.Fatalf("unexpected hand-in reply: %+v", reply)
 			}
 		})
+	}
+}
+
+func TestHandInVersionPinnedRulesNeedFollowedPractice(t *testing.T) {
+	for _, line := range []string{
+		"Target `4.2` for ordinary bug-fix PRs.",
+		"Open maintenance PRs against the 4.x branch.",
+		"Merge release fixes into release/4.",
+		"Use version 4 when cutting the release.",
+	} {
+		t.Run(line, func(t *testing.T) {
+			for _, tc := range []struct {
+				name, practice string
+				followed       bool
+			}{
+				{"unchecked", uncheckedPracticeYAML, false},
+				{"missing", "omit", false},
+				{"followed", followedPracticeYAML, true},
+			} {
+				t.Run(tc.name, func(t *testing.T) {
+					f := newFixture(t)
+					f.heldLearned(processSpec(spec{oneLine: line, practice: tc.practice}))
+					reply := handInOn(f, denying(f), "git commit -m save", "src/a.ts")
+					if reply.Context != "" || (reply.Decision == contract.Deny) != tc.followed {
+						t.Fatalf("unexpected hand-in reply: %+v", reply)
+					}
+				})
+			}
+		})
+	}
+}
+
+func TestHandInUncheckedContextLeavesRoomForFollowedRules(t *testing.T) {
+	f := newFixture(t)
+	for i := range handInMax {
+		f.heldLearned(processSpec(spec{id: fmt.Sprintf("mx_context%d", i),
+			oneLine: fmt.Sprintf("Mention area %d in the pull request.", i), practice: uncheckedPracticeYAML}))
+	}
+	const required = "Add a changelog fragment before you push."
+	f.heldLearned(processSpec(spec{id: "mx_zzprior", oneLine: required}))
+	reply := handInOn(f, denying(f), "git commit -m save", "src/a.ts")
+	if reply.Decision != contract.Deny || !strings.Contains(reply.Reason, required) || !strings.Contains(reply.Context, "Mention area") {
+		t.Fatalf("followed advice lost its place at hand-in: %+v", reply)
 	}
 }
 
@@ -738,7 +783,7 @@ func TestHandInRecognizesTowncrierWithoutAnExplicitMarker(t *testing.T) {
 			f := newFixture(t)
 			f.heldLearned(processSpec(spec{oneLine: line, when: []string{}, practice: tc.practice}))
 			reply := handIn(f, "git commit -m save", "src/a.ts")
-			if strings.Contains(reply.Context, line) != (tc.name == "followed") {
+			if !strings.Contains(reply.Context, line) {
 				t.Fatalf("unexpected hand-in context: %q", reply.Context)
 			}
 		})

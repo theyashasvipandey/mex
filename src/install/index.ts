@@ -328,9 +328,10 @@ export async function installAgents(options: InstallOptions = {}): Promise<Insta
       if (installed.agents.includes("claude-code") || installed.agents.includes("codex")) {
         // Old always-on text was generated only in local files. Move those
         // checkouts to session delivery during upgrade, before another start.
-        const pending = writer.db.prepare(`SELECT c.path FROM checkouts c JOIN settings s
-          ON s.scope=c.project_id AND s.key='learning.alwaysOn' AND s.value='true'
-          WHERE NOT EXISTS (SELECT 1 FROM settings p WHERE p.scope='checkout:'||c.path AND p.key='native.learned-start.v1')
+        const pending = writer.db.prepare(`SELECT c.path FROM checkouts c LEFT JOIN settings s
+          ON s.scope=c.project_id AND s.key='learning.alwaysOn'
+          WHERE (s.key IS NULL OR s.value='true')
+            AND NOT EXISTS (SELECT 1 FROM settings p WHERE p.scope='checkout:'||c.path AND p.key='native.learned-start.v1')
           ORDER BY c.path`).all();
         if (pending.length) {
           const { rebuildNative } = await import("../knowledge/native.js");
