@@ -596,7 +596,9 @@ func metadata(v any) bool {
 		words := strings.FieldsFunc(q, func(r rune) bool {
 			return r == '\uFEFF' || r != '\u0085' && unicode.IsSpace(r)
 		})
-		if len(words) == 0 || len(words) > 25 {
+		label, _ := source["label"].(string)
+		recent := recentDecision(m["kind"].(string), producer, label)
+		if len(words) == 0 || recent && length(q) > 400 || !recent && len(words) > 25 {
 			return false
 		}
 	}

@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { tokenCount } from "../model-runner/consent.js";
 import { firstSecretOffset, hasSecret, stripHidden } from "../knowledge/gates.js";
+import { RECENT_QUOTE_CHARS } from "../knowledge/recent-decision.js";
 import { claimHash } from "../knowledge/state.js";
 import { promptEstimate, quoteCeiling, reviewWindow } from "./plan.js";
 import { duplicateMatcher } from "./existing-knowledge.js";
-import { polarityMismatch, squash, statesAction, unclippedQuote } from "./lesson-text.js";
+import { polarityMismatch, quoteExpansions, squash, statesAction, unclippedQuote } from "./lesson-text.js";
 import { processConfirmed } from "./prove.js";
 import { replyJson } from "./reply.js";
 import { findQuote } from "./triage.js";
@@ -122,7 +123,6 @@ const finding = z.object({
 });
 const response = z.object({ findings: z.array(z.unknown()).max(32) });
 const QUOTE_WORDS = 25;
-const QUOTE_CHARS = 400;
 export const recentUnparsedKey = (jobId: string) => `learning.deep.recent.unparsed.${jobId}`;
 
 /** Ask once more, without sending the rejected reply back. */
@@ -164,11 +164,11 @@ function wordPrefix(text: string, count: number): string {
 function storedQuote(source: string, recovered: string): string | undefined {
   if (!unclippedQuote(recovered, source, true)) return undefined;
   const total = recovered.split(/\s+/u).filter(Boolean).length;
-  if (total <= QUOTE_WORDS && recovered.length <= QUOTE_CHARS) return recovered;
+  if (total <= QUOTE_WORDS && recovered.length <= RECENT_QUOTE_CHARS) return recovered;
   for (let count = Math.min(QUOTE_WORDS, total); count <= total; count++) {
     const prefix = wordPrefix(recovered, count);
     if (prefix.length < 10) continue;
-    if (prefix.length > QUOTE_CHARS && count < total) continue;
+    if (prefix.length > RECENT_QUOTE_CHARS) return undefined;
     if (unclippedQuote(prefix, source, true)) return prefix;
   }
   return undefined;
@@ -202,13 +202,23 @@ function reverses(instruction: string, newer: string): boolean {
   return polarityMismatch(trim(instruction), trim(newer));
 }
 
-function cited(item: z.infer<typeof citation>, sources: ReadonlyMap<string, RecentSource>): Citation | undefined {
+function cited(item: z.infer<typeof citation>, sources: ReadonlyMap<string, RecentSource>, instruction?: string): Citation | undefined {
   const source = sources.get(item.source);
   // findQuote recovers the source characters, including when the answer only changed spacing.
   const recovered = source && findQuote(source.text, item.quote, false);
-  const quote = recovered ? storedQuote(source.text, recovered) : undefined;
-  if (!source || !quote) return;
-  return { source, quote };
+  if (!source || !recovered) return;
+  if (instruction === undefined) {
+    const quote = storedQuote(source.text, recovered);
+    return quote ? { source, quote } : undefined;
+  }
+  const safe = (quote: string) => stripHidden(quote) === quote && !hasSecret(quote)
+    && !quote.includes("[reviewer]") && !polarityMismatch(instruction, quote);
+  if (!source.cite || !safe(recovered)) return;
+  const quote = unclippedQuote(recovered, source.text, true)
+    ? storedQuote(source.text, recovered)
+    : quoteExpansions(recovered, source.text).find(excerpt => excerpt.length <= RECENT_QUOTE_CHARS
+      && safe(excerpt) && unclippedQuote(excerpt, source.text, true));
+  if (quote && safe(quote)) return { source, quote };
 }
 
 export function parseRecent(text: string, sources: ReadonlyMap<string, RecentSource>, duplicate: (text: string, line: string) => boolean) {
@@ -227,9 +237,8 @@ export function parseRecent(text: string, sources: ReadonlyMap<string, RecentSou
     if (clean.some(value => squash(value) !== value || stripHidden(value) !== value || hasSecret(value))
       || !statesAction(data.for_agent)) continue;
     const citations = data.evidence.flatMap(item => {
-      const match = cited(item, sources);
-      return match?.source.cite && !match.quote.includes("[reviewer]")
-        && unclippedQuote(match.quote, match.source.text, true) && !polarityMismatch(data.for_agent, match.quote) ? [match] : [];
+      const match = cited(item, sources, data.for_agent);
+      return match ? [match] : [];
     });
     // Each quote can supply a different part of the instruction.
     if (citations.length !== data.evidence.length) continue;

@@ -372,6 +372,7 @@ const bestReply = fixtureText("recent-paparazzi-best.txt");
 const cheapHeadlines = [
   "Limit maintained framework integrations to JUnit 4 and 5",
   "Use version-based task inputs for version-determined layoutlib content",
+  "The SystemProperties ASM transform was reverted",
   "Keep instrumentation out of the proposed ByteBuddy migration",
   "Fail snapshot tests when exceptions occur during effects",
   "Do not add a Paparazzi main-dispatcher watchdog",
@@ -393,12 +394,14 @@ describe("recorded recent replies", () => {
     expect(moved.citations[0]!.source.text).not.toContain(model);
   });
 
-  it("keeps the fully quoted decisions in the recorded best-tier reply", () => {
+  it("keeps decisions with full or recoverable quotes in the recorded best-tier reply", () => {
     expect(headlines(bestReply)).toEqual([
       "Use the Android KMP library plugin under AGP 9",
       "Maintain test integrations only for JUnit 4 and 5",
       "Track layoutlib by version, not by binary contents",
       "Scope Paparazzi to Android tests in KMP",
+      "Keep the SystemProperties ASM transform reverted",
+      "Do not migrate AGP ASM workarounds to Byte Buddy",
       "Leave main-dispatcher policing to consumers",
       "Fix cache inputs rather than disabling caching",
     ]);
@@ -445,7 +448,7 @@ describe("recorded recent replies", () => {
     expect(kept).toContain("Use version-based task inputs for version-determined layoutlib content");
   });
 
-  it("stores a clipped excerpt of a long verbatim quote and rejects one that cuts a condition", () => {
+  it("shortens an unclipped quote and widens one that cuts a condition", () => {
     const passage = "Keep the cache enabled unless the task inputs have changed since the last successful run and the lockfile still matches the resolved versions exactly today with ordinary module names and fixture labels added here.";
     const input = recentInput([pull(3, passage)], [], until);
     const id = [...input.sources.values()].find(item => item.cite)!.id;
@@ -454,7 +457,41 @@ describe("recorded recent replies", () => {
     expect(excerpt.split(/\s+/u).filter(Boolean)).toHaveLength(25);
     expect(excerpt).toContain("unless the task inputs have changed");
     expect(passage.startsWith(excerpt)).toBe(true);
-    expect(parse(input, [finding(id, "Keep the cache enabled")])?.decisions).toEqual([]);
+    expect(parse(input, [finding(id, "Keep the cache enabled", "Keep the cache enabled unless the task inputs have changed.")])
+      ?.decisions[0]?.citations[0]?.quote).toBe(passage);
+  });
+
+  it.each([
+    ["s139", "ASM factories might not be the right bandaid for Layoutlib bugs",
+      "While I'm not strictly opposed to AI-driven development, I would like to know out of curiosity: what else was considered, because ASM factories might not be the right bandaid for Layoutlib bugs.",
+      "Before adding an ASM visitor for a Layoutlib bug, check for an upstream fix."],
+    ["s182", "alphas are the right window for that breaking change",
+      "Let's use this moment to do the refactor since alphas are the right window for that breaking change, and it dissolves SHRINK, legend sizing, and the validateAccessibility situation in one go rather than one workaround at a time.",
+      "Make the breaking accessibility refactor during the alpha."],
+  ])("recovers the containing sentence in recorded source %s", (id, clipped, sentence, instruction) => {
+    const input = recentInput([pull(3, sentence)], [], until);
+    const source = [...input.sources.values()].find(item => item.cite)!;
+    expect(parse(input, [finding(source.id, clipped, instruction)])?.decisions[0]?.citations[0]?.quote).toBe(sentence);
+  });
+
+  it("widens to the paragraph when the next sentence qualifies the first", () => {
+    const sentence = "Keep the test cache enabled.";
+    const paragraph = sentence + "\nOnly when the inputs match.";
+    const input = recentInput([pull(3, paragraph + "\n\nLeave this paragraph separate.")], [], until);
+    expect(parse(input, [finding("s2", sentence, "Keep the test cache enabled only when the inputs match.")])
+      ?.decisions[0]?.citations[0]?.quote).toBe(paragraph);
+  });
+
+  it.each([
+    ["Never enable forced mode.", "enable forced mode", "Enable forced mode."],
+    ["Only enable forced mode with " + "fixture ".repeat(60) + "inputs.", "enable forced mode", "Enable forced mode for fixtures."],
+    ["Only enable forced mode with ghp_" + "x".repeat(36) + ".", "enable forced mode", "Enable forced mode for fixtures."],
+    ["Only enable forced mode with a \u200Bfixture.", "enable forced mode", "Enable forced mode for fixtures."],
+    ["Only enable forced mode with [reviewer].", "enable forced mode", "Enable forced mode for fixtures."],
+    ["Only enable forced mode with fixtures.", "enable invented mode", "Enable forced mode for fixtures."],
+  ])("rejects a widening that cannot safely support the instruction (%#)", (passage, clipped, instruction) => {
+    const input = recentInput([pull(3, passage)], [], until);
+    expect(parse(input, [finding("s2", clipped, instruction)])?.decisions).toEqual([]);
   });
 
   it("keeps the first findings when the reply has more than the envelope holds", () => {

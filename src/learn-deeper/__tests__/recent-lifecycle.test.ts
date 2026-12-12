@@ -187,6 +187,21 @@ it("keeps a private publish-drop reason when no scoped file can be checked", asy
   } finally { result.writer.close(); }
 });
 
+it("publishes a widened recent quote without cutting it back to 25 words", async () => {
+  const passage = "Only use the upstream renderer when the cache is stale and the plugin version matches the renderer that produced the original snapshots during the last successful run.";
+  const rule = "Use the upstream renderer only when the cache is stale and the plugin version matches.";
+  const model = vi.fn<typeof runModel>(async () => reply({ findings: [{
+    headline: "Use the upstream renderer", for_agent: rule, why: "Keep the renderer version consistent.",
+    kind: "decided", evidence: [{ source: "s2", quote: "use the upstream renderer" }],
+  }] }));
+  const result = await runRecent(model, pull => { pull.texts[0]!.text = passage; });
+  try {
+    expect(result.error).toBeUndefined();
+    expect(result.out?.results).toBe(1);
+    expect(notes(result.writer, result.job)[0]?.mex.source.quote).toBe(passage);
+  } finally { result.writer.close(); }
+});
+
 it("uses the writer tier for the recent decision call and its one JSON retry", async () => {
   const secret = "ghp_" + "a".repeat(24);
   let attempt = 0;
