@@ -143,12 +143,14 @@ async function runRecent(model: ReturnType<typeof vi.fn<typeof runModel>>) {
   }
 }
 
-it("asks once more on the cheap tier when the recent reply is not JSON", async () => {
+it("uses the writer tier for the recent decision call and its one JSON retry", async () => {
   const secret = "ghp_" + "a".repeat(24);
   let attempt = 0;
   const model = vi.fn<typeof runModel>(async request => {
-    expect(request.role).toBe("cheap");
-    expect(request.purpose).toBe("learn-deeper-filter");
+    expect(request.role).toBe("best");
+    expect(request.purpose).toBe(LEARN_KIND);
+    expect(request.isolatedText).toBe(true);
+    expect(request.consented?.estimate).toBeDefined();
     attempt++;
     if (attempt === 1) {
       expect(request.prompt.startsWith("The previous reply was not JSON")).toBe(false);
