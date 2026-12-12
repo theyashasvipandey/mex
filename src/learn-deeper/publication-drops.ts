@@ -27,17 +27,17 @@ const specifics = [
   [/^The stated observation differs from today's observation\.$/u, "The check observed a different result."],
 ] as const;
 const safeDetails = new Set([...Object.values(reasons), ...specifics.map(([, detail]) => detail)]);
-const rows = z.array(z.object({ entryId: EntryIdSchema, reason: z.enum(Object.keys(reasons) as DropReason[]),
+const reason = z.custom<DropReason>(value => typeof value === "string" && Object.hasOwn(reasons, value));
+const rows = z.array(z.object({ entryId: EntryIdSchema, reason,
   detail: z.string().refine(detail => safeDetails.has(detail)) }).strict()).max(LIMIT);
-const key = (job: string) => "learning.deep.publication-drops." + job;
+export const publicationDropsKey = (job: string) => "learning.deep.publication-drops." + job;
 
 function safeDetail(drop: Dropped): string {
   // Evaluator messages can contain repository paths and source fragments.
   return specifics.find(([pattern]) => pattern.test(drop.detail ?? ""))?.[1] ?? reasons[drop.reason];
 }
 
-export function publicationDrops(reader: Pick<RecordWriter, "setting">, project: string, job: string): z.infer<typeof rows> {
-  const raw = reader.setting(project, key(job));
+export function readPublicationDrops(raw: string | undefined): z.infer<typeof rows> {
   if (!raw || Buffer.byteLength(raw) > 8192) return [];
   try { return rows.safeParse(JSON.parse(raw)).data ?? []; }
   catch { return []; }
@@ -47,7 +47,8 @@ export function publicationDrops(reader: Pick<RecordWriter, "setting">, project:
 export function recordPublicationDrops(writer: RecordWriter, project: string, job: string,
   proposals: readonly Proposal[], results: readonly GateResult[]): void {
   if (!results.some(result => result.status === "dropped")) return;
-  const records = new Map(publicationDrops(writer, project, job).map(row => [row.entryId, row]));
+  const key = publicationDropsKey(job);
+  const records = new Map(readPublicationDrops(writer.setting(project, key)).map(row => [row.entryId, row]));
   for (const [i, result] of results.entries()) {
     if (result.status !== "dropped") continue;
     const proposal = proposals[i]!;
@@ -56,5 +57,5 @@ export function recordPublicationDrops(writer: RecordWriter, project: string, jo
     records.set(entryId, { entryId, reason: result.reason, detail: safeDetail(result) });
   }
   writer.db.prepare("INSERT INTO settings VALUES(?,?,?) ON CONFLICT(scope,key) DO UPDATE SET value=excluded.value")
-    .run(project, key(job), JSON.stringify([...records.values()].slice(0, LIMIT)));
+    .run(project, key, JSON.stringify([...records.values()].slice(0, LIMIT)));
 }

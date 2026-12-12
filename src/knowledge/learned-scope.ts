@@ -4,6 +4,16 @@ import { openIndex, type OpenOptions } from "../file-index/read.js";
 export const LEARNED_ALWAYS_ON_SETTING = "learning.alwaysOn";
 export const BROAD_LEARNED_REASON = `Covers most of the code. Loads every session only with ${LEARNED_ALWAYS_ON_SETTING} on.`;
 
+export function learnedAlwaysOn(value: string | undefined): boolean {
+  return value === undefined || value === "true";
+}
+
+/** Session briefs can name the whole repo or literal folder areas. */
+export function learnedStartScope(scopes: readonly string[]): boolean {
+  return scopes.length === 1 && scopes[0] === "**"
+    || scopes.length > 0 && scopes.every(scope => /^[^*?\[\]{}]+\/\*\*$/u.test(scope));
+}
+
 // The index groups Go and other languages with prose under "other".
 // Keep the source suffixes and cutoff in step with native/delivery/entries/broad.go.
 const SOURCE = /\.(?:[cm]?[jt]sx?|pyi?|rs|cs|go|java|kts?|scala|rb|php|swift|c|cc|cpp|cxx|h|hh|hpp|m|mm|exs?|erl|hs|ml|fs|dart|lua|r|jl|clj|vue|svelte|zig|sol)$/iu;

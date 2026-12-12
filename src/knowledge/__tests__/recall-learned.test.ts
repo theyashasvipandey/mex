@@ -31,10 +31,11 @@ function subject(level: "personal" | "team", verdict: "held" | "changed" | "brok
 }
 
 describe("recall by learned entry id", () => {
-  it("returns a broad filename rule and explains its always-on setting", () => {
+  it("recalls a filename rule without describing it as eligible for session start", () => {
     const item = subject("personal", "held", false, "**/*.go");
-    expect(item).toMatchObject({ claim: "Use the stable accessor.", deliveryReason: BROAD_LEARNED_REASON });
-    expect(formatLearnedRecall(item)).toContain(BROAD_LEARNED_REASON);
+    expect(item).toMatchObject({ claim: "Use the stable accessor." });
+    expect(item).not.toHaveProperty("deliveryReason");
+    expect(formatLearnedRecall(subject("personal", "held"))).toContain(BROAD_LEARNED_REASON);
   });
 
   it("prints the current claim, why, code, provenance, label and personal quote", () => {

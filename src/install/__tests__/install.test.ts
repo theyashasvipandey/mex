@@ -44,7 +44,7 @@ function recordBytes(home: string): number {
 function git(root: string, ...args: string[]) { return execFileSync("git", ["-C", root, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }); }
 
 describe("machine-wide hook installation", () => {
-  it("removes legacy always-on text from local rule files during upgrade", async () => {
+  it.each([undefined, "true"])("removes legacy local always-on text during upgrade (setting %s)", async setting => {
     const f = fixture();
     git(f.repo, "init", "-q");
     const writer = openRecord({ home: f.home, projectPath: f.repo });
@@ -53,7 +53,7 @@ describe("machine-wide hook installation", () => {
       const dir = join(writer.location.home, "projects", registered.project_id);
       const rule = knowledgeEntry("mx_deep0001", { source: { type: "docs", ref: "README.md", producer: "learn-deeper" } },
         "Release through the stable lane.");
-      writer.db.prepare("INSERT INTO settings VALUES(?,?,?)").run(registered.project_id, "learning.alwaysOn", "true");
+      if (setting) writer.db.prepare("INSERT INTO settings VALUES(?,?,?)").run(registered.project_id, "learning.alwaysOn", setting);
       writeNative(planNative(registered.path, ["claude-code"], [{ level: "personal", entry: rule, repoWide: true }]),
         { root: registered.path, projectDirectory: dir, writer });
     } finally { writer.close(); }

@@ -4,7 +4,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"slices"
 	"strings"
 	"time"
 
@@ -26,6 +25,28 @@ func hasEditWhen(when []entries.Trigger) bool {
 	return false
 }
 
+func repoStartScope(scopes []string) bool {
+	return len(scopes) == 1 && scopes[0] == "**"
+}
+
+func learnedStartScope(scopes []string) bool {
+	if repoStartScope(scopes) {
+		return true
+	}
+	for _, scope := range scopes {
+		folder, area := strings.CutSuffix(scope, "/**")
+		if !area || folder == "" || strings.ContainsAny(folder, "*?[]{}") {
+			return false
+		}
+	}
+	return len(scopes) > 0
+}
+
+func eligibleLearnedStart(e *entries.Entry) bool {
+	return e.Status == "active" && !hasEditWhen(e.When) && !e.VersionPinned() &&
+		(e.Practice == nil || e.Practice.Verdict != "not-followed")
+}
+
 func checkedStartRules(opts Options, directory string, state *record.Reader, candidates map[string][]candidate,
 	available func(candidate) bool, itemFor func(candidate, string) Item) []Item {
 	if state == nil || opts.AgentID != "" {
@@ -33,7 +54,7 @@ func checkedStartRules(opts Options, directory string, state *record.Reader, can
 	}
 	var plan []struct{ ID, Level, Claim string }
 	recent := entries.ReadRecentTargets(state, opts.ProjectID)
-	if on, found, err := state.BoundedSetting(opts.ProjectID, "learning.alwaysOn", 8); err == nil && found && on == "true" {
+	if on, found, err := state.BoundedSetting(opts.ProjectID, "learning.alwaysOn", 8); err == nil && (!found || on == "true") {
 		raw, found, err := state.BoundedSetting("checkout:"+opts.Checkout, "native.learned-start.v1", 16<<10)
 		if err == nil && found && json.Unmarshal([]byte(raw), &plan) != nil {
 			plan = nil
@@ -66,7 +87,7 @@ func checkedStartRules(opts Options, directory string, state *record.Reader, can
 		for _, c := range candidates[target.ID] {
 			e := c.entry
 			if c.level != "personal" || !target.Matches(e.ID, c.hash) || !e.RecentDecision() ||
-				e.Status != "active" || !slices.Contains(e.Scope, "**") || !available(c) {
+				!eligibleLearnedStart(e) || !repoStartScope(e.Scope) || !available(c) {
 				continue
 			}
 			forgotten, err := state.HasSetting(opts.ProjectID, "knowledge.retired."+e.ID)
@@ -97,11 +118,8 @@ func checkedStartRules(opts Options, directory string, state *record.Reader, can
 		}
 		for _, c := range candidates[target.ID] {
 			e := c.entry
-			// A hand-in marker is not an edit pattern. Any other trigger still
-			// belongs at the edit, not in the opening brief.
-			if c.level != target.Level || !e.Learned() || e.RecentDecision() || e.Status != "active" || hasEditWhen(e.When) ||
-				!validLine(e.OneLine) || !available(c) ||
-				(e.Practice != nil && e.Practice.Verdict == "not-followed") {
+			if c.level != target.Level || !e.Learned() || e.RecentDecision() || !eligibleLearnedStart(e) ||
+				!learnedStartScope(e.Scope) || !validLine(e.OneLine) || !available(c) {
 				continue
 			}
 			claim := sha256.Sum256([]byte(e.OneLine + "\x00" + strings.Join(e.Scope, "\x00")))
@@ -114,7 +132,11 @@ func checkedStartRules(opts Options, directory string, state *record.Reader, can
 				continue
 			}
 			item := itemFor(c, check.Held)
-			if used+item.Tokens > learnedStartTokens {
+			if !repoStartScope(e.Scope) {
+				item.Line += " (in " + strings.Join(e.Scope, ", ") + ")"
+				item.Tokens = TokenBound("\n" + item.Line + " (" + e.ID + ")")
+			}
+			if !validLine(item.Line) || used+item.Tokens > learnedStartTokens {
 				continue
 			}
 			if proof.Verdict(&entries.Item{Entry: e, Hash: c.hash}) != check.Held {

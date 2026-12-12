@@ -118,11 +118,12 @@ describe("layer A selection", () => {
 
   describe("always-on budget for learned repo-wide entries", () => {
     const on = { learnedAlwaysOn: true };
-    it("charges an indexed broad glob against the same budget as whole-repo rules", () => {
+    it("leaves file-type globs out of the budget even when most source files match", () => {
       const entries = [
         team(learned("mx_deepfirst", [1, 2, 3], 150)),
         team(learned("mx_deepsecond", [4, 5, 6], 150)),
         team(learned("mx_deepgoscope", [7, 8], 150, { scope: ["**/*.go"] })),
+        team(learned("mx_deepext", [7, 8], 150, { scope: ["**/*.{ts,tsx}"] })),
         team(learned("mx_deeplast", [9], 150)),
         team(entry("mx_person1", { scope: ["**/*.go"] })),
       ];
@@ -133,12 +134,25 @@ describe("layer A selection", () => {
       ];
       const broadScope = (scopes: readonly string[]) => coversMostCode(scopes, () => paths);
       const { selected, skipped } = selectNative(entries, verdicts, { ...on, broadScope });
-      expect(selected.map(c => c.entry.mex.id)).toEqual(["mx_deepfirst", "mx_deepgoscope", "mx_deepsecond"]);
-      expect(selected[1]?.entry.mex.scope).toEqual(["**/*.go"]);
+      expect(selected.map(c => c.entry.mex.id)).toEqual(["mx_deepfirst", "mx_deeplast", "mx_deepsecond"]);
       expect(skipped).toEqual([
+        { id: "mx_deepgoscope", reason: "scoped to files, not an area" },
+        { id: "mx_deepext", reason: "scoped to files, not an area" },
         { id: "mx_person1", reason: "scoped to files, not an area" },
-        { id: "mx_deeplast", reason: "over the always-on budget for learned rules; available through recall" },
       ]);
+    });
+
+    it("keeps version pins out even if their checks and practice hold", () => {
+      const ids = ["mx_deeppin1", "mx_deeppin2", "mx_deepgeneral"];
+      const version = { verdict: "followed" as const, form: "base-branch" as const,
+        check: { form: "base-branch" as const, base: { anyOf: ["4.2"] } },
+        n: 10, follows: 10, newest: 10, prs: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1], until: "2026-05-01T00:00:00.000Z" };
+      const entries = [
+        learned(ids[0]!, [1, 2], 20, { one_line: "Target `4.2` for ordinary bug-fix PRs.", practice: version }),
+        learned(ids[1]!, [1, 2], 20, { one_line: "Target the 4.x branch.", practice: version, scope: ["src/**"] }),
+        learned(ids[2]!, [1, 2], 20, { one_line: "Target the oldest maintained branch." }),
+      ].map(team);
+      expect(selectNative(entries, held(...ids), on).selected.map(c => c.entry.mex.id)).toEqual([ids[2]]);
     });
     it("counts distinct pull requests across the ref and source checks", () => {
       const reviewed = learned("mx_deepa1", [1, 2, 2, 3], 10, {

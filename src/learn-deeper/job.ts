@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
-import { publicationDrops } from "./publication-drops.js";
+import { publicationDropsKey, readPublicationDrops } from "./publication-drops.js";
 import { automaticWorkEnabled, checkoutOn } from "../controls/index.js";
 import { KnowledgeError } from "../knowledge/entry.js";
 import { recoverNotes } from "../knowledge/personal-store.js";
@@ -9,7 +9,7 @@ import { isModelLaunchError, nextLaunchRetry } from "../model-runner/errors.js";
 import { CEILING_WAIT, recordedModelSpend, tokenCount } from "../model-runner/consent.js";
 import { registerJobKind, type BatchContext, type BatchResult, type JobKind } from "../record/jobs.js";
 import { holdForModelRun, holdForReviewRead, holdForSourceProblem, modelWaitFields, SOON_RETRY_MS } from "../record/wait-hold.js";
-import type { RecordWriter } from "../record/index.js";
+import type { RecordReader, RecordWriter } from "../record/index.js";
 import { clearLearningRows, clearReviewRead, learningRunPrefix } from "../record/learning-rows.js";
 import { refreshOwnUsage } from "../record/own-usage.js";
 import { nativeBinary } from "../knowledge/check.js";
@@ -131,6 +131,10 @@ export function writerModel(response: Pick<ModelResult, "selectedModel" | "usage
   return { id, version: top?.model ?? named(response.usage.model) ?? "unknown" };
 }
 
+function latestSummary(reader: Pick<RecordReader, "all">, jobId: string): string | undefined {
+  return reader.all<{ summary: string }>("SELECT summary FROM job_results WHERE job_id=? ORDER BY batch DESC LIMIT 1", jobId)[0]?.summary;
+}
+
 export function createLearnKind(dependencies: Partial<Dependencies> = {}, weeklyMode = false) {
   const deps = { ...defaults, ...dependencies };
   const kind: JobKind<unknown, Checkpoint> = {
@@ -164,13 +168,15 @@ export function createLearnKind(dependencies: Partial<Dependencies> = {}, weekly
       }
     },
     details(job, reader) {
-      const summary = reader.all<{ summary: string }>("SELECT summary FROM job_results WHERE job_id=? ORDER BY batch DESC LIMIT 1", job.id)[0]?.summary;
-      const drops = job.project_id ? publicationDrops(reader, job.project_id, job.id) : [];
+      const summary = latestSummary(reader, job.id);
+      const stored = job.project_id ? reader.all<{ value: string }>("SELECT value FROM settings WHERE scope=? AND key=?",
+        job.project_id, publicationDropsKey(job.id))[0]?.value : undefined;
+      const drops = readPublicationDrops(stored);
       return [summary, ...drops.map(row => `Did not save ${row.entryId} (${row.reason}). ${row.detail}`)].filter(Boolean).join("\n") || undefined;
     },
     display(job, reader) {
       const { outcome, gaps, rawPurged } = checkpoint(job);
-      const finalReason = (!outcome || rawPurged) && job.state === "done with gaps" ? kind.details?.(job, reader) : undefined;
+      const finalReason = (!outcome || rawPurged) && job.state === "done with gaps" ? latestSummary(reader, job.id) : undefined;
       const action = [rawPurged ? finalReason : undefined, job.reason, ...gaps, finalReason].find(gap => gap &&
         /sign in|private repo|approved ceiling|run mex learn|paid model reply could not be recovered/iu.test(gap));
       const summary = outcome ? [`read ${outcome.sources} sources`, `${outcome.learned} ${outcome.learned === 1 ? "rule" : "rules"} learned`,

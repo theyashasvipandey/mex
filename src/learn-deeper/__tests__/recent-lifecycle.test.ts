@@ -11,12 +11,14 @@ import { recordedModelSpend } from "../../model-runner/consent.js";
 import { ModelRunError } from "../../model-runner/errors.js";
 import type { runModel } from "../../model-runner/index.js";
 import { enqueueJob, ownerId } from "../../record/jobs.js";
+import { openRecordReadOnly } from "../../record/index.js";
 import { clearLearningRows, learningRunPrefix } from "../../record/learning-rows.js";
 import { ZERO } from "../../record/usage.js";
 import { PinnedTree } from "../git.js";
 import { planHarvest } from "../harvest/index.js";
+import { createLearnKind } from "../job.js";
 import { initialState, runPipelineBatch } from "../pipeline.js";
-import { publicationDrops } from "../publication-drops.js";
+import { publicationDropsKey, readPublicationDrops } from "../publication-drops.js";
 import { LEARN_KIND, reviewWindow } from "../plan.js";
 import { recentUnparsedKey, RECENT_SETTING, type RecentPull } from "../recent-decisions.js";
 import { sourceDigest } from "../source.js";
@@ -165,7 +167,7 @@ it("saves a recent decision with a clipped label and a mixed file scope", async 
     expect(entry?.mex.scope).toEqual([expect.stringMatching(/^renderer-\d+\.ts$/u)]);
     expect(entry?.mex.checks).toEqual([expect.objectContaining({ kind: "scope", target: { glob: entry?.mex.scope[0] } })]);
     expect(entry?.mex.source.label?.endsWith(" ")).toBe(false);
-    expect(publicationDrops(result.writer, result.project, result.job.id)).toEqual([]);
+    expect(readPublicationDrops(result.writer.setting(result.project, publicationDropsKey(result.job.id)))).toEqual([]);
   } finally { result.writer.close(); }
 });
 
@@ -183,10 +185,13 @@ it("keeps a private publish-drop reason when no scoped file can be checked", asy
     expect(result.out?.results).toBe(0);
     expect(notes(result.writer, result.job)).toEqual([]);
     clearLearningRows(result.writer.db, result.project, result.job.id);
-    const drops = publicationDrops(result.writer, result.project, result.job.id);
+    const drops = readPublicationDrops(result.writer.setting(result.project, publicationDropsKey(result.job.id)));
     expect(drops).toEqual([{ entryId: expect.stringMatching(/^mx_deep/u), reason: "check-fails",
       detail: "A scoped file was missing from the check tree." }]);
     expect(JSON.stringify(drops)).not.toMatch(/private-snapshot|upstream renderer/u);
+    const reader = openRecordReadOnly({ home: result.writer.location.home })!;
+    try { expect(createLearnKind().details?.(result.job, reader)).toContain(drops[0]!.detail); }
+    finally { reader.close(); }
   } finally { result.writer.close(); }
 });
 
