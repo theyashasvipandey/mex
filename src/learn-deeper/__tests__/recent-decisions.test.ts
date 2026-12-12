@@ -317,16 +317,18 @@ describe("recent decision evidence", () => {
     expect(parse(codeInput, [finding("s2", code)])?.decisions).toHaveLength(1);
   });
 
-  it("ranks newer findings first, breaking date ties by distinct support, and keeps eight", () => {
+  it("keeps the reply's first eight distinct findings despite newer or better supported findings", () => {
     const subjects = ["renderer", "pipeline", "timer", "executor", "serializer", "listener", "middleware", "observer", "wrapper", "registry"];
     const claims = subjects.map(subject => "Switch the " + subject + " to asynchronous lifecycle callbacks.");
     const input = recentInput([...claims.map((text, i) => pull(i + 1, text, i === 1 ? fresh : old)), pull(20, claims[2]!)], [], until);
     const citations = (text: string) => [...input.sources.values()].filter(item => item.cite && item.text === text)
       .map(item => ({ source: item.id, quote: text }));
     const findings = claims.map(text => ({ ...finding("", text), evidence: citations(text) }));
+    findings.splice(1, 0, { ...findings[0]!, headline: "Repeated renderer decision" });
     const kept = parse(input, findings)?.decisions;
     expect(kept).toHaveLength(8);
-    expect(kept?.slice(0, 2).map(item => [item.for_agent, item.support])).toEqual([[claims[1], 1], [claims[2], 2]]);
+    expect(kept?.map(item => item.for_agent)).toEqual(claims.slice(0, 8));
+    expect(kept?.[2]?.support).toBe(2);
   });
 
   it("reserves one call and prices the measured fixture input independently of the approval ceiling", () => {
@@ -371,13 +373,13 @@ const cheapReply = fixtureText("recent-paparazzi-cheap.txt");
 const bestReply = fixtureText("recent-paparazzi-best.txt");
 const cheapHeadlines = [
   "Limit maintained framework integrations to JUnit 4 and 5",
-  "Use version-based task inputs for version-determined layoutlib content",
-  "The SystemProperties ASM transform was reverted",
-  "Keep instrumentation out of the proposed ByteBuddy migration",
-  "Fail snapshot tests when exceptions occur during effects",
-  "Do not add a Paparazzi main-dispatcher watchdog",
   "Do not move accessibility rendering tests into the sample module",
   "Do not disable caching to mask the plugin test cache issue",
+  "Do not add a Paparazzi main-dispatcher watchdog",
+  "Keep instrumentation out of the proposed ByteBuddy migration",
+  "The SystemProperties ASM transform was reverted",
+  "Use version-based task inputs for version-determined layoutlib content",
+  "Fail snapshot tests when exceptions occur during effects",
 ];
 const headlines = (text: string) => parseRecent(text, paparazziSources, () => false)?.decisions.map(item => item.headline);
 
@@ -396,14 +398,14 @@ describe("recorded recent replies", () => {
 
   it("keeps decisions with full or recoverable quotes in the recorded best-tier reply", () => {
     expect(headlines(bestReply)).toEqual([
-      "Use the Android KMP library plugin under AGP 9",
       "Maintain test integrations only for JUnit 4 and 5",
-      "Track layoutlib by version, not by binary contents",
+      "Use the Android KMP library plugin under AGP 9",
       "Scope Paparazzi to Android tests in KMP",
-      "Keep the SystemProperties ASM transform reverted",
-      "Do not migrate AGP ASM workarounds to Byte Buddy",
       "Leave main-dispatcher policing to consumers",
       "Fix cache inputs rather than disabling caching",
+      "Keep the SystemProperties ASM transform reverted",
+      "Do not migrate AGP ASM workarounds to Byte Buddy",
+      "Track layoutlib by version, not by binary contents",
     ]);
   });
 

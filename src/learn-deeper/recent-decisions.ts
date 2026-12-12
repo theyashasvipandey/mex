@@ -224,7 +224,7 @@ function cited(item: z.infer<typeof citation>, sources: ReadonlyMap<string, Rece
 export function parseRecent(text: string, sources: ReadonlyMap<string, RecentSource>, duplicate: (text: string, line: string) => boolean) {
   const result = response.safeParse(prepareReply(replyJson(text)));
   if (!result.success) return undefined;
-  const ranked: RecentFinding[] = [];
+  const supported: RecentFinding[] = [];
   const superseded = new Map<string, number>();
   let valid = 0;
   const merged = [...sources.values()].filter(source => source.kind === "merged" && !source.reverted && source.pull !== undefined);
@@ -265,13 +265,11 @@ export function parseRecent(text: string, sources: ReadonlyMap<string, RecentSou
     const support = new Set(pulls.map(({ source }) => source.pull)).size;
     if (kind !== "process" && (!support || data.scope === "repo" && support < 2
       && !citations.some(({ source }) => source.kind === "doc" || source.kind === "adr"))) continue;
-    ranked.push({ ...data, kind, citations, date, support });
+    supported.push({ ...data, kind, citations, date, support });
   }
   if (!valid && result.data.findings.length) return undefined;
-  ranked.sort((a, b) => b.date.localeCompare(a.date) || b.support - a.support
-    || claimHash(a.for_agent).localeCompare(claimHash(b.for_agent)));
   const accepted: RecentFinding[] = [];
-  for (const item of ranked) {
+  for (const item of supported) {
     if (superseded.has(claimHash(item.for_agent))) continue;
     if (duplicateMatcher(accepted.map(old => old.for_agent))(item.for_agent, item.for_agent)) continue;
     accepted.push(item);
