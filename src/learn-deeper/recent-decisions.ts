@@ -193,6 +193,7 @@ function prepareReply(value: unknown): unknown {
 type Citation = { source: RecentSource; quote: string };
 export type RecentFinding = z.infer<typeof finding> & { citations: Citation[]; date: string; support: number };
 const processFormat = /\b(?:branch(?:es)? (?:names?|prefix(?:es)?)|(?:name|prefix) (?:your |all |new )?branch(?:es)?)\b/iu;
+const releaseBranch = /\b(?:oldest|earliest) (?:affected |maintained |supported |release )+branch\b/iu;
 
 function reverses(instruction: string, newer: string): boolean {
   if (polarityMismatch(instruction, newer)) return true;
@@ -251,7 +252,7 @@ export function parseRecent(text: string, sources: ReadonlyMap<string, RecentSou
     }
     if (duplicate(data.for_agent, data.for_agent)) continue;
     const kind = data.kind === "process" || processConfirmed({ claim: data.for_agent, why: data.why })
-      || processFormat.test(data.for_agent) ? "process" : data.kind;
+      || processFormat.test(data.for_agent) || releaseBranch.test(data.for_agent) ? "process" : data.kind;
     const support = new Set(pulls.map(({ source }) => source.pull)).size;
     if (kind !== "process" && (!support || data.scope === "repo" && support < 2
       && !citations.some(({ source }) => source.kind === "doc" || source.kind === "adr"))) continue;

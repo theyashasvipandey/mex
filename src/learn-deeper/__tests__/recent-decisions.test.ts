@@ -235,6 +235,17 @@ describe("recent decision evidence", () => {
     expect(parse(input, [finding("s2", policy)], duplicateMatcher([policy]))?.process).toEqual([]);
   });
 
+  it("routes branch targeting to the process writer if the reply calls it a technical decision", () => {
+    const policy = "Target the oldest maintained branch for bug fixes.";
+    const input = recentInput([pull(3, policy)], [], until);
+    const result = parse(input, [finding("s2", policy)])!;
+    expect(result.decisions).toEqual([]);
+    expect(recentProcess(result.process).observations).toMatchObject([{ quote: policy, kind: "process", pull: 3 }]);
+    const code = "Use an early return in the oldest handler branch.";
+    const codeInput = recentInput([pull(3, code)], [], until);
+    expect(parse(codeInput, [finding("s2", code)])?.decisions).toHaveLength(1);
+  });
+
   it("ranks newer findings first, breaking date ties by distinct support, and keeps eight", () => {
     const subjects = ["renderer", "pipeline", "timer", "executor", "serializer", "listener", "middleware", "observer", "wrapper", "registry"];
     const claims = subjects.map(subject => "Switch the " + subject + " to asynchronous lifecycle callbacks.");
