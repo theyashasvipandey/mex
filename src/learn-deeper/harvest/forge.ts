@@ -371,7 +371,7 @@ function growPreviewWidth(client: Client, items: number): void {
 
 function closedThreadFields(compact: boolean): string {
   return `id path isOutdated isResolved
-    comments(first:2){pageInfo{hasNextPage} nodes{${compact ? compactCommon : `${common} diffHunk`} isCopilotCodeReview}}`;
+    comments(first:${REPLIES}){pageInfo{hasNextPage} nodes{${compact ? compactCommon : `${common} diffHunk`} isCopilotCodeReview}}`;
 }
 
 function changeFields(items: ForgeItem[], compact: boolean, threadWidth?: number): string {
