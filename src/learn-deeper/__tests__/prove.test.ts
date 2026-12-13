@@ -424,11 +424,13 @@ describe("proving a learned rule", () => {
     const one = clusterOf([thread(3, "packages/api/src/users.ts")]);
     const single = await proveEntry(draft(one), one, context({ patterns: fakePatterns(new Set(["console.log("])) }));
     expect(single.when).toEqual([]);
-    expect(single.failures.join(" ")).toContain("6 occurrences in 6 of 10 scoped files). Narrow the scope");
+    expect(single.failures.join(" ")).toContain("6 occurrences in 6 of 10 scoped files). Use a more specific pattern");
+    const resumed = await proveEntry(draft(one), one, context({ patterns: fakePatterns(new Set(["console.log("])), legacyRepair: true }));
+    expect(resumed.failures.join(" ")).toContain("6 occurrences in 6 of 10 scoped files). Narrow the scope or remove this pattern.");
     const two = clusterOf([thread(3, "packages/api/src/users.ts"), thread(40, "packages/api/src/orders.ts")]);
     const double = await proveEntry(draft(two), two, context({ patterns: fakePatterns(new Set(["console.log("])) }));
     expect(double.when).toEqual([]);
-    expect(double.failures.join(" ")).toContain("6 occurrences in 6 of 10 scoped files). Narrow the scope");
+    expect(double.failures.join(" ")).toContain("6 occurrences in 6 of 10 scoped files). Use a more specific pattern");
   });
 
   it("keeps four existing uses in 4,640 files as new uses only from one PR", async () => {
@@ -455,7 +457,7 @@ describe("proving a learned rule", () => {
       patterns: candidates => fakePatterns()(candidates).map(verdict => ({ ...verdict, files: 2 })),
     }));
     expect(proof.when).toEqual([]);
-    expect(proof.failures).toEqual([expect.stringContaining("could not be checked in all 3 scoped files at HEAD")]);
+    expect(proof.failures).toEqual([expect.stringContaining("could not be checked in all 3 scoped files at HEAD. Return when: []")]);
   });
 
   it("reports the files missing after the 2,000-file staging cap without checking the sample", async () => {
@@ -476,7 +478,7 @@ describe("proving a learned rule", () => {
     expect(readable.size).toBe(2000);
     expect(patterns).not.toHaveBeenCalled();
     expect(proof.when).toEqual([]);
-    expect(proof.failures).toEqual([expect.stringContaining(`Could not read 1 scoped file ("${missing}"). Narrow the scope`)]);
+    expect(proof.failures).toEqual([expect.stringContaining(`Could not read 1 scoped file ("${missing}"). Return when: []`)]);
   });
 
   it("removes an unsupported clause and drops an entry whose claim is invented", async () => {

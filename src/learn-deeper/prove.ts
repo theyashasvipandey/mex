@@ -79,6 +79,8 @@ interface PatternStage {
 }
 
 export interface ProofContext {
+  /** Reproduce the exact repair input of a job started before fixed-scope feedback. */
+  legacyRepair?: boolean;
   tree: PinnedTree;
   /** A staged copy of the pinned tree with a file index, for the native matcher's area check. */
   check: Pick<GateContext, "checkTree" | "checkIndex"> & { projectPath: string };
@@ -162,12 +164,13 @@ export function patternScopeCoverage(tree: Pick<PinnedTree, "paths">, scope: rea
   return { files, unread };
 }
 
-function unreadScopeFailure(unread: readonly string[]): string {
+function unreadScopeFailure(unread: readonly string[], legacyRepair = false): string {
   // Keep the repair input bounded and never copy a withheld path into it.
   const examples = unread.filter(safePath).slice(0, 8);
   const remaining = unread.length - examples.length;
   const list = [...examples.map(path => JSON.stringify(path)), ...(remaining ? [`${remaining} other`] : [])];
-  return `HEAD scope is unknown. Could not read ${unread.length} scoped ${unread.length === 1 ? "file" : "files"} (${list.join(", ")}). Narrow the scope around unread files or remove the pattern.`;
+  const instruction = legacyRepair ? "Narrow the scope around unread files or remove the pattern." : "Return when: [] for this rule.";
+  return `HEAD scope is unknown. Could not read ${unread.length} scoped ${unread.length === 1 ? "file" : "files"} (${list.join(", ")}). ${instruction}`;
 }
 
 /** The common folder of some paths, as a glob ("packages/api/**"), or undefined at the root. */
@@ -342,7 +345,7 @@ export async function proveEntry(draft: WriterEntry, cluster: DraftSupport, cont
   const proofPairs = pairs.map((pair, at) => ({ pair, at })).filter(({ pair }) => backing.has(pair.member));
   const coverage = wanted.some(item => item.type === stop) && context.check.checkTree && context.check.checkIndex
     ? patternScopeCoverage(context.tree, result.scope, context.patternStage) : undefined;
-  if (coverage?.unread.length) failures.push(unreadScopeFailure(coverage.unread));
+  if (coverage?.unread.length) failures.push(unreadScopeFailure(coverage.unread, context.legacyRepair));
   const run = context.patterns ?? checkPatterns;
   const pinned = context.pinnedPatterns;
   const directives = new Set<string>();
@@ -357,11 +360,13 @@ export async function proveEntry(draft: WriterEntry, cluster: DraftSupport, cont
         return [];
       }
       if (item.type === stop && item.match === "structural" && !exactScope) {
-        failures.push(label + " needs exact files so its count can be checked again");
+        failures.push(label + (context.legacyRepair ? " needs exact files so its count can be checked again"
+          : " needs exact files for a structural check. Use a literal within the fixed scope or return when: []."));
         return [];
       }
       if (item.type === stop && item.match === "structural" && pinned && area && area.blobs.length > pinned.structuralFiles) {
-        failures.push(label + " needs fewer exact files so its count can be checked again");
+        failures.push(label + (context.legacyRepair ? " needs fewer exact files so its count can be checked again"
+          : " exceeds the structural check limit. Use a literal within the fixed scope or return when: []."));
         return [];
       }
       if (!example?.flag || !example.ok) {
@@ -398,12 +403,14 @@ export async function proveEntry(draft: WriterEntry, cluster: DraftSupport, cont
         continue;
       }
       if (item.type !== "required" && coverage && contrast.some(verdict => verdict.files !== coverage.files)) {
-        failures.push(label + " could not be checked in all " + coverage.files + " scoped files at HEAD. Narrow the scope.");
+        failures.push(label + " could not be checked in all " + coverage.files + " scoped files at HEAD. "
+          + (context.legacyRepair ? "Narrow the scope." : "Return when: [] for this rule."));
         continue;
       }
       const common = contrast.find(verdict => verdict.common);
       if (common) {
-        failures.push(label + " is " + common.reason + ". Narrow the scope or remove this pattern.");
+        failures.push(label + " is " + common.reason + ". " + (context.legacyRepair ? "Narrow the scope or remove this pattern."
+          : "Use a more specific pattern within the fixed scope or return when: []."));
         continue;
       }
       const fixPair = draft.fix?.pair;
