@@ -158,12 +158,13 @@ function occursInText(name: string, text: string): boolean {
   return !!gap && gap.test(text);
 }
 
-function namesOutsideEvidence<T extends NamedProposal>(proposal: T, extra?: (proposal: T) => string | undefined): string[] {
+function namesOutsideEvidence<T extends NamedProposal>(proposal: T, extra?: (proposal: T) => string | undefined,
+  known?: ReadonlySet<string>): string[] {
   const names = shownNames(shownText(proposal));
   if (!names.length) return [];
   const evidence = evidenceText(proposal);
   const introduced = namesIntroducedAsAbsent(proposal);
-  let pending = names.filter(name => !occursInText(name, evidence) && !introduced.has(name));
+  let pending = names.filter(name => !known?.has(name) && !occursInText(name, evidence) && !introduced.has(name));
   if (!pending.length || !extra) return pending;
   const more = extra(proposal);
   if (!more) return pending;
@@ -242,8 +243,8 @@ export async function unknownNames<T extends NamedProposal>(tree: NameTree, prop
 
 /** Split a batch. Order of the kept proposals matches the input. */
 export async function partitionKnownNames<T extends NamedProposal>(tree: NameTree, proposals: readonly T[], scan: NameScan,
-  extra?: (proposal: T) => string | undefined): Promise<{ kept: T[]; dropped: Array<{ proposal: T; names: string[] }> }> {
-  const rows = proposals.map(proposal => ({ proposal, names: namesOutsideEvidence(proposal, extra) }));
+  extra?: (proposal: T) => string | undefined, known?: ReadonlyMap<T, ReadonlySet<string>>): Promise<{ kept: T[]; dropped: Array<{ proposal: T; names: string[] }> }> {
+  const rows = proposals.map(proposal => ({ proposal, names: namesOutsideEvidence(proposal, extra, known?.get(proposal)) }));
   if (rows.every(row => !row.names.length)) return { kept: [...proposals], dropped: [] };
   const paths = scan.paths ??= [...tree.paths()];
   let needsFile = false;

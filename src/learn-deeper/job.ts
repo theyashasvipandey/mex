@@ -14,6 +14,7 @@ import { clearLearningRows, clearReviewRead, learningRunPrefix } from "../record
 import { refreshOwnUsage } from "../record/own-usage.js";
 import { nativeBinary } from "../knowledge/check.js";
 import { ForgeClient, hostToken, SourceError, Stopped } from "./forge.js";
+import { githubRepositoryName } from "./repository-names.js";
 import { clearLearningChecks, origin, PinnedTree } from "./git.js";
 import { hosts } from "./hosts.js";
 import { DEEP_ANALYSIS, LEARN_KIND, Plan, type LearningPlan } from "./plan.js";
@@ -352,13 +353,24 @@ export function createLearnKind(dependencies: Partial<Dependencies> = {}, weekly
           }
         }
         const gaps = new Set(state.gaps);
+        let lookupClient: ForgeClient | undefined;
+        const lookupRepository = active.origin.host === "github.com" ? async (slug: string) => {
+          if (context.signal?.aborted) throw new Stopped();
+          if (!client && !lookupClient) {
+            lookupClient = await deps.client(active);
+            lookupClient.signal = context.signal;
+          }
+          const forge = client ?? lookupClient!;
+          if (!forge.signal) forge.signal = context.signal;
+          return githubRepositoryName(forge, slug);
+        } : undefined;
         const out = await runPipelineBatch({ context, plan: active as LearningPlan & { harvest: HarvestPlan }, state: v2,
           deps: { model: deps.model, now: deps.now, client: client && harvestClient(client, active.source), tree, recentHeaders,
-            firstRules: deps.firstRules, stagedFiles: deps.stagedFiles,
+            firstRules: deps.firstRules, stagedFiles: deps.stagedFiles, lookupRepository,
             ...(active.reviewRead ? {
               savedChange: (key: string) => savedReviewChange(writer.db, project, key),
               reviewCheckedAt: () => savedReviewCheckedAt(writer.db, project),
-            } : {}) }, weekly: !!weekly, gaps });
+            } : {}) }, weekly: !!weekly, gaps }).finally(() => lookupClient?.close());
         if (!weekly && recordedModelSpend(writer, job.id) > active.ceiling) gaps.add("The last model batch reported more tokens than the approved ceiling.");
         // A learned pattern has no count until the index is built with it. The first rules don't wait for the rest.
         if (out.results && !job.results || out.done && job.results + out.results > 0) {

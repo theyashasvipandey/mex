@@ -30,6 +30,7 @@ import { coverageKey, knownHotPaths, learningProof, makeNoteProof, noteKey, read
 import { dispositionKey, mergeDispositions, readDispositions, type CandidateDisposition } from "./dispositions.js";
 import { partitionKnownNames, scanForTree } from "./known-names.js";
 import { recordPublicationDrops, recordUnknownNames } from "./publication-drops.js";
+import { repositoryNameLookup, rewriteRepositoryNames } from "./repository-names.js";
 import type { WriterModel } from "./entries.js";
 import { Stopped } from "./forge.js";
 import { revision, type PinnedTree } from "./git.js";
@@ -112,6 +113,7 @@ export interface PipelineDeps {
   now: () => number;
   /** Forge access for the harvest; undefined for local-only runs. */
   client?: HarvestDeps["client"];
+  lookupRepository?: (slug: string) => Promise<string | null>;
   knownPaths?: HarvestDeps["knownPaths"];
   savedChange?: HarvestDeps["savedChange"];
   recentHeaders?: HarvestDeps["recentHeaders"];
@@ -393,8 +395,21 @@ function citedEvidence(sources: readonly Candidate[]): string {
 async function withPublicationChecks<T>(input: PipelineInput, proposals: readonly Proposal[], areas: readonly string[],
   run: (checked: PublicationChecks, kept: Proposal[], nameDrops: NameDrop[]) => Promise<T>,
   extra?: (proposal: Proposal) => string | undefined): Promise<T> {
-  const { deps, context } = input;
-  const screened = await partitionKnownNames(deps.tree, proposals, scanForTree(deps.tree), extra);
+  const { deps, context, plan } = input;
+  const known = new Map<Proposal, ReadonlySet<string>>();
+  const originals = new Map<Proposal, Proposal>();
+  const ready: Proposal[] = [];
+  const lookup = deps.lookupRepository && repositoryNameLookup(deps.lookupRepository, load(context, "repository-names"),
+    rows => save(context, "repository-names", rows));
+  for (const original of proposals) {
+    if (!plan.origin) { ready.push(original); continue; }
+    const { proposal, known: names } = await rewriteRepositoryNames(original, plan.origin, lookup, path => deps.tree.has(path));
+    ready.push(proposal);
+    known.set(proposal, names);
+    if (proposal !== original) originals.set(proposal, original);
+  }
+  const screened = await partitionKnownNames(deps.tree, ready, scanForTree(deps.tree),
+    extra && (proposal => extra(originals.get(proposal) ?? proposal)), known);
   if (!screened.kept.length) return run({}, screened.kept, screened.dropped);
   const kept = screened.kept;
   const maxFiles = deps.stagedFiles ?? PIPELINE_LIMITS.stagedFiles;
@@ -501,7 +516,7 @@ async function writeMirrors(input: PipelineInput, project: string, scan: Awaited
       proposal.practice = previous;
     }
   }
-  const publish = (checked: PublicationChecks = {}) => propose(proposals, {
+  const publish = (checked: PublicationChecks = {}, kept: Proposal[] = proposals, nameDrops: NameDrop[] = []) => propose(kept, {
     projectPath: plan.checkout, home: context.writer.location.home, ...checked,
     validate(gate) {
       ensureOwner(input, gate);
@@ -524,7 +539,8 @@ async function writeMirrors(input: PipelineInput, project: string, scan: Awaited
         receipt.saved++;
       }
       if (receipt.saved) saveReviewRows(set, project, context.job.id, rows);
-      recordPublicationDrops(gate, project, context.job.id, proposals, results);
+      recordUnknownNames(gate, project, context.job.id, nameDrops);
+      recordPublicationDrops(gate, project, context.job.id, kept, results);
       set.run(project, key(context.job, "mirrors.done"), JSON.stringify(receipt));
     },
   });
