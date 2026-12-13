@@ -350,6 +350,9 @@ it.each([
   const kind = createLearnKind();
   registerJobKind({ ...kind, async runBatch() { return batch!() as never; } });
   try {
+    // An earlier build also saved this outside the run. An upgrade can finish its job.
+    result.writer.db.prepare("INSERT INTO settings VALUES(?,?,?)")
+      .run(result.project, "learning.deep.recent.unparsed." + result.job.id, JSON.stringify(REPLY_TEXT));
     expect(rawCopiesOf(result.writer)).not.toEqual([]);
     result.writer.db.prepare("UPDATE jobs SET state='queued',owner=NULL WHERE id=?").run(result.job.id);
     if (end === "cancelled") requestJob(result.writer, result.job.id, "cancel");

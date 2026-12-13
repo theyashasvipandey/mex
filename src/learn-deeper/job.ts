@@ -145,7 +145,7 @@ export function createLearnKind(dependencies: Partial<Dependencies> = {}, weekly
     ended(job, db) {
       const project = job.project_id;
       if (!project) return;
-      clearLearningRows(db, project, job.id);
+      clearLearningRows(db, project, job.id, true);
       if (!["done", "done with gaps"].includes(job.state)) return;
       if (!weeklyMode) clearRunEffects(db, job);
       const state = checkpoint(job);
