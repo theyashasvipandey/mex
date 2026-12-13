@@ -27,7 +27,8 @@ import { activityFor, saveActivity, sourceSubject, stageOfCall, type DeepActivit
 import { rememberNote, rememberObservationLinks, rememberObservations, rememberSetting } from "./cancel.js";
 import { coverageKey, knownHotPaths, learningProof, makeNoteProof, noteKey, readTeamCoverage, saveSourceReads, sourceRead, type SourceRef } from "./coverage.js";
 import { dispositionKey, mergeDispositions, readDispositions, type CandidateDisposition } from "./dispositions.js";
-import { recordPublicationDrops } from "./publication-drops.js";
+import { partitionKnownNames, scanForTree } from "./known-names.js";
+import { recordPublicationDrops, recordUnknownNames } from "./publication-drops.js";
 import type { WriterModel } from "./entries.js";
 import { Stopped } from "./forge.js";
 import { revision, type PinnedTree } from "./git.js";
@@ -365,13 +366,37 @@ function candidateRef(plan: LearningPlan, candidate: Candidate): SourceRef {
 }
 
 type PublicationChecks = Pick<GateContext, "checkTree" | "checkIndex">;
+type NameDrop = { proposal: Proposal; names: string[] };
 
+function citedEvidence(sources: readonly Candidate[]): string {
+  const parts: string[] = [];
+  for (const source of sources) {
+    parts.push(source.text);
+    if (source.title) parts.push(source.title);
+    if (source.prText) parts.push(source.prText);
+    if (source.path) parts.push(source.path);
+    for (const region of [source.code?.before, source.code?.after, source.code?.head]) if (region?.text) parts.push(region.text);
+  }
+  return parts.join("\n");
+}
+
+/**
+ * Every learned entry is screened here, before it is saved. Docs, the norm
+ * writer, pattern proof, the gate, and triage publish through publishDrafts.
+ * Recent decisions publish through publishRecent. Procedures publish through
+ * writeProcedure. A name that is not in the cited text or the pinned tree is
+ * not saved.
+ */
 async function withPublicationChecks<T>(input: PipelineInput, proposals: readonly Proposal[], areas: readonly string[],
-  run: (checked: PublicationChecks) => Promise<T>): Promise<T> {
+  run: (checked: PublicationChecks, kept: Proposal[], nameDrops: NameDrop[]) => Promise<T>,
+  extra?: (proposal: Proposal) => string | undefined): Promise<T> {
   const { deps, context } = input;
+  const screened = await partitionKnownNames(deps.tree, proposals, scanForTree(deps.tree), extra);
+  if (!screened.kept.length) return run({}, screened.kept, screened.dropped);
+  const kept = screened.kept;
   const maxFiles = deps.stagedFiles ?? PIPELINE_LIMITS.stagedFiles;
-  const scopeGlobs = [...new Set(proposals.flatMap(proposal => proposal.anchors?.scope ?? []))];
-  const checks = proposals.flatMap(proposal => proposal.checks ?? []);
+  const scopeGlobs = [...new Set(kept.flatMap(proposal => proposal.anchors?.scope ?? []))];
+  const checks = kept.flatMap(proposal => proposal.checks ?? []);
   const checkPaths = checks.flatMap(check => {
     if (check.kind === "pattern") return [check.target.scope];
     return "file" in check.target ? [check.target.file] : [];
@@ -398,7 +423,7 @@ async function withPublicationChecks<T>(input: PipelineInput, proposals: readonl
     mkdirSync(indexDirectory(recordDirectory, projectId), { recursive: true });
     registerLiterals(recordDirectory, projectId, literals);
     await buildIndex({ root: checkTree, projectId, recordDirectory, workers: 0 });
-    return run({ checkTree, checkIndex: { projectId, recordDirectory } });
+    return run({ checkTree, checkIndex: { projectId, recordDirectory } }, kept, screened.dropped);
   });
 }
 
@@ -461,7 +486,7 @@ async function writeProcedure(input: PipelineInput, project: string, index: numb
   const proposal = procedureProposal(sample, reply.text, reply.model, plan);
   if (!proposal) return 0;
   let count = 0;
-  await withPublicationChecks(input, [proposal], sample.paths, async checked => propose([proposal], {
+  await withPublicationChecks(input, [proposal], sample.paths, async (checked, kept, nameDrops) => propose(kept, {
     projectPath: plan.checkout, home: context.writer.location.home, ...checked,
     validate(gate) {
       const live = gate.db.prepare("SELECT owner,state FROM jobs WHERE id=?").get(context.job.id);
@@ -469,7 +494,9 @@ async function writeProcedure(input: PipelineInput, project: string, index: numb
     },
     onAccepted(gate, accepted, results) {
       count = accepted.length;
-      recordPublicationDrops(gate, project, context.job.id, [proposal], results);
+      recordUnknownNames(gate, project, context.job.id, nameDrops);
+      if (nameDrops.length) add(input.state.counts, "producer-dropped.unknown-name", nameDrops.length);
+      recordPublicationDrops(gate, project, context.job.id, kept, results);
       const set = gate.db.prepare("INSERT INTO settings(scope,key,value) VALUES(?,?,?) ON CONFLICT(scope,key) DO UPDATE SET value=excluded.value");
       for (const item of accepted) {
         const rows = reviewRows(gate, project, context.job.id);
@@ -829,8 +856,9 @@ async function publishDrafts(input: PipelineInput, name: string, drafts: DraftTo
     }
     saved++;
   };
-  const publish = async (checked: PublicationChecks = {}) =>
-    propose(proposals, {
+  const byProposal = new Map(publications.map(item => [item.routed.proposal, item]));
+  const publish = async (checked: PublicationChecks = {}, kept: Proposal[] = proposals, nameDrops: NameDrop[] = []) =>
+    propose(kept, {
       projectPath: plan.checkout, home: context.writer.location.home, ...checked, pinnedPatternCounts,
       validate(gate) {
         ensureOwner(input, gate);
@@ -853,15 +881,20 @@ async function publishDrafts(input: PipelineInput, name: string, drafts: DraftTo
           record(gate, selected, old.entry, old.raw, old);
           add(counts, "support-updates");
         }
-        recordPublicationDrops(gate, project, context.job.id, proposals, results);
+        recordUnknownNames(gate, project, context.job.id, nameDrops);
+        recordPublicationDrops(gate, project, context.job.id, kept, results);
         for (const result of results) if (result.status === "dropped") add(counts, "producer-dropped." + result.reason);
+        if (nameDrops.length) add(counts, "producer-dropped.unknown-name", nameDrops.length);
         add(counts, "saved", saved);
         counts["proven-share"] = (counts["proven-code-norms"] ?? 0) / Math.max(1, counts["code-norms"] ?? 0);
         const set = gate.db.prepare("INSERT INTO settings(scope,key,value) VALUES(?,?,?) ON CONFLICT(scope,key) DO UPDATE SET value=excluded.value");
         set.run(project, key(context.job, name + ".done"), JSON.stringify({ saved, counts, gaps: [...input.gaps] }));
       },
     });
-  if (proposals.length) await withPublicationChecks(input, proposals, areas, publish);
+  if (proposals.length) await withPublicationChecks(input, proposals, areas, publish, proposal => {
+    const item = byProposal.get(proposal);
+    return item ? citedEvidence(item.routed.sources) : undefined;
+  });
   else await publish();
   return saved;
 }
@@ -1020,7 +1053,8 @@ async function publishRecent(input: PipelineInput, state: PipelineState, recent:
     gate.db.prepare("INSERT INTO settings VALUES(?,?,?) ON CONFLICT(scope,key) DO UPDATE SET value=excluded.value").run(project, name, raw);
   };
   let live = prior.files, saved = 0;
-  const publish = (checked: PublicationChecks = {}, checkedProposals = proposals) => propose(checkedProposals, {
+  const byRecent = new Map(items.map(item => [item.proposal, item]));
+  const publish = (checked: PublicationChecks = {}, keptProposals = proposals, nameDrops: NameDrop[] = []) => propose(keptProposals, {
     projectPath: plan.checkout, home: writer.location.home, ...checked,
     validate(gate) {
       ensureOwner(input, gate);
@@ -1065,17 +1099,31 @@ async function publishRecent(input: PipelineInput, state: PipelineState, recent:
       setValue(gate, RECENT_SETTING, JSON.stringify({ targets, expires: new Date(Date.parse(plan.until) + 9 * 86_400_000).toISOString() }));
       saved = targets.length;
       add(state.counts, "saved", saved);
-      recordPublicationDrops(gate, project, job.id, checkedProposals, results);
+      recordUnknownNames(gate, project, job.id, nameDrops);
+      recordPublicationDrops(gate, project, job.id, keptProposals, results);
       for (const result of results) if (result.status === "dropped") add(state.counts, "producer-dropped." + result.reason);
+      if (nameDrops.length) add(state.counts, "producer-dropped.unknown-name", nameDrops.length);
       set.run(project, key(job, "recent.done"), JSON.stringify({ saved, counts: state.counts }));
     },
   });
-  if (items.length) await withPublicationChecks(input, proposals, [], checked => {
+  if (items.length) await withPublicationChecks(input, proposals, [], (checked, kept, nameDrops) => {
     const index = checked.checkIndex && checked.checkTree ? openIndex({ ...checked.checkIndex, checkout: checked.checkTree }) : undefined;
     let indexed: Set<string>;
     try { indexed = new Set(index?.indexedPaths()); }
     finally { index?.close(); }
-    return publish(checked, proposals.map(proposal => retainRecentScopes(proposal, indexed)));
+    return publish(checked, kept.map(proposal => retainRecentScopes(proposal, indexed)), nameDrops);
+  }, proposal => {
+    const item = byRecent.get(proposal);
+    if (!item) return undefined;
+    const parts: string[] = [];
+    for (const { source, quote } of item.item.citations) {
+      parts.push(quote, source.text, ...source.paths);
+      if (source.path) parts.push(source.path);
+      if (source.candidate?.title) parts.push(source.candidate.title);
+      if (source.candidate?.prText) parts.push(source.candidate.prText);
+      if (source.candidate?.text && source.candidate.text !== source.text) parts.push(source.candidate.text);
+    }
+    return parts.join("\n");
   });
   else await publish();
   return saved;

@@ -18,7 +18,9 @@ const reasons = {
   "check-fails": "A check did not pass.",
   "checks-unavailable": "The checks could not run.",
   quota: "The batch reached its save limit.",
+  "unknown-name": "This rule names something that is not in the repository or the cited text.",
 } satisfies Record<DropReason, string>;
+const NAMED = /^This rule names [\p{L}\p{N}_.\-/:$@]{1,80}(?:, [\p{L}\p{N}_.\-/:$@]{1,80}){0,3}, which is not in the repository or the cited text\.$/u;
 const specifics = [
   [/^Invalid entry at mex\.source\.label:/u, "The source label did not meet the entry format."],
   [/^check can't be recorded: [^\r\n]+ no longer exists$/u, "A scoped file was missing from the check tree."],
@@ -29,16 +31,31 @@ const specifics = [
 const safeDetails = new Set([...Object.values(reasons), ...specifics.map(([, detail]) => detail)]);
 const reason = z.custom<DropReason>(value => typeof value === "string" && Object.hasOwn(reasons, value));
 const rows = z.array(z.object({ entryId: EntryIdSchema, reason,
-  detail: z.string().refine(detail => safeDetails.has(detail)) }).strict()).max(LIMIT);
+  detail: z.string().refine(detail => safeDetails.has(detail) || NAMED.test(detail)) }).strict()).max(LIMIT);
 export const publicationDropsKey = (job: string) => "learning.deep.publication-drops." + job;
+
+function nameDetail(names: readonly string[] | undefined): string | undefined {
+  if (!names?.length) return undefined;
+  const kept: string[] = [];
+  for (const name of names) {
+    if (!/^[\p{L}\p{N}_.\-/:$@]{1,80}$/u.test(name)) continue;
+    const sentence = "This rule names " + [...kept, name].join(", ") + ", which is not in the repository or the cited text.";
+    if (sentence.length > 240) break;
+    kept.push(name);
+    if (kept.length === 4) break;
+  }
+  return kept.length ? "This rule names " + kept.join(", ") + ", which is not in the repository or the cited text." : undefined;
+}
 
 function safeDetail(drop: Dropped): string {
   // Evaluator messages can contain repository paths and source fragments.
+  if (drop.reason === "unknown-name") return nameDetail(drop.names) ?? reasons[drop.reason];
   return specifics.find(([pattern]) => pattern.test(drop.detail ?? ""))?.[1] ?? reasons[drop.reason];
 }
 
 export function readPublicationDrops(raw: string | undefined): z.infer<typeof rows> {
-  if (!raw || Buffer.byteLength(raw) > 8192) return [];
+  // A full batch of name drops still names the identifier. Anything larger is ignored.
+  if (!raw || Buffer.byteLength(raw) > 16384) return [];
   try { return rows.safeParse(JSON.parse(raw)).data ?? []; }
   catch { return []; }
 }
@@ -58,4 +75,12 @@ export function recordPublicationDrops(writer: RecordWriter, project: string, jo
   }
   writer.db.prepare("INSERT INTO settings VALUES(?,?,?) ON CONFLICT(scope,key) DO UPDATE SET value=excluded.value")
     .run(project, key, JSON.stringify([...records.values()].slice(0, LIMIT)));
+}
+
+/** Record rules dropped because they name something the repository and the cited text do not contain. */
+export function recordUnknownNames(writer: RecordWriter, project: string, job: string,
+  drops: readonly { proposal: Proposal; names: readonly string[] }[]): void {
+  if (!drops.length) return;
+  recordPublicationDrops(writer, project, job, drops.map(drop => drop.proposal),
+    drops.map(drop => ({ status: "dropped" as const, reason: "unknown-name" as const, names: drop.names })));
 }

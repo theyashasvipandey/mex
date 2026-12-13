@@ -347,3 +347,44 @@ it("does not ask again when the reply is blank, empty, or JSON with nothing to r
     expect(JSON.parse(failed.writer.setting(failed.project, recentUnparsedKey(failed.job.id))!)).toBe("not json");
   } finally { failed.writer.close(); }
 });
+
+it("drops a recent decision that names an identifier the repository does not have", async () => {
+  const quote = "Support the filter in the instrumentation.";
+  const model = vi.fn<typeof runModel>(async () => reply({ findings: [{
+    headline: "Support the url filter", for_agent: "Support `exclude_urls` in the instrumentation.",
+    why: "URL handling should skip health checks.", kind: "decided", evidence: [{ source: "s2", quote }],
+  }] }));
+  const result = await runRecent(model, pull => {
+    pull.texts[0]!.text = quote;
+    writeFileSync(join(repo, "instrumentation.py"), "excluded_urls = []\n");
+  });
+  try {
+    expect(result.error).toBeUndefined();
+    expect(result.out?.results).toBe(0);
+    expect(notes(result.writer, result.job)).toEqual([]);
+    const drops = readPublicationDrops(result.writer.setting(result.project, publicationDropsKey(result.job.id)));
+    expect(drops).toEqual([{ entryId: expect.stringMatching(/^mx_deep/u), reason: "unknown-name",
+      detail: "This rule names exclude_urls, which is not in the repository or the cited text." }]);
+    const reader = openRecordReadOnly({ home: result.writer.location.home })!;
+    try { expect(createLearnKind().details?.(result.job, reader)).toContain("exclude_urls"); }
+    finally { reader.close(); }
+  } finally { result.writer.close(); }
+});
+
+it("keeps a recent decision whose identifier is in the repository", async () => {
+  const quote = "Support the filter in the instrumentation.";
+  const model = vi.fn<typeof runModel>(async () => reply({ findings: [{
+    headline: "Support the url filter", for_agent: "Support `excluded_urls` in the instrumentation.",
+    why: "URL handling should skip health checks.", kind: "decided", evidence: [{ source: "s2", quote }],
+  }] }));
+  const result = await runRecent(model, pull => {
+    pull.texts[0]!.text = quote;
+    writeFileSync(join(repo, "instrumentation.py"), "excluded_urls = []\n");
+  });
+  try {
+    expect(result.error).toBeUndefined();
+    expect(result.out?.results).toBe(1);
+    expect(notes(result.writer, result.job)[0]?.mex.one_line).toContain("excluded_urls");
+    expect(readPublicationDrops(result.writer.setting(result.project, publicationDropsKey(result.job.id)))).toEqual([]);
+  } finally { result.writer.close(); }
+});
