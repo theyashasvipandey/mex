@@ -721,6 +721,7 @@ function rememberMetrics(counts: PipelineState["counts"], key: string, drops: Re
 
 async function writeDrafts(input: PipelineInput, name: string, counts: PipelineState["counts"], observations: readonly Observation[],
   candidates: readonly Candidate[], prior: readonly EarlierNorm[], legacy: boolean): Promise<Array<Draft & { model: WriterModel }>> {
+  const guardEchoes = input.state.version >= EVIDENCE_GUARDS_VERSION;
   const paths = [...input.deps.tree.paths()];
   const map = new Map(candidates.map(candidate => [candidate.id, candidate]));
   const drafts: Array<Draft & { model: WriterModel }> = [];
@@ -731,7 +732,7 @@ async function writeDrafts(input: PipelineInput, name: string, counts: PipelineS
     if (singleFix) parts.evidence += "\n\nA cause-commit or revert with no PR can support a single pitfall when its recorded reason identifies a repeatable code mistake. Use kind pitfall and patternable true. Code proof is checked separately.";
     const reply = await call({ ...input, stageControl }, "norm." + name + "." + i, promptText(parts), "best", Math.min(48, Math.ceil(batch.length / 3)),
       fixedOf(parts), false, singleFix ? () => sourceDigest(historical) : undefined);
-    return { reply, parsed: parseNorms(reply.text, batch, prior, map, paths, legacy) };
+    return { reply, parsed: parseNorms(reply.text, batch, prior, map, paths, legacy, guardEchoes) };
   }), modelParallelism(input));
   for (const { reply, parsed } of norms) {
     add(counts, "tokens.norm", reply.tokens);
@@ -744,7 +745,7 @@ async function writeDrafts(input: PipelineInput, name: string, counts: PipelineS
   const docs = await runStageCalls(packDocumentSources(documents).map((batch, i) => async stageControl => {
     const parts = docsParts(batch);
     const reply = await call({ ...input, stageControl }, "docs." + i, promptText(parts), "best", Math.min(48, batch.length), fixedOf(parts));
-    return { reply, parsed: parseDocs(reply.text, batch, paths) };
+    return { reply, parsed: parseDocs(reply.text, batch, paths, guardEchoes) };
   }), modelParallelism(input));
   for (const { reply, parsed } of docs) {
     add(counts, "tokens.docs", reply.tokens);
@@ -862,9 +863,19 @@ async function publishDrafts(input: PipelineInput, name: string, drafts: DraftTo
   candidates: readonly Candidate[]): Promise<number> {
   const { context, plan, deps } = input, project = context.job.project_id!;
   const retired = retiredClaimHashes(context.writer, project);
+  // Check final proposals, including split rules. Existing notes still get their new evidence.
+  const known = input.state.version >= EVIDENCE_GUARDS_VERSION && drafts.some(item => !item.earlier)
+    ? await existingKnowledge(deps.tree) : undefined;
   drafts = drafts.filter(({ routed, draft, earlier }) => {
     if (earlier?.refused || retired.has(claimHash(routed.proposal.oneLine ?? "")) || retired.has(claimHash(routed.proposal.text))) {
       add(counts, "producer-dropped.forgotten");
+      return false;
+    }
+    if (!earlier && known?.(routed.proposal.text, routed.proposal.oneLine ?? draft.entry.claim)) {
+      add(counts, "producer-dropped.duplicate");
+      noteDispositions(context, draft.support.observations.map(({ source }) => ({
+        id: source.id, disposition: "duplicate", detail: "drop-duplicate",
+      })));
       return false;
     }
     return !(earlier && draft.support.refused);
@@ -1075,9 +1086,10 @@ async function readRecent(input: PipelineInput) {
     return undefined;
   });
   if (!reply) return { model: { id: "unknown", version: "unknown" }, tokens: 0, calls: 0 };
-  const existing = await existingKnowledge(deps.tree);
+  const guardEchoes = input.state.version >= EVIDENCE_GUARDS_VERSION;
+  const existing = await existingKnowledge(deps.tree, guardEchoes ? "recent" : "legacy");
   let text = reply.text;
-  let result = parseRecent(text, sources, existing);
+  let result = parseRecent(text, sources, existing, guardEchoes);
   let calls = 1, tokens = reply.tokens, model = reply.model;
   // One more try when the reply is not JSON. A JSON reply with nothing usable is kept for diagnosis.
   if (!result && replyJson(text) === undefined && text.trim()) {
@@ -1087,7 +1099,7 @@ async function readRecent(input: PipelineInput) {
       tokens += repair.tokens;
       model = repair.model;
       text = repair.text || text;
-      result = parseRecent(repair.text, sources, existing);
+      result = parseRecent(repair.text, sources, existing, guardEchoes);
     } catch (error) {
       keepUnparsedReply(input, text);
       throw error;

@@ -5,7 +5,7 @@ import { draftSupport, localFix, type DraftSupport } from "./draft-evidence.js";
 import type { Candidate } from "./harvest/types.js";
 import { WRITER_CHAR_LIMIT } from "./harvest/estimate.js";
 import { newCandidate } from "./harvest/evidence.js";
-import { readsAsComment, statesAction, squash, polarityMismatch } from "./lesson-text.js";
+import { distinctReason, readsAsComment, repeatsSubject, statesAction, squash, polarityMismatch } from "./lesson-text.js";
 import { processConfirmed } from "./prove.js";
 import { replyJson } from "./reply.js";
 import { narrowsRepo, pinnedScope } from "./scope.js";
@@ -201,10 +201,18 @@ function observedCandidate(observation: Observation, candidates: ReadonlyMap<str
   return { ...gets, document: current?.document, lines: undefined, context: undefined };
 }
 
+function subject(candidate: Candidate | undefined): string | undefined {
+  if (!candidate) return;
+  if (candidate.kind === "cause-commit") return candidate.text.split("\n", 1)[0];
+  if (candidate.kind === "revert") return candidate.commitSubject ?? candidate.recentMessage?.split("\n", 1)[0];
+  if (candidate.pull !== undefined && candidate.kind !== "issue" && candidate.kind !== "doc" && candidate.kind !== "adr") return candidate.title;
+}
+
 function toDraft(text: string, kind: z.infer<typeof NormKind>, scope: string[], members: Candidate[],
   quotes: Array<{ id: string; quote: string }>, observations: Observation[], source: DraftSupport["source"],
-  patternable: boolean, earlier?: string, refused = false): Draft | undefined {
-  const { claim, why } = claimAndWhy(text);
+  patternable: boolean, guardEchoes: boolean, earlier?: string, refused = false): Draft | undefined {
+  const { claim, why: original } = claimAndWhy(text);
+  const why = guardEchoes ? distinctReason(claim, original) : original;
   const decision = observations.length && observations.every(item => item.form === "decision");
   const ruledOut = observations.some(item => item.sourceKind === "closed-pr" || item.sourceKind === "issue")
     && decision && /\b(?:avoid|do not|don't|never|rather than|instead of)\b/iu.test(claim);
@@ -221,7 +229,7 @@ function toDraft(text: string, kind: z.infer<typeof NormKind>, scope: string[], 
 }
 
 export function parseNorms(text: string, items: readonly Observation[], earlier: readonly EarlierNorm[],
-  candidates: ReadonlyMap<string, Candidate>, paths: readonly string[], legacy = false) {
+  candidates: ReadonlyMap<string, Candidate>, paths: readonly string[], legacy = false, guardEchoes = !legacy) {
   const parsed = normReply.safeParse(replyJson(text));
   const drafts: Draft[] = [], drops: Record<string, number> = {};
   const drop = (reason: string) => { drops[reason] = (drops[reason] ?? 0) + 1; };
@@ -257,8 +265,12 @@ export function parseNorms(text: string, items: readonly Observation[], earlier:
     const members = supporting.map(item => observedCandidate(item, candidates));
     const source = observations.some(item => item.pull !== undefined) ? "review" : "history";
     const draft = toDraft(text, kind, scopes, members,
-      supporting.map(item => ({ id: item.id, quote: item.quote })), supporting, source, patternable, extend, !!refusal);
+      supporting.map(item => ({ id: item.id, quote: item.quote })), supporting, source, patternable, guardEchoes, extend, !!refusal);
     if (draft) {
+      if (guardEchoes && !extend && repeatsSubject(draft.entry.claim, supporting.map(item => subject(candidates.get(item.source.id))))) {
+        drop("subject-echo");
+        continue;
+      }
       if (local) draft.requiresPattern = true;
       draft.entry.lint = data.data.lint;
       draft.entry.alternatives = data.data.alternatives;
@@ -272,7 +284,7 @@ export function parseNorms(text: string, items: readonly Observation[], earlier:
   return { drafts, drops };
 }
 
-export function parseDocs(text: string, candidates: readonly Candidate[], paths: readonly string[]) {
+export function parseDocs(text: string, candidates: readonly Candidate[], paths: readonly string[], guardEchoes = true) {
   const parsed = docReply.safeParse(replyJson(text));
   const drafts: Draft[] = [], drops: Record<string, number> = {};
   const drop = (reason: string) => { drops[reason] = (drops[reason] ?? 0) + 1; };
@@ -285,7 +297,7 @@ export function parseDocs(text: string, candidates: readonly Candidate[], paths:
     if (!candidate) { drop("quote-not-found"); continue; }
     const quote = findQuote(candidate.text, data.data.quote, false)!;
     if (hasSecret(quote)) { drop("secret"); continue; }
-    const draft = toDraft(text, kind, scopeFor(scope, paths), [candidate], [{ id: candidate.id, quote }], [], "docs", false);
+    const draft = toDraft(text, kind, scopeFor(scope, paths), [candidate], [{ id: candidate.id, quote }], [], "docs", false, guardEchoes);
     if (draft) {
       assignPracticeCheck(draft, data.data.check);
       drafts.push(draft);
@@ -296,7 +308,7 @@ export function parseDocs(text: string, candidates: readonly Candidate[], paths:
       && entry.claim.includes("`" + path + "`") && /\b(?:read|follow)\b/iu.test(entry.claim)
       && entry.clauses[0]?.quotes.some(citation => citation.id === candidate.id && citation.quote === quote))) continue;
     if (hasSecret(quote) || !doc.safeParse({ source: candidate.path, text, quote, kind: "process", scope: "repo" }).success) continue;
-    const draft = toDraft(text, "process", ["**"], [candidate], [{ id: candidate.id, quote }], [], "docs", false);
+    const draft = toDraft(text, "process", ["**"], [candidate], [{ id: candidate.id, quote }], [], "docs", false, guardEchoes);
     if (draft) { assignPracticeCheck(draft, undefined); drafts.push(draft); }
   }
   return { drafts, drops };

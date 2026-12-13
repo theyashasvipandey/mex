@@ -28,6 +28,8 @@ export interface Candidate {
   at: string;
   pull?: number;
   title?: string;
+  /** For reverts whose text is the recorded reason, not the commit message. */
+  commitSubject?: string;
   path?: string;
   text: string;
   prText?: string;

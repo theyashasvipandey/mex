@@ -30,6 +30,35 @@ const FOLLOW_ON = /^(?:but\s+only|only\s+(?:if|when|in|on|for|with|after|before)
 const SENTENCES = new Intl.Segmenter("en", { granularity: "sentence" });
 const INLINE_CODE = /(?<!`)(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)/gu;
 
+// Keep word order, qualifiers, operators, numbers and identifier case significant.
+// Only the opening word gets sentence capitalization.
+function wording(value: string): string {
+  return squash(value).replace(/[.!]$/u, "").replace(/^[A-Z](?=[a-z]+\s)/u, first => first.toLowerCase())
+    .replace(/`([^`\n]+)`/gu, "$1");
+}
+
+/** An independent source with a different subject can corroborate a real instruction. */
+export function repeatsSubject(claim: string, subjects: readonly (string | undefined)[]): boolean {
+  const instruction = wording(claim);
+  return subjects.length > 0 && subjects.every(subject => {
+    if (!subject) return false;
+    // A "revert:" prefix changes the meaning of the instruction that follows.
+    const title = subject.trim().replace(/\s+\(#\d+\)$/u, "")
+      .replace(/^(?:build|chore|ci|docs|feat|fix|perf|refactor|style|test)(?:\([^()]+\))?!?:\s+/iu, "");
+    return wording(title) === instruction || wording(subject) === instruction;
+  });
+}
+
+/** Leave mixed explanations verbatim. A qualification in any sentence matters. */
+export function distinctReason(claim: string, why: string): string {
+  const instruction = wording(claim);
+  for (const { segment } of SENTENCES.segment(why)) {
+    const reason = segment.trim().replace(/^(?:because\s+|why:\s*)?(?:(?:we|you) should\s+)?/iu, "");
+    if (wording(segment) !== instruction && wording(reason) !== instruction) return why;
+  }
+  return "";
+}
+
 interface Span { start: number; end: number }
 
 /** Keep wrapped prose and explicit continuations together, and start fresh at unrelated list items. */

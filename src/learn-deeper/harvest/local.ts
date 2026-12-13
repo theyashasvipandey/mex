@@ -288,6 +288,7 @@ export async function localCandidates(plan: HarvestPlan, source: HarvestSource, 
     if (!related.reland) gaps.messages.add("Some re-lands had no readable contrast on a common path.");
   }
   return [newCandidate({ id: `git:revert:${point.id}`, kind: "revert", link: `https://github.com/${plan.source.slug}/commit/${point.id}`, at: point.at,
+    commitSubject: cleanText(record.subject, gaps, reviewers, 256),
     hash: sourceDigest(raw), text, related, path, code: code?.before || code?.after ? code : undefined, changedPaths: paths.slice(0, 12),
     ...(plan.recentDecisions ? { recentMessage: cleanText([record.subject, reason].filter(Boolean).join("\n\n"), gaps, reviewers, 1600) } : {}),
     ...(!reason && discussion

@@ -5,7 +5,7 @@ import { RECENT_QUOTE_CHARS } from "../knowledge/recent-decision.js";
 import { claimHash } from "../knowledge/state.js";
 import { promptEstimate, quoteCeiling, reviewWindow } from "./plan.js";
 import { duplicateMatcher } from "./existing-knowledge.js";
-import { polarityMismatch, quoteExpansions, squash, statesAction, unclippedQuote } from "./lesson-text.js";
+import { distinctReason, polarityMismatch, quoteExpansions, repeatsSubject, squash, statesAction, unclippedQuote } from "./lesson-text.js";
 import { processConfirmed } from "./prove.js";
 import { replyJson } from "./reply.js";
 import { findQuote } from "./triage.js";
@@ -220,7 +220,8 @@ function cited(item: z.infer<typeof citation>, sources: ReadonlyMap<string, Rece
   if (quote && safe(quote)) return { source, quote };
 }
 
-export function parseRecent(text: string, sources: ReadonlyMap<string, RecentSource>, duplicate: (text: string, line: string) => boolean) {
+export function parseRecent(text: string, sources: ReadonlyMap<string, RecentSource>, duplicate: (text: string, line: string) => boolean,
+  guardEchoes = true) {
   const result = response.safeParse(prepareReply(replyJson(text)));
   if (!result.success) return undefined;
   const supported: RecentFinding[] = [];
@@ -259,6 +260,13 @@ export function parseRecent(text: string, sources: ReadonlyMap<string, RecentSou
       continue;
     }
     if (duplicate(data.for_agent, data.for_agent)) continue;
+    if (guardEchoes) {
+      if (repeatsSubject(data.for_agent, citations.map(({ source }) => {
+        if (source.kind === "revert") return source.text.split("\n", 1)[0];
+        if (source.pull !== undefined) return sources.get("p" + source.pull)?.text;
+      }))) continue;
+      data.why = distinctReason(data.for_agent, data.why);
+    }
     const kind = data.kind === "process" || processConfirmed({ claim: data.for_agent, why: data.why })
       || processFormat.test(data.for_agent) || releaseBranch.test(data.for_agent) ? "process" : data.kind;
     const support = new Set(pulls.map(({ source }) => source.pull)).size;

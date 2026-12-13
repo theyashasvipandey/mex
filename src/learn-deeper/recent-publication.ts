@@ -47,7 +47,7 @@ export function recentProposal(item: RecentFinding, plan: LearningPlan, model: W
   const practice = handInProcessRule({ learned: true, kind: "decision", oneLine: item.for_agent, when: undefined })
     ? uncheckedPractice(derivePracticeCheck(item.for_agent)) : undefined;
   const proposal: Proposal = { producer: "learn-deeper", id, kind: "decision", status: "active", model,
-    text: item.for_agent + "\n\n" + item.why, oneLine: item.for_agent, ...(practice ? { practice } : {}),
+    text: item.why ? item.for_agent + "\n\n" + item.why : item.for_agent, oneLine: item.for_agent, ...(practice ? { practice } : {}),
     label: (LEARNED_TRIAL_LABEL + RECENT_DECISION_LABEL + item.headline).slice(0, 80).trimEnd(),
     source: { type, ref: recentLink(first, plan), quote, text: first.text }, evidenceClass: type,
     evidence: [...links], anchors: { scope }, checks };
