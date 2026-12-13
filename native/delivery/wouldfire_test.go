@@ -88,3 +88,23 @@ func TestWouldFirePrioritizesStopsAndShowsScopedProseOnce(t *testing.T) {
 		}
 	}
 }
+
+func TestWouldFireTrialUsesTheChangedLines(t *testing.T) {
+	raw := strings.ReplaceAll(learnedRule, "src/api/**", "**")
+	raw = strings.Replace(raw, "producer: learn-deeper", "producer: learn-deeper, label: \"Learned, trial. Learned from 1 PR\"", 1)
+	raw = strings.Replace(raw, "  when:\n    - {type: anti, match: literal, pattern: \"console.log(\"}\n", "", 1)
+	raw = strings.Replace(raw, "Log through apiLogger", "Log through `apiLogger`", 1)
+	item, err := entries.ItemFromFile([]byte(raw), "personal")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, change := range []WouldFireEdit{
+		{Path: "src/api/a.ts", Added: "apiLogger.info()"},
+		{Path: "src/api/a.ts", Removed: "apiLogger.warn()"},
+	} {
+		got := WouldFire([]*entries.Item{item}, []WouldFireEdit{{Path: "other.ts", Added: "logger.info()"}, change})
+		if len(got) != 1 || got[0].Path != change.Path || got[0].Type != momentAnchor {
+			t.Fatalf("expected the first relevant change, got %+v", got)
+		}
+	}
+}
