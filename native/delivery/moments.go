@@ -57,6 +57,7 @@ type toolView struct {
 	created          bool
 	failed           bool
 	unknown          bool // the agent gave no exit status (Codex 0.165 shell output)
+	unconfirmedShell bool // a path inferred from a command with no confirmed success
 	output           *contract.ToolOutput
 	project          string
 	checkout         string
@@ -186,12 +187,13 @@ func viewsAt(ev contract.Event, resolve Resolver, at time.Time) []toolView {
 			// PowerShell forms) is a read of each: Codex has no read tool of
 			// its own. The output is the file text only when one file is read.
 			if !base.failed {
+				confirmed := shellResultKnown(ev.Agent, base, t.Output)
 				reads := shellparse.Reads(t.Input.Command, filepath.FromSlash(folder), ev.Agent == "codex")
 				for i, r := range reads {
 					if i >= 8 {
 						break
 					}
-					v := toolView{name: contract.ToolRead, path: slash(r.Path), project: ev.ProjectID, checkout: ev.Checkout, start: max(1, r.Offset)}
+					v := toolView{name: contract.ToolRead, path: slash(r.Path), project: ev.ProjectID, checkout: ev.Checkout, start: max(1, r.Offset), subagent: base.subagent, unconfirmedShell: !confirmed}
 					if r.Limit > 0 {
 						v.end = v.start + r.Limit - 1
 					}
@@ -214,9 +216,13 @@ func viewsAt(ev contract.Event, resolve Resolver, at time.Time) []toolView {
 				}
 				if t.Output == nil || (t.Output.OK && !t.Output.Interrupted) {
 					writes := shellWriteViews(t.Input.Command, filepath.FromSlash(ev.Cwd), ev, t.Output, resolve)
+					for i := range writes {
+						writes[i].unconfirmedShell = !confirmed
+						writes[i].subagent = base.subagent
+					}
 					// One write, and a result the host actually reported. A blind
 					// write still gets no outcome: the bytes are not in the command.
-					if len(writes) == 1 && len(shellparse.Segments(t.Input.Command)) == 1 && shellResultKnown(ev.Agent, base, t.Output) {
+					if len(writes) == 1 && len(shellparse.Segments(t.Input.Command)) == 1 && confirmed {
 						writes[0].editKey = base.editKey
 					}
 					out = append(out, writes...)
@@ -446,6 +452,11 @@ var promptWordRE = lazy(`(?i)\b(test|tests|testing|build|lint|typecheck|type-che
 // moments finds the candidates for one tool call in one snapshot.
 func moments(v toolView, snap *entries.Snapshot, hintOK func(*entries.Item) bool, suppressed func(string, string) bool, broadLearned func(*entries.Entry) bool) []candidate {
 	var out []candidate
+	// Spending a once-per-session reminder on an unfinished call hides it
+	// when the agent actually reaches the file. A shell path alone proves
+	// only what the command intended to do.
+	touched := v.rel != "" && (v.name == contract.ToolRead || isEdit(v)) &&
+		!v.failed && !v.unconfirmedShell && v.output != nil && v.output.OK && !v.output.Interrupted && !v.output.Background
 	readText := ""
 	if v.name == contract.ToolRead && v.output != nil {
 		readText = v.output.Text
@@ -464,9 +475,8 @@ func moments(v toolView, snap *entries.Snapshot, hintOK func(*entries.Item) bool
 		}
 		e := it.Entry
 		if e.RecentDecision() {
-			successfulRead := v.name == contract.ToolRead && !v.failed && v.output != nil && v.output.OK && !v.output.Interrupted
 			// A repo-wide decision is in scope at any first read or edit.
-			if e.Status == "active" && !v.subagent && v.rel != "" && (successfulRead || isEdit(v)) && inScope(it, v.rel) {
+			if e.Status == "active" && !v.subagent && touched && inScope(it, v.rel) {
 				out = append(out, candidate{item: it, moment: momentAnchor, tier: scopeTier(it, v.rel), rel: v.rel,
 					exempt: true, anchorRelease: true, anchorPaths: []string{v.rel}})
 			}
@@ -481,7 +491,7 @@ func moments(v toolView, snap *entries.Snapshot, hintOK func(*entries.Item) bool
 			// handing work in, not about a file: hand-in and Stop give it.
 			// Every other learned rule, repo-wide ones too, comes with the
 			// first read or edit it governs.
-			if learnedProse(e) && !processRule(e) && v.rel != "" && ((v.name == contract.ToolRead && !v.failed) || isEdit(v)) && inScope(it, v.rel) {
+			if touched && learnedProse(e) && !processRule(e) && inScope(it, v.rel) {
 				prose = len(e.When) == 0 || suppressed(v.project, e.ID)
 			}
 			if prose {
