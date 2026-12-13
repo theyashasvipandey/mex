@@ -447,6 +447,8 @@ func (hooks *Hooks) CheckAndMark(req DeliveryRequest) (result DeliveryResult, er
 	// after admission, so a surface needs one lookup even if many entries
 	// use it. Per-entry modes and receipts remain independent.
 	gates := map[string]string{}
+	var windows surfaceWindowBatch
+	var ruleCursor *int64
 	for _, c := range req.Candidates {
 		if c.Surface == "" {
 			c.Surface = SurfaceForMoment(c.Moment)
@@ -615,9 +617,16 @@ func (hooks *Hooks) CheckAndMark(req DeliveryRequest) (result DeliveryResult, er
 			_ = conn.QueryRowContext(ctx, "SELECT verdict,inputs_hash FROM verdicts WHERE project_id=? AND checkout=? AND entry_id=?", req.Session.ProjectID, req.Session.Checkout, c.EntryID).Scan(&verdict, &inputs)
 			detail := AdviceContext{Version: 1, Branch: req.Branch, Head: req.Head, EntryHash: c.EntryHash, Verdict: verdict, InputsHash: inputs}
 			if c.RulePath != "" && len(c.RulePath) <= 384 {
-				var cursor int64
-				if err := conn.QueryRowContext(ctx, "SELECT coalesce((SELECT seq FROM sqlite_sequence WHERE name='journal'),0)").Scan(&cursor); err == nil {
-					detail.RulePath, detail.RuleCursor = c.RulePath, &cursor
+				// This batch holds the writer lock and never appends to the
+				// journal. Reuse the first successful read until commit.
+				if ruleCursor == nil {
+					var cursor int64
+					if err := conn.QueryRowContext(ctx, "SELECT coalesce((SELECT seq FROM sqlite_sequence WHERE name='journal'),0)").Scan(&cursor); err == nil {
+						ruleCursor = &cursor
+					}
+				}
+				if ruleCursor != nil {
+					detail.RulePath, detail.RuleCursor = c.RulePath, ruleCursor
 				}
 			}
 			data, _ := json.Marshal(detail)
@@ -635,7 +644,7 @@ func (hooks *Hooks) CheckAndMark(req DeliveryRequest) (result DeliveryResult, er
 			return result, err
 		}
 		result.Receipts = append(result.Receipts, Receipt{c, receipt, block})
-		if err = addSurfaceWindow(ctx, conn, req, e, Receipt{c, receipt, block}); err != nil {
+		if err = windows.add(ctx, conn, req, e, Receipt{c, receipt, block}); err != nil {
 			return result, err
 		}
 		if c.Correction {
