@@ -333,8 +333,15 @@ it("publishes a folder mirror without a model, reuses history, updates by key, a
     expect(entries()).toMatchObject([{ mex: { id: first.mex.id, source: { ref: next }, practice: { verdict: "too-few" } } }]);
     f.git("rm", "-r", "handbook");
     f.git("-c", "commit.gpgsign=false", "commit", "-qm", "Remove the old handbook");
+    logs.mockResolvedValueOnce({ text: "", truncated: true });
+    await runLearning(atHead(), model, finish, [], false, "done with gaps");
+    expect(entries()).toMatchObject([{ mex: { id: first.mex.id, status: "active" } }]);
     await runLearning(atHead(), model, finish, [], false, "done with gaps");
     expect(entries()).toMatchObject([{ mex: { id: first.mex.id, status: "retired" } }]);
+    f.git("restore", "--source=" + next, "--staged", "--worktree", "handbook");
+    const restored = add("setup", 7);
+    await runLearning(atHead(), model, finish, [], false, "done with gaps");
+    expect(entries()).toMatchObject([{ mex: { id: first.mex.id, status: "active", source: { ref: restored } } }]);
     expect(model).not.toHaveBeenCalled();
   } finally { logs.mockRestore(); f.close(); }
 }, 60_000);
