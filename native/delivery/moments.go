@@ -467,7 +467,7 @@ func moments(v toolView, snap *entries.Snapshot, hintOK func(*entries.Item) bool
 		}
 	}
 	var failLines []string
-	var touchWords map[string]bool
+	var phrases map[[2]string]bool
 	if v.failed && v.output != nil {
 		failLines = failureLines(v.output.Text)
 	}
@@ -495,7 +495,7 @@ func moments(v toolView, snap *entries.Snapshot, hintOK func(*entries.Item) bool
 			// Every other learned rule, repo-wide ones too, comes with the
 			// first read or edit it governs.
 			if touched && learnedProse(e) && !processRule(e) && inScope(it, v.rel) {
-				prose = (len(e.When) == 0 || suppressed(v.project, e.ID)) && trialApplies(e, v, readText, &touchWords)
+				prose = (len(e.When) == 0 || suppressed(v.project, e.ID)) && trialApplies(e, v, readText, &phrases)
 			}
 			if prose {
 				out = append(out, candidate{item: it, moment: momentAnchor, tier: scopeTier(it, v.rel), rel: v.rel,
@@ -585,12 +585,23 @@ func moments(v toolView, snap *entries.Snapshot, hintOK func(*entries.Item) bool
 // never another file in a batch or an extra read of the working tree.
 var trialSymbol = lazy(`^[a-zA-Z_][a-zA-Z0-9_]*(?:\.[a-zA-Z_][a-zA-Z0-9_]*)*$`)
 
-func trialApplies(e *entries.Entry, v toolView, readText string, words *map[string]bool) bool {
+func trialApplies(e *entries.Entry, v toolView, readText string, phrases *map[[2]string]bool) bool {
 	if !e.LearnedTrial() || narrowScope(e) || len(e.When) != 0 {
 		return true
 	}
 	named := false
 	for _, span := range backticked(e.OneLine) {
+		// Build and release are common words in source files. For a
+		// command with options, look for the actual invocation prefix.
+		if prefix, _, ok := strings.Cut(span, " -"); ok && prefix != "" {
+			named = true
+			for _, text := range []string{readText, v.added, v.removed} {
+				if containsSymbol(text, prefix) {
+					return true
+				}
+			}
+			continue
+		}
 		name, _, call := strings.Cut(span, "(")
 		if len(name) < 3 || !trialSymbol().MatchString(name) || !call && !strings.ContainsAny(name, "_.ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
 			continue
@@ -605,23 +616,23 @@ func trialApplies(e *entries.Entry, v toolView, readText string, words *map[stri
 	if named {
 		return false
 	}
-	// Without an explicit API, a lone shared word is too weak. Reuse the
-	// recall tokenizer, once per tool, and bound work on large reads.
-	if *words == nil {
-		*words = map[string]bool{}
+	// Require neighboring terms in order. Never combine a path with
+	// contents, or removed text with added text, to manufacture a match.
+	if *phrases == nil {
+		*phrases = map[[2]string]bool{}
 		for _, text := range []string{v.rel, readText, v.added, v.removed} {
-			for _, w := range rank.Tokens(boundedText(text, 16384)) {
-				(*words)[w] = true
+			terms := rank.Tokens(boundedText(text, 16384))
+			for i := 1; i < len(terms); i++ {
+				if terms[i-1] != terms[i] {
+					(*phrases)[[2]string{terms[i-1], terms[i]}] = true
+				}
 			}
 		}
 	}
-	first := ""
-	for _, w := range rank.Tokens(e.OneLine) {
-		if (*words)[w] && w != first {
-			if first != "" {
-				return true
-			}
-			first = w
+	terms := rank.Tokens(e.OneLine)
+	for i := 1; i < len(terms); i++ {
+		if (*phrases)[[2]string{terms[i-1], terms[i]}] {
+			return true
 		}
 	}
 	return false

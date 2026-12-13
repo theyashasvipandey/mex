@@ -82,3 +82,19 @@ func TestHandInBoundsUnconfirmedRemindersAndKeepsStrongRule(t *testing.T) {
 		t.Fatalf("next reminder: %+v", second)
 	}
 }
+
+func TestRepoTrialNeedsConnectedEvidence(t *testing.T) {
+	for _, tc := range []struct{ claim, unrelated, related string }{
+		{"For the custom release build, run `compiler build archive --cpu=arm --release`.", "package compiler\nfunc build() { release := 1 }", "compiler build archive --cpu=arm --release"},
+		{"Use isolated integration tests for the new adapter.", "integration.NewHandler()\nfunc testsForEverything() {}", "func integrationTests() {}"},
+	} {
+		f := newFixture(t)
+		f.heldLearned(spec{id: "mx_review1", kind: "rule", scope: "**", source: "review", evidence: "review", producer: "learn-deeper", label: "Learned, trial. Learned from 1 PR", oneLine: tc.claim})
+		p := f.file("src/a.go", tc.related)
+		f.start("startup")
+		if got := f.send(f.event(contract.PostToolBatch, read(p, tc.unrelated))); strings.Contains(got, tc.claim) {
+			t.Errorf("shared words spent a trial: %s", got)
+		}
+		mustHave(t, f.send(f.event(contract.PostToolBatch, read(p, tc.related))), tc.claim)
+	}
+}
