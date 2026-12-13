@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { KNOWLEDGE_LIMITS } from "../../knowledge/contract.js";
-import { ForgeClient } from "../forge.js";
+import { ForgeClient, Stopped } from "../forge.js";
 import { createNameScan, partitionKnownNames } from "../known-names.js";
 import { githubRepositoryName, repositoryNameLookup, rewriteRepositoryNames } from "../repository-names.js";
 import type { Repository } from "../source.js";
@@ -121,3 +121,47 @@ it.each([["oneLine", KNOWLEDGE_LIMITS.oneLineCharacters], ["text", KNOWLEDGE_LIM
     expect(proposal).toBe(original);
   },
 );
+
+it("names the previous repository when the source label has room", async () => {
+  const repo = { host: "github.com", slug: "Acme/app" } as const;
+  const { proposal } = await rewriteRepositoryNames({ label: "Docs", text: "Fork " + backtick("Acme/old") + "." }, repo,
+    repositoryNameLookup(async () => repo.slug));
+  expect(proposal).toMatchObject({
+    text: "Fork " + backtick(repo.slug) + ".",
+    label: "Docs. Repository name updated from Acme/old.",
+  });
+  expect(proposal.label).toBe(proposal.label!.trim());
+  expect(proposal.label!.length).toBeLessThanOrEqual(80);
+});
+
+it("keeps a clipped source label a trimmed phrase", async () => {
+  const room = 80 - "Repository name updated.".length - 2;
+  const head = "Learned, trial. ";
+  const label = head + "x".repeat(room - head.length - 2) + " . more";
+  expect(label.slice(0, room)).toMatch(/ \.$/u);
+  const { proposal } = await rewriteRepositoryNames({ label, text: "Fork " + backtick("BlueBubblesApp/old") + "." }, current,
+    repositoryNameLookup(async () => current.slug));
+  expect(proposal.label).toMatch(/^Learned, trial\. x+\. Repository name updated\.$/u);
+  expect(proposal.label).toBe(proposal.label!.trim());
+  expect(proposal.label).not.toMatch(/ \./u);
+  expect(proposal.label!.length).toBeLessThanOrEqual(80);
+});
+
+it("lets a cancelled lookup be tried again and does not rewrite on that pass", async () => {
+  const controller = new AbortController();
+  controller.abort();
+  const request = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+    if (init?.signal?.aborted) throw Object.assign(new Error("aborted"), { name: "AbortError" });
+    return Response.json({ full_name: current.slug });
+  });
+  const client = new ForgeClient(current, "fixture-token", request);
+  client.signal = controller.signal;
+  let saved: Array<[string, string | null]> = [];
+  const lookup = repositoryNameLookup(name => githubRepositoryName(client, name), saved, rows => { saved = rows; });
+  const original = { text: "Fork " + backtick(old) + "." };
+  await expect(rewriteRepositoryNames(original, current, lookup)).rejects.toBeInstanceOf(Stopped);
+  expect(saved).toEqual([]);
+  const again = repositoryNameLookup(async () => current.slug, saved);
+  const { proposal } = await rewriteRepositoryNames(original, current, again);
+  expect(proposal.text).toBe("Fork " + backtick(current.slug) + ".");
+});

@@ -355,12 +355,14 @@ export function createLearnKind(dependencies: Partial<Dependencies> = {}, weekly
         const gaps = new Set(state.gaps);
         let lookupClient: ForgeClient | undefined;
         const lookupRepository = active.origin.host === "github.com" ? async (slug: string) => {
-          if (context.signal?.aborted) return null;
+          if (context.signal?.aborted) throw new Stopped();
           if (!client && !lookupClient) {
             lookupClient = await deps.client(active);
             lookupClient.signal = context.signal;
           }
-          return githubRepositoryName(client ?? lookupClient!, slug);
+          const forge = client ?? lookupClient!;
+          if (!forge.signal) forge.signal = context.signal;
+          return githubRepositoryName(forge, slug);
         } : undefined;
         const out = await runPipelineBatch({ context, plan: active as LearningPlan & { harvest: HarvestPlan }, state: v2,
           deps: { model: deps.model, now: deps.now, client: client && harvestClient(client, active.source), tree, recentHeaders,

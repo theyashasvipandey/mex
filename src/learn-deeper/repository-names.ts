@@ -1,5 +1,5 @@
 import { KNOWLEDGE_LIMITS } from "../knowledge/contract.js";
-import { object, type ForgeClient } from "./forge.js";
+import { object, Stopped, type ForgeClient } from "./forge.js";
 import { repository, type Repository } from "./source.js";
 
 const LOOKUP_LIMIT = 10;
@@ -22,15 +22,23 @@ export function repositoryNameLookup(lookup: Lookup, saved: ReadonlyArray<[strin
     const key = slug.toLowerCase();
     if (cache.has(key)) return cache.get(key);
     if (cache.size >= LOOKUP_LIMIT) return undefined;
-    // Reserve before the request so an interruption cannot spend the same lookup again.
+    // Reserve before the request so a crash cannot spend the same lookup again.
+    // A cancel is not a result: the run continues, and this name can still be resolved.
     cache.set(key, null);
     save?.([...cache]);
-    const result = await lookup(slug).catch(() => null);
-    if (result !== null) {
-      cache.set(key, result);
-      save?.([...cache]);
+    try {
+      const result = await lookup(slug);
+      if (result !== null) {
+        cache.set(key, result);
+        save?.([...cache]);
+      }
+      return result;
+    } catch (error) {
+      if (!(error instanceof Stopped)) return null;
+      cache.delete(key);
+      try { save?.([...cache]); } catch { /* The run is already stopping. */ }
+      throw error;
     }
-    return result;
   };
 }
 
@@ -69,7 +77,8 @@ function annotatedLabel(label: string | undefined, renamed: readonly string[]): 
   if (!label) return note;
   const shortened = label.slice(0, 80 - note.length - 2);
   const clipped = (shortened.match(/`/gu)?.length ?? 0) % 2 ? shortened.slice(0, shortened.lastIndexOf("`")) : shortened;
-  const prefix = clipped.trimEnd().replace(/[.]+$/u, "");
+  // A clip can land on "word .". Drop that space so the note is its own sentence.
+  const prefix = clipped.trimEnd().replace(/[.]+$/u, "").trimEnd();
   return prefix ? prefix + ". " + note : note;
 }
 
