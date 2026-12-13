@@ -19,7 +19,7 @@ export async function readMirrorGroups(tree: PinnedTree, history: HistorySample)
   if (!paths.length) return { groups: [], complete: true };
   // Only read blobs that could support a rule. Withhold unread witnesses and
   // leave old entries alone if the scan cannot account for them.
-  const verified = new Set<string>(), excluded = new Set(generated);
+  const verified = new Set<string>(), excluded = new Set(generated), read = new Map<string, string>();
   const wanted = paths.slice(0, WITNESS_LIMIT);
   let complete = wanted.length === paths.length;
   for (let offset = 0; offset < wanted.length; offset += 32) {
@@ -29,10 +29,40 @@ export async function readMirrorGroups(tree: PinnedTree, history: HistorySample)
       const text = texts[index];
       if (text === undefined) complete = false;
       else if (hasGeneratedMarker(text.slice(0, 1024))) excluded.add(path);
-      else verified.add(path);
+      else { verified.add(path); read.set(path, text); }
     }
   }
-  return { groups: mirrorGroups(mirrorFolders(commits, tree.paths(), headTime, excluded, verified), commits), complete };
+  const pairs = mirrorFolders(commits, tree.paths(), headTime, excluded, verified).filter(pair => twinSimilarity(pair.twins, read) >= MIN_TWIN_SIMILARITY);
+  return { groups: mirrorGroups(pairs, commits), complete };
+}
+
+/**
+ * Twins in a real mirror are the same content in another form: a translated page, the same
+ * provider for another database, the sync copy of an async client. Folders that only share
+ * file names across layers (a controller and its model, a store and its tables) do not.
+ * Measured on the dev repos: mirrors 0.41–0.91, layer pairs 0.11–0.31.
+ */
+export const MIN_TWIN_SIMILARITY = 0.4;
+
+function words(text: string): Set<string> {
+  return new Set((text.match(/[A-Za-z_][A-Za-z0-9_]{2,}/gu) ?? []).map(word => word.toLowerCase()));
+}
+
+/** Median word-set (Jaccard) similarity over the twins whose text was read; 0 when none was. */
+export function twinSimilarity(twins: ReadonlyArray<readonly [string, string]>, texts: ReadonlyMap<string, string>): number {
+  const scores: number[] = [];
+  for (const [a, b] of twins) {
+    const x = texts.get(a), y = texts.get(b);
+    if (x === undefined || y === undefined) continue;
+    const left = words(x), right = words(y);
+    let shared = 0;
+    for (const word of left) if (right.has(word)) shared++;
+    const union = left.size + right.size - shared;
+    scores.push(union ? shared / union : 1);
+  }
+  if (!scores.length) return 0;
+  scores.sort((p, q) => p - q);
+  return scores[Math.floor(scores.length / 2)]!;
 }
 
 function joinNames(names: string[]): string {
@@ -47,9 +77,9 @@ export function mirrorProposal(group: MirrorGroup, plan: Pick<LearningPlan, "ori
   const names = joinNames(roots.map(root => "`" + root + "/`"));
   const extensions = group.extensions.filter(ext => /^\.[\w-]+$/u.test(ext));
   const suffix = extensions.length ? " (" + extensions.map(ext => "`" + ext + "`").join(", ") + ")" : "";
-  const text = names + " mirror each other" + suffix + (roots.length === 2
-    ? ": a file in one has a twin at the same path in the other. When you change one, make the same change to its twin."
-    : ": a file in one has twins at the same path in the others. When you change one, make the same change to each twin.");
+  const commits = group.commits.length;
+  const text = "Many files in " + names + " have a twin at the same relative path in the other folder" + (roots.length === 2 ? "" : "s") + suffix
+    + ", and the team changed both together in " + commits + " commits. When you change a file that has a twin, check the twin and make the matching change there too, adapted to that folder. Files without a twin need nothing.";
   if (text.length > 1024 || scope.length > 32) return undefined;
   const practice = parsePracticeCheck({ form: "co-change", when: scope[0], also: scope.slice(1) });
   return { producer: "learn-deeper", key: JSON.stringify([plan.origin, "folder-mirror", roots]), kind: "rule", text, oneLine: text,

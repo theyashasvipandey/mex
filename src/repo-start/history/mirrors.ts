@@ -21,6 +21,8 @@ export interface MirrorPair {
   stems: string[];
   share: number;
   files: string[];
+  /** Twin file pairs seen changing together, for a content check by the caller. */
+  twins: Array<[string, string]>;
   example: [string, string];
 }
 
@@ -119,7 +121,8 @@ export function mirrorFolders(commits: readonly Commit[], headFiles: Iterable<st
     const stems = [...new Set(matches.map(match => match.stem))].sort();
     if (stems.length < 3) continue;
     out.push({ a, b, commits: joint.map(item => item.commit), stems, share,
-      files: [...new Set(matches.flatMap(match => match.paths))], example: matches[0]!.paths });
+      files: [...new Set(matches.flatMap(match => match.paths))],
+      twins: [...new Map(matches.map(match => [match.paths.join("\n"), match.paths] as const)).values()], example: matches[0]!.paths });
   }
   return out.sort((x, y) => y.commits.length - x.commits.length || x.a.localeCompare(y.a, "en") || x.b.localeCompare(y.b, "en"));
 }

@@ -314,11 +314,11 @@ it("publishes a folder mirror without a model, reuses history, updates by key, a
     for (const [session, path] of [["mirror-left", left], ["mirror-right", right]] as const) {
       const hint = handIn(session, [path]);
       expect(hint).toContain("Before you hand this in");
-      expect(hint).toContain("mirror each other");
+      expect(hint).toContain("have a twin at the same relative path");
       expect(hint).not.toContain('"deny"');
     }
-    expect(handIn("mirror-complete", [left, right])).not.toContain("mirror each other");
-    expect(handIn("mirror-unrelated", ["another/place.md"])).not.toContain("mirror each other");
+    expect(handIn("mirror-complete", [left, right])).not.toContain("have a twin at the same relative path");
+    expect(handIn("mirror-unrelated", ["another/place.md"])).not.toContain("have a twin at the same relative path");
 
     // An empty, successful sample updates the practice only. It must not make
     // the producer lose ownership or be reset by an offline rerun.
