@@ -354,6 +354,10 @@ var learnedID = lazy(`^mx_deep[a-f0-9]{32}$`)
 
 // Label is shared by every delivery form, so content hashes agree on resume.
 func Label(e *Entry, level string) string {
+	// Moving a learned entry into the team's files does not confirm it.
+	if e.LearnedTrial() {
+		return "[learned, trial]"
+	}
 	if (e.Evidence == "mined" || e.Evidence == "observed") && e.Source.Label != "" {
 		return "[" + e.Source.Label + "]"
 	}
@@ -374,9 +378,6 @@ func Label(e *Entry, level string) string {
 			return "[repo, from " + e.Source.Ref + "]"
 		}
 		if (e.Source.Type == "review" || e.Source.Type == "docs" || e.Source.Type == "person") && learnedID().MatchString(e.ID) {
-			if strings.HasPrefix(e.Source.Label, "Learned, trial. ") {
-				return "[learned, trial]"
-			}
 			return "[learned, not shared]"
 		}
 		if e.Source.Type != "person" {

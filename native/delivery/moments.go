@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/mex-memory/mex/native/capture"
 	"github.com/mex-memory/mex/native/delivery/entries"
@@ -492,7 +493,7 @@ func moments(v toolView, snap *entries.Snapshot, hintOK func(*entries.Item) bool
 			// Every other learned rule, repo-wide ones too, comes with the
 			// first read or edit it governs.
 			if touched && learnedProse(e) && !processRule(e) && inScope(it, v.rel) {
-				prose = len(e.When) == 0 || suppressed(v.project, e.ID)
+				prose = (len(e.When) == 0 || suppressed(v.project, e.ID)) && trialApplies(e, v, readText)
 			}
 			if prose {
 				out = append(out, candidate{item: it, moment: momentAnchor, tier: scopeTier(it, v.rel), rel: v.rel,
@@ -574,6 +575,49 @@ func moments(v toolView, snap *entries.Snapshot, hintOK func(*entries.Item) bool
 		}
 	}
 	return out
+}
+
+// A repository-wide trial about a named API needs a local reason to fire.
+// A different read must leave the reminder available. A precise scope or
+// explicit trigger supplies its own evidence. Only use text from this tool,
+// never another file in a batch or an extra read of the working tree.
+var trialSymbol = lazy(`^[a-zA-Z_][a-zA-Z0-9_]{2,}(?:\(\))?$`)
+
+func trialApplies(e *entries.Entry, v toolView, readText string) bool {
+	if !e.LearnedTrial() || narrowScope(e) || len(e.When) != 0 {
+		return true
+	}
+	named := false
+	for _, span := range backticked(e.OneLine) {
+		if !trialSymbol().MatchString(span) || !strings.ContainsAny(span, "_(ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+			continue
+		}
+		named = true
+		name := strings.TrimSuffix(span, "()")
+		for _, text := range []string{v.rel, readText, v.added, v.removed} {
+			if containsSymbol(text, name) {
+				return true
+			}
+		}
+	}
+	return !named
+}
+
+func containsSymbol(text, name string) bool {
+	for offset := 0; name != "" && offset < len(text); {
+		i := strings.Index(text[offset:], name)
+		if i < 0 {
+			break
+		}
+		i += offset
+		before, _ := utf8.DecodeLastRuneInString(text[:i])
+		after, _ := utf8.DecodeRuneInString(text[i+len(name):])
+		if !identifierRune(before) && !identifierRune(after) {
+			return true
+		}
+		offset = i + len(name)
+	}
+	return false
 }
 
 func learnedProse(e *entries.Entry) bool {

@@ -10,3 +10,7 @@ func LearnedID(id string) bool {
 func (e *Entry) Learned() bool {
 	return e.Source.Producer == "learn-deeper" || LearnedID(e.ID)
 }
+
+func (e *Entry) LearnedTrial() bool {
+	return e.Learned() && strings.HasPrefix(e.Source.Label, "Learned, trial. ")
+}
