@@ -6,6 +6,8 @@
  */
 import { isDeepStrictEqual } from "node:util";
 import { parseEntry, serializeEntry, type KnowledgeEntry } from "../knowledge/entry.js";
+import { isMirrorRule } from "../knowledge/folder-mirror.js";
+import { carryPracticePublication } from "../knowledge/gate.js";
 import { isLearned } from "../knowledge/native-select.js";
 import { publishNotes, snapshotNotes, type NoteSnapshot } from "../knowledge/personal-store.js";
 import type { RecordWriter } from "../record/index.js";
@@ -117,7 +119,14 @@ export async function refreshLearnedPractice(input: {
   const scored = rescorePracticeNotes(before.files, sample, input.until, input.at, fragmentDirectory);
   const changed = [...scored.files].some(([id, raw]) => raw !== before.files.get(id));
   try {
-    if (changed) publishNotes(input.writer, input.project, before, scored.files, () => {});
+    if (changed) publishNotes(input.writer, input.project, before, scored.files, () => {
+      for (const [id, raw] of scored.files) {
+        const original = before.files.get(id);
+        if (original !== undefined && raw !== original && isMirrorRule(parseEntry(raw))) {
+          carryPracticePublication(input.writer, input.project, id, original, raw);
+        }
+      }
+    });
   } catch {
     input.gaps.add("A process rule's check against recent merges could not be saved.");
   }
