@@ -159,7 +159,7 @@ func RunStage(opts StageOptions) (StageReport, error) {
 
 	var fresh []localrecord.Verdict
 	var valid []string
-	var crossed *crossing.Set
+	crossed := checkoutCrossings{directory: opts.RecordDirectory, checkout: opts.Checkout}
 	for _, l := range loaded {
 		if l.Err != nil {
 			report.Invalid++
@@ -232,26 +232,21 @@ func RunStage(opts StageOptions) (StageReport, error) {
 		// still uncommitted. Holding it under this inputs hash would also
 		// survive the commit of these same bytes, so the old row is left
 		// as it was, or pointed off the dirty hash.
-		if (res.Verdict == Broken || res.Verdict == Changed) && signal == nil && !res.CompleteGone() && opts.RecordDirectory != "" {
-			if crossed == nil {
-				crossed = crossing.Open(opts.RecordDirectory, opts.Checkout)
-			}
-			if crossed.Keeps(l.Entry.ID) {
-				if v, ok := cached[l.Entry.ID]; ok && v.Verdict == Held {
-					keep()
-					continue
-				}
-				item.Verdict = Held
-				report.Counts[Held]++
-				report.Items = append(report.Items, item)
-				if v, ok := cached[l.Entry.ID]; ok {
-					v.Verdict = Held
-					v.InputsHash = uncommittedCrossing
-					v.CheckedAt = checkedAt
-					fresh = append(fresh, v)
-				}
+		if crossed.keeps(l.Entry, learned, res, signal) {
+			if v, ok := cached[l.Entry.ID]; ok && v.Verdict == Held {
+				keep()
 				continue
 			}
+			item.Verdict = Held
+			report.Counts[Held]++
+			report.Items = append(report.Items, item)
+			if v, ok := cached[l.Entry.ID]; ok {
+				v.Verdict = Held
+				v.InputsHash = uncommittedCrossing
+				v.CheckedAt = checkedAt
+				fresh = append(fresh, v)
+			}
+			continue
 		}
 		report.Evaluated++
 		report.Counts[res.Verdict]++
@@ -290,6 +285,48 @@ func policySignal(kind, level string, learned bool) bool {
 // uncommittedCrossing keys a held row the person crossed deliberately and
 // has not committed yet; no evaluation reproduces it.
 const uncommittedCrossing = "uncommitted-crossing"
+
+type checkoutCrossings struct {
+	directory, checkout string
+	set                 *crossing.Set
+}
+
+// A repeated edit can explain a failed code pattern in that file. It
+// cannot vouch for a source, a fixture, another file, or an unresolved
+// rule change. Both the stage and live delivery use the original results
+// here, including the link observations that a file-only recheck lacks.
+func (x *checkoutCrossings) keeps(e *Entry, learned bool, res Result, signal *rulechange.Signal) bool {
+	if x.directory == "" || signal != nil || (res.Verdict != Broken && res.Verdict != Changed) || res.CompleteGone() {
+		return false
+	}
+	var files []string
+	if learned {
+		if e.Status != "active" {
+			return false
+		}
+		for _, c := range res.Checks {
+			if c.Status == Pass {
+				continue
+			}
+			if c.Kind != "pattern" || c.Status != Fail {
+				return false
+			}
+			target := e.Checks[c.Index].Target
+			file, expect := exactPatternFile(target), str(target, "expect")
+			if file == "" || (expect != "at-most" && expect != "present") {
+				return false
+			}
+			files = append(files, file)
+		}
+		if len(files) == 0 {
+			return false
+		}
+	}
+	if x.set == nil {
+		x.set = crossing.Open(x.directory, x.checkout)
+	}
+	return x.set.Keeps(e.ID, files...)
+}
 
 // judgeEligible says whether a model confirmation can hold this entry.
 func judgeEligible(e *Entry, learned bool) bool {
@@ -331,7 +368,7 @@ func settle(res *Result, signal *rulechange.Signal, learned, modelHeld bool) {
 	}
 	readable := true
 	for _, c := range res.Checks {
-		if (c.Status == Floor || c.Status == Gone) && !(learned && c.Role == Supporting) {
+		if c.Status == Floor || c.Status == Gone || (learned && c.Kind == "source" && c.Status == Fail && c.Now == nil) {
 			readable = false
 		}
 	}
@@ -491,6 +528,9 @@ func (ev *Evaluator) inputsHash(l Loaded, asOf string) string {
 			if row.State == "edited" {
 				// Another observation may be a different edit to the same baseline.
 				lines = append(lines, "url observed "+row.At+" "+row.Hash)
+				if !row.currentEdit(captured) {
+					lines = append(lines, "url edit unavailable "+url+" "+captured)
+				}
 			}
 			// The freshness class, not the time: a lapsed observation and a
 			// renewed one give different keys, so neither verdict outlives

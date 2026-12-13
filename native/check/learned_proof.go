@@ -58,6 +58,7 @@ type LearnedProof struct {
 	graphTried                   bool
 	rules                        *rulechange.Snapshot
 	rulesTried                   bool
+	crossed                      checkoutCrossings
 	judged                       *judgement.Reader
 	judgedTried                  bool
 	store                        StoredVerdicts
@@ -78,7 +79,8 @@ func OpenLearnedProof(checkout, directory, project string, store StoredVerdicts)
 	}
 	closeRecords, _ := ev.useURLRecords(directory, project, false)
 	return &LearnedProof{checkout: checkout, directory: directory, project: project, ev: ev, closeRecords: closeRecords,
-		store: store, decided: map[string]LearnedVerdict{}}, nil
+		crossed: checkoutCrossings{directory: directory, checkout: checkout},
+		store:   store, decided: map[string]LearnedVerdict{}}, nil
 }
 
 func (p *LearnedProof) Close() {
@@ -201,12 +203,13 @@ func (p *LearnedProof) decide(item *entries.Item, rel string) LearnedVerdict {
 	res := p.ev.Evaluate(e)
 	res.EvaluationHash = evaluation
 	settle(&res, signal, learned, modelHeld)
-	// The stage stores this verdict under the new key, so the next call
-	// reads it instead of deciding again. A crossing the person left
-	// uncommitted keeps its row on purpose.
-	if !ok || stored.InputsHash != uncommittedCrossing {
-		p.NeedsStage = true
+	if learned && p.crossed.keeps(e, learned, res, signal) {
+		// The stage deliberately leaves the original row in place.
+		res.Verdict = Held
+		return LearnedVerdict{Verdict: Held, Result: &res}
 	}
+	// This includes an old crossing whose exception no longer applies.
+	p.NeedsStage = true
 	return LearnedVerdict{Verdict: res.Verdict, Model: res.Label != "", Result: &res}
 }
 

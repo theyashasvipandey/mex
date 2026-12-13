@@ -436,6 +436,13 @@ func linkLapsed(at string) bool {
 	return err != nil || time.Since(when) > LinkLapse
 }
 
+// An edited source can be rebaselined only from a recent observation of
+// the new hash. Its age limit also bounds a cached model confirmation.
+func (row urlObservation) currentEdit(captured string) bool {
+	at, err := time.Parse(time.RFC3339Nano, row.At)
+	return err == nil && time.Since(at) <= 14*24*time.Hour && urlDigest(row.Hash) && row.Hash != captured
+}
+
 // URLRowDigest names the record row the weekly pass keeps for one source.
 func URLRowDigest(url, hash string) string { return hashBytes([]byte(url + "\n" + hash)) }
 
@@ -454,8 +461,7 @@ func (ev *Evaluator) urlCheck(c Check) CheckResult {
 				}
 				return CheckResult{Status: Pass, Now: captured}
 			case "edited":
-				at, err := time.Parse(time.RFC3339Nano, row.At)
-				if err == nil && time.Since(at) <= 14*24*time.Hour && urlDigest(row.Hash) && row.Hash != captured {
+				if row.currentEdit(captured) {
 					return CheckResult{Status: Fail, Reason: "the linked source was edited", Now: row.Hash}
 				}
 				return CheckResult{Status: Fail, Reason: "the linked source was edited"}

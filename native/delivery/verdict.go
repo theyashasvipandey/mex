@@ -119,17 +119,6 @@ func (s *shapeEnv) keepsCrossed(id string) bool {
 	return s.crossed != nil && s.crossed.Keeps(id)
 }
 
-func learnedGone(env *shapeEnv, e *entries.Entry) bool {
-	if env == nil || e == nil {
-		return false
-	}
-	live := env.evaluator()
-	if live == nil {
-		return false
-	}
-	return live.EvaluateItem(e).CompleteGone()
-}
-
 // freshModelHold reports a stored "held" verdict that a model judgment made for the
 // entry's current inputs, the same evidence the "(checked by model)" label needs.
 func (s *shapeEnv) freshModelHold(it *entries.Item) bool {
@@ -400,10 +389,6 @@ func shapeLearned(s shaped, env *shapeEnv, withhold func() shaped) shaped {
 	}
 	lv := env.learned(it, s.rel)
 	verdict := lv.Verdict
-	// A deliberate crossing is still the rule until that edit is committed.
-	if (verdict == broken || verdict == changed) && env.keepsCrossed(it.Entry.ID) && !learnedGone(env, it.Entry) {
-		verdict, lv.Model = held, false
-	}
 	s.verdict = verdict
 	if it.Entry.RecentDecision() {
 		if s.moment != momentAnchor || verdict != held {
