@@ -247,7 +247,7 @@ Add a changelog fragment before you push.
 	}
 	for _, item := range result.Results {
 		if item.EntryID == id && item.Verdict == check.Held {
-			if err := hooks.PutVerdicts(projectID, root, []localrecord.Verdict{{EntryID: id, Verdict: item.Verdict, InputsHash: item.EvaluationHash}}); err != nil {
+			if err := hooks.PutVerdicts(projectID, root, []localrecord.Verdict{{EntryID: id, Verdict: item.Verdict, InputsHash: check.StoredKey(item.EvaluationHash)}}); err != nil {
 				t.Fatal(err)
 			}
 			return

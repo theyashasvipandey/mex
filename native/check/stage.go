@@ -226,6 +226,9 @@ func RunStage(opts StageOptions) (StageReport, error) {
 			}
 			inputs, modelHeld = judged.CacheKey(l.Entry.ID, l.Hash, evaluationHash)
 		}
+		if !modelHeld {
+			inputs = StoredKey(evaluationHash)
+		}
 		if v, ok := cached[l.Entry.ID]; ok && v.InputsHash == inputs && !opts.Force {
 			if modelHeld && v.Verdict == Held {
 				item.Label = "checked by model"
@@ -314,6 +317,12 @@ func RunStage(opts StageOptions) (StageReport, error) {
 func policySignal(kind, level string, learned bool) bool {
 	policy := kind == "rule" || kind == "decision" || kind == "pitfall"
 	return level == Team && policy || learned && level != Hint && (policy || kind == "procedure")
+}
+
+// StoredKey is the verdict key for an evaluation hash: the hash and the
+// evaluator's version. A model hold has its own key (judgement.CacheKey).
+func StoredKey(evaluation string) string {
+	return hashBytes([]byte(evaluation + "\n" + judgement.KeyVersion))
 }
 
 func withRuleSignal(inputs string, signal *rulechange.Signal) string {
@@ -460,6 +469,13 @@ func (ev *Evaluator) inputsHash(l Loaded, asOf string) string {
 			if row.State == "edited" {
 				// Another observation may be a different edit to the same baseline.
 				lines = append(lines, "url observed "+row.At+" "+row.Hash)
+			}
+			// The freshness class, not the time: a lapsed observation and a
+			// renewed one give different keys, so neither verdict outlives
+			// the other. A current one adds nothing, which keeps the
+			// evaluation hash that judge confirmations are bound to.
+			if row.State == "same" && linkLapsed(row.At) {
+				lines = append(lines, "url lapsed "+url+" "+captured)
 			}
 		}
 	}

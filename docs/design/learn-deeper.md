@@ -154,9 +154,13 @@ count again.
 
 The cited review comments are re-fetched weekly, 100 per request, within the automatic allowance. An edited or
 deleted comment makes the rule changed: it goes to the judge, and agents get a pointer instead of the rule until then.
-When a complete group cannot be read, or the reply does not include every node, the observation is `unavailable`
-with the time it was attempted. An `unavailable` source is not treated as edited, and a `same` observation older
-than 14 days is stale. An incomplete group is left unwritten. A shared copy can carry the node ids and optional
+When a complete group cannot be read, or the reply does not include every node, a source that was never read is
+recorded `unavailable` with the time it was attempted; a source with a known state keeps it, so a pass without network
+changes nothing. An `unavailable` source is not treated as edited. An old `same` observation alone does not hold a rule
+back: only when no weekly pass has read the source for 60 days is the rule withheld, and status says why and how to fix
+it. A pass more than a week overdue is queued at the next background start, then retried at most once a day. A stored
+verdict is keyed by the link's class (current or lapsed), so a renewed read brings the rule back without a manual step.
+An incomplete group is left unwritten. A shared copy can carry the node ids and optional
 per-node hashes beside the manifest, without adding fields to a source a current reader already accepts. A checkout
 that has no local group imports that list the next time the network pass starts.
 

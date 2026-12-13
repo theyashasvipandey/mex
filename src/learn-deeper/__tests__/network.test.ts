@@ -24,7 +24,7 @@ const fixture = JSON.parse(readFileSync(new URL("./fixtures/network.json", impor
 };
 const repo = { host: "github.com", slug: "example/repo" } as const;
 const url = "https://github.com/example/repo/pull/1";
-// A matching source stays fresh for 14 days. A fixed November instant is past that window.
+// An observation an hour old is current.
 const at = Date.now() - 60 * 60 * 1000;
 const description = fixture.bodies.PR_fixture!;
 const cases: Array<NetworkGroup & { id: string; state?: "same" | "edited" | "deleted" }> = [
@@ -140,7 +140,7 @@ it("leaves mismatched and inaccessible groups unchecked, and batches up to 100 n
   expect(graphql.mock.calls.map(([, { ids }]) => ids.length)).toEqual([100, 1]);
 });
 
-it("records unavailable when a complete source cannot be read, and floors a stale same", async () => {
+it("records unavailable only for a source never read, keeps a known state offline, and floors one unread for 60 days", async () => {
   vi.stubEnv("MEX_HOOK_BINARY", binary);
   const root = realpathSync(mkdtempSync(join(tmpdir(), "mex-net-")));
   const checkout = join(root, "repo"), home = join(root, "home");
@@ -164,9 +164,21 @@ it("records unavailable when a complete source cannot be read, and floors a stal
     const owner = ownerId("background");
     expect(await runOneBatch(writer, owner)).toBe("ran");
     expect(JSON.parse(writer.setting(project, networkRowKey(group.url, group.hash))!).state).toBe("unavailable");
-    writer.db.prepare("UPDATE settings SET value=? WHERE scope=? AND key=?").run(JSON.stringify({ state: "same", at: "2020-01-01T00:00:00.000Z" }), project, networkRowKey(group.url, group.hash));
+    // Fifteen days without a successful check: the source still backs its rule.
+    const fifteen = JSON.stringify({ state: "same", at: new Date(Date.now() - 15 * 86_400_000).toISOString() });
+    writer.db.prepare("UPDATE settings SET value=? WHERE scope=? AND key=?").run(fifteen, project, networkRowKey(group.url, group.hash));
+    const offline = await evaluate({ checkout: registered.path, project_id: project, mex_home: writer.location.home, record_directory: writer.location.directory });
+    expect(offline.results?.[0]?.checks[0]).toMatchObject({ status: "pass" });
+    // A pass that can't read the source keeps what was last seen, with its time.
+    queueJob(writer, { kind: NETWORK_KIND, projectId: project, params: {
+      checkout: registered.path, origin: repo, source: repo, visibility: "public", agent: "codex", setup: "best-only", preferred: [],
+      head: "a".repeat(40), since: new Date(at).toISOString(), due: at + 1,
+    } });
+    expect(await runOneBatch(writer, owner)).toBe("ran");
+    expect(writer.setting(project, networkRowKey(group.url, group.hash))).toBe(fifteen);
+    writer.db.prepare("UPDATE settings SET value=? WHERE scope=? AND key=?").run(JSON.stringify({ state: "same", at: new Date(Date.now() - 61 * 86_400_000).toISOString() }), project, networkRowKey(group.url, group.hash));
     const stale = await evaluate({ checkout: registered.path, project_id: project, mex_home: writer.location.home, record_directory: writer.location.directory });
-    expect(stale.results?.[0]?.checks[0]).toMatchObject({ status: "floor", reason: "the linked source check is stale" });
+    expect(stale.results?.[0]?.checks[0]).toMatchObject({ status: "floor", reason: "no weekly check of the linked source has succeeded for 60 days" });
     writer.db.prepare("UPDATE settings SET value=? WHERE scope=? AND key=?").run(JSON.stringify({ state: "unavailable", at: new Date(at).toISOString() }), project, networkRowKey(group.url, group.hash));
     const unread = await evaluate({ checkout: registered.path, project_id: project, mex_home: writer.location.home, record_directory: writer.location.directory });
     expect(unread.results?.[0]?.checks[0]).toMatchObject({ status: "floor", reason: "the linked source could not be read" });

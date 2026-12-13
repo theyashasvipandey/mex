@@ -36,7 +36,7 @@ func (f *fixture) heldLearned(s spec) {
 	}
 	for _, item := range result.Results {
 		if item.EntryID == s.id && item.Verdict == check.Held {
-			err := h.PutVerdicts(f.project, f.root, []record.Verdict{{EntryID: s.id, Verdict: item.Verdict, InputsHash: item.EvaluationHash}})
+			err := h.PutVerdicts(f.project, f.root, []record.Verdict{{EntryID: s.id, Verdict: item.Verdict, InputsHash: check.StoredKey(item.EvaluationHash)}})
 			if err != nil {
 				f.t.Fatal(err)
 			}

@@ -120,6 +120,10 @@ export function networkKind(now = Date.now, connect = async (schedule: WeeklySch
         const at = new Date(now()).toISOString();
         for (const { key, state, hash } of [...observed, ...unavailable]) {
           if (state !== "same" && state !== "unavailable") judge = true;
+          // No answer is not news about the source: keep the last state this
+          // pass or the learn saw, with its time. It lapses on its own after
+          // 60 days, and the next pass that reads the source renews it.
+          if (state === "unavailable" && knownState(writer.setting(project, key))) continue;
           set.run(project, key, JSON.stringify({ state, at, hash }));
         }
         writer.db.exec("COMMIT");
@@ -132,6 +136,15 @@ export function networkKind(now = Date.now, connect = async (schedule: WeeklySch
     },
     ready(job, writer) { return job.reason !== IDLE || !sessionsActive(writer, now()); },
   };
+}
+
+/** A row that says what the source held when someone last read it. */
+function knownState(raw: string | undefined): boolean {
+  if (!raw || Buffer.byteLength(raw) > 512) return false;
+  try {
+    const row = JSON.parse(raw) as { state?: unknown; at?: unknown };
+    return (row.state === "same" || row.state === "edited" || row.state === "deleted") && typeof row.at === "string";
+  } catch { return false; }
 }
 
 /** A team manifest can name the nodes behind a shared rule. Import them once when this checkout has none. */

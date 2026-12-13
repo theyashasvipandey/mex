@@ -143,7 +143,7 @@ func currentLearnedVerdict(checkout, directory, project string, item *entries.It
 	if !inTime() {
 		return Unknown
 	}
-	if !hasSymbol && inputs == cachedInputs {
+	if !hasSymbol && (inputs == cachedInputs && model || StoredKey(inputs) == cachedInputs && !model) {
 		return Held
 	}
 	if model && inputs != cachedInputs {

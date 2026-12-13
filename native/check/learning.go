@@ -448,15 +448,31 @@ func (ev *Evaluator) useURLRecords(directory, project string, explicit bool) (cl
 		}
 }
 
+// LinkLapse is how long a linked source's last successful observation keeps
+// its rule. A review comment is rarely retracted and the code checks decide
+// what is true now, so a few weeks offline must not silence every review
+// rule. Past this, nobody has looked for months and the rule is withheld.
+const LinkLapse = 60 * 24 * time.Hour
+
+// linkLapsed reports an observation time that is missing, unreadable or
+// older than LinkLapse.
+func linkLapsed(at string) bool {
+	when, err := time.Parse(time.RFC3339Nano, at)
+	return err != nil || time.Since(when) > LinkLapse
+}
+
+// LinkLapsedReason is the check's reason once the weekly link check has not
+// succeeded for LinkLapse. Status and recall show it.
+const LinkLapsedReason = "no weekly check of the linked source has succeeded for 60 days"
+
 func (ev *Evaluator) urlCheck(c Check) CheckResult {
 	if ev.urlSource != nil {
 		captured := str(c.Saw, "hash")
 		if row, ok := ev.urlSource(str(c.Target, "url"), captured); ok {
 			switch row.State {
 			case "same":
-				at, err := time.Parse(time.RFC3339Nano, row.At)
-				if err != nil || time.Since(at) > 14*24*time.Hour {
-					return CheckResult{Status: Floor, Reason: "the linked source check is stale"}
+				if linkLapsed(row.At) {
+					return CheckResult{Status: Floor, Reason: LinkLapsedReason}
 				}
 				return CheckResult{Status: Pass, Now: captured}
 			case "edited":
