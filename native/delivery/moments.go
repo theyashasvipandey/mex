@@ -12,6 +12,7 @@ import (
 
 	"github.com/mex-memory/mex/native/capture"
 	"github.com/mex-memory/mex/native/delivery/entries"
+	"github.com/mex-memory/mex/native/delivery/rank"
 	"github.com/mex-memory/mex/native/index"
 	"github.com/mex-memory/mex/native/internal/contract"
 	"github.com/mex-memory/mex/native/internal/shellparse"
@@ -466,6 +467,7 @@ func moments(v toolView, snap *entries.Snapshot, hintOK func(*entries.Item) bool
 		}
 	}
 	var failLines []string
+	var touchWords map[string]bool
 	if v.failed && v.output != nil {
 		failLines = failureLines(v.output.Text)
 	}
@@ -493,7 +495,7 @@ func moments(v toolView, snap *entries.Snapshot, hintOK func(*entries.Item) bool
 			// Every other learned rule, repo-wide ones too, comes with the
 			// first read or edit it governs.
 			if touched && learnedProse(e) && !processRule(e) && inScope(it, v.rel) {
-				prose = (len(e.When) == 0 || suppressed(v.project, e.ID)) && trialApplies(e, v, readText)
+				prose = (len(e.When) == 0 || suppressed(v.project, e.ID)) && trialApplies(e, v, readText, &touchWords)
 			}
 			if prose {
 				out = append(out, candidate{item: it, moment: momentAnchor, tier: scopeTier(it, v.rel), rel: v.rel,
@@ -581,26 +583,48 @@ func moments(v toolView, snap *entries.Snapshot, hintOK func(*entries.Item) bool
 // A different read must leave the reminder available. A precise scope or
 // explicit trigger supplies its own evidence. Only use text from this tool,
 // never another file in a batch or an extra read of the working tree.
-var trialSymbol = lazy(`^[a-zA-Z_][a-zA-Z0-9_]{2,}(?:\(\))?$`)
+var trialSymbol = lazy(`^[a-zA-Z_][a-zA-Z0-9_]*(?:\.[a-zA-Z_][a-zA-Z0-9_]*)*$`)
 
-func trialApplies(e *entries.Entry, v toolView, readText string) bool {
+func trialApplies(e *entries.Entry, v toolView, readText string, words *map[string]bool) bool {
 	if !e.LearnedTrial() || narrowScope(e) || len(e.When) != 0 {
 		return true
 	}
 	named := false
 	for _, span := range backticked(e.OneLine) {
-		if !trialSymbol().MatchString(span) || !strings.ContainsAny(span, "_(ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+		name, _, call := strings.Cut(span, "(")
+		if len(name) < 3 || !trialSymbol().MatchString(name) || !call && !strings.ContainsAny(name, "_.ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
 			continue
 		}
 		named = true
-		name := strings.TrimSuffix(span, "()")
 		for _, text := range []string{v.rel, readText, v.added, v.removed} {
 			if containsSymbol(text, name) {
 				return true
 			}
 		}
 	}
-	return !named
+	if named {
+		return false
+	}
+	// Without an explicit API, a lone shared word is too weak. Reuse the
+	// recall tokenizer, once per tool, and bound work on large reads.
+	if *words == nil {
+		*words = map[string]bool{}
+		for _, text := range []string{v.rel, readText, v.added, v.removed} {
+			for _, w := range rank.Tokens(boundedText(text, 16384)) {
+				(*words)[w] = true
+			}
+		}
+	}
+	first := ""
+	for _, w := range rank.Tokens(e.OneLine) {
+		if (*words)[w] && w != first {
+			if first != "" {
+				return true
+			}
+			first = w
+		}
+	}
+	return false
 }
 
 func containsSymbol(text, name string) bool {

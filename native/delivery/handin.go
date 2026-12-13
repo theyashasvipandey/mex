@@ -155,6 +155,7 @@ func HandIn(ev contract.Event, env Environment) contract.Reply {
 	denyUsed := len(handInIntro) + len(handInAgain) + 2
 	marked := false
 	heldBack := 0
+	trialShown := false
 	// Stop stays a note. A command already stopped this epoch is not stopped
 	// again; rules whose text did not fit are shown later as context.
 	stopNow := ev.Kind == contract.PreTool && env.CanDeny && !state.HandInDenied
@@ -164,6 +165,11 @@ func HandIn(ev contract.Event, env Environment) contract.Reply {
 		}
 		item := byID[[2]string{it.Level, it.Entry.ID}]
 		if item == nil || item.Hash != it.Hash || !handInPractice(item.Entry) {
+			continue
+		}
+		// A batch of tentative process advice can drown out the actual
+		// obligation. Leave further trials due for a later hand-in.
+		if trialShown && item.Entry.LearnedTrial() {
 			continue
 		}
 		if !item.Entry.Learned() {
@@ -210,6 +216,7 @@ func HandIn(ev contract.Event, env Environment) contract.Reply {
 			continue
 		} else {
 			contextBlocks = append(contextBlocks, text)
+			trialShown = trialShown || item.Entry.LearnedTrial()
 			contextIDs = append(contextIDs, it.Entry.ID)
 			contextUsed += len(text) + 2
 		}
