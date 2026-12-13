@@ -22,10 +22,13 @@ import { ZERO } from "../../record/usage.js";
 import type { Candidate, HarvestPlan } from "../harvest/types.js";
 import { createLearnKind } from "../job.js";
 import * as gitReads from "../git.js";
+import { historySample } from "../history-sample.js";
+import { MIRROR_SETTING, mirrorProposal } from "../mirrors.js";
 import { initialState, reviewRows, trialReceiptKey } from "../pipeline.js";
 import { prUnits } from "../pr-units.js";
 import { sourceDigest } from "../source.js";
 import { LEARN_KIND, Plan } from "../plan.js";
+import { refreshLearnedPractice } from "../practice-refresh.js";
 import { procedureEstimate, procedureGroups, procedureSamples } from "../procedures.js";
 import { createStopCheckKind, diffLocations, queueStopChecks, STOP_CHECK, stopCheckFlags } from "../stop-check.js";
 import { setLearningTrial } from "../trial-settings.js";
@@ -157,7 +160,8 @@ it("updates the target and scope of a personal learned rule when its indexed sym
   } finally { registerJobKind(createJudgeKind()); f.close(); }
 }, 60_000);
 
-async function runLearning(f: Fixture, model: typeof runModel, state: ReturnType<typeof initialState>, candidates: Candidate[] = [], procedures = false) {
+async function runLearning(f: Fixture, model: typeof runModel, state: ReturnType<typeof initialState>, candidates: Candidate[] = [], procedures = false,
+  expectedState = "done") {
   const { writer, project, checkout, head } = f;
   const repo = { host: "github.com", slug: "acme/service" } as const;
   const sources = { mode: "backfill", ...(candidates.some(candidate => candidate.kind === "issue") ? { issues: true } : {}) } as HarvestPlan;
@@ -176,7 +180,7 @@ async function runLearning(f: Fixture, model: typeof runModel, state: ReturnType
     if (await runOneBatch(writer, ownerId("foreground"), { only: new Set([job.id]) }) === "idle") break;
   }
   const result = writer.db.prepare("SELECT state,reason FROM jobs WHERE id=?").get(job.id) as unknown as JobRow;
-  expect(result.state, String(result.reason)).toBe("done");
+  expect(result.state, String(result.reason)).toBe(expectedState);
   const summary = String(writer.db.prepare("SELECT summary FROM job_results WHERE job_id=? ORDER BY batch DESC LIMIT 1").get(job.id)?.summary);
   const raw = writer.setting(project, trialReceiptKey(job.id));
   return { job, summary, receipt: raw ? JSON.parse(raw) : undefined };
@@ -249,10 +253,111 @@ it("uses complete commits from an oversized procedure history sample", async () 
     truncated: true,
   });
   try {
-    const samples = await procedureSamples(f.writer, f.project, head!);
+    const samples = await procedureSamples(head!, (await historySample(f.writer, f.project, head!))!);
     expect(samples).toHaveLength(1);
     expect(samples[0]?.commits).toEqual(f.git("rev-list", "HEAD").split(/\s+/u));
   } finally { mock.mockRestore(); f.close(); }
+});
+
+it("publishes a folder mirror without a model, reuses history, updates by key, and withdraws a deleted mirror", async () => {
+  const f = fixture();
+  const logs = vi.spyOn(gitReads, "historyPrefix");
+  try {
+    const paths = ["manual/source", "handbook"];
+    for (const path of paths) mkdirSync(join(f.root, path, "topics"), { recursive: true });
+    const add = (name: string, version: number) => {
+      writeFileSync(join(f.root, paths[0]!, "topics", name + ".rst"), `A public guide, revision ${version}.\n`);
+      writeFileSync(join(f.root, paths[1]!, "topics", name + ".md"), `A public guide, revision ${version}.\n`);
+      f.git("add", ...paths);
+      f.git("-c", "commit.gpgsign=false", "commit", "-qm", "Keep both guides current");
+      return f.git("rev-parse", "HEAD");
+    };
+    ["setup", "options", "usage", "setup"].forEach(add);
+    const head = add("usage", 5);
+    f.git("rm", "api/endpoint.ts", "sdk/client.ts");
+    f.git("-c", "commit.gpgsign=false", "commit", "-qm", "Remove the old clients");
+    const atHead = () => ({ ...f, head: f.git("rev-parse", "HEAD") });
+    const entries = () => [...snapshotNotes(f.writer, f.project).files.values()].map(parseEntry);
+    const model = vi.fn<typeof runModel>(async () => { throw new Error("Unexpected model call"); });
+    const finish = { ...initialState(), phase: "finish" as const };
+    setLearningTrial(f.writer, MIRROR_SETTING, "off", f.root);
+    await runLearning(atHead(), model, finish);
+    expect(entries()).toEqual([]);
+    expect(logs).not.toHaveBeenCalled();
+    f.writer.db.prepare("DELETE FROM settings WHERE scope=? AND key=?").run(f.project, MIRROR_SETTING);
+    setLearningTrial(f.writer, "learning.procedures", "on", f.root);
+    const learned = await runLearning(atHead(), model, finish, [], true);
+    expect(logs).toHaveBeenCalledTimes(1);
+    expect(logs.mock.calls[0]?.[1]).toContain("--name-only");
+    expect(entries()).toMatchObject([{ mex: { kind: "rule", source: { type: "mined", ref: head },
+      scope: ["handbook/**", "manual/source/**"], evidence: "mined", status: "active",
+      when: [{ type: "hand-in" }], practice: { verdict: "unchecked", check: { form: "co-change", when: "handbook/**", also: ["manual/source/**"] } },
+      checks: [{ kind: "scope", role: "complete" }, { kind: "scope", role: "complete" }],
+    } }]);
+    const first = entries()[0]!;
+    expect(reviewRows(f.writer, f.project, learned.job.id)).toMatchObject([{ entryId: first.mex.id, support: 5, route: "folder-mirror" }]);
+    expect(first.mex.source.model).toBeUndefined();
+    expect(first.text).toContain("(`.md`, `.rst`)");
+    await f.index();
+    expect(await nativeRequest({ ...judgeRequest(f), action: "evaluate", store: true }))
+      .toMatchObject({ items: expect.arrayContaining([expect.objectContaining({ id: first.mex.id, verdict: "held" })]) });
+    const changed = join(f.writer.location.directory, "changed", "claude-code");
+    mkdirSync(changed, { recursive: true });
+    const handIn = (session: string, paths: string[]) => {
+      f.hook(session, "SessionStart", { source: "startup" });
+      writeFileSync(join(changed, session + ".json"), JSON.stringify({
+        lines: Object.fromEntries(paths.map(path => [path, [{ from: 1, to: 1 }]])),
+      }));
+      return f.hook(session, "PreToolUse", { tool_name: "Bash", tool_input: { command: "git commit -m save" } });
+    };
+    const left = "manual/source/topics/setup.rst", right = "handbook/topics/setup.md";
+    for (const [session, path] of [["mirror-left", left], ["mirror-right", right]] as const) {
+      const hint = handIn(session, [path]);
+      expect(hint).toContain("Before you hand this in");
+      expect(hint).toContain("mirror each other");
+      expect(hint).not.toContain('"deny"');
+    }
+    expect(handIn("mirror-complete", [left, right])).not.toContain("mirror each other");
+    expect(handIn("mirror-unrelated", ["another/place.md"])).not.toContain("mirror each other");
+
+    // An empty, successful sample updates the practice only. It must not make
+    // the producer lose ownership or be reset by an offline rerun.
+    const until = "2026-07-01T00:00:00.000Z";
+    await refreshLearnedPractice({ writer: f.writer, project: f.project, until, at: until, gaps: new Set(),
+      client: { anonymous: false, repo: { host: "github.com", slug: "acme/service" }, graphql: async query =>
+        query.includes("PracticeCount") ? { search: { issueCount: 0 } } : { search: { nodes: [], pageInfo: { hasNextPage: false } } } },
+    });
+    expect(entries()[0]?.mex.practice?.verdict).toBe("too-few");
+    const next = add("usage", 6);
+    await runLearning(atHead(), model, finish, [], false, "done with gaps");
+    expect(entries()).toMatchObject([{ mex: { id: first.mex.id, source: { ref: next }, practice: { verdict: "too-few" } } }]);
+    f.git("rm", "-r", "handbook");
+    f.git("-c", "commit.gpgsign=false", "commit", "-qm", "Remove the old handbook");
+    logs.mockResolvedValueOnce({ text: "", truncated: true });
+    await runLearning(atHead(), model, finish, [], false, "done with gaps");
+    expect(entries()).toMatchObject([{ mex: { id: first.mex.id, status: "active" } }]);
+    await runLearning(atHead(), model, finish, [], false, "done with gaps");
+    expect(entries()).toMatchObject([{ mex: { id: first.mex.id, status: "retired" } }]);
+    f.git("restore", "--source=" + next, "--staged", "--worktree", "handbook");
+    const restored = add("setup", 7);
+    await runLearning(atHead(), model, finish, [], false, "done with gaps");
+    expect(entries()).toMatchObject([{ mex: { id: first.mex.id, status: "active", source: { ref: restored } } }]);
+    expect(model).not.toHaveBeenCalled();
+  } finally { logs.mockRestore(); f.close(); }
+}, 60_000);
+
+it("names every folder in one mutual group's proposal and keeps evidence out of its identity", () => {
+  const roots = ["docs/sdks/kotlin", "docs/sdks/rest", "docs/sdks/swift", "docs/sdks/typescript"];
+  const commits = Array.from({ length: 34 }, (_, i) => i.toString(16).padStart(40, "0"));
+  const plan = { origin: { host: "github.com", slug: "acme/service" } } as const;
+  const proposal = mirrorProposal({ roots, commits, extensions: [".mdx"], pairs: [] }, plan)!;
+  expect(proposal).toMatchObject({ model: "none", kind: "rule", evidence: commits.slice(0, 32),
+    source: { type: "mined", ref: commits[0] },
+    anchors: { scope: roots.map(root => root + "/**") },
+    practice: { check: { form: "co-change", when: roots[0] + "/**", also: roots.slice(1).map(root => root + "/**") } },
+  });
+  for (const root of roots) expect(proposal.text).toContain("`" + root + "/`");
+  expect(mirrorProposal({ roots: [...roots].reverse(), commits: commits.slice(1), extensions: [".ts"], pairs: [] }, plan)?.key).toBe(proposal.key);
 });
 
 it("keeps a separate count of issue candidates that pass sorting", async () => {

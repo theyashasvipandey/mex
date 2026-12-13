@@ -24,6 +24,7 @@ import { scanRuleFiles } from "./rule-files.js";
 import { claimHash, localSettings, retiredClaimHashes, saveTombstone } from "./state.js";
 import { teamClaims } from "./team.js";
 import { isRecentDecision } from "./recent-decision.js";
+import { isMirrorRule } from "./folder-mirror.js";
 
 export type { Accepted, AcceptedEntry, Conflict, Dropped, DropReason, GateContext, GateResult, Observation, ObserveChecks, Proposal, ProposedCheck, Sweep } from "./gate-types.js";
 
@@ -42,6 +43,7 @@ const publicationKey = (id: string) => `knowledge.gate.${id}`;
 const verifiedKey = (id: string) => `knowledge.verified.${id}`;
 const sweepBy = (id: Proposal["producer"]) => id === "setup-recipe" ? "mex setup" : `mex ${id} refresh`;
 const isActive = (e: KnowledgeEntry) => e.mex.status === "active";
+const refreshesLearned = (entry: KnowledgeEntry) => isRecentDecision(entry) || isMirrorRule(entry);
 
 export function recordVerified(writer: RecordWriter, project: string, id: string,
   how: "check" | "judge" | "person" | "followed", at = new Date(), entryHash?: string): void {
@@ -78,6 +80,13 @@ function publication(writer: RecordWriter, project: string, id: string): Publica
     const parsed = JSON.parse(value);
     return parsed && typeof parsed.hash === "string" ? parsed as Publication : undefined;
   } catch { return undefined; }
+}
+
+/** Carry producer ownership through a practice refresh of the exact owned revision. */
+export function carryPracticePublication(writer: RecordWriter, project: string, id: string, before: string, after: string): void {
+  writer.db.prepare(`UPDATE settings SET value=json_set(value,'$.hash',?)
+    WHERE scope=? AND key=? AND CASE WHEN json_valid(value) THEN json_extract(value,'$.hash')=? ELSE 0 END`)
+    .run(digest(after), project, publicationKey(id), digest(before));
 }
 
 /**
@@ -676,9 +685,10 @@ function saveBatch(proposals: Proposal[], context: GateContext, special?: { entr
       const { id, source } = p.entry.mex, owner = source.producer!;
       const old = notes.get(id), raw = files.get(id);
       if (retired(id) || forgotten.has(claimHash(p.entry.text))) return drop("forgotten");
-        if (owner === "learn-deeper" && (refusedIds.has(id) || refusedClaims.has(claimHash(p.entry.text))
+      if (owner === "learn-deeper" && (refusedIds.has(id) || refusedClaims.has(claimHash(p.entry.text))
           || refusedClaims.has(claimHash(p.entry.mex.one_line)) || old?.mex.status === "retired"
-            && !(isRecentDecision(old) && isRecentDecision(p.entry) && old.mex.retired?.by === sweepBy(owner))
+            && !(old.mex.retired?.by === sweepBy(owner) &&
+              (isRecentDecision(old) && isRecentDecision(p.entry) || isMirrorRule(old) && isMirrorRule(p.entry)))
         || p.replaces && refusedIds.has(p.replaces))) return drop("forgotten");
       if (owner === "learn-deeper" && !old) {
         const match = learnedClaims.get(claimHash(p.entry.text)) ?? learnedClaims.get(claimHash(p.entry.mex.one_line));
@@ -702,7 +712,7 @@ function saveBatch(proposals: Proposal[], context: GateContext, special?: { entr
       if ("status" in p) return p;
       const failure = beforeChecks(p);
       if (failure) return failure;
-      if (p.entry.mex.source.producer === "learn-deeper" && notes.has(p.entry.mex.id) && !isRecentDecision(p.entry)) return p;
+      if (p.entry.mex.source.producer === "learn-deeper" && notes.has(p.entry.mex.id) && !refreshesLearned(p.entry)) return p;
       if (checks.length + p.checks.length <= 4096) {
         offsets.set(p, checks.length);
         checks.push(...p.checks);
@@ -731,7 +741,7 @@ function saveBatch(proposals: Proposal[], context: GateContext, special?: { entr
       const failure = beforeChecks(p);
       if (failure) return failure;
       const existing = notes.get(p.entry.mex.id);
-      if (existing && p.entry.mex.source.producer === "learn-deeper" && !isRecentDecision(p.entry)) {
+      if (existing && p.entry.mex.source.producer === "learn-deeper" && !refreshesLearned(p.entry)) {
         if (approval) throw new KnowledgeError("STALE_PREVIEW", "The learned entry already exists.");
         const id = existing.mex.id, prior = publication(writer, projectId, id);
         const evidence = [...new Set([...(prior?.evidence ?? []), ...p.evidence])].slice(-32);
@@ -746,6 +756,7 @@ function saveBatch(proposals: Proposal[], context: GateContext, special?: { entr
       const { entry } = p, { id, source } = entry.mex;
       const old = notes.get(id);
       if (old) entry.mex.created = old.mex.created;
+      if (old?.mex.status === "proposed" && isMirrorRule(entry)) entry.mex.status = old.mex.status;
       const pairing = old && pairingReceipt(old);
       if (pairing) {
         pairingChanged = true;

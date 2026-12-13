@@ -8,6 +8,7 @@ import { openIndex } from "../file-index/read.js";
 import { indexDirectory } from "../file-index/store.js";
 import { registerLiterals } from "../knowledge/check.js";
 import { isLearnedEntry, parseEntry, serializeEntry } from "../knowledge/entry.js";
+import { isMirrorRule } from "../knowledge/folder-mirror.js";
 import { propose, type Proposal } from "../knowledge/gate.js";
 import type { GateContext } from "../knowledge/gate-types.js";
 import { learnedRefused, learnedRefusalKey, learnedWaitingKey } from "../knowledge/mutations.js";
@@ -42,6 +43,8 @@ import { isRecentDecision } from "../knowledge/recent-decision.js";
 import type { Candidate, HarvestCursor, HarvestDeps, HarvestPlan, ReviewFillEvidence, ReviewFillGroup } from "./harvest/types.js";
 import { rereadRecentLocal } from "./harvest/local.js";
 import { branchScope, staleDoc } from "./history-docs.js";
+import { historySample } from "./history-sample.js";
+import { MIRROR_SETTING, mirrorProposal, readMirrorGroups } from "./mirrors.js";
 import { networkGroups, networkProofKey, networkRowKey, readNetworkGroups } from "./network-proof.js";
 import { collectGateEvidence, gateBatches, gateParts, gateRuleLimit, parseGate, type GateEvidence, type GateRule, type GateVerdict } from "./norm-gate.js";
 import { refreshLearnedPractice } from "./practice-refresh.js";
@@ -471,6 +474,63 @@ export const learnedTrialKey = (id: string) => "learning.deep.trial." + id;
 function saveTrialReceipt(context: Context, project: string, receipt: { counts: Record<string, number>; entries: TrialEntry[] }): void {
   context.writer.db.prepare("INSERT INTO settings(scope,key,value) VALUES(?,?,?) ON CONFLICT(scope,key) DO UPDATE SET value=excluded.value")
     .run(project, trialReceiptKey(context.job.id), JSON.stringify(receipt));
+}
+
+type MirrorReceipt = { saved: number; complete: boolean };
+
+async function writeMirrors(input: PipelineInput, project: string, scan: Awaited<ReturnType<typeof readMirrorGroups>>): Promise<MirrorReceipt> {
+  const { context, plan } = input;
+  const support = new Map<string, number>();
+  const proposals = scan.groups.flatMap(group => {
+    const proposal = mirrorProposal(group, plan);
+    if (!proposal) return [];
+    support.set(producerEntryId(proposal.producer, proposal.key), group.commits.length);
+    return [proposal];
+  });
+  let live = snapshotNotes(context.writer, project).files;
+  const existing = [...live.values()].map(parseEntry).filter(isMirrorRule);
+  const receipt = { saved: 0, complete: scan.complete };
+  if (!proposals.length && (!scan.complete || !existing.some(entry => entry.mex.status === "active"))) {
+    save(context, "mirrors.done", receipt);
+    return receipt;
+  }
+  for (const proposal of proposals) {
+    const id = producerEntryId(proposal.producer, proposal.key);
+    const previous = existing.find(entry => entry.mex.id === id)?.mex.practice;
+    if (previous?.check && proposal.practice?.check && JSON.stringify(previous.check) === JSON.stringify(proposal.practice.check)) {
+      proposal.practice = previous;
+    }
+  }
+  const publish = (checked: PublicationChecks = {}) => propose(proposals, {
+    projectPath: plan.checkout, home: context.writer.location.home, ...checked,
+    validate(gate) {
+      ensureOwner(input, gate);
+      live = readNotes(gate.location.home, project).files;
+    },
+    onPublication(gate, name, value) { rememberSetting(gate, context.job, name, value); },
+    ...(scan.complete ? { sweep: { producer: "learn-deeper", includes: isMirrorRule,
+      reason: () => "Recent history no longer supports this folder mirror.",
+      onRetired(gate, id, before, after) { rememberNote(gate, context.job, id, before, after); },
+    } satisfies GateContext["sweep"] } : {}),
+    onAccepted(gate, accepted, results) {
+      const set = gate.db.prepare("INSERT INTO settings VALUES(?,?,?) ON CONFLICT(scope,key) DO UPDATE SET value=excluded.value");
+      const rows = reviewRows(gate, project, context.job.id);
+      for (const item of accepted) {
+        if (item.change === "unchanged") continue;
+        const { entry, entryId } = item;
+        rememberNote(gate, context.job, entryId, live.get(entryId), serializeEntry(entry));
+        rows.push({ entryId, claim: entry.mex.one_line, label: entry.mex.source.label ?? "", support: support.get(entryId) ?? 0,
+          reviewers: 0, proven: false, status: entry.mex.status, route: "folder-mirror", signal: "weak", link: entry.mex.source.ref });
+        receipt.saved++;
+      }
+      if (receipt.saved) saveReviewRows(set, project, context.job.id, rows);
+      recordPublicationDrops(gate, project, context.job.id, proposals, results);
+      set.run(project, key(context.job, "mirrors.done"), JSON.stringify(receipt));
+    },
+  });
+  if (proposals.length) await withPublicationChecks(input, proposals, [], publish);
+  else await publish();
+  return receipt;
 }
 
 async function writeProcedure(input: PipelineInput, project: string, index: number, sample: ProcedureSample): Promise<number> {
@@ -1487,14 +1547,33 @@ export async function runPipelineBatch(input: PipelineInput): Promise<{ state: P
       return result("Checked the learned rules", saved + decisions);
     }
     case "finish": {
-      // Score process rules once per window, before later finish steps return.
-      await refreshLearnedPractice({ writer: context.writer, project, until: plan.until,
+      // Score existing rules before publishing mirrors. A resumed finish must
+      // leave a new mirror's practice unchecked until the next learning window.
+      const mirrorReceipt = load<MirrorReceipt>(context, "mirrors.done");
+      if (mirrorReceipt === undefined) await refreshLearnedPractice({ writer: context.writer, project, until: plan.until,
         at: new Date(deps.now()).toISOString(), gaps: input.gaps, client: deps.client, tree: deps.tree });
-      if (plan.procedures && context.writer.setting(project, "learning.procedures") === "true") {
+      const procedures = plan.procedures && context.writer.setting(project, "learning.procedures") === "true";
+      let samples = procedures ? load<ProcedureSample[]>(context, "procedures") : undefined;
+      const mirrors = context.writer.setting(project, MIRROR_SETTING) !== "false";
+      let mirrored = mirrorReceipt;
+      if ((mirrors && mirrored === undefined) || (procedures && !samples)) {
+        const history = await historySample(context.writer, project, deps.tree);
+        if (procedures && !samples) {
+          samples = history ? await procedureSamples(deps.tree, history) : [];
+          save(context, "procedures", samples);
+        }
+        if (mirrors && mirrored === undefined) {
+          mirrored = await writeMirrors(input, project, history ? await readMirrorGroups(deps.tree, history) : { groups: [], complete: false });
+        }
+      }
+      if (mirrored && !mirrored.complete) input.gaps.add("Some folder mirror evidence could not be read.");
+      if (mirrored?.saved && state.counts["mirror.saved"] === undefined) {
+        state.counts["mirror.saved"] = mirrored.saved;
+        add(state.counts, "saved", mirrored.saved);
+        return result("Checked folders kept in step", mirrored.saved);
+      }
+      if (procedures && samples) {
         state.counts["trial.procedures"] ??= 0;
-        const existing = load<ProcedureSample[]>(context, "procedures");
-        const samples = existing ?? await procedureSamples(context.writer, project, deps.tree);
-        if (!existing) save(context, "procedures", samples);
         const index = state.procedures ?? 0, sample = samples[index];
         if (sample) {
           const accepted = await writeProcedure(input, project, index, sample);
