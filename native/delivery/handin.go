@@ -141,6 +141,9 @@ func HandIn(ev contract.Event, env Environment) contract.Reply {
 		return commands
 	}
 	var contextBlocks, denyBlocks []string
+	// The rule behind each block, in the same order, so a block can be dropped
+	// when another hook process shows or stops it first.
+	var contextIDs []string
 	var denied []*entries.Item
 	contextUsed := len(handInIntro)
 	// The closing line is part of the deny, so it has to fit with the rules.
@@ -199,30 +202,42 @@ func HandIn(ev contract.Event, env Environment) contract.Reply {
 			continue
 		} else {
 			contextBlocks = append(contextBlocks, text)
+			contextIDs = append(contextIDs, it.Entry.ID)
 			contextUsed += len(text) + 2
 		}
 		state.HandIn[it.Entry.ID] = true
 		marked = true
 	}
-	if heldBack > 0 {
-		extra := fmt.Sprintf("%d more.", heldBack)
-		if len(contextBlocks)+len(denyBlocks) < handInMax && denyUsed+len(extra)+2 <= handInBytes {
-			denyBlocks = append(denyBlocks, extra)
-		}
-	}
 	// Score only a command that is allowed through. A deny means it did not run.
 	if ev.Kind == contract.PreTool && len(denyBlocks) == 0 && len(already) > 0 {
 		scoreHandInRepeats(h, ev, env, already, byID, files, loadCommands)
 	}
-	if len(denied) > 0 {
-		state.HandInDenied = true
-	}
 	if !marked {
 		return contract.Reply{}
 	}
-	if err := state.save(stateFile); err != nil {
+	// Two hook processes can reach this point for the same command. What is
+	// shown, and the one stop, are claimed in the state file under its lock,
+	// so a rule is shown once and a command is stopped once.
+	var deniedIDs []string
+	for _, it := range denied {
+		deniedIDs = append(deniedIDs, it.Entry.ID)
+	}
+	if handInDecided != nil {
+		handInDecided()
+	}
+	won, err := state.claimHandIn(stateFile, contextIDs, deniedIDs)
+	if err != nil {
 		env.fail("hand-in", err)
 		return contract.Reply{}
+	}
+	contextBlocks = keepClaimed(contextBlocks, contextIDs, won.context)
+	denyBlocks = keepClaimed(denyBlocks, deniedIDs, won.denied)
+	denied = claimedItems(denied, won.denied)
+	if len(denyBlocks) > 0 && heldBack > 0 {
+		extra := fmt.Sprintf("%d more.", heldBack)
+		if len(contextBlocks)+len(denyBlocks) < handInMax && denyUsed+len(extra)+2 <= handInBytes {
+			denyBlocks = append(denyBlocks, extra)
+		}
 	}
 	if len(denied) > 0 {
 		handInReceipts(h, ev, env, epoch.Number, knownEpoch, denied, files)
