@@ -158,10 +158,13 @@ func HandIn(ev contract.Event, env Environment) contract.Reply {
 		if item == nil || item.Hash != it.Hash || !handInPractice(item.Entry) {
 			continue
 		}
-		verdict, ok, err := h.VerdictOf(ev.ProjectID, ev.Checkout, it.Entry.ID)
-		if err != nil || !ok || verdict.Verdict != held {
-			continue
+		if !item.Entry.Learned() {
+			verdict, ok, err := h.VerdictOf(ev.ProjectID, ev.Checkout, it.Entry.ID)
+			if err != nil || !ok || verdict.Verdict != held {
+				continue
+			}
 		}
+		// A learned rule is decided in shape, as on every other channel.
 		shaped := shape(candidate{item: item, rel: files[0]}, held, senv)
 		if shaped.action != "given" {
 			continue

@@ -5,7 +5,6 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
-	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -466,8 +465,8 @@ func moments(v toolView, snap *entries.Snapshot, hintOK func(*entries.Item) bool
 		e := it.Entry
 		if e.RecentDecision() {
 			successfulRead := v.name == contract.ToolRead && !v.failed && v.output != nil && v.output.OK && !v.output.Interrupted
-			if e.Status == "active" && !v.subagent && v.rel != "" && (successfulRead || isEdit(v)) &&
-				!slices.Contains(e.Scope, "**") && inScope(it, v.rel) {
+			// A repo-wide decision is in scope at any first read or edit.
+			if e.Status == "active" && !v.subagent && v.rel != "" && (successfulRead || isEdit(v)) && inScope(it, v.rel) {
 				out = append(out, candidate{item: it, moment: momentAnchor, tier: scopeTier(it, v.rel), rel: v.rel,
 					exempt: true, anchorRelease: true, anchorPaths: []string{v.rel}})
 			}
@@ -478,8 +477,12 @@ func moments(v toolView, snap *entries.Snapshot, hintOK func(*entries.Item) bool
 		}
 		if e.Learned() {
 			prose := false
-			if learnedProse(e) && v.rel != "" && ((v.name == contract.ToolRead && !v.failed) || isEdit(v)) && inScope(it, v.rel) {
-				prose = (len(e.When) == 0 || suppressed(v.project, e.ID)) && !broadLearned(e)
+			// A process rule (changelog, tests, commit or PR form) is about
+			// handing work in, not about a file: hand-in and Stop give it.
+			// Every other learned rule, repo-wide ones too, comes with the
+			// first read or edit it governs.
+			if learnedProse(e) && !processRule(e) && v.rel != "" && ((v.name == contract.ToolRead && !v.failed) || isEdit(v)) && inScope(it, v.rel) {
+				prose = len(e.When) == 0 || suppressed(v.project, e.ID)
 			}
 			if prose {
 				out = append(out, candidate{item: it, moment: momentAnchor, tier: scopeTier(it, v.rel), rel: v.rel,

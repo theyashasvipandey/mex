@@ -93,31 +93,6 @@ func (ev *Evaluator) scopeCheck(c Check) CheckResult {
 	return CheckResult{Status: Pass, Now: len(paths)}
 }
 
-// CandidateVerdict checks the scope exception only for a selected candidate
-// without a settled verdict. A missing cache is not evidence that fix and
-// fixture checks passed.
-func CandidateVerdict(checkout, directory, project string, ix Index, entry *entries.Entry) (string, bool) {
-	e := &Entry{ID: entry.ID, Status: entry.Status, When: entry.When}
-	for _, c := range entry.Checks {
-		e.Checks = append(e.Checks, Check{Kind: c.Kind, Role: c.Role, Target: c.Target, Saw: c.Saw, Files: c.Files})
-	}
-	ev, err := NewEvaluator(checkout)
-	if err != nil {
-		return Unknown, false
-	}
-	defer ev.Close()
-	closeRecords, _ := ev.useURLRecords(directory, project, false)
-	defer closeRecords()
-	ev.UseIndex(ix)
-	result := ev.Evaluate(e)
-	for _, c := range result.Checks {
-		if c.Kind == "scope" && c.Status == Pass {
-			return result.Verdict, true
-		}
-	}
-	return result.Verdict, false
-}
-
 func normalizeQuote(s string) string { return strings.Join(strings.Fields(s), " ") }
 
 // quoteOffset chooses the occurrence whose immediate context best matches.
@@ -403,7 +378,7 @@ func (ev *Evaluator) useURLRecords(directory, project string, explicit bool) (cl
 			return urlObservation{}, false
 		}
 		read := func(hash string) urlObservation {
-			key := "learning.deep.url." + strings.TrimPrefix(hashBytes([]byte(url+"\n"+hash)), "sha256:")
+			key := "learning.deep.url." + strings.TrimPrefix(URLRowDigest(url, hash), "sha256:")
 			if row, seen := cache[key]; seen {
 				return row
 			}
@@ -460,6 +435,9 @@ func linkLapsed(at string) bool {
 	when, err := time.Parse(time.RFC3339Nano, at)
 	return err != nil || time.Since(when) > LinkLapse
 }
+
+// URLRowDigest names the record row the weekly pass keeps for one source.
+func URLRowDigest(url, hash string) string { return hashBytes([]byte(url + "\n" + hash)) }
 
 // LinkLapsedReason is the check's reason once the weekly link check has not
 // succeeded for LinkLapse. Status and recall show it.

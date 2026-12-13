@@ -882,7 +882,7 @@ func deliver(h *record.Hooks, ev contract.Event, env Environment, g *group, reti
 	if len(g.cands) == 0 {
 		return "", nil
 	}
-	opts := brief.Options{Checkout: g.checkout, MexHome: env.Home, ProjectID: g.project, Agent: ev.Agent, RecordDirectory: env.RecordDirectory, SessionID: ev.SessionID, AgentID: ev.AgentID, NativeCwd: ev.Cwd}
+	opts := brief.Options{Checkout: g.checkout, MexHome: env.Home, ProjectID: g.project, Agent: ev.Agent, RecordDirectory: env.RecordDirectory, SessionID: ev.SessionID, AgentID: ev.AgentID, NativeCwd: ev.Cwd, Verdicts: h}
 	cov := loadCoverage(ev.Agent, g.checkout, g.firstRel, opts)
 	pathCoverage := map[string]coverage{g.firstRel: cov}
 	var ruleFiles []record.DeliveryCandidate

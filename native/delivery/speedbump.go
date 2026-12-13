@@ -161,7 +161,9 @@ func SpeedBump(ev contract.Event, env Environment) contract.Reply {
 			continue
 		}
 		v, ok, err := h.VerdictOf(b.project, b.check, id)
-		if err != nil || (ok && (v.Verdict == broken || v.Verdict == changed) && !keeps(b.check, id)) {
+		// A learned rule's verdict is decided by shape, from its current key:
+		// a stored row can be older than the edit that settles it.
+		if !b.item.Entry.Learned() && (err != nil || (ok && (v.Verdict == broken || v.Verdict == changed) && !keeps(b.check, id))) {
 			continue // a rule the code no longer supports never stops an edit
 		}
 		{
@@ -239,15 +241,7 @@ func SpeedBump(ev contract.Event, env Environment) contract.Reply {
 				!retirements.Allows(b.project, b.check, other) {
 				continue
 			}
-			v, ok, err := h.VerdictOf(b.project, b.check, id)
-			if err != nil || (ok && (v.Verdict == broken || v.Verdict == changed) && !keeps(b.check, id)) {
-				continue
-			}
-			verdict := unknown
-			if ok {
-				verdict = v.Verdict
-			}
-			if shapeBump(b, other, verdict).action == "given" {
+			if shapeBump(b, other, unknown).action == "given" {
 				return strings.TrimSpace(other.Full)
 			}
 		}

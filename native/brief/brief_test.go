@@ -11,6 +11,7 @@ import (
 
 	"github.com/mex-memory/mex/native/check"
 	"github.com/mex-memory/mex/native/internal/crossing"
+	localrecord "github.com/mex-memory/mex/native/record"
 	"github.com/mex-memory/mex/native/workset"
 )
 
@@ -504,7 +505,22 @@ func TestRootCommandReachesAnAgentWithNoRuleFileForIt(t *testing.T) {
 	}
 }
 
-func TestRepoWideLearnedFileLinesAreSetAsideAndAreaLinesStay(t *testing.T) {
+// verdictTable is the stored verdict table for one checkout.
+type verdictTable map[string]localrecord.Verdict
+
+func (v verdictTable) Verdicts(string, string) (map[string]localrecord.Verdict, error) { return v, nil }
+func (v verdictTable) PutVerdicts(_, _ string, rows []localrecord.Verdict) error {
+	for _, row := range rows {
+		v[row.EntryID] = row
+	}
+	return nil
+}
+func (v verdictTable) DropVerdicts(string, string, []string) error { return nil }
+
+// A learned line an older build left in a rule file was loaded before any
+// check. It is judged by the stage's own verdict: never named wrong while it
+// holds, named once it doesn't, and the file is rebuilt either way.
+func TestLegacyLearnedFileLinesAreJudgedByTheStagesVerdict(t *testing.T) {
 	opts := setup(t)
 	opts.Deadline = time.Now().Add(time.Hour)
 	put(t, opts.Checkout, "package.json", `{"scripts":{"test":"vitest"}}`)
@@ -516,12 +532,38 @@ func TestRepoWideLearnedFileLinesAreSetAsideAndAreaLinesStay(t *testing.T) {
 	text := "<!-- mex:generated -->\n- " + wide + " <!-- mex:mx_deepwide1 -->\n- " + area + " <!-- mex:mx_deeparea1 -->\n"
 	put(t, opts.Checkout, "AGENTS.md", text)
 	manifest(t, opts.Checkout, ".mex/native.json", "AGENTS.md", text)
-	r := build(t, opts)
-	if !strings.Contains(r.Retractions(), wide) || !strings.Contains(r.Retractions(), "MEX now checks learned rules before including them in the session brief.") {
-		t.Fatalf("repo-wide learned line was not set aside:\n%s", r.Text)
+	table := verdictTable{}
+	if _, err := check.RunStage(check.StageOptions{Checkout: opts.Checkout, ProjectID: opts.ProjectID, MexHome: opts.MexHome, Store: table}); err != nil {
+		t.Fatal(err)
 	}
-	if strings.Contains(r.Retractions(), area) {
-		t.Fatalf("area learned line was set aside:\n%s", r.Text)
+	if table["mx_deepwide1"].Verdict != check.Held || table["mx_deeparea1"].Verdict != check.Held {
+		t.Fatalf("fixture rules did not hold: %+v", table)
+	}
+	opts.Verdicts = table
+	r := build(t, opts)
+	if strings.Contains(r.Retractions(), wide) || strings.Contains(r.Retractions(), area) || strings.Contains(r.Retractions(), "Don't follow") {
+		t.Fatalf("a held learned line was named wrong:\n%s", r.Retractions())
+	}
+	if !r.LegacyLearned {
+		t.Fatalf("the rule file with learned lines was not marked for rebuild: %+v", r)
+	}
+	// The stage could not confirm one (its link lapsed, say): it is named,
+	// without claiming the code changed.
+	unsure := table["mx_deepwide1"]
+	unsure.Verdict = check.Unknown
+	table["mx_deepwide1"] = unsure
+	r = build(t, opts)
+	if !strings.Contains(r.Retractions(), wide) || !strings.Contains(r.Retractions(), "MEX can't confirm this learned rule now") || strings.Contains(r.Retractions(), area) {
+		t.Fatalf("an unconfirmed learned line was not named, or a held one was:\n%s", r.Retractions())
+	}
+	// The script the rules rest on changes: their key no longer matches, and
+	// the same evaluator the stage runs says changed.
+	put(t, opts.Checkout, "package.json", `{"scripts":{"test":"jest"}}`)
+	r = build(t, opts)
+	for _, line := range []string{wide, area} {
+		if !strings.Contains(r.Retractions(), line) {
+			t.Fatalf("a changed learned line was not named:\n%s", r.Retractions())
+		}
 	}
 }
 

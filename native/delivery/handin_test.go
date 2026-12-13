@@ -208,6 +208,8 @@ func TestHandInStaysQuietInTheCasesThatMustNotFire(t *testing.T) {
 	t.Run("stale refused and unproven", func(t *testing.T) {
 		f := newFixture(t)
 		f.heldLearned(processSpec(spec{}))
+		// The code the rule rests on changed: the stage now says changed.
+		f.file("policy.json", `{"active":false}`)
 		f.verdict("mx_review1", changed)
 		if reply := handIn(f, "git commit -m save", "src/a.ts"); strings.Contains(reply.Context, "changelog") {
 			t.Fatalf("stale rule delivered as true: %q", reply.Context)

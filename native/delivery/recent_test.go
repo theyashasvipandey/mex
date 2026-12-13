@@ -11,13 +11,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mex-memory/mex/native/brief"
 	"github.com/mex-memory/mex/native/delivery/entries"
 	"github.com/mex-memory/mex/native/internal/contract"
 	"github.com/mex-memory/mex/native/record/place"
 )
 
-func TestRecentDecisionsUseTheBriefBudgetAndFallBackAtTheFirstMatchingRead(t *testing.T) {
+func TestRecentDecisionsComeAtTheFirstTouchNotAtStart(t *testing.T) {
 	for _, agent := range []string{"claude-code", "codex"} {
 		t.Run(agent, func(t *testing.T) {
 			f := newFixture(t)
@@ -75,44 +74,36 @@ func TestRecentDecisionsUseTheBriefBudgetAndFallBackAtTheFirstMatchingRead(t *te
 				set(f.project, "learning.deep.recent.v1", string(payload))
 			}
 			future := time.Now().Add(time.Hour)
-			plan(targets[:1], future)
-			first := f.start("startup")
-			mustHave(t, first, "Display adapter policy", "https://github.com/example/renderer/pull/47", olderLine)
-			if strings.Index(first, "Display adapter policy") > strings.Index(first, olderLine) {
-				t.Fatalf("older rule preceded the recent decision: %s", first)
-			}
-
-			f.session = "budget"
-			plan(targets, future)
-			prepared := prepareStart(f.event(contract.SessionStart), f.env())
-			used := 0
-			for _, item := range prepared.Items {
-				if item.AlwaysOn {
-					used += brief.TokenBound("\n" + item.Line + " (" + item.ID + ")")
-				}
-			}
-			if used < 350 || used > 450 {
-				t.Fatalf("learned start budget used %d", used)
-			}
-			start := f.start("startup")
-			mustHave(t, start, "Keep policy 1")
-			last := targets[7].ID
-			if strings.Contains(start, last) {
-				t.Fatalf("a decision over budget was sent at start: %s", start)
-			}
 			action := func(tool contract.Tool) string {
 				if agent == "codex" {
 					return f.send(f.event(contract.PostTool, tool))
 				}
 				return f.send(f.event(contract.PostToolBatch, tool))
 			}
-			other := action(read(f.file("src/unrelated.ts", "export {}"), "export {}"))
-			if strings.Contains(other, "Display adapter policy") {
-				t.Fatalf("unrelated read got the decision: %s", other)
+			// A plan an older build saved for the brief, and the setting that
+			// turned it on, no longer put learned text at session start.
+			plan(targets, future)
+			start := f.start("startup")
+			if strings.Contains(start, "Display adapter policy") || strings.Contains(start, olderLine) {
+				t.Fatalf("learned text at session start: %s", start)
 			}
-			if repeated := action(read(paths[targets[0].ID], "export const filter = true")); strings.Contains(repeated, "Keep policy 1") {
-				t.Fatalf("start decision repeated on read: %s", repeated)
+			prepared := prepareStart(f.event(contract.SessionStart), f.env())
+			for _, item := range prepared.Items {
+				if item.AlwaysOn || item.Recent {
+					t.Fatalf("learned item in the start brief: %+v", item)
+				}
 			}
+			// A repo-wide decision reaches the first read of any file, with the
+			// older repo-wide rule; a file-scoped one waits for its file.
+			first := action(read(f.file("src/unrelated.ts", "export {}"), "export {}"))
+			mustHave(t, first, "Keep policy 1", "https://github.com/example/renderer/pull/47", olderLine)
+			if strings.Contains(first, "Keep policy 8") {
+				t.Fatalf("a file-scoped decision came with an unrelated read: %s", first)
+			}
+			if repeated := action(read(paths[targets[0].ID], "export const filter = true")); strings.Contains(repeated, "Keep policy 1") || strings.Contains(repeated, olderLine) {
+				t.Fatalf("a rule was given twice in one session: %s", repeated)
+			}
+			last := targets[7].ID
 			lastRead := read(paths[last], "export const filter = true")
 			if agent == "codex" {
 				lastRead = shell(fmt.Sprintf("Get-Content -LiteralPath '%s'", paths[last]), "export const filter = true", true)
@@ -122,22 +113,15 @@ func TestRecentDecisionsUseTheBriefBudgetAndFallBackAtTheFirstMatchingRead(t *te
 				t.Fatalf("read decision repeated on edit: %s", repeated)
 			}
 
-			f.session = "scoped-with-room"
-			plan(targets[7:], future)
-			if scopedStart := f.start("startup"); strings.Contains(scopedStart, "Keep policy 8") {
-				t.Fatalf("file advice was sent at start with room in the brief: %s", scopedStart)
-			}
-			mustHave(t, action(lastRead), "Keep policy 8")
-
 			f.session = "superseded"
-			plan(targets[7:], time.Now().Add(-time.Hour))
+			plan(targets, time.Now().Add(-time.Hour))
 			if expired := f.start("startup") + action(lastRead); strings.Contains(expired, "Display adapter policy") {
 				t.Fatalf("expired decision was delivered: %s", expired)
 			}
 			f.session = "unproven"
-			plan(targets[7:], future)
+			plan(targets, future)
 			f.file("policy.json", "{\"lane\":\"other\"}")
-			if stale := f.start("startup") + action(lastRead); strings.Contains(stale, "Display adapter policy") {
+			if stale := f.start("startup") + action(lastRead); strings.Contains(stale, "Display adapter policy") || strings.Contains(stale, olderLine) {
 				t.Fatalf("unproven decision was delivered: %s", stale)
 			}
 		})

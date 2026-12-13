@@ -54,7 +54,8 @@ type shapeEnv struct {
 	hooks           *record.Hooks
 	judged          *judgement.Reader
 	judgedTried     bool
-	learnedDeadline time.Time
+	proof           *check.LearnedProof
+	proofTried      bool
 	live            *check.Evaluator
 	liveTried       bool
 	crossed         *crossing.Set
@@ -71,7 +72,17 @@ func (s *shapeEnv) reader() *index.Reader {
 	return s.index
 }
 
+// QueueStage starts the background check stage for a checkout, unless one
+// is already running. The hook package sets it; tests leave it nil.
+var QueueStage func(recordDirectory, projectID, checkout string)
+
 func (s *shapeEnv) close() {
+	if s.proof != nil {
+		if s.proof.NeedsStage && QueueStage != nil {
+			QueueStage(s.recordDirectory, s.project, s.checkout)
+		}
+		s.proof.Close()
+	}
 	s.judged.Close()
 	if s.live != nil {
 		_ = s.live.Close()
@@ -151,21 +162,8 @@ func shape(c candidate, verdict string, env *shapeEnv) shaped {
 		it.Entry.Practice != nil && it.Entry.Practice.Verdict == "not-followed") {
 		return withhold()
 	}
-	if it.Entry.RecentDecision() {
-		if c.moment != momentAnchor || env == nil || verdict == broken || verdict == changed {
-			return withhold()
-		}
-		if env.learnedDeadline.IsZero() {
-			env.learnedDeadline = time.Now().Add(50 * time.Millisecond)
-		}
-		if rulechange.Read(env.recordDirectory, env.project, env.checkout).For(it.Entry.ID, it.Hash) != nil ||
-			check.CurrentStartVerdict(env.checkout, env.recordDirectory, env.project, it, env.learnedDeadline) != held {
-			return withhold()
-		}
-		s.oneLine = entries.RecentDecisionLine(it.Entry)
-		s.lineTok = entries.EstimateTokens(s.oneLine)
-		s.full, s.fullTok, s.verdict = s.oneLine, s.lineTok, held
-		return s
+	if learned {
+		return shapeLearned(s, env, withhold)
 	}
 	// Without a live evaluator (the checkout can't be opened) the stored verdicts
 	// below decide, as before; the recheck only ever tightens them.
@@ -214,23 +212,10 @@ func shape(c candidate, verdict string, env *shapeEnv) shaped {
 			verdict = held
 		}
 	}
-	learnedHold := learned && verdict == held
-	modelConfirmed := false
-	unverified := false
 	if c.lineOnly && s.oneLine != "" {
 		s.full, s.fullTok = s.oneLine, s.lineTok
 	}
-	if learnedHold {
-		verdict, modelConfirmed = env.learnedVerdict(c)
-		unverified = verdict == unknown
-		if unverified {
-			// No stored proof yet. That is a pointer, not this crossing.
-			verdict = changed
-		} else if (verdict == broken || verdict == changed) && env.keepsCrossed(it.Entry.ID) && !learnedGone(env, it.Entry) {
-			verdict = held
-			modelConfirmed = false
-		}
-	} else if verdict == held && kind == "fact" && env != nil && env.hooks != nil {
+	if verdict == held && kind == "fact" && env != nil && env.hooks != nil {
 		v, ok, err := env.hooks.VerdictOf(env.project, env.checkout, it.Entry.ID)
 		if err != nil || !ok {
 			verdict = unknown
@@ -253,52 +238,6 @@ func shape(c candidate, verdict string, env *shapeEnv) shaped {
 		}
 	}
 	s.verdict = verdict
-	if learned && (learnedHold || kind == "rule" || kind == "decision" || kind == "pitfall" || kind == "procedure") {
-		scopePass := false
-		if verdict == unknown && env != nil && len(it.Entry.Checks) > 0 {
-			var ix check.Index
-			if reader := env.reader(); reader != nil {
-				ix = reader
-			}
-			verdict, scopePass = check.CandidateVerdict(env.checkout, env.recordDirectory, env.project, ix, it.Entry)
-		}
-		if verdict != broken && !modelConfirmed && env != nil {
-			if !env.rulesTried {
-				env.rulesTried = true
-				env.rules = rulechange.Read(env.recordDirectory, env.project, env.checkout)
-			}
-			if env.rules.For(it.Entry.ID, it.Hash) != nil {
-				verdict = changed
-			}
-		}
-		s.verdict = verdict
-		switch verdict {
-		case held:
-			return s
-		case changed:
-			text := learnedPointer(it.Entry.ID)
-			if env != nil && !unverified {
-				code := entries.Entry{}
-				for _, c := range it.Entry.Checks {
-					if symbol, _ := c.Target["symbol"].(string); symbol != "" {
-						code.Checks = append(code.Checks, c)
-					}
-				}
-				if current, ok := pointer(&code, env); ok {
-					text = current
-				}
-			}
-			s.action, s.full, s.oneLine, s.pointer = "replaced", text, text, false
-			s.fullTok = entries.EstimateTokens(text)
-			s.lineTok = s.fullTok
-			return s
-		case unknown:
-			if scopePass {
-				return s
-			}
-		}
-		return withhold()
-	}
 	if it.Level == "team" && verdict != broken && env != nil && (kind == "rule" || kind == "decision" || kind == "pitfall") {
 		if !env.rulesTried {
 			env.rulesTried = true
@@ -416,30 +355,90 @@ func (s *shapeEnv) judgedInputs(it *entries.Item, cached string) (string, bool) 
 	return s.judged.HeldInputs(it.Entry.ID, it.Hash, cached)
 }
 
-func (s *shapeEnv) learnedVerdict(c candidate) (string, bool) {
-	if s == nil || s.hooks == nil {
-		return unknown, false
+// learned decides a learned rule the way every channel does: the stage's
+// stored verdict while its key is current, otherwise the stage's evaluator
+// here, within a per-rule limit.
+func (s *shapeEnv) learned(it *entries.Item, rel string) check.LearnedVerdict {
+	if s == nil {
+		return check.LearnedVerdict{Verdict: unknown}
 	}
-	if s.learnedDeadline.IsZero() {
-		s.learnedDeadline = time.Now().Add(50 * time.Millisecond)
-	}
-	if time.Now().After(s.learnedDeadline) {
-		return unknown, false
-	}
-	it := c.item
-	v, ok, err := s.hooks.VerdictOf(s.project, s.checkout, it.Entry.ID)
-	if err != nil || !ok || v.Verdict != held {
-		return unknown, false
-	}
-	inputs, model := v.InputsHash, judgement.ModelKey(v.InputsHash)
-	if model {
-		inputs, ok = s.judgedInputs(it, inputs)
-		if !ok {
-			return unknown, false
+	if !s.proofTried {
+		s.proofTried = true
+		var store check.StoredVerdicts
+		if s.hooks != nil {
+			store = s.hooks
 		}
+		s.proof, _ = check.OpenLearnedProof(s.checkout, s.recordDirectory, s.project, store)
 	}
-	verdict := check.CurrentLearnedVerdict(s.checkout, s.recordDirectory, s.project, it, c.rel, inputs, model, s.learnedDeadline)
-	return verdict, model && verdict == held
+	if s.proof == nil {
+		return check.LearnedVerdict{Verdict: unknown}
+	}
+	return s.proof.Verdict(it, rel)
+}
+
+// shapeLearned shapes a learned rule from its one verdict. Held goes out as
+// the rule; changed, or not decided within its limit, is a pointer to
+// recall; broken and unknown are withheld. Nothing learned goes out on a
+// weaker proof than the stage's.
+func shapeLearned(s shaped, env *shapeEnv, withhold func() shaped) shaped {
+	it := s.item
+	if env == nil {
+		// Nothing to check against: never given as true. A held or changed
+		// verdict from the caller is the pointer to recall.
+		if s.verdict == held || s.verdict == changed {
+			text := learnedPointer(it.Entry.ID)
+			s.action, s.full, s.oneLine, s.pointer = "replaced", text, text, false
+			s.fullTok = entries.EstimateTokens(text)
+			s.lineTok = s.fullTok
+			return s
+		}
+		return withhold()
+	}
+	if live := env.evaluator(); live != nil && live.MissingScope(it.Entry.Scope) {
+		s.verdict = broken
+		return withhold()
+	}
+	lv := env.learned(it, s.rel)
+	verdict := lv.Verdict
+	// A deliberate crossing is still the rule until that edit is committed.
+	if (verdict == broken || verdict == changed) && env.keepsCrossed(it.Entry.ID) && !learnedGone(env, it.Entry) {
+		verdict, lv.Model = held, false
+	}
+	s.verdict = verdict
+	if it.Entry.RecentDecision() {
+		if s.moment != momentAnchor || verdict != held {
+			return withhold()
+		}
+		s.oneLine = entries.RecentDecisionLine(it.Entry)
+		s.lineTok = entries.EstimateTokens(s.oneLine)
+		s.full, s.fullTok = s.oneLine, s.lineTok
+		return s
+	}
+	if s.lineOnly && s.oneLine != "" {
+		s.full, s.fullTok = s.oneLine, s.lineTok
+	}
+	switch {
+	case verdict == held:
+		return s
+	case lv.Pending || verdict == changed:
+		text := learnedPointer(it.Entry.ID)
+		if !lv.Pending {
+			code := entries.Entry{}
+			for _, c := range it.Entry.Checks {
+				if symbol, _ := c.Target["symbol"].(string); symbol != "" {
+					code.Checks = append(code.Checks, c)
+				}
+			}
+			if current, ok := pointer(&code, env); ok {
+				text = current
+			}
+		}
+		s.action, s.full, s.oneLine, s.pointer = "replaced", text, text, false
+		s.fullTok = entries.EstimateTokens(text)
+		s.lineTok = s.fullTok
+		return s
+	}
+	return withhold()
 }
 
 // pointer names where today's code is, from the entry's own checks. It never

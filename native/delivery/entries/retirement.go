@@ -68,6 +68,12 @@ func (r *Retirements) Allows(project, checkout string, item *Item) bool {
 			}
 		}
 	}
+	if ok && item.Entry.Learned() && !item.Entry.RecentDecision() {
+		// A rule the person unticked is not given anywhere, even while its
+		// file still says active.
+		refused, err := r.reader.HasSetting(project, "learning.deep.refused."+item.Entry.ID)
+		ok = err == nil && !refused
+	}
 	if ok && item.Entry.Learned() && item.Hash != "" {
 		pending, err := r.reader.RuleReportPending(project, checkout, item.Entry.ID, item.Hash)
 		ok = err == nil && !pending

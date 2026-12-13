@@ -117,6 +117,9 @@ type Options struct {
 	WorkingSet *workset.Set `json:"-"`
 	// HintAllowed admits an observed hint to the not-yet-accepted lane.
 	HintAllowed func(id string) bool `json:"-"`
+	// Verdicts is the stored verdict table. A learned line an older build
+	// left in a rule file is judged by the stage's verdict, as hooks judge it.
+	Verdicts check.StoredVerdicts `json:"-"`
 }
 
 type Item struct {
@@ -152,6 +155,9 @@ type Result struct {
 	// NativeStale says MEX's rule files carry a note the code has changed or
 	// broken, so they should be rebuilt before the next session.
 	NativeStale bool `json:"native_stale,omitempty"`
+	// LegacyLearned: a rule file still carries learned lines from an older
+	// build. Learned rules now come only from hooks, so it is rebuilt.
+	LegacyLearned bool `json:"legacy_learned,omitempty"`
 	// NativeLoaded records learned native rules and the entries in Codex's
 	// replacement section so the normal delivery path can skip their receipts.
 	NativeLoaded  []Item `json:"-"`
@@ -548,6 +554,16 @@ func Build(opts Options) (result Result, buildErr error) {
 		nativeDeadline = clock().Add(nativeCheckBudget)
 		evaluator.LimitDelivery(nativeDeadline)
 	}
+	var proof *check.LearnedProof
+	proofTried := false
+	learnedProof := func() *check.LearnedProof {
+		if !proofTried {
+			proofTried = true
+			proof, _ = check.OpenLearnedProof(opts.Checkout, opts.RecordDirectory, opts.ProjectID, opts.Verdicts)
+		}
+		return proof
+	}
+	defer func() { proof.Close() }()
 	retracted := map[string]bool{}
 	// Corrections take the team entries' room first: the rule files are
 	// rebuilt before the next session, and until then a stale line matters
@@ -584,13 +600,31 @@ func Build(opts Options) (result Result, buildErr error) {
 			verdict := check.Unknown
 			level, entryHash := "", ""
 			var matched *candidate
-			supported, cutOff, learnedInFile := false, false, false
+			supported, cutOff := false, false
 			for _, c := range nativeCandidates[id] {
 				e := c.entry
 				line := file.generated[id]
 				body, claim := normalizeFallbackText(e.Text), normalizeFallbackText(e.OneLine)
 				if line != "- "+body && !(line == "- "+claim && strings.HasPrefix(body, claim+" ") && broadLearned(e)) {
 					continue // The generated version can lag the entry itself.
+				}
+				if e.Learned() {
+					// Learned rules no longer go in rule files. One an older
+					// build wrote is judged by the stage's verdict: never named
+					// wrong while it holds, never left unnamed once it doesn't.
+					result.LegacyLearned = true
+					lv := learnedProof().Verdict(&entries.Item{Level: c.level, Hash: c.hash, Entry: e}, "")
+					if lv.Pending {
+						cutOff = true
+						break
+					}
+					verdict, level, entryHash = lv.Verdict, c.level, c.hash
+					results[c.level+"/"+c.hash] = lv.Result
+					matched = &c
+					if verdict == check.Held && e.Status == "active" && !retired[id] {
+						supported = true
+					}
+					break
 				}
 				verdict, level, entryHash = verdictOf(c), c.level, c.hash
 				if verdict != check.Held && !nativeDeadline.IsZero() && !time.Now().Before(nativeDeadline) {
@@ -603,12 +637,8 @@ func Build(opts Options) (result Result, buildErr error) {
 					break
 				}
 				matched = &c
-				// A repo-wide learned line was loaded before this check. Name it
-				// so the file is rebuilt; the brief delivers it only when it holds.
-				// An area rule stays supported while its own check holds.
-				learnedInFile = e.Learned() && len(e.When) == 0 && broadLearned(e)
-				if !learnedInFile && e.Status == "active" && !retired[id] &&
-					(verdict == check.Held || verdict == check.Unknown && len(e.Checks) == 0 && !e.Learned()) &&
+				if e.Status == "active" && !retired[id] &&
+					(verdict == check.Held || verdict == check.Unknown && len(e.Checks) == 0) &&
 					ruleChanges.For(id, c.hash) == nil {
 					supported = true
 					break
@@ -632,8 +662,8 @@ func Build(opts Options) (result Result, buildErr error) {
 				switch {
 				case retired[id] || matched.entry.Status != "active":
 					why = "MEX no longer keeps this note."
-				case learnedInFile:
-					why = "MEX now checks learned rules before including them in the session brief."
+				case matched.entry.Learned() && verdict == check.Unknown:
+					why = "MEX can't confirm this learned rule now; check the code before relying on it."
 				default:
 					why = staleWhy(root, matched.entry, results[key], area, listed)
 				}
@@ -874,15 +904,6 @@ func Build(opts Options) (result Result, buildErr error) {
 	result.Items = fillCommands(result.Items)
 	if result.Folder != nil {
 		result.Folder = fillCommands(result.Folder)
-	}
-	alwaysOn := checkedStartRules(opts, directory, personalState, nativeCandidates, func(c candidate) bool {
-		e := c.entry
-		return !retired[e.ID] && !retracted[e.ID] && !result.Coverage.Covers(e.ID, opts.Agent, opts.Path) &&
-			ruleChanges.For(e.ID, c.hash) == nil && !evaluator.MissingScope(e.Scope)
-	}, itemFor)
-	result.Items = append(result.Items, alwaysOn...)
-	if result.Folder != nil {
-		result.Folder = append(result.Folder, alwaysOn...)
 	}
 	ids := []string{}
 	for _, item := range result.Items {

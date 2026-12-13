@@ -108,7 +108,8 @@ func TestLearnedHeldNeedsCurrentInputs(t *testing.T) {
 				{"unrelated file", "given", func(f *fixture) { f.file("README.md", "Edited elsewhere.") }},
 				{"same value", "given", func(f *fixture) { f.file("policy.json", `{"active": true}`) }},
 				{"value changed", "withheld", func(f *fixture) { f.file("policy.json", `{"active":false}`) }},
-				{"input unreadable", "replaced", func(f *fixture) {
+				// The stage reads the same gone file and stores broken.
+				{"input unreadable", "withheld", func(f *fixture) {
 					if err := os.Remove(filepath.Join(f.root, "policy.json")); err != nil {
 						t.Fatal(err)
 					}

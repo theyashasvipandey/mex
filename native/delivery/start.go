@@ -21,6 +21,22 @@ func ruleFileReceipt(id, kind, level string) record.DeliveryCandidate {
 		Kind: kind, Level: level, Mode: "on", Exempt: true}
 }
 
+// storedVerdicts opens the verdict table only when a rule file still has a
+// learned line to judge, which no file written by this build has.
+type storedVerdicts struct{ directory string }
+
+func (s storedVerdicts) Verdicts(projectID, checkout string) (map[string]record.Verdict, error) {
+	if s.directory == "" {
+		return nil, nil
+	}
+	h, err := record.OpenHooks(record.Location{Directory: s.directory, Hooks: filepath.Join(s.directory, "hooks.db")})
+	if err != nil {
+		return nil, err
+	}
+	defer h.Close()
+	return h.Verdicts(projectID, checkout)
+}
+
 func prepareStart(ev contract.Event, env Environment) brief.Result {
 	if ev.AgentID != "" {
 		return brief.Result{}
@@ -49,8 +65,9 @@ func prepareStart(ev contract.Event, env Environment) brief.Result {
 	}
 	hints := hintGate(env.RecordDirectory, ev.ProjectID, ev.Agent, env.Now)
 	result, _ := brief.Build(brief.Options{Checkout: ev.Checkout, MexHome: env.Home, ProjectID: ev.ProjectID, Agent: ev.Agent, Path: area, RecordDirectory: env.RecordDirectory, SessionID: ev.SessionID, AgentID: ev.AgentID, NativeCwd: ev.Cwd, Deadline: time.Now().Add(env.startBudget()),
-		IncludeCodexFallback: true, WorkingSet: ws, HintAllowed: func(id string) bool { return hints(&entries.Item{Entry: &entries.Entry{ID: id}}) }})
-	if result.NativeStale {
+		IncludeCodexFallback: true, WorkingSet: ws, HintAllowed: func(id string) bool { return hints(&entries.Item{Entry: &entries.Entry{ID: id}}) },
+		Verdicts: storedVerdicts{directory: env.RecordDirectory}})
+	if result.NativeStale || result.LegacyLearned {
 		// Best effort: the background process rebuilds MEX's rule files
 		// before the next session. The corrections cover this one.
 		_ = RequestNativeRebuild(env.RecordDirectory, ev.ProjectID, ev.Checkout)

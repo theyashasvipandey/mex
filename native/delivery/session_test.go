@@ -282,7 +282,10 @@ func TestSessionStartNamesEveryStaleRuleFileLine(t *testing.T) {
 	}
 }
 
-func TestSessionStartProvesAlwaysOnRulesAgainstTheWorktree(t *testing.T) {
+// Nothing learned loads at session start, whatever an older build planned
+// or the setting says. The rule comes at the first touch, and only while it
+// still holds.
+func TestSessionStartGivesNoLearnedRuleAndTheFirstTouchDoes(t *testing.T) {
 	for _, agent := range []string{"claude-code", "codex"} {
 		t.Run(agent, func(t *testing.T) {
 			f := newFixture(t)
@@ -313,16 +316,26 @@ func TestSessionStartProvesAlwaysOnRulesAgainstTheWorktree(t *testing.T) {
 			plan := fmt.Sprintf(`[{"id":%q,"level":"team","claim":"%x"}]`, id, sha256.Sum256([]byte(claim+"\x00**")))
 			set("checkout:"+f.root, "native.learned-start.v1", plan)
 			set(f.project, "learning.alwaysOn", "true")
-			mustHave(t, f.start("startup"), claim)
+			touch := func() string {
+				call := read(f.file("src/a.ts", "export {}"), "export {}")
+				if agent == "codex" {
+					return f.send(f.event(contract.PostTool, call))
+				}
+				return f.send(f.event(contract.PostToolBatch, call))
+			}
+			if ctx := f.start("startup"); strings.Contains(ctx, claim) {
+				t.Fatalf("a learned rule loaded at session start: %s", ctx)
+			}
+			mustHave(t, touch(), claim)
 			f.file("config.json", `{"lane":"current"}`)
 			f.session = "after-edit"
-			if ctx := f.start("startup"); strings.Contains(ctx, claim) {
+			if ctx := f.start("startup") + touch(); strings.Contains(ctx, claim) {
 				t.Fatalf("the first session after a worktree edit received a stale rule: %s", ctx)
 			}
 			f.file("config.json", `{"lane":"stable"}`)
 			set(f.project, "learning.deep.refused."+id, "true")
 			f.session = "refused"
-			if ctx := f.start("startup"); strings.Contains(ctx, claim) {
+			if ctx := f.start("startup") + touch(); strings.Contains(ctx, claim) {
 				t.Fatalf("the session received a refused rule: %s", ctx)
 			}
 			if _, err := db.Exec("DELETE FROM settings WHERE scope=? AND key=?", f.project, "learning.deep.refused."+id); err != nil {
@@ -412,9 +425,10 @@ func TestSessionStartWithholdsAStaleHandInRule(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	// A process rule waits for hand-in; nothing learned loads at start.
 	brief := f.start("startup")
-	if !strings.Contains(brief, heldClaim) {
-		t.Fatalf("a held hand-in rule was left out of the brief: %s", brief)
+	if strings.Contains(brief, heldClaim) {
+		t.Fatalf("a hand-in rule was loaded at start: %s", brief)
 	}
 	if strings.Contains(brief, editClaim) {
 		t.Fatalf("a hand-in rule with an edit pattern was loaded at start: %s", brief)
