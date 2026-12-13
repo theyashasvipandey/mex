@@ -31,10 +31,11 @@ function subject(level: "personal" | "team", verdict: "held" | "changed" | "brok
 }
 
 describe("recall by learned entry id", () => {
-  it("recalls a filename rule without describing it as eligible for session start", () => {
+  it("recalls a filename rule with the first-touch reason any broad rule has", () => {
+    // Nothing learned loads at session start, so a file-type rule that covers
+    // most of the code comes at the first touch like a repo-wide one.
     const item = subject("personal", "held", false, "**/*.go");
-    expect(item).toMatchObject({ claim: "Use the stable accessor." });
-    expect(item).not.toHaveProperty("deliveryReason");
+    expect(item).toMatchObject({ claim: "Use the stable accessor.", deliveryReason: BROAD_LEARNED_REASON });
     expect(formatLearnedRecall(subject("personal", "held"))).toContain(BROAD_LEARNED_REASON);
   });
 
@@ -59,7 +60,7 @@ describe("recall by learned entry id", () => {
     ["team", "changed", "replaced", "Being checked"],
     ["personal", "broken", "withheld", "no longer supports"],
     ["team", "broken", "withheld", "no longer supports"],
-    ["personal", "unknown", "withheld", "could not verify"],
+    ["personal", "unknown", "withheld", "could not confirm"],
   ] as const)("keeps %s %s entry text out of the response", (level, verdict, action, status) => {
     const item = subject(level, verdict);
     expect(item).toMatchObject({ verdict, action });
@@ -99,8 +100,9 @@ describe("recall by learned entry id", () => {
     expect(formatLearnedRecall(item)).not.toContain(line);
   });
 
-  it("gives an unknown entry with a verified scope", () => {
+  it("withholds an unknown entry even when its scope is verified, as hooks do", () => {
     const item = subject("personal", "unknown", true);
-    expect(item).toMatchObject({ verdict: "unknown", action: "given", fix });
+    expect(item).toMatchObject({ verdict: "unknown", action: "withheld" });
+    for (const key of ["claim", "why", "quote", "fix", "sources"]) expect(item).not.toHaveProperty(key);
   });
 });

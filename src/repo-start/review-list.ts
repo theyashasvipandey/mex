@@ -8,7 +8,7 @@
  */
 import { stripVTControlCharacters } from "node:util";
 import type { KnowledgeEntry } from "../knowledge/entry.js";
-import { BROAD_LEARNED_REASON, LEARNED_ALWAYS_ON_SETTING, learnedScopeClassifier } from "../knowledge/learned-scope.js";
+import { BROAD_LEARNED_REASON, learnedScopeClassifier } from "../knowledge/learned-scope.js";
 import { tombstone } from "../knowledge/state.js";
 import { openRecord, type RecordWriter } from "../record/index.js";
 import { readKey } from "./keys.js";
@@ -192,7 +192,7 @@ export async function reviewLearned(context: ReviewListContext): Promise<{ kept:
   const summary = trials.size ? "Tick to keep a rule permanently. Unticked trials stay live on Enter."
     : "Tick the rules your agents should get.";
   const guidance = trialItems.some(item => broad.has(item))
-    ? [summary, `Some learned rules cover most of the code. They load every session only with ${LEARNED_ALWAYS_ON_SETTING} on.`]
+    ? [summary, "Some learned rules cover most of the code. Agents get them at the first read or edit of a file they cover."]
     : [summary];
   let dropUnticked = false;
   const selected = await multiSelect(items.map(item => {

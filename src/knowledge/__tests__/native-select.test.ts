@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { entry } from "./fixtures.js";
 import type { KnowledgeEntry } from "../entry.js";
-import { BROAD_LEARNED_REASON, coversMostCode } from "../learned-scope.js";
-import { areaOf, isBroad, LEARNED_ALWAYS_ON_SETTING, learnedSupport, MAX_LEARNED_ALWAYS_ON_TOKENS, nativeRuleText, selectNative, type Candidate } from "../native-select.js";
+import { areaOf, isBroad, LEARNED_ALWAYS_ON_SETTING, LEARNED_BY_HOOKS, nativeRuleText, selectNative, type Candidate } from "../native-select.js";
 
 const team = (e: KnowledgeEntry): Candidate => ({ level: "team", entry: e });
 const pr = (n: number) => `https://github.com/acme/app/pull/${n}`;
@@ -21,12 +20,6 @@ const quote: KnowledgeEntry["mex"]["checks"][number] = { kind: "quote", role: "c
 const docs: Partial<KnowledgeEntry["mex"]> = {
   source: { type: "docs", ref: "CONTRIBUTING.md", producer: "learn-deeper" }, evidence: "docs", checks: [quote],
 };
-const fixture: KnowledgeEntry["mex"]["checks"][number] = {
-  kind: "fixture", role: "complete", files: {}, saw: { ok: true },
-  target: { proves: [0], pairs: [{ path: "src/api.ts", commit: "a".repeat(40),
-    before: { start: 1, end: 1, text: "oldApi()", hash }, after: { start: 1, end: 1, text: "newApi()", hash } }] },
-};
-
 describe("layer A selection", () => {
   it("knows an area from a file pattern", () => {
     expect(isBroad("**")).toBe(true);
@@ -58,189 +51,34 @@ describe("layer A selection", () => {
     });
   });
 
-  it("leaves learned file globs and mixed folder and file scopes to scoped delivery", () => {
-    const ids = ["mx_deeparea", "mx_deepglob", "mx_deepmix"];
-    const { selected, skipped } = selectNative([
-      team(learned(ids[0]!, [1], 10, { scope: ["src/**"] })),
-      team(learned(ids[1]!, [1], 10, { scope: ["src/{api,web}/**"] })),
-      team(learned(ids[2]!, [1], 10, { scope: ["src/**", "tests/api.ts"] })),
-    ], held(...ids));
-    expect(selected.map(c => c.entry.mex.id)).toEqual([ids[0]]);
-    expect(skipped.map(item => item.id)).toEqual(ids.slice(1));
-  });
-
-  it("keeps learned repo-wide rules out of rule files unless the person turns them on", () => {
-    const entries = [team(learned("mx_deepwide1", [1, 2], 20)), team(learned("mx_deeparea1", [1], 20, { scope: ["src/**"] })), team(entry("mx_human01"))];
-    const verdicts = held("mx_deepwide1", "mx_deeparea1", "mx_human01");
-    const off = selectNative(entries, verdicts);
-    expect(off.selected.map(c => c.entry.mex.id)).toEqual(["mx_deeparea1", "mx_human01"]);
-    expect(off.skipped).toEqual([{ id: "mx_deepwide1",
-      reason: BROAD_LEARNED_REASON }]);
-    expect(LEARNED_ALWAYS_ON_SETTING).toBe("learning.alwaysOn");
-    expect(selectNative(entries, verdicts, { learnedAlwaysOn: true }).selected.map(c => c.entry.mex.id))
-      .toEqual(["mx_deeparea1", "mx_deepwide1", "mx_human01"]);
-  });
-
-  it("leaves out a rule the team's recent pull requests do not follow", () => {
-    const missed = { verdict: "not-followed" as const, form: "base-branch" as const,
-      check: { form: "base-branch" as const, base: { anyOf: ["development"] } },
-      n: 10, follows: 0, newest: 10, prs: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1], until: "2026-05-01T00:00:00.000Z" };
-    const thin = { verdict: "too-few" as const, form: "co-change" as const,
-      check: { form: "co-change" as const, when: "tox.ini", also: ["pyproject.toml"] },
-      n: 0, follows: 0, newest: 0, prs: [] as number[], until: "2026-05-01T00:00:00.000Z" };
-    const on = { learnedAlwaysOn: true };
-    const missedRule = team(learned("mx_deepmiss", [1, 2], 20, { practice: missed }));
-    expect(selectNative([missedRule], held("mx_deepmiss"), on).skipped)
-      .toEqual([{ id: "mx_deepmiss", reason: "the team's recent pull requests do not follow it" }]);
-    const thinRule = team(learned("mx_deepthin", [1], 20, { practice: thin }));
-    const open = team(learned("mx_deepopen", [3], 20));
-    expect(selectNative([thinRule, open], held("mx_deepthin", "mx_deepopen"), on).selected.map(c => c.entry.mex.id))
-      .toEqual(["mx_deepopen", "mx_deepthin"]);
-  });
-
-  it("keeps a hand-in process rule inside the always-on budget", () => {
+  // A rule file is read before any check can run, so a learned rule there
+  // could be loaded as true after its code or source changed. Hooks give
+  // each learned rule only when it is checked.
+  it("keeps every learned rule out of rule files, whatever its scope, verdict or setting", () => {
     const handIn = { type: "hand-in" as const, match: "structural" as const, pattern: "hand-in" };
-    const rule = team(learned("mx_deepproc", [1, 2], 20, { when: [handIn] }));
-    expect(selectNative([rule], held("mx_deepproc")).skipped).toEqual([{ id: "mx_deepproc", reason: BROAD_LEARNED_REASON }]);
-    expect(selectNative([rule], held("mx_deepproc"), { learnedAlwaysOn: true }).selected.map(c => c.entry.mex.id)).toEqual(["mx_deepproc"]);
-    const patterned = team(learned("mx_deepcode", [1], 20, { when: [handIn, { type: "anti", match: "literal", pattern: "oldApi()" }] }));
-    expect(selectNative([patterned], held("mx_deepcode"), { learnedAlwaysOn: true }).skipped)
-      .toEqual([{ id: "mx_deepcode", reason: "delivered at the matching edit" }]);
-    const budget = [
-      team(learned("mx_deepfill1", [1, 2], 150)),
-      team(learned("mx_deepfill2", [3, 4], 150)),
-      team(learned("mx_deepfill3", [5, 6], 150)),
-      team(learned("mx_deephuge", [7], 150, { when: [handIn] })),
+    const rules = [
+      team(learned("mx_deepwide1", [1, 2], 20)),
+      team(learned("mx_deeparea1", [1], 20, { scope: ["src/**"] })),
+      team(learned("mx_deepproc1", [1, 2], 20, { when: [handIn] })),
+      team(learned("mx_deepdocs1", [], 20, docs)),
+      { level: "personal" as const, entry: learned("mx_deepmine1", [3], 20, { scope: ["src/**"] }) },
     ];
-    expect(selectNative(budget, held(...budget.map(c => c.entry.mex.id)), { learnedAlwaysOn: true }).skipped)
-      .toEqual([{ id: "mx_deephuge", reason: "over the always-on budget for learned rules; available through recall" }]);
+    const human = team(entry("mx_human01"));
+    const verdicts = new Map([...held(...rules.map(c => c.entry.mex.id), "mx_human01"), ["personal/mx_deepmine1", "held" as const]]);
+    const { selected, skipped } = selectNative([...rules, human], verdicts);
+    expect(selected.map(c => c.entry.mex.id)).toEqual(["mx_human01"]);
+    expect(skipped).toEqual(rules.map(c => ({ id: c.entry.mex.id, reason: LEARNED_BY_HOOKS })));
+    // The setting is still accepted; it no longer changes what rule files hold.
+    expect(LEARNED_ALWAYS_ON_SETTING).toBe("learning.alwaysOn");
   });
 
-  describe("always-on budget for learned repo-wide entries", () => {
-    const on = { learnedAlwaysOn: true };
-    it("leaves file-type globs out of the budget even when most source files match", () => {
-      const entries = [
-        team(learned("mx_deepfirst", [1, 2, 3], 150)),
-        team(learned("mx_deepsecond", [4, 5, 6], 150)),
-        team(learned("mx_deepgoscope", [7, 8], 150, { scope: ["**/*.go"] })),
-        team(learned("mx_deepext", [7, 8], 150, { scope: ["**/*.{ts,tsx}"] })),
-        team(learned("mx_deeplast", [9], 150)),
-        team(entry("mx_person1", { scope: ["**/*.go"] })),
-      ];
-      const verdicts = held(...entries.map(c => c.entry.mex.id));
-      const paths = [
-        ...Array.from({ length: 6 }, (_, i) => `lib/file${i}.go`),
-        ...Array.from({ length: 14 }, (_, i) => `web/file${i}.ts`),
-      ];
-      const broadScope = (scopes: readonly string[]) => coversMostCode(scopes, () => paths);
-      const { selected, skipped } = selectNative(entries, verdicts, { ...on, broadScope });
-      expect(selected.map(c => c.entry.mex.id)).toEqual(["mx_deepfirst", "mx_deeplast", "mx_deepsecond"]);
-      expect(skipped).toEqual([
-        { id: "mx_deepgoscope", reason: "scoped to files, not an area" },
-        { id: "mx_deepext", reason: "scoped to files, not an area" },
-        { id: "mx_person1", reason: "scoped to files, not an area" },
-      ]);
-    });
-
-    it("keeps version pins out even if their checks and practice hold", () => {
-      const ids = ["mx_deeppin1", "mx_deeppin2", "mx_deepgeneral"];
-      const version = { verdict: "followed" as const, form: "base-branch" as const,
-        check: { form: "base-branch" as const, base: { anyOf: ["4.2"] } },
-        n: 10, follows: 10, newest: 10, prs: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1], until: "2026-05-01T00:00:00.000Z" };
-      const entries = [
-        learned(ids[0]!, [1, 2], 20, { one_line: "Target `4.2` for ordinary bug-fix PRs.", practice: version }),
-        learned(ids[1]!, [1, 2], 20, { one_line: "Target the 4.x branch.", practice: version, scope: ["src/**"] }),
-        learned(ids[2]!, [1, 2], 20, { one_line: "Target the oldest maintained branch." }),
-      ].map(team);
-      expect(selectNative(entries, held(...ids), on).selected.map(c => c.entry.mex.id)).toEqual([ids[2]]);
-    });
-    it("counts distinct pull requests across the ref and source checks", () => {
-      const reviewed = learned("mx_deepa1", [1, 2, 2, 3], 10, {
-        source: { type: "review", ref: "https://github.com/ACME/APP/pull/1/files?change=1", producer: "learn-deeper" },
-      });
-      reviewed.mex.checks.push({ kind: "source", role: "supporting", files: {}, target: { url: `${pr(4)}-extra` }, saw: { hash } });
-      expect(learnedSupport(reviewed)).toBe(3);
-    });
-
-    it.each([docs, { checks: [quote] }])("ranks held explicit policy, repeated reviews and a proven pattern", quoted => {
-      const entries = [
-        learned("mx_deepsingle", [1], 150),
-        learned("mx_deepweakdoc", [], 150, { ...docs, checks: [{ ...quote, role: "supporting" }] }),
-        learned("mx_deepproof", [], 150, { checks: [fixture] }),
-        learned("mx_deeprepeat", [2, 3], 150),
-        learned("mx_deepdocs", [], 150, { kind: "procedure", ...quoted }),
-        learned("mx_deepstale", [], 150, docs),
-      ].map(team);
-      const verdicts = held(...entries.map(c => c.entry.mex.id));
-      const { selected, skipped } = selectNative(entries, new Map([...verdicts, ["team/mx_deepstale", "changed"]]), on);
-      expect(selected.map(c => c.entry.mex.id)).toEqual(["mx_deepdocs", "mx_deepproof", "mx_deeprepeat"]);
-      expect(skipped.map(s => s.id)).toEqual(["mx_deepstale", "mx_deepsingle", "mx_deepweakdoc"]);
-    });
-
-    it("breaks evidence ties with distinct PRs, then kind and id", () => {
-      const entries = [
-        learned("mx_deepcc1", [2, 3], 150, { kind: "decision" }),
-        learned("mx_deeprcp", [2, 3], 150, { kind: "recipe" }),
-        learned("mx_deepbb1", [2, 3], 150, { kind: "decision" }),
-        learned("mx_deepzz1", [1, 2, 3], 150, { kind: "procedure" }),
-        learned("mx_deepaa1", [3, 4], 150, { kind: "decision" }),
-        learned("mx_deeprul", [3, 4], 150),
-      ].map(team);
-      const verdicts = held(...entries.map(c => c.entry.mex.id));
-      const selection = selectNative(entries, verdicts, on);
-      expect(selection.selected.map(c => c.entry.mex.id)).toEqual(["mx_deepaa1", "mx_deeprul", "mx_deepzz1"]);
-      expect(selectNative([...entries].reverse(), verdicts, on)).toEqual(selection);
-    });
-
-    it("charges complete rendered lines in UTF-8 bytes and tries later rules when one won't fit", () => {
-      const unicode = learned("mx_deepwide", [1, 2], 150);
-      unicode.text = "界".repeat(200); // 600 bytes before the bullet, id and newline.
-      unicode.mex.one_line = unicode.text;
-      const entries = [
-        learned("mx_deepbig1", [1, 2, 3], 150),
-        learned("mx_deepbig2", [7, 8, 9], 150),
-        unicode,
-        learned("mx_deepfit1", [6], 150),
-      ].map(team);
-      const { selected, skipped } = selectNative(entries, held(...entries.map(c => c.entry.mex.id)), on);
-      expect(selected.map(c => c.entry.mex.id)).toEqual(["mx_deepbig1", "mx_deepbig2", "mx_deepfit1"]);
-      expect(skipped).toEqual([{ id: "mx_deepwide", reason: "over the always-on budget for learned rules; available through recall" }]);
-      expect(MAX_LEARNED_ALWAYS_ON_TOKENS).toBe(450);
-    });
-
-    it("uses the body when a saved one-line claim could leave off a condition", () => {
-      const body = "Use the stable branch for fixes only after the freeze.";
-      const rule = learned("mx_deeplegacy", [1]);
-      rule.text = body;
-      rule.mex.one_line = "Use the stable branch";
-      expect(nativeRuleText(rule)).toBe(body);
-      rule.mex.one_line = "Use the development branch for fixes.";
-      expect(nativeRuleText(rule)).toBe(body);
-    });
-
-    it("shares one budget across team and personal levels", () => {
-      const { selected, skipped } = selectNative([
-        team(learned("mx_deepteam1", [1, 2], 150)),
-        team(learned("mx_deepteam2", [1, 2], 150)),
-        { level: "personal", entry: learned("mx_deepmine1", [3], 150) },
-        { level: "personal", entry: learned("mx_deepmine2", [4], 150) },
-      ], new Map([...held("mx_deepteam1", "mx_deepteam2"), ["personal/mx_deepmine1", "held"], ["personal/mx_deepmine2", "held"]]), on);
-      expect(selected.map(c => c.entry.mex.id)).toEqual(["mx_deepmine1", "mx_deepteam1", "mx_deepteam2"]);
-      expect(skipped.map(s => s.id)).toEqual(["mx_deepmine2"]);
-    });
-
-    it("leaves human entries and learned area entries alone", () => {
-      const ids = ["mx_deepfull1", "mx_deepfull2", "mx_deepfull3", "mx_deeparea1"];
-      const { selected, skipped } = selectNative([
-        team(learned("mx_deepfull1", [1], 150)),
-        team(learned("mx_deepfull2", [2], 150)),
-        team(learned("mx_deepfull3", [3], 150)),
-        team(learned("mx_deeparea1", [2], 140, { scope: ["src/**"] })),
-        team(entry("mx_human01", {}, "y".repeat(560))),
-        team(entry("mx_human02", { scope: ["src/**"] }, "z".repeat(560))),
-      ], held(...ids), on);
-      expect(selected.map(c => c.entry.mex.id)).toEqual(["mx_deeparea1", "mx_deepfull1", "mx_deepfull2", "mx_deepfull3", "mx_human01", "mx_human02"]);
-      expect(skipped).toEqual([]);
-    });
+  it("uses the body when a saved one-line claim could leave off a condition", () => {
+    const body = "Use the stable branch for fixes only after the freeze.";
+    const rule = learned("mx_deeplegacy", [1]);
+    rule.text = body;
+    rule.mex.one_line = "Use the stable branch";
+    expect(nativeRuleText(rule)).toBe(body);
+    rule.mex.one_line = "Use the development branch for fixes.";
+    expect(nativeRuleText(rule)).toBe(body);
   });
 });

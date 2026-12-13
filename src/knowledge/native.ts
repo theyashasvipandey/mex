@@ -4,7 +4,6 @@
  * explicitly requested shared edits can force their matching native change.
  */
 import { existsSync, readdirSync } from "node:fs";
-import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { agentsInUse, liveSessions, type NativeAgent } from "./agents-in-use.js";
 import { currentVerdicts } from "./check.js";
@@ -13,8 +12,7 @@ import { parseEntry } from "./entry.js";
 import { containedDirectory, readEntryFile, personalReadGuard, scopePathExists } from "./files.js";
 import { gateStoredEntry } from "./gates.js";
 import { CODEX_FALLBACK, ownedByPerson, planNative } from "./native-plan.js";
-import { learnedAlwaysOn, learnedScopeClassifier, LEARNED_ALWAYS_ON_SETTING } from "./learned-scope.js";
-import { nativeRuleText, rankLearnedStart, selectNative, type Candidate } from "./native-select.js";
+import { selectNative, type Candidate } from "./native-select.js";
 import { writeNative, type NativeWrite } from "./native-write.js";
 import { references } from "./references.js";
 import { teamEntries } from "./team.js";
@@ -31,7 +29,10 @@ export interface NativeRebuild extends Partial<NativeWrite> {
   defaults?: DefaultsReport;
 }
 
+/** Kept only so an upgrade can remove what older builds saved under it. */
 export const LEARNED_START_PLAN = "native.learned-start.v1";
+/** Set once this build has rebuilt a checkout's rule files without learned lines. */
+export const HOOK_LEARNED_MARK = "native.hook-learned.v1";
 
 export interface RebuildOptions {
   /** Agents found during setup, before their first session in this checkout. */
@@ -81,7 +82,6 @@ export function rebuildNative(options: KnowledgeOptions, rebuild: RebuildOptions
       on: (checkout ? checkoutOn(checkout, rebuild.now) : !reader)
         && reader?.setting("global", "enabled") !== "false" && (options.env ?? process.env).MEX_OFF !== "1",
       prDecisions: reader?.setting(project.projectId, "learning.prDecisions") === "true",
-      learnedAlwaysOn: learnedAlwaysOn(reader?.setting(project.projectId, LEARNED_ALWAYS_ON_SETTING)),
       defaultsOn: reader?.setting(project.projectId, DEFAULTS_SETTING) !== "off",
       previous: parseDefaultsReport(reader?.setting(scope, DEFAULTS_REPORT)),
     };
@@ -108,26 +108,16 @@ export function rebuildNative(options: KnowledgeOptions, rebuild: RebuildOptions
   // agent stops hearing from MEX. Shared files live in git and stay.
   if (home && !rebuild.sharedOnly && settings.on) candidates.push(...personalNotes(home, project.projectId, project.retired, project.root));
   const verdicts = candidates.some(c => c.entry.mex.checks.length) ? currentVerdicts(options, project) ?? new Map() : new Map();
-  // A person's choice, so it never reaches shared files, and nothing while MEX is off here.
-  const broadScope = learnedScopeClassifier({ checkout: project.root, recordDirectory: project.location.directory, projectId: project.projectId });
   const scopes = new Map<string, boolean>();
   const anchored = candidates.filter(({ entry }) => entry.mex.scope.every(scope => {
     if (!scopes.has(scope)) scopes.set(scope, scopePathExists(project.root, scope));
     return scopes.get(scope);
   }));
-  const { selected: eligible } = selectNative(anchored, verdicts, { broadScope, learnedAlwaysOn: settings.learnedAlwaysOn && settings.on && !rebuild.sharedOnly });
-  // Repo-wide learned rules load before SessionStart can check them. They stay
-  // out of rule files; the brief proves the current text. Area rules stay in
-  // the path-scoped files they already used.
-  const learnedWide = rankLearnedStart(eligible.filter(c => c.repoWide));
-  const selected = eligible.filter(c => !c.repoWide);
-  const learnedStart = learnedWide.map(({ entry: { mex }, level }) => ({
-    id: mex.id, level, claim: createHash("sha256").update([mex.one_line, ...mex.scope].join("\0")).digest("hex"),
-  }));
+  // Learned rules stay out: hooks give each one when it is checked.
+  const { selected } = selectNative(anchored, verdicts);
   const defaults = settings.registered && (rebuild.setupDefaults || settings.previous)
     ? selectAgentDefaults(project.root, { ...defaultsOptions,
-      generated: [...selected.filter(c => c.entry.mex.scope.includes("**")).map(({ entry }) => entry.text),
-        ...learnedWide.map(c => nativeRuleText(c.entry, true))] })
+      generated: selected.filter(c => c.entry.mex.scope.includes("**")).map(({ entry }) => entry.text) })
     : undefined;
   const plan = planNative(project.root, agents, selected, settings.prDecisions, defaults?.rules, settings.on && !rebuild.sharedOnly);
   if (defaults?.rules.length && !agents.length && !defaults.report.unavailable.length) defaults.report.unavailable.push(NO_NATIVE_DEFAULTS);
@@ -153,9 +143,10 @@ export function rebuildNative(options: KnowledgeOptions, rebuild: RebuildOptions
       siblingCheckouts: siblings, ...(rebuild.localOnly ? { only: "local" as const } : {}) });
     let wroteDefaults = plan.files.some(file => file.defaultCount > 0);
     if (settings.registered && !rebuild.sharedOnly) {
-      // The host can read its rule files before SessionStart runs. Keep only
-      // IDs here so the brief must prove the current text before delivering it.
-      saveNativeSetting(writer, scope, LEARNED_START_PLAN, settings.learnedAlwaysOn ? learnedStart : undefined);
+      // Marks a checkout whose rule files this build wrote, without learned
+      // lines. The plan an older build kept for the brief is dropped.
+      saveNativeSetting(writer, scope, HOOK_LEARNED_MARK, true);
+      saveNativeSetting(writer, scope, LEARNED_START_PLAN, undefined);
       const fallbackSaved = saveNativeSetting(writer, scope, CODEX_FALLBACK, plan.fallback);
       wroteDefaults ||= fallbackSaved && plan.defaultsViaFallback === true;
       if (defaults && (wroteDefaults || settings.previous && !defaults.report.enabled)) {

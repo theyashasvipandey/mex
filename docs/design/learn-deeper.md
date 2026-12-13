@@ -93,25 +93,30 @@ and contributor and decision documents in one bounded call. Each decision
 needs an exact quote. A newer merge that reverses the decision removes it.
 Submission requirements go through the process rule checks.
 
-Up to eight recent decisions are kept as trials. The checked session brief
-shows the newest decisions ahead of older learned rules, within the same
-450-token budget. A decision with file evidence can reach the agent on the
-first matching read or edit if the brief ran out of room. Each decision goes
-out once per context epoch. Weekly learning rechecks the sample and retires
+Up to eight recent decisions are kept as trials. Each reaches the agent at the
+first read or edit of a file it covers (any file, for a repo-wide one) while
+its checks hold. Each decision goes out once per context epoch. Weekly learning rechecks the sample and retires
 decisions it can no longer support. Use `mex wrong <id> "<reason>"` to report one.
 
 | Learned thing | When the agent gets it |
 | --- | --- |
 | A code rule with a proven pattern | At the edit that adds the anti-pattern in scope: the speed bump stops it once, with the team's fix |
 | A decision with a proven rejected pattern | At the edit that brings the rejected approach back, in scope or in a manifest |
-| A rule, decision or pitfall with a path scope and no pattern | At the first read or edit of a file it governs, or through path-scoped rule files where the agent has them |
+| A rule, decision or pitfall with a path scope and no pattern | At the first read or edit of a file it governs, through hooks |
 | A process rule, such as a commit, push, pull request, changelog, or release step | Once, before that command, on Claude Code and Codex. An unchecked rule can add context when its other checks hold. Strong, confirmed rules can stop the command once when the team's recent merges follow them. A rule that names a specific release or version needs followed practice. Text that does not fit can appear at the next hand-in or at Stop. Stop does not block |
-| A broad rule with no edit trigger | By default, in the session brief on Claude Code and Codex when a live check proves it still holds. Recent decisions and broad rules share about 450 tokens. Turn off broad rules with `learning.alwaysOn` |
+| A broad rule or recent decision with no edit trigger | At the first read or edit of any file it covers, through hooks. Nothing learned loads at session start |
 | Anything learned | On `mex recall <id>`, with its reason, fix, source and current verdict |
 
-The session brief can include rules scoped to the whole repository or literal folder areas. It leaves out
-file-type globs, version pins, edit-triggered rules, and rules that recent merges show the team does not follow.
-Recent decisions get the first part of the budget. The strongest checked rules fill the remaining space.
+Learned rules reach Claude Code and Codex through hooks only. MEX's rule files carry no learned lines: a rule
+file is read before any check can run. Every channel (first touch, hand-in, Stop, the speed bump, recall and
+status) gives a learned rule from one verdict. The background check stage decides it with every input, the
+checkout, the file index and the link records, and stores it under a key over those inputs. A hook reuses the
+stored verdict while the key is unchanged. A rule whose inputs changed is decided in the hook by the same
+evaluator, up to 12 rules per call; a rule past that is a pointer to recall, and the stage is queued. The
+limit is a count, not a clock, so a busy machine gives the agent the same rules as an idle one. Only a held
+verdict is given. A rule file an older build wrote is rebuilt at the next upgrade or rebuild; until then the
+session start judges each learned line in it by the stored verdict, and names only those that no longer hold.
+Lines past the room for named corrections are counted, never the rest of the file. Agents without hooks no longer get learned rules from rule files.
 
 ## Staying true
 
@@ -250,9 +255,9 @@ match at least 30% of those files, counting each file once. Below 20 indexed
 source files, filename globs with no directory restriction, such as `**/*.go`,
 also count as repository-wide. One such Go rule
 accounted for 74% of one grader's wrong learned deliveries in the fresh-repo
-test of learn deeper on 10 repos (measured). The session brief excludes file-type globs even when
-they cover most of the code. Use `mex config set learning.alwaysOn off --project` to turn off broad rules
-in the brief. The hand-in reminder has its own practice and evidence checks.
+test of learn deeper on 10 repos (measured). Such a rule, like any learned rule, comes at the first read or
+edit of a file it covers, while its checks hold. `learning.alwaysOn` is still accepted and no longer changes anything. The
+hand-in reminder has its own practice and evidence checks.
 File-touch delivery and prose Stop checks use narrower
 scopes. A proven edit pattern can still fire at a matching edit. A hand-in marker is not an edit pattern.
 
@@ -262,7 +267,6 @@ scopes. A proven edit pattern can still fire at a matching edit. A hand-in marke
 | Procedures from Git history | `learning.procedures`, off | Up to five cheap calls within the 3% automatic allowance. The estimate includes them when enabled | A procedure waits for a tick. After it fires on file creation, the delivery receipt counts a successful edit in another role as followed, and only when that edit matches this procedure alone. A settled delivery without one counts as ignored |
 | Rejected alternatives | Included in learn deeper | Part of the writer call | The learning receipt counts alternatives present in the saved text. Speed bump receipts distinguish edits that heed the bump from explicit overrides by entry ID |
 | PR Decisions section | `learning.prDecisions`, off | No extra model call. The instruction adds one line to local generated rule files | Among PR descriptions read, count those with and without a nonempty Decisions section. The count describes adoption in that sample |
-| Always-on learned rules | `learning.alwaysOn`, on | No model call. Checked broad rules share up to about 450 tokens with recent decisions in the session brief on Claude Code and Codex | Session brief deliveries are counted with other learned rule deliveries |
 | Linter suggestions | Included in learn deeper | Part of the writer call | The receipt counts saved suggestions to enable a linter rule. A settled delivery of that entry counts as followed or ignored. A name in a comment is not treated as enabled |
 | Closed issues | `learning.deep.issues`, off | Qualifying issues count toward the harvest budget | The receipt counts issue sources kept after sorting. A settled delivery of a saved entry with issue evidence counts as followed or ignored |
 

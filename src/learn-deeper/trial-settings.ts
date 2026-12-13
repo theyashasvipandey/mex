@@ -7,7 +7,9 @@ const trials = {
   "learning.procedures": ["Deep analysis can name procedures from co-changes, with up to five cheap calls within the 3% automatic allowance.", "Deep analysis skips procedure naming and spends no tokens on it."],
   [MIRROR_SETTING]: ["Deep analysis looks for folders kept in step. On by default. No model calls.", "Deep analysis skips looking for folders kept in step."],
   "learning.prDecisions": ["MEX rule files ask for a Decisions section in PR descriptions. This adds no model call.", "MEX rule files omit the PR Decisions instruction. This costs no tokens."],
-  "learning.alwaysOn": ["MEX checks broad learned rules at session start. They share up to 450 tokens with recent decisions. On by default. No model calls.", "MEX leaves these learned rules out of new session briefs. Use mex recall to read them."],
+  // Kept so saved settings and scripts still work. Learned rules no longer
+  // load at session start: hooks give each one when its files are touched.
+  "learning.alwaysOn": ["Saved. This setting no longer changes anything: broad learned rules come at the first read or edit of a file they cover.", "Saved. This setting no longer changes anything: broad learned rules come at the first read or edit of a file they cover."],
   "learning.deep.issues": ["Deep analysis can read qualifying closed issues within its estimated budget.", "Deep analysis skips closed issues and spends no tokens on them."],
 } as const;
 

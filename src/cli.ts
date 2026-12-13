@@ -1167,7 +1167,7 @@ program
     "  learning.stopCheck     Check scoped prose rules after an agent session.",
     "  learning.procedures    Learn procedures from files that change together.",
     "  learning.prDecisions   Ask for a Decisions section in PR descriptions.",
-    "  learning.alwaysOn      Check broad learned rules in the session brief. On by default.",
+    "  learning.alwaysOn      No longer used; broad learned rules come at first touch.",
     "  learning.deep.issues   Include qualifying closed issues as sources.",
     "",
     "Set a trial with mex config set <setting> <on|off> --project.",
@@ -1460,7 +1460,7 @@ configCmd
         const writer = openRecord();
         try {
           const { confirmation, project } = setLearningTrial(writer, key, value, process.cwd());
-          if (key === "learning.prDecisions" || key === "learning.alwaysOn") {
+          if (key === "learning.prDecisions") {
             const { queueJob, ensureBackground } = await import("./record/background.js");
             for (const checkout of writer.db.prepare("SELECT path FROM checkouts WHERE project_id=?").all(project)) {
               queueJob(writer, { kind: "native-files", projectId: project, params: { checkout: String(checkout.path), local: true } });

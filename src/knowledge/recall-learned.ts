@@ -12,7 +12,7 @@ import type { KnowledgeEntry } from "./entry.js";
 import { containedDirectory, readBoundedTextFile } from "./files.js";
 import { practiceDelivery, practiceLine, versionPinned } from "../learn-deeper/practice.js";
 import { hasSecret } from "./gates.js";
-import { BROAD_LEARNED_REASON, learnedScopeClassifier, learnedStartScope } from "./learned-scope.js";
+import { BROAD_LEARNED_REASON, learnedScopeClassifier } from "./learned-scope.js";
 import { isLearned } from "./native-select.js";
 import { claimHash } from "./state.js";
 import { expand, personalSnapshot, type StoredEntry } from "./store.js";
@@ -106,7 +106,7 @@ export function describeLearnedRecall(item: StoredEntry, options: KnowledgeOptio
   const label = mex.source.label ? `${item.label} ${mex.source.label}` : item.label;
   const broadScope = learnedScopeClassifier({ checkout: project.root, projectId: project.projectId, recordDirectory: project.location.directory });
   const canStart = !mex.when?.some(trigger => trigger.type !== "hand-in") && !versionPinned(mex.one_line)
-    && mex.practice?.verdict !== "not-followed" && learnedStartScope(mex.scope) && broadScope(mex.scope);
+    && mex.practice?.verdict !== "not-followed" && broadScope(mex.scope);
   const result = { id, level: item.level, label, verdict,
     ...(canStart ? { deliveryReason: BROAD_LEARNED_REASON } : {}) };
   const reader = openRecordReadOnly(options);
@@ -127,8 +127,11 @@ export function describeLearnedRecall(item: StoredEntry, options: KnowledgeOptio
     message: `Withheld. The current checkout no longer supports this entry.${detail} Run mex check for details.${boundary}` };
   if (verdict === "changed") return { ...result, action: "replaced",
     message: `Being checked. Its evidence changed.${detail} Read the current code or run mex check for details.${boundary}` };
-  if (verdict !== "held" && !checks.some(check => check.kind === "scope" && check.status === "pass")) {
-    return { ...result, action: "withheld", message: `Withheld. MEX could not verify that the scope still applies.${boundary}` };
+  // Hooks give a learned rule only when its checks hold; recall says the same.
+  if (verdict !== "held") {
+    const unsure = checks.find(check => check.status === "floor" && check.reason)?.reason;
+    const why = unsure && unsure.length <= 240 && !hasSecret(unsure) && !/[\p{C}]/u.test(unsure) ? ` Check reported "${unsure}".` : "";
+    return { ...result, action: "withheld", message: `Withheld. MEX could not confirm this entry now.${why}${boundary}` };
   }
   const evidence = practiceLine(mex.practice);
   if (mex.practice?.verdict === "not-followed") {
@@ -137,7 +140,7 @@ export function describeLearnedRecall(item: StoredEntry, options: KnowledgeOptio
   if (practiceDelivery(mex.practice, mex.one_line) === "nowhere") {
     return { ...result, action: "withheld", message: "Withheld. A specific release or version needs confirmation from recent pull requests." };
   }
-  return { ...result, action: "given", message: `${verdict === "held" ? "Current checks hold." : "The scope still applies. Other checks could not confirm the entry."}${evidence ? " " + evidence : ""}${boundary}`,
+  return { ...result, action: "given", message: `Current checks hold.${evidence ? " " + evidence : ""}${boundary}`,
     claim: mex.one_line, why: item.entry.text, ...(mex.fix ? { fix: mex.fix } : {}),
     ...(item.level === "personal" && mex.source.quote ? { quote: mex.source.quote } : {}),
     sources: sourceLinks(item.entry, item.level, options, project) };
