@@ -22,7 +22,7 @@ import { APPROVED_MODEL_PARALLELISM, recoverModelBatches, supportsParallelModelC
 import { CEILING_WAIT, recordedModelSpend, tokenCount } from "../model-runner/consent.js";
 import type { RecordWriter } from "../record/index.js";
 import type { BatchContext } from "../record/jobs.js";
-import { learningRunPrefix } from "../record/learning-rows.js";
+import { learningRunPrefix, UNPARSED_REPLY } from "../record/learning-rows.js";
 import { shortHash } from "../record/project.js";
 import { activityFor, saveActivity, sourceSubject, stageOfCall, type DeepActivity, type Subject } from "./activity.js";
 import { rememberNote, rememberObservationLinks, rememberObservations, rememberSetting } from "./cancel.js";
@@ -37,7 +37,7 @@ import { revision, type PinnedTree } from "./git.js";
 import { candidateSignal, mergeGapLines } from "./harvest/evidence.js";
 import { censusQuote, PATTERNS_PER_BATCH, packDocumentSources } from "./harvest/estimate.js";
 import { fillReviewBatch, finishRecentPulls, harvestBatch } from "./harvest/index.js";
-import { parseRecent, recentDiagnosis, recentInput, recentRepairPrompt, recentUnparsedKey, RECENT_SETTING, type RecentPull } from "./recent-decisions.js";
+import { parseRecent, recentDiagnosis, recentInput, recentRepairPrompt, RECENT_SETTING, type RecentPull } from "./recent-decisions.js";
 import { recentProcess, recentProposal, retainRecentScopes } from "./recent-publication.js";
 import { duplicateMatcher, existingKnowledge } from "./existing-knowledge.js";
 import { isRecentDecision } from "../knowledge/recent-decision.js";
@@ -1050,15 +1050,13 @@ async function writeWindow(input: PipelineInput, state: PipelineState, name: str
   return number;
 }
 
+/**
+ * Raw model text may live only while its job can still resume, so this is a
+ * run row: it goes with the job's other rows when the job ends, however it ends.
+ */
 function keepUnparsedReply({ context }: PipelineInput, text: string): void {
   const safe = recentDiagnosis(text);
-  if (!safe) return;
-  const { writer, job } = context;
-  save(context, "recent.unparsed", safe);
-  writer.db.prepare(`INSERT INTO settings(scope,key,value)
-    SELECT ?,?,? FROM jobs WHERE id=? AND owner=? AND state='running'
-    ON CONFLICT(scope,key) DO UPDATE SET value=excluded.value`)
-    .run(job.project_id!, recentUnparsedKey(job.id), JSON.stringify(safe), job.id, job.owner);
+  if (safe) save(context, UNPARSED_REPLY, safe);
 }
 
 async function readRecent(input: PipelineInput) {
