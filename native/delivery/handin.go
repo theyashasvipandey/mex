@@ -34,9 +34,14 @@ const (
 	handInAgain = "Run the command again when done or if it does not apply."
 )
 
-// The same words prove.ts uses to confirm a process rule. Already-saved rules
-// have no hand-in marker until the next learn; a code pattern still wins.
-var processWords = lazy(`(?i)\b(?:git|branch(?:es)?|commit(?: message)?s?|pull request|PR (?:title|description|text|body)|changelog|towncrier|release(?: notes)?|version(?:ing| bump)?|tag|squash|rebase|merge|before pushing|push|CI|pipeline|sign[- ]off|DCO|semantic|conventional)\b`)
+// Older entries may have no hand-in marker. Require a contribution step or
+// artifact, since code also has branches, tags and versions. Kept in sync
+// with practice.ts by the shared hand-in fixtures.
+var processArtifact = lazy(`(?i)\b(?:changelogs?|towncrier|news (?:entry|fragment)s?|release[- ]notes|commit[- ]messages?|conventional commits?|semantic versioning|(?:version|release) bumps?|bump (?:the )?version|(?:CI|status) checks?|contributor licen[cs]e agreement|DCO|sign[- ]off)\b`)
+var processSubmission = lazy(`(?i)\b(?:pull[- ]requests?|pull_request_template|PR[- ](?:titles?|descriptions?|text|bod(?:y|ies)|templates?)|(?:open|submit|target|send|file|merge|for|in|on|of|with|against|the|your|each|every) (?:[\w-]+ ){0,2}PRs?|PRs? (?:to|from|against|in|must|should))\b`)
+var processBranch = lazy(`(?i)\b(?:target|base|head|release|default|stable|main|master|next|develop|trunk|contribution|feature|work|maintenance|maintained|upstream|[\w-]+/[\w.-]*|v\d[\w.-]*)\x60? branch(?:es)?\b|\bbranch (?:names?|naming|from)\b`)
+var processStep = lazy(`(?i)\b(?:(?:cut(?:ting)?|tag(?:ging)?|publish(?:ing)?|prepar(?:e|ing)) (?:an? |the |each |every )?release|git (?:commit|push|tag|rebase|merge)|(?:squash|rebase|sign) (?:your |the |all )?commits?|before (?:committing|pushing|merging|(?:you )?(?:commit|push|merge))|(?:never|do not|don't) commit (?:the |any )?(?:generated|built|local|temporary|lockfiles?|\.env|secrets?|credentials?))\b`)
+var processCodeAction = lazy(`(?i)^(?:(?:never|always|only|do not|don't) )?(?:parse|serialize|deserialize|encode|decode|render|cache|store|search|query|list|look up|before (?:coding|contributing|implementing|starting))\b`)
 
 var pathInText = lazy(`(?:[\w.@+-]+/)+[\w.@*+-]+|\b[\w.@+-]+\.(?:md|mdx|txt|json|ya?ml|toml)\b`)
 
@@ -320,7 +325,9 @@ func processRule(e *entries.Entry) bool {
 	if (e.Kind != "rule" && e.Kind != "decision" && e.Kind != "procedure") || codePattern(e) {
 		return false
 	}
-	return processWords().MatchString(e.OneLine)
+	line := e.OneLine
+	return !processCodeAction().MatchString(line) && (processArtifact().MatchString(line) ||
+		processSubmission().MatchString(line) || processBranch().MatchString(line) || processStep().MatchString(line))
 }
 
 func markedHandIn(e *entries.Entry) bool {

@@ -138,11 +138,15 @@ export function uncheckedPractice(check?: PracticeCheck): PracticeRecord {
  * The same decision as hand-in (`processRule` in native/delivery/handin.go).
  * A learned rule, decision, or procedure is shown there when its line names a
  * contribution step, unless a code pattern already delivers it at the edit.
- * A hand-in marker wins over that pattern, as it does in Go. The word list
- * has to stay the same, or a rule hand-in would show can be saved with no
+ * A hand-in marker wins over that pattern, as it does in Go. The fallback
+ * must match the hook, or a rule shown at hand-in could be saved with no
  * practice field and never scored.
  */
-const HAND_IN_PROCESS_WORDS = /\b(?:git|branch(?:es)?|commit(?: message)?s?|pull request|PR (?:title|description|text|body)|changelog|towncrier|release(?: notes)?|version(?:ing| bump)?|tag|squash|rebase|merge|before pushing|push|CI|pipeline|sign[- ]off|DCO|semantic|conventional)\b/iu;
+const HAND_IN_ARTIFACT = /\b(?:changelogs?|towncrier|news (?:entry|fragment)s?|release[- ]notes|commit[- ]messages?|conventional commits?|semantic versioning|(?:version|release) bumps?|bump (?:the )?version|(?:CI|status) checks?|contributor licen[cs]e agreement|DCO|sign[- ]off)\b/iu;
+const HAND_IN_SUBMISSION = /\b(?:pull[- ]requests?|pull_request_template|PR[- ](?:titles?|descriptions?|text|bod(?:y|ies)|templates?)|(?:open|submit|target|send|file|merge|for|in|on|of|with|against|the|your|each|every) (?:[\w-]+ ){0,2}PRs?|PRs? (?:to|from|against|in|must|should))\b/iu;
+const HAND_IN_BRANCH = /\b(?:target|base|head|release|default|stable|main|master|next|develop|trunk|contribution|feature|work|maintenance|maintained|upstream|[\w-]+\/[\w.-]*|v\d[\w.-]*)\x60? branch(?:es)?\b|\bbranch (?:names?|naming|from)\b/iu;
+const HAND_IN_STEP = /\b(?:(?:cut(?:ting)?|tag(?:ging)?|publish(?:ing)?|prepar(?:e|ing)) (?:an? |the |each |every )?release|git (?:commit|push|tag|rebase|merge)|(?:squash|rebase|sign) (?:your |the |all )?commits?|before (?:committing|pushing|merging|(?:you )?(?:commit|push|merge))|(?:never|do not|don't) commit (?:the |any )?(?:generated|built|local|temporary|lockfiles?|\.env|secrets?|credentials?))\b/iu;
+const HAND_IN_CODE_ACTION = /^(?:(?:never|always|only|do not|don't) )?(?:parse|serialize|deserialize|encode|decode|render|cache|store|search|query|list|look up|before (?:coding|contributing|implementing|starting))\b/iu;
 const HAND_IN_CODE_PATTERN = new Set(["anti", "required", "rejected", "creates"]);
 
 export function handInProcessRule(entry: {
@@ -156,7 +160,9 @@ export function handInProcessRule(entry: {
   if (when.some(trigger => trigger.type === "hand-in")) return true;
   if (entry.kind !== "rule" && entry.kind !== "decision" && entry.kind !== "procedure") return false;
   if (when.some(trigger => HAND_IN_CODE_PATTERN.has(trigger.type))) return false;
-  return HAND_IN_PROCESS_WORDS.test(entry.oneLine);
+  const line = entry.oneLine;
+  return !HAND_IN_CODE_ACTION.test(line) && (HAND_IN_ARTIFACT.test(line) || HAND_IN_SUBMISSION.test(line)
+    || HAND_IN_BRANCH.test(line) || HAND_IN_STEP.test(line));
 }
 
 export interface MergedPull {
