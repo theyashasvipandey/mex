@@ -3,7 +3,10 @@ import { isLockfile, isTestPath, PAIR_PARAMS, type Commit } from "./mine.js";
 
 const RECENT_SECONDS = 180 * 86400;
 const SUPPORT = 4;
-const MIN_SHARE = 0.25;
+// Share of commits changing a file that has a twin at head in which the twin changed too.
+// Teams forget the second copy often; reviewers asking for it is the knowledge. 0.2 keeps
+// the real dev pairs (doc trees, ORM/ODM, sync/async SDKs) and drops layer neighbours.
+const MIN_SHARE = 0.2;
 const MAX_GROUPS = 3;
 // Allow a handful of same-name copies. Eight directories makes the basename
 // weak evidence of a relationship, even if the copies use different extensions.
@@ -31,7 +34,11 @@ function twins(a: string, b: string): { roots: [string, string]; twin: Twin } | 
   while (shared < x.length && shared < y.length && x.at(-shared - 1) === y.at(-shared - 1)) shared++;
   if (!shared || shared === x.length || shared === y.length) return undefined;
   const left = x.slice(0, -shared).join("/"), right = y.slice(0, -shared).join("/");
-  if (left === right || left.startsWith(right + "/") || right.startsWith(left + "/")) return undefined;
+  if (left === right) return undefined;
+  // Nested folders can mirror (a package and its sync/ copy), but then the outer file must not
+  // also lie under the inner folder, or a file would be its own folder's twin.
+  if ((left.startsWith(right + "/") && a.startsWith(left + "/") && b.startsWith(left + "/"))
+    || (right.startsWith(left + "/") && a.startsWith(right + "/") && b.startsWith(right + "/"))) return undefined;
   if (isTestPath(left + "/file") !== isTestPath(right + "/file")) return undefined;
   return { roots: left < right ? [left, right] : [right, left],
     twin: { paths: left < right ? [a, b] : [b, a], stem: x.at(-1)! } };
@@ -85,23 +92,28 @@ export function mirrorFolders(commits: readonly Commit[], headFiles: Iterable<st
     }
   }
 
-  const touches = new Map<string, Set<string>>();
-  const candidates = [...pairs.values()].filter(({ roots, joint }) => {
+  const candidates = [...pairs.values()].filter(({ joint }) => {
     joint.sort((a, b) => b.time - a.time);
-    if (joint.length < SUPPORT || joint[0]!.time < headTime - RECENT_SECONDS) return false;
-    for (const root of roots) if (!touches.has(root)) touches.set(root, new Set());
-    return true;
+    return joint.length >= SUPPORT && joint[0]!.time >= headTime - RECENT_SECONDS;
   });
-  for (const [commit, files] of eligible) {
-    for (const file of files) {
-      for (let end = file.lastIndexOf("/"); end > 0; end = file.lastIndexOf("/", end - 1)) {
-        touches.get(file.slice(0, end))?.add(commit);
-      }
-    }
-  }
+  // Relative stems under a root, leaving out files of a folder nested inside it.
+  const relative = (root: string, other: string, file: string): string | undefined => {
+    if (!file.startsWith(root + "/")) return undefined;
+    if (other.startsWith(root + "/") && file.startsWith(other + "/")) return undefined;
+    return stem(file.slice(root.length + 1));
+  };
   const out: MirrorPair[] = [];
   for (const { roots: [a, b], joint } of candidates) {
-    const share = joint.length / new Set([...touches.get(a)!, ...touches.get(b)!]).size;
+    // The share asks: when a file that has a twin at head changes, how often does its twin change too?
+    // Files without a twin (a page only one tree has, the tree's own config) are not evidence either way.
+    const side = (root: string, other: string) => new Set([...atHead].map(file => relative(root, other, file)).filter((x): x is string => x !== undefined));
+    const left = side(a, b), right = side(b, a);
+    const twinned = new Set([...left].filter(rel => right.has(rel)));
+    let touched = 0;
+    for (const [, files] of eligible) {
+      if (files.some(file => [relative(a, b, file), relative(b, a, file)].some(rel => rel !== undefined && twinned.has(rel)))) touched++;
+    }
+    const share = joint.length / Math.max(touched, joint.length);
     if (share < MIN_SHARE) continue;
     const matches = joint.flatMap(item => item.twins);
     const stems = [...new Set(matches.map(match => match.stem))].sort();

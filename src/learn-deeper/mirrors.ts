@@ -47,7 +47,9 @@ export function mirrorProposal(group: MirrorGroup, plan: Pick<LearningPlan, "ori
   const names = joinNames(roots.map(root => "`" + root + "/`"));
   const extensions = group.extensions.filter(ext => /^\.[\w-]+$/u.test(ext));
   const suffix = extensions.length ? " (" + extensions.map(ext => "`" + ext + "`").join(", ") + ")" : "";
-  const text = names + " mirror each other" + suffix + ". When you change a file with a matching path, make the corresponding change in the other folders.";
+  const text = names + " mirror each other" + suffix + (roots.length === 2
+    ? ": a file in one has a twin at the same path in the other. When you change one, make the same change to its twin."
+    : ": a file in one has twins at the same path in the others. When you change one, make the same change to each twin.");
   if (text.length > 1024 || scope.length > 32) return undefined;
   const practice = parsePracticeCheck({ form: "co-change", when: scope[0], also: scope.slice(1) });
   return { producer: "learn-deeper", key: JSON.stringify([plan.origin, "folder-mirror", roots]), kind: "rule", text, oneLine: text,

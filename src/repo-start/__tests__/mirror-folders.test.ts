@@ -20,14 +20,28 @@ describe("mining folder mirrors", () => {
     }]);
   });
 
-  it("counts a non-bulk unilateral edit once in the union and ignores bulk changes", () => {
+  it("measures the share on files that have a twin, ignores twinless files and bulk changes", () => {
     const commits = docs();
-    commits.push({ ...history([[]])[0]!, hash: "f".repeat(40), files: ["docsv/solo.md", "docsv/another.md"] });
+    commits.push({ hash: "f".repeat(40), time: headTime, files: ["docsv/topic/setup.md"] });
     commits.push({ hash: "e".repeat(40), time: headTime, files: ["docs/source/topic/setup.rst", "docsv/topic/setup.md",
       ...Array.from({ length: PAIR_PARAMS.bulkFiles }, (_, index) => `bulk/${index}.md`)] });
     expect(mine(commits)).toMatchObject([{ commits: commits.slice(0, 5).map(commit => commit.hash), share: 5 / 6 }]);
-    for (let i = 0; i < 15; i++) commits.push({ hash: `solo-${i}`, time: headTime, files: ["docsv/solo.md"] });
+    // Pages only one tree has, and the new tree's own config, are no evidence either way.
+    for (let i = 0; i < 15; i++) commits.push({ hash: `solo-${i}`, time: headTime, files: ["docsv/solo.md", "docsv/.vitepress/config.ts"] });
+    expect(mine(commits)).toMatchObject([{ share: 5 / 6 }]);
+    // One-sided edits of twinned pages lower it: 5 of 21 still passes, 5 of 26 does not.
+    for (let i = 0; i < 15; i++) commits.push({ hash: `one-${i}`, time: headTime, files: ["docs/source/topic/usage.rst"] });
+    expect(mine(commits)).toMatchObject([{ share: 5 / 21 }]);
+    for (let i = 0; i < 5; i++) commits.push({ hash: `two-${i}`, time: headTime, files: ["docs/source/topic/options.rst"] });
     expect(mine(commits)).toEqual([]);
+  });
+
+  it("learns a copy nested inside its original and keeps the copy's files off the original's side", () => {
+    const commits = history(names.map(name => [`pkg/adapters/${name}.py`, `pkg/sync/adapters/${name}.py`]));
+    expect(mine(commits)).toMatchObject([{ a: "pkg", b: "pkg/sync", share: 1 }]);
+    // An edit inside pkg/sync/ alone is a one-sided edit of the copy, not of both sides.
+    commits.push({ hash: "f".repeat(40), time: headTime, files: ["pkg/sync/adapters/setup.py"] });
+    expect(mine(commits)).toMatchObject([{ share: 5 / 6 }]);
   });
 
   it("uses the head inventory to detect generic names, even with an extra rare stem", () => {
@@ -46,7 +60,6 @@ describe("mining folder mirrors", () => {
   });
 
   it.each([
-    ["nested roots", "ui/src", "ui/src/components"],
     ["tests against code", "src", "test"],
   ])("rejects %s", (_reason, a, b) => {
     expect(mine(history(names.map(name => [`${a}/${name}.php`, `${b}/${name}.php`])))).toEqual([]);
