@@ -123,7 +123,6 @@ const finding = z.object({
 });
 const response = z.object({ findings: z.array(z.unknown()).max(32) });
 const QUOTE_WORDS = 25;
-export const recentUnparsedKey = (jobId: string) => `learning.deep.recent.unparsed.${jobId}`;
 
 /** Ask once more, without sending the rejected reply back. */
 export function recentRepairPrompt(prompt: string): string {

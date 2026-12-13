@@ -1,5 +1,5 @@
 import { clearObservations } from "../learn-deeper/observations.js";
-import { clearReviewRead } from "../record/learning-rows.js";
+import { checkpointLearningRows, clearReviewRead, clearUnparsedReplies } from "../record/learning-rows.js";
 import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
@@ -553,6 +553,8 @@ export async function uninstallAgents(options: LocationOptions & { purge?: boole
       if (!result.conflicts.length) {
         clearObservations(writer.db);
         clearReviewRead(writer.db);
+        clearUnparsedReplies(writer.db);
+        checkpointLearningRows(writer.db);
       }
       writeRecovery(writer);
       if (options.purge && !result.conflicts.length) {
