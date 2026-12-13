@@ -61,12 +61,18 @@ func prepareStart(ev contract.Event, env Environment) brief.Result {
 	mode := surfaceSetting(env, ev.ProjectID, workingSetSurface)
 	var ws *workset.Set
 	if mode != "off" {
+		finish := phase(env.Trace, "start-working-set")
 		ws = workingSet(ev, env)
+		finish()
 	}
+	finish := phase(env.Trace, "start-hint-gate")
 	hints := hintGate(env.RecordDirectory, ev.ProjectID, ev.Agent, env.Now)
+	finish()
+	finish = phase(env.Trace, "start-brief")
 	result, _ := brief.Build(brief.Options{Checkout: ev.Checkout, MexHome: env.Home, ProjectID: ev.ProjectID, Agent: ev.Agent, Path: area, RecordDirectory: env.RecordDirectory, SessionID: ev.SessionID, AgentID: ev.AgentID, NativeCwd: ev.Cwd, Deadline: time.Now().Add(env.startBudget()),
 		IncludeCodexFallback: true, WorkingSet: ws, HintAllowed: func(id string) bool { return hints(&entries.Item{Entry: &entries.Entry{ID: id}}) },
-		Verdicts: storedVerdicts{directory: env.RecordDirectory}})
+		Verdicts: storedVerdicts{directory: env.RecordDirectory}, Trace: env.Trace})
+	finish()
 	if result.NativeStale || result.LegacyLearned {
 		// Best effort: the background process rebuilds MEX's rule files
 		// before the next session. The corrections cover this one.
@@ -74,7 +80,9 @@ func prepareStart(ev contract.Event, env Environment) brief.Result {
 	}
 	// Best effort: new commands, rule-file sections and agent memory reach
 	// the agents from the next session, without anyone running mex again.
+	finish = phase(env.Trace, "start-setup-refresh")
 	_ = RequestSetupRefresh(env.RecordDirectory, ev.ProjectID, ev.Checkout, env.Now)
+	finish()
 	return result
 }
 

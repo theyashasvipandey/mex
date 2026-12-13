@@ -238,7 +238,9 @@ func Handle(ev contract.Event, env Environment) (reply contract.Reply, hookErr e
 		carries = startCarries(ev, env)
 	}
 	if isLifecycle && (reason == "startup" || reason == "clear" || reason == "fork" || reason == "resume") {
+		finish := phase(env.Trace, "start-prepare")
 		start = prepareStart(ev, env)
+		finish()
 		// The brief is decided from files before SQLite opens. Recording it is
 		// best effort: when hooks.db is busy, out of time or damaged, the
 		// person's notes still go out, unrecorded, and so are not claimed as
@@ -446,7 +448,9 @@ func Handle(ev contract.Event, env Environment) (reply contract.Reply, hookErr e
 		if ev.Agent == "claude-code" && ev.Kind == contract.PostCompact {
 			checkCompaction(h, ev, env, res.Epoch.Number)
 		}
+		finishBlock := phase(env.Trace, "lifecycle-block")
 		text, err := lifecycleBlock(h, ev, env, reason, signal, res.Epoch, start)
+		finishBlock()
 		if err != nil {
 			return contract.Reply{}, err
 		}
@@ -461,7 +465,9 @@ func Handle(ev contract.Event, env Environment) (reply contract.Reply, hookErr e
 		}
 		// A new session, not a resume, a fork or a compaction.
 		if reason == "startup" || reason == "clear" {
+			finishCarry := phase(env.Trace, "start-carries")
 			blocks = append(blocks, carryBlocks(h, ev, env, carries, carryDeadline)...)
+			finishCarry()
 		}
 	}
 	if lateRecovery {
