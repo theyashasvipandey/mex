@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
@@ -47,8 +47,6 @@ const peerPath = "encoder/encode.ts";
 const guidance = "Use `queueTransport` for retry dispatch in `src/changed.ts`.";
 const repeatGuidance = "Leave this on `queueTransport` because retry dispatch must stay serialized.";
 const policyClaim = "Route retry dispatch through `queueTransport` in `src/changed.ts`.";
-const docQuote = "Keep the verification report in `src/verification.txt` when changing the renderer.";
-const docClaim = "Keep the renderer verification report in `src/verification.txt`.";
 const docScope = "src/**/verification.{txt,md}";
 const submissionQuote = "Please read our [AI policy](AI_POLICY.md) if you use AI on a pull request.";
 const submissionClaim = "Read `AI_POLICY.md` if you use AI on a pull request.";
@@ -104,7 +102,8 @@ function pull(number: number, at: string, texts: ReturnType<typeof discussion>[]
 const anti = (pattern: string) => ({ type: "anti", match: "literal", pattern });
 const good = anti("fallback(");
 const bad = anti("return ");
-const patternCases: Array<{ name: string; initial?: typeof good[]; repair?: typeof good[]; failure?: string; repaired?: boolean; pitfall?: boolean }> = [
+const patternCases: Array<{ name: string; initial?: typeof good[]; repair?: typeof good[]; failure?: string; repaired?: boolean; pitfall?: boolean; script?: boolean }> = [
+  { name: "withdraws a removed package script even while the quoted instructions survive", initial: [good], script: true },
   { name: "delivers checked trial rules, withholds removed evidence, and learns a repeated policy weekly", initial: [good] },
   { name: "saves prose when all triggers fail twice", initial: [bad], repair: [bad], failure: "matches its own \"ok\" example" },
   { name: "saves prose when some triggers fail twice", initial: [good, bad], repair: [good, bad], failure: "matches its own \"ok\" example" },
@@ -442,8 +441,13 @@ it("proves the recorded TypeScript directive and replays only actual directive a
   }
 }, 60_000);
 
-it.each(patternCases)("$name", async ({ initial: triggers, repair, failure, repaired, pitfall }) => {
+it.each(patternCases)("$name", async ({ initial: triggers, repair, failure, repaired, pitfall, script }) => {
   const { fixture, home, root, commit } = fixtureCheckout();
+  const docQuote = script ? "Run `npm run render-report` to generate the verification report for renderer changes."
+    : "Keep the verification report in `src/verification.txt` when changing the renderer.";
+  const docClaim = script ? "Run `npm run render-report` to refresh the renderer verification report."
+    : "Keep the renderer verification report in `src/verification.txt`.";
+  if (script) writeFileSync(join(root, "package.json"), JSON.stringify({ scripts: { "render-report": "exit 1" } }));
   writeFileSync(join(root, "AGENTS.md"), duplicate + "\n");
   writeFileSync(join(root, "src", "verification.txt"), "Fixture\n");
   writeFileSync(join(root, "CONTRIBUTING.md"), "# Development\n\n" + docQuote + "\n\n" + submissionQuote + "\n");
@@ -668,6 +672,23 @@ it.each(patternCases)("$name", async ({ initial: triggers, repair, failure, repa
     expect(parseEntry(snapshotNotes(writer, project).files.get(doc.entryId)!).mex.scope).toEqual([docScope]);
     expect(read("doc-outside", adapter)).not.toContain(docClaim);
     expect(read("doc-in-scope", "src/verification.txt")).toContain(docClaim);
+    if (script) {
+      const checks = parseEntry(snapshotNotes(writer, project).files.get(doc.entryId)!).mex.checks;
+      expect(checks).toContainEqual(expect.objectContaining({ kind: "command",
+        target: { run: "npm run render-report", file: "package.json", pointer: "/scripts/render-report" } }));
+      expect(savedSubmission.mex.checks).toContainEqual(expect.objectContaining({ kind: "scope", target: { glob: "AI_POLICY.md" } }));
+      renameSync(join(checkout, "AI_POLICY.md"), join(checkout, "NEW_POLICY.md"));
+      writeFileSync(join(checkout, "package.json"), JSON.stringify({ scripts: { "render-report-next": "echo ok" } }));
+      head = commit("Rename the report script", at("2026-11-23T10:00:00Z"));
+      await index();
+      hook("removed", "SessionStart", { source: "startup" });
+      expect(read("removed", "src/verification.txt")).not.toContain(docClaim);
+      const results = runCheck({ home, projectPath: checkout }).entries;
+      for (const id of [doc.entryId, submission.entryId]) {
+        expect(results.find(item => item.id === id)?.verdict).toBe("broken");
+      }
+      return;
+    }
     const keys = ["enter"];
     const reviewLines: string[] = [];
     const reviewed = await reviewLearned({ root: checkout, projectId: project, write: line => reviewLines.push(line), home, env: process.env,

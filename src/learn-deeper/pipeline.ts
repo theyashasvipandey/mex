@@ -30,6 +30,7 @@ import { coverageKey, knownHotPaths, learningProof, makeNoteProof, noteKey, read
 import { dispositionKey, mergeDispositions, readDispositions, type CandidateDisposition } from "./dispositions.js";
 import { partitionKnownNames, scanForTree } from "./known-names.js";
 import { recordPublicationDrops, recordUnknownNames } from "./publication-drops.js";
+import { withCommandEvidence, withGuideEvidence } from "./instruction-evidence.js";
 import { repositoryNameLookup, rewriteRepositoryNames } from "./repository-names.js";
 import type { WriterModel } from "./entries.js";
 import { Stopped } from "./forge.js";
@@ -413,11 +414,13 @@ async function withPublicationChecks<T>(input: PipelineInput, proposals: readonl
   const screened = await partitionKnownNames(deps.tree, ready, scanForTree(deps.tree),
     extra && (proposal => extra(originals.get(proposal) ?? proposal)), known);
   if (!screened.kept.length) return run({}, screened.kept, screened.dropped);
-  const kept = screened.kept;
+  const guardEvidence = input.state.version >= EVIDENCE_GUARDS_VERSION;
+  const kept = guardEvidence ? screened.kept.map(item => withGuideEvidence(item, path => deps.tree.has(path))) : screened.kept;
   const maxFiles = deps.stagedFiles ?? PIPELINE_LIMITS.stagedFiles;
   const scopeGlobs = [...new Set(kept.flatMap(proposal => proposal.anchors?.scope ?? []))];
   const checks = kept.flatMap(proposal => proposal.checks ?? []);
   const checkPaths = checks.flatMap(check => {
+    if (guardEvidence && check.kind === "scope") return [check.target.glob];
     if (check.kind === "pattern") return [check.target.scope];
     return "file" in check.target ? [check.target.file] : [];
   });
@@ -443,7 +446,8 @@ async function withPublicationChecks<T>(input: PipelineInput, proposals: readonl
     mkdirSync(indexDirectory(recordDirectory, projectId), { recursive: true });
     registerLiterals(recordDirectory, projectId, literals);
     await buildIndex({ root: checkTree, projectId, recordDirectory, workers: 0 });
-    return run({ checkTree, checkIndex: { projectId, recordDirectory } }, kept, screened.dropped);
+    const checked = guardEvidence ? withCommandEvidence(kept, checkTree) : kept;
+    return run({ checkTree, checkIndex: { projectId, recordDirectory } }, checked, screened.dropped);
   });
 }
 
