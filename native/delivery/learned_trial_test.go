@@ -1,11 +1,55 @@
 package delivery
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
 	"github.com/mex-memory/mex/native/internal/contract"
 )
+
+func TestTrialAppliesToBroadLanguageOnlyWithEvidence(t *testing.T) {
+	f := newFixture(t)
+	const claim = "Use `checkedWriter` in export jobs."
+	f.heldLearned(spec{id: "mx_review1", kind: "rule", scope: "**/*.go", source: "review", evidence: "review", producer: "learn-deeper", label: "Learned, trial. Learned from 1 PR", oneLine: claim})
+	p := f.file("src/a.go", "package src")
+	f.start("startup")
+	if got := f.send(f.event(contract.PostToolBatch, read(p, "package src"))); strings.Contains(got, claim) {
+		t.Errorf("generic language glob consumed the trial: %s", got)
+	}
+	mustHave(t, f.send(f.event(contract.PostToolBatch, read(p, "checkedWriter(data)"))), claim)
+}
+
+func TestTrialTouchLeavesRoomForNextRead(t *testing.T) {
+	f := newFixture(t)
+	claims := []string{
+		"Use the transaction connection for each batched insert into the journal.",
+		"Serialize metrics with integer sample counts before emitting the final report.",
+		"Wait for pending requests to close before shutting down the scheduler.",
+		"Encrypt all persisted payment details with a unique key for each invoice.",
+		"Schedule an isolated task when running the weekly cleanup for archived messages.",
+		"Check that the operation has completed before emitting a change notification.",
+		"Retry after the specified delay if the server rejects a temporary connection.",
+		"Assign each active session its own queue and independent error handler.",
+	}
+	for i, claim := range claims {
+		f.heldLearned(spec{id: fmt.Sprintf("mx_trial%d", i), kind: "rule", scope: "src/core.ts", source: "review", evidence: "review", producer: "learn-deeper", label: "Learned, trial. Learned from 1 PR", oneLine: claim})
+	}
+	p := f.file("src/core.ts", "export {}")
+	f.start("startup")
+	send := func() string { return f.send(f.event(contract.PostToolBatch, read(p, "export {}"))) }
+	first := send()
+	if n := strings.Count(first, "[learned, trial]"); n == 0 || n == len(claims) {
+		t.Errorf("expected a bounded first message, got %d trials", n)
+	}
+	second := send()
+	mustHave(t, second, "[learned, trial]")
+	for _, claim := range claims {
+		if strings.Contains(first, claim) && strings.Contains(second, claim) {
+			t.Error("repeated trial", claim)
+		}
+	}
+}
 
 func TestBroadTrialWaitsForNamedCode(t *testing.T) {
 	for _, agent := range []string{"claude-code", "codex"} {

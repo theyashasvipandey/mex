@@ -97,6 +97,12 @@ func packInto(items []shaped, companions func(string) *shaped, reserveBudget int
 			continue
 		}
 		limit, spent := momentCeiling, &used
+		// A trial at first touch has no demonstrated violation. Keep these
+		// reminders within the normal target. Later touches can surface the
+		// rest without crowding out corrections or a proven edit warning.
+		if s.moment == momentAnchor && s.item.Entry.LearnedTrial() && !s.item.Entry.RecentDecision() && len(s.item.Entry.When) == 0 {
+			limit = momentTarget
+		}
 		if s.reserve {
 			limit, spent = reserveBudget, &reserved
 		}

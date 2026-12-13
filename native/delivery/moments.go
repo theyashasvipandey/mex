@@ -495,7 +495,9 @@ func moments(v toolView, snap *entries.Snapshot, hintOK func(*entries.Item) bool
 			// Every other learned rule, repo-wide ones too, comes with the
 			// first read or edit it governs.
 			if touched && learnedProse(e) && !processRule(e) && inScope(it, v.rel) {
-				prose = (len(e.When) == 0 || suppressed(v.project, e.ID)) && trialApplies(e, v, readText, &phrases)
+				prose = (len(e.When) == 0 || suppressed(v.project, e.ID)) &&
+					(!e.LearnedTrial() || len(e.When) != 0 || scopeTier(it, v.rel) == tierFile ||
+						!broadLearned(e) || trialApplies(e, v, readText, &phrases))
 			}
 			if prose {
 				out = append(out, candidate{item: it, moment: momentAnchor, tier: scopeTier(it, v.rel), rel: v.rel,
@@ -586,9 +588,6 @@ func moments(v toolView, snap *entries.Snapshot, hintOK func(*entries.Item) bool
 var trialSymbol = lazy(`^[a-zA-Z_][a-zA-Z0-9_]*(?:\.[a-zA-Z_][a-zA-Z0-9_]*)*$`)
 
 func trialApplies(e *entries.Entry, v toolView, readText string, phrases *map[[2]string]bool) bool {
-	if !e.LearnedTrial() || narrowScope(e) || len(e.When) != 0 {
-		return true
-	}
 	named := false
 	for _, span := range backticked(e.OneLine) {
 		// Build and release are common words in source files. For a
