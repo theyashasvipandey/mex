@@ -92,41 +92,44 @@ func TestOneTouchGivesEveryHeldRuleInScope(t *testing.T) {
 
 // A file the rule rests on is edited during the session. The hook decides
 // the rule again from the new bytes: still true is given, no longer true is
-// withheld, and too slow to decide is a pointer while the stage is queued.
+// withheld. When more rules changed than one call decides, the rest are
+// pointers and the stage is queued for them.
 func TestAnEditMidSessionIsDecidedAtTheNextTouch(t *testing.T) {
 	for _, tc := range []struct {
 		name, policy string
-		slow         bool
-		want         string // given, withheld, pointer
+		rules        int
+		given        int
 	}{
-		{"still true", `{"active": true}`, false, "given"},
-		{"no longer true", `{"active":false}`, false, "withheld"},
-		{"too slow", `{"active": true}`, true, "pointer"},
+		{"still true", `{"active": true}`, 1, 1},
+		{"no longer true", `{"active":false}`, 1, 0},
+		{"more changed than one call decides", `{"active": true}`, check.LearnedEvaluations + 1, check.LearnedEvaluations},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			queued := stageQueue(t)
 			f := newFixture(t)
-			const id, claim = "mx_deep" + "0123456789abcdef0123456789abcdef", "Use the checked loader."
-			f.heldLearned(spec{id: id, kind: "rule", scope: "src/**", source: "review", evidence: "review", producer: "learn-deeper", oneLine: claim})
+			for i := range tc.rules {
+				f.heldLearned(spec{id: fmt.Sprintf("mx_deep%032x", i+1), kind: "rule", scope: "src/**", source: "review", evidence: "review",
+					producer: "learn-deeper", oneLine: fmt.Sprintf("Use checked loader %d.", i+1)})
+			}
 			f.start("startup")
 			f.file("policy.json", tc.policy)
-			if tc.slow {
-				saved := check.LearnedRuleLimit
-				check.LearnedRuleLimit = 0 // the clock can be coarser than any small limit
-				t.Cleanup(func() { check.LearnedRuleLimit = saved })
-			}
 			got := f.touch(read(f.file("src/a.ts", "export {}"), "export {}"))
-			given, pointer := strings.Contains(got, claim), strings.Contains(got, "MEX is re-checking a learned rule: `mex recall "+id+"`")
-			switch {
-			case tc.want == "given" && (!given || pointer),
-				tc.want == "withheld" && (given || pointer),
-				tc.want == "pointer" && (given || !pointer):
-				t.Fatalf("want %s: %q", tc.want, got)
+			given, pointers := 0, strings.Count(got, "MEX is re-checking a learned rule")
+			for i := range tc.rules {
+				if strings.Contains(got, fmt.Sprintf("Use checked loader %d.", i+1)) {
+					given++
+				}
 			}
-			// The stored verdict is for the old bytes: the stage is asked to
-			// store one for the new bytes, so the next call reads it.
+			if given != tc.given || pointers != tc.rules-tc.given && tc.policy != `{"active":false}` {
+				t.Fatalf("want %d given and %d pointers, got %d and %d: %s", tc.given, tc.rules-tc.given, given, pointers, got)
+			}
+			if tc.policy == `{"active":false}` && pointers != 0 {
+				t.Fatalf("a rule that no longer holds went out as a pointer: %s", got)
+			}
+			// The stored verdicts are for the old bytes: the stage is asked to
+			// store new ones, so the next call reads them.
 			if queued.Load() == 0 {
-				t.Fatalf("no stage queued for a rule decided in the hook")
+				t.Fatalf("no stage queued for rules decided in the hook")
 			}
 		})
 	}

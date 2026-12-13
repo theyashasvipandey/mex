@@ -1,8 +1,6 @@
 package check
 
 import (
-	"time"
-
 	"github.com/mex-memory/mex/native/delivery/entries"
 	"github.com/mex-memory/mex/native/graph"
 	"github.com/mex-memory/mex/native/index"
@@ -12,19 +10,16 @@ import (
 	localrecord "github.com/mex-memory/mex/native/record"
 )
 
-// Production limits for deciding learned rules inside a hook. A rule whose
-// stored verdict is current costs a key, not an evaluation, so neither limit
-// touches it; they bound only rules evaluated here because their inputs
-// changed or the stage has not reached them yet.
-var (
-	// LearnedRuleLimit is one rule's own evaluation. A slow rule becomes a
-	// pointer without delaying the rules after it.
-	LearnedRuleLimit = 25 * time.Millisecond
-	// LearnedEvaluationBudget bounds all evaluations in one hook call, so a
-	// call that finds many changed rules still answers within the hook's
-	// budget. The rest wait for the stage that is queued for them.
-	LearnedEvaluationBudget = 150 * time.Millisecond
-)
+// LearnedEvaluations is how many learned rules one hook call evaluates
+// itself. A rule whose stored verdict is current costs a key, not an
+// evaluation, so the limit never touches it; it bounds only rules whose
+// inputs changed or that the stage has not reached yet. Past it a rule is a
+// pointer and the stage is queued to decide it.
+//
+// The limit is a count, not a clock, on purpose: what the agent hears must
+// not depend on how busy the machine is. A wall-clock limit gave a loaded
+// machine fewer rules than an idle one from the same checkout.
+var LearnedEvaluations = 12
 
 // StoredVerdicts reads a checkout's stored verdicts: hooks.db's table.
 type StoredVerdicts interface {
@@ -51,7 +46,7 @@ type LearnedVerdict struct {
 // stage decided with every input (checkout, index, link records), and
 // reuses it while the rule's key is unchanged. A rule whose key changed, or
 // that has no stored verdict, is evaluated here by the stage's own evaluator,
-// within LearnedRuleLimit. It never writes verdicts.
+// up to LearnedEvaluations per call. It never writes verdicts.
 type LearnedProof struct {
 	checkout, directory, project string
 	ev                           *Evaluator
@@ -68,10 +63,10 @@ type LearnedProof struct {
 	store                        StoredVerdicts
 	stored                       map[string]localrecord.Verdict
 	storedTried                  bool
-	spent                        time.Duration
+	evaluated                    int
 	decided                      map[string]LearnedVerdict
 	// NeedsStage reports a rule this call could not take from the store:
-	// nothing stored, a different verdict now, or over its limit.
+	// nothing stored, a different verdict now, or past LearnedEvaluations.
 	NeedsStage bool
 }
 
@@ -141,7 +136,8 @@ func (p *LearnedProof) storedVerdict(id string) (localrecord.Verdict, bool) {
 	return v, ok
 }
 
-// Verdict decides one learned rule. rel is the checkout-relative file the
+// Verdict decides one learned rule. Its answer depends on the checkout and
+// the records only, never on the clock. rel is the checkout-relative file the
 // channel is about, "" when there is none; a live file in the rule's scope
 // proves the scope without asking the index.
 func (p *LearnedProof) Verdict(item *entries.Item, rel string) LearnedVerdict {
@@ -196,21 +192,13 @@ func (p *LearnedProof) decide(item *entries.Item, rel string) LearnedVerdict {
 		}
 		return LearnedVerdict{Verdict: stored.Verdict, Model: modelHeld && stored.Verdict == Held, Stored: true}
 	}
-	if p.spent >= LearnedEvaluationBudget {
+	if p.evaluated >= LearnedEvaluations {
 		p.NeedsStage = true
 		return LearnedVerdict{Verdict: Unknown, Pending: true}
 	}
-	started := time.Now()
-	deadline := started.Add(LearnedRuleLimit)
-	p.proveScopes(e, rel, deadline)
-	p.ev.deadline = deadline
+	p.evaluated++
+	p.proveScopes(e, rel)
 	res := p.ev.Evaluate(e)
-	p.ev.deadline = time.Time{}
-	p.spent += time.Since(started)
-	if !time.Now().Before(deadline) {
-		p.NeedsStage = true
-		return LearnedVerdict{Verdict: Unknown, Pending: true}
-	}
 	res.EvaluationHash = evaluation
 	settle(&res, signal, learned, modelHeld)
 	// The stage stores this verdict under the new key, so the next call
@@ -227,12 +215,12 @@ func (p *LearnedProof) decide(item *entries.Item, rel string) LearnedVerdict {
 // few paths the index lists, each checked on disk. A scope without a live
 // file is not proven here; its check is a floor, as in a stage that can't
 // count it.
-func (p *LearnedProof) proveScopes(e *Entry, rel string, deadline time.Time) {
+func (p *LearnedProof) proveScopes(e *Entry, rel string) {
 	if p.ev.deliveryScopes == nil {
 		p.ev.deliveryScopes = map[string]bool{}
 	}
 	for _, c := range e.Checks {
-		if c.Kind != "scope" || !time.Now().Before(deadline) {
+		if c.Kind != "scope" {
 			continue
 		}
 		glob := str(c.Target, "glob")
@@ -254,8 +242,7 @@ func (p *LearnedProof) proveScopes(e *Entry, rel string, deadline time.Time) {
 	}
 }
 
-// scopesLive reports whether every scope check has a live file, within the
-// per-rule limit.
+// scopesLive reports whether every scope check has a live file.
 func (p *LearnedProof) scopesLive(e *Entry, rel string) bool {
 	has := false
 	for _, c := range e.Checks {
@@ -265,7 +252,7 @@ func (p *LearnedProof) scopesLive(e *Entry, rel string) bool {
 		return true
 	}
 	p.ensureIndex()
-	p.proveScopes(e, rel, time.Now().Add(LearnedRuleLimit))
+	p.proveScopes(e, rel)
 	for _, c := range e.Checks {
 		if c.Kind == "scope" && !p.ev.deliveryScopes[str(c.Target, "glob")] {
 			return false
