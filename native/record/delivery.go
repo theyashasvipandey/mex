@@ -443,6 +443,10 @@ func (hooks *Hooks) CheckAndMark(req DeliveryRequest) (result DeliveryResult, er
 		}
 	}
 	approved := map[string]bool{}
+	// The writer lock covers this whole batch. Gates are evaluated only
+	// after admission, so a surface needs one lookup even if many entries
+	// use it. Per-entry modes and receipts remain independent.
+	gates := map[string]string{}
 	for _, c := range req.Candidates {
 		if c.Surface == "" {
 			c.Surface = SurfaceForMoment(c.Moment)
@@ -456,13 +460,17 @@ func (hooks *Hooks) CheckAndMark(req DeliveryRequest) (result DeliveryResult, er
 		if c.Mode == "" {
 			c.Mode = SurfaceDefault(c.Surface)
 		}
-		if _, err = conn.ExecContext(ctx, `INSERT OR IGNORE INTO surface_gates(project_id,surface,minimum_avoided_delta,minimum_cost_sessions,no_harm_rise) VALUES(?,?,?,?,?)`, req.Session.ProjectID, c.Surface, SurfaceKeepRule(c.Surface).AvoidedDelta, SurfaceKeepRule(c.Surface).CostSessions, SurfaceKeepRule(c.Surface).NoHarmRise); err != nil {
-			return result, err
-		}
-		var gateState string
-		gateErr := conn.QueryRowContext(ctx, `SELECT state FROM surface_gates WHERE project_id=? AND surface=?`, req.Session.ProjectID, c.Surface).Scan(&gateState)
-		if gateErr != nil && !errors.Is(gateErr, sql.ErrNoRows) {
-			return result, gateErr
+		gateState, seen := gates[c.Surface]
+		if !seen {
+			rule := SurfaceKeepRule(c.Surface)
+			if _, err = conn.ExecContext(ctx, `INSERT OR IGNORE INTO surface_gates(project_id,surface,minimum_avoided_delta,minimum_cost_sessions,no_harm_rise) VALUES(?,?,?,?,?)`, req.Session.ProjectID, c.Surface, rule.AvoidedDelta, rule.CostSessions, rule.NoHarmRise); err != nil {
+				return result, err
+			}
+			gateErr := conn.QueryRowContext(ctx, `SELECT state FROM surface_gates WHERE project_id=? AND surface=?`, req.Session.ProjectID, c.Surface).Scan(&gateState)
+			if gateErr != nil && !errors.Is(gateErr, sql.ErrNoRows) {
+				return result, gateErr
+			}
+			gates[c.Surface] = gateState
 		}
 		if c.Mode == "off" || gateState == "off" {
 			continue
