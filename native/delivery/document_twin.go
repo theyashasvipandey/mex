@@ -107,7 +107,9 @@ func plainDocPath(rel string) bool {
 	return true
 }
 
-func documentTerms(root *os.Root, file string) map[string]bool {
+// readAnchor reads one bounded source or documentation file. Callers
+// validate the relative path with plainDocPath before opening it.
+func readAnchor(root *os.Root, file string) []byte {
 	const limit = 96 << 10
 	for dir := path.Dir(file); dir != "."; dir = path.Dir(dir) {
 		if info, err := root.Lstat(dir); err != nil || !info.IsDir() {
@@ -129,6 +131,14 @@ func documentTerms(root *os.Root, file string) map[string]bool {
 	}
 	body, err := io.ReadAll(io.LimitReader(f, limit+1))
 	if err != nil || int64(len(body)) != info.Size() || !utf8.Valid(body) || bytes.IndexByte(body, 0) >= 0 {
+		return nil
+	}
+	return body
+}
+
+func documentTerms(root *os.Root, file string) map[string]bool {
+	body := readAnchor(root, file)
+	if body == nil {
 		return nil
 	}
 	terms := map[string]bool{}

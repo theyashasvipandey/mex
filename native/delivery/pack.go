@@ -185,7 +185,7 @@ func packInto(items []shaped, companions func(string) *shaped, reserveBudget int
 			out = append(out, p)
 			continue
 		}
-		if s.action == "replaced" && s.item.Entry.Kind == "fact" {
+		if s.action == "replaced" && (s.item.Entry.Kind == "fact" || s.detail == compatibilityLocator) {
 			p.form = "pointer"
 		}
 		*spent += p.tokens
@@ -256,6 +256,9 @@ func requestCandidates(plan []planned) []record.DeliveryCandidate {
 		}
 		c.Detail, c.Parent = p.detail, p.parent
 		c.Title, c.Kind, c.Level = p.item.Entry.OneLine, p.item.Entry.Kind, p.item.Level
+		if p.detail == compatibilityLocator {
+			c.Title = p.text
+		}
 		c.EntryHash = p.item.Hash
 		if p.item.Entry.Learned() && (p.moment == momentAnchor || p.moment == momentRejected || p.moment == momentEdit) {
 			c.RulePath = p.rel
