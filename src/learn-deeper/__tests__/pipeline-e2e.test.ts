@@ -711,6 +711,13 @@ it.each(patternCases)("$name", async ({ initial: triggers, repair, failure, repa
     expect(runCheck({ home, projectPath: checkout }).entries.find(item => item.id === doc.entryId)?.verdict).toBe("broken");
     forget(policy.entryId, "The rule was withdrawn.", { home, projectPath: checkout });
     expect(readObservations(writer.db, project, window.since).filter(item => item.normId === policy.entryId).map(item => item.forgotten)).toEqual([true, true]);
+    // A fresh comment repeats a withdrawn instruction with a usable code pair.
+    forget(rule.entryId, "The adapter rule was withdrawn.", { home, projectPath: checkout });
+    const repeat = structuredClone(first.reviewThreads.nodes[0]);
+    repeat.id = "PRRT_weekly";
+    Object.assign(repeat.comments.nodes[0], { id: "PRRC_weekly", fullDatabaseId: "4002", createdAt: at("2026-11-23T09:00:00Z") });
+    later.reviewThreads.nodes.push(repeat);
+    later.reviewThreads.totalCount++;
 
     // Matches on file, symbol and source predate all 129 unrelated rules.
     const baseEntry = parseEntry(snapshotNotes(writer, project).files.get(policy.entryId)!);
@@ -739,6 +746,9 @@ it.each(patternCases)("$name", async ({ initial: triggers, repair, failure, repa
     expect(reviewedPulls).toEqual([53]);
     expect(weekly.rows).toMatchObject([{ claim: weeklyClaim, support: 2, status: "active" }]);
     expect(weekly.receipt.counts).toMatchObject({ "observations.conversation": 1, "gate.keep": 1 });
+    expect(weekly.receipt.counts).toMatchObject({ "observations.review-thread": 1, "producer-dropped.forgotten": 1,
+      "pattern-skipped.refused": 1 });
+    expect(patternCalls).toHaveLength(1);
 
     const aging = await propose([{
       producer: "learn-deeper", key: "old-trial", kind: "rule", text: "Run the sparrow migration before refreshing the manifest.",

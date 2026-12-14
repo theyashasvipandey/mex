@@ -762,7 +762,7 @@ async function writeDrafts(input: PipelineInput, name: string, counts: PipelineS
 }
 
 async function proveDrafts(input: PipelineInput, name: string, counts: PipelineState["counts"], drafts: Awaited<ReturnType<typeof writeDrafts>>,
-  legacy: boolean) {
+  legacy: boolean, prior: readonly EarlierNorm[]) {
   const queue: PatternInput[] = drafts.flatMap(({ entry, support, patternable }) => {
     // Preserve the pattern prompts of jobs that may already have paid for them.
     if (entry.route === "pitfall" && input.state.version < PITFALL_PATTERN_VERSION) return [];
@@ -774,9 +774,25 @@ async function proveDrafts(input: PipelineInput, name: string, counts: PipelineS
     legacyRepair: input.state.version < EVIDENCE_GUARDS_VERSION,
     pinnedPatterns: { structuralFiles: input.deps.stagedFiles ?? PIPELINE_LIMITS.stagedFiles } };
   const patternBatches: PatternInput[][] = [];
+  // Match the first prior norm exactly as writeWindow does after proof.
+  const refused = new Set<string>();
+  if (input.weekly && input.state.version >= EVIDENCE_GUARDS_VERSION) {
+    const seen = new Set<string>();
+    for (const item of prior) {
+      const hash = claimHash(item.claim);
+      if (!seen.has(hash) && item.refused) refused.add(hash);
+      seen.add(hash);
+    }
+  }
   for (let start = 0; start < queue.length; start += PATTERNS_PER_BATCH) patternBatches.push(queue.slice(start, start + PATTERNS_PER_BATCH));
   await runStageCalls(patternBatches.map((list, index) => async () => {
     const stage = "pattern." + name + "." + index * PATTERNS_PER_BATCH;
+    // Only skip whole, unstarted batches. Keep later stage IDs and paid replies stable on resume.
+    if (refused.size && list.every(item => refused.has(claimHash(item.claim)))
+      && !load(input.context, "call." + stage) && !load(input.context, "reply." + stage)) {
+      add(counts, "pattern-skipped.refused");
+      return;
+    }
     const parts = patternParts(list, legacy);
     const reply = await call(input, stage, promptText(parts), "best", list.length, fixedOf(parts));
     add(counts, "calls.pattern");
@@ -1017,7 +1033,7 @@ async function writeWindow(input: PipelineInput, state: PipelineState, name: str
   const legacy = state.version === 22;
   const drafts = await writeDrafts(input, name, counts, selected, candidates, earlier, legacy);
   const unique = [...new Map(drafts.map(draft => [draft.support.key, draft])).values()];
-  const proved = await proveDrafts(input, name, counts, unique, legacy);
+  const proved = await proveDrafts(input, name, counts, unique, legacy, savedNorms);
   const queue = proved.flatMap(({ draft, proof }) => {
     const old = savedNorms.find(item => item.id === draft.support.earlier || claimHash(item.claim) === claimHash(draft.entry.claim));
     if (old?.refused) {
