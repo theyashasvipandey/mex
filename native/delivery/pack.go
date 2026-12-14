@@ -71,6 +71,27 @@ func trialReminder(s shaped) bool {
 	return s.moment == momentAnchor && e.LearnedTrial() && !e.RecentDecision() && len(e.When) == 0
 }
 
+// Fit the checked claims first. A source reference must never displace
+// another reminder or push a full claim down to its one-line form.
+func compactTrial(text, ref string) string {
+	if ref != "" {
+		if rest, ok := strings.CutPrefix(text, entries.TrialLabel+ref+" "); ok {
+			return entries.TrialLabel + " " + rest
+		}
+	}
+	return text
+}
+
+// A receipt hashes the actual text. Both supported forms describe the
+// same revision only when the stored entry hash also agrees.
+func matchesGiven(it *entries.Item, text, hash string) bool {
+	if contentHash(it.Hash+"\n"+text) == hash {
+		return true
+	}
+	short := compactTrial(text, it.Entry.TrialReference(it.Level))
+	return short != text && contentHash(it.Hash+"\n"+short) == hash
+}
+
 // A location can change where work belongs, but its path has little lexical
 // overlap with the code. Let one verified notice precede speculative folder
 // rules for the same read. Keep stronger evidence in place and use the
@@ -96,6 +117,17 @@ func prioritizeReadNotice(items []shaped) {
 
 func packInto(items []shaped, companions func(string) *shaped, reserveBudget int, scorer Scorer, budget int) []planned {
 	laneUsed := map[string]int{}
+	for i := range items {
+		s := &items[i]
+		if s.action != "given" || s.reserve || !trialReminder(*s) || s.trialRef != "" {
+			continue
+		}
+		if ref := s.item.Entry.TrialReference(s.item.Level); ref != "" {
+			s.trialRef = ref
+			s.full, s.oneLine = compactTrial(s.full, ref), compactTrial(s.oneLine, ref)
+			s.fullTok, s.lineTok = entries.EstimateTokens(s.full), entries.EstimateTokens(s.oneLine)
+		}
+	}
 	sort.SliceStable(items, func(i, j int) bool { return scorer.Less(items[i], items[j]) })
 	prioritizeReadNotice(items)
 	var out []planned
@@ -160,6 +192,24 @@ func packInto(items []shaped, companions func(string) *shaped, reserveBudget int
 		laneUsed[lane] += p.tokens
 		markerPaid = true
 		out = append(out, p)
+	}
+	for i := range out {
+		p := &out[i]
+		ref := p.trialRef
+		if ref == "" || p.heldBack || p.action != "given" || !strings.HasPrefix(p.text, entries.TrialLabel+" ") {
+			continue
+		}
+		lane := record.LaneFor(record.DeliveryCandidate{Surface: record.SurfaceForMoment(p.moment), Exempt: p.exempt})
+		text := strings.Replace(p.text, entries.TrialLabel, entries.TrialLabel+ref, 1)
+		delta := entries.EstimateTokens(text) - entries.EstimateTokens(p.text)
+		if used+delta > momentTarget || budget > 0 && lane != "critical" && laneUsed[lane]+delta > record.LaneLimit(lane, budget) {
+			continue
+		}
+		p.text, p.tokens = text, p.tokens+delta
+		p.oneLine = strings.Replace(p.oneLine, entries.TrialLabel, entries.TrialLabel+ref, 1)
+		p.lineTok = entries.EstimateTokens(p.oneLine)
+		used += delta
+		laneUsed[lane] += delta
 	}
 	// Companions travel with what was chosen, in one-line form.
 	if companions != nil {

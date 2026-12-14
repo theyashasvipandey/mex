@@ -329,6 +329,8 @@ func TestConfigLabelsGolden(t *testing.T) {
 		ID         string `json:"id"`
 		SourceType string `json:"source_type"`
 		Ref        string `json:"ref"`
+		Producer   string `json:"producer"`
+		Label      string `json:"label"`
 		Evidence   string `json:"evidence"`
 		Level      string `json:"level"`
 		Expected   string `json:"expected"`
@@ -337,7 +339,7 @@ func TestConfigLabelsGolden(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, tc := range cases {
-		e := &Entry{ID: tc.ID, Created: "2026-11-15", Source: Source{Type: tc.SourceType, Ref: tc.Ref}, Evidence: tc.Evidence}
+		e := &Entry{ID: tc.ID, Created: "2026-11-15", Source: Source{Type: tc.SourceType, Ref: tc.Ref, Producer: tc.Producer, Label: tc.Label}, Evidence: tc.Evidence}
 		if got := Label(e, tc.Level); got != tc.Expected {
 			t.Fatalf("%s %s: got %q, want %q", tc.Level, tc.Ref, got, tc.Expected)
 		}

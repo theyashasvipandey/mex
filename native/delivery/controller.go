@@ -1124,7 +1124,7 @@ func deliver(h *record.Hooks, ev contract.Event, env Environment, g *group, reti
 		if it == nil {
 			return nil
 		}
-		if row.ContentHash != contentHash(it.Hash+"\n"+it.Full) && row.ContentHash != contentHash(it.Hash+"\n"+it.OneLine) {
+		if !matchesGiven(it, it.Full, row.ContentHash) && !matchesGiven(it, it.OneLine, row.ContentHash) {
 			return nil
 		}
 		return it

@@ -186,8 +186,7 @@ func TestTrialFileTargetDoesNotInventConnections(t *testing.T) {
 		{"For `.ts` files under `lib/`, call `res.json()` with the model.", "lib/app.ts"},
 		{"For `.ts` files under `lib/`, run `compiler build --release` with tracing.", "lib/app.ts"},
 	} {
-		var phrases map[[2]string]bool
-		if trialApplies(&entries.Entry{OneLine: tc.line}, toolView{rel: tc.rel}, "", &phrases) {
+		if trialApplies(&entries.Entry{OneLine: tc.line}, toolView{rel: tc.rel}, "", &trialContext{}) {
 			t.Errorf("%q fired on %s", tc.line, tc.rel)
 		}
 	}
@@ -256,9 +255,112 @@ func TestBroadTrialConnectedTerms(t *testing.T) {
 		{toolView{rel: "manual.rst", added: "shared definitions"}, false},
 		{toolView{rel: "app/go.mod", removed: "org/shared-definitions"}, false},
 	} {
-		var phrases map[[2]string]bool
-		if got := trialApplies(e, tc.view, "", &phrases); got != tc.want {
+		if got := trialApplies(e, tc.view, "", &trialContext{}); got != tc.want {
 			t.Errorf("trialApplies(%+v) = %v", tc.view, got)
 		}
+	}
+}
+
+func TestTrialLibraryNeedsMatchingImport(t *testing.T) {
+	const line = "Do not introduce Chronos in new tests."
+	const php = `use Chronos\Test\MockTrait;`
+	for _, tc := range []struct {
+		body, rel string
+		want      bool
+	}{
+		{php, "tests/unit.php", true},
+		{"using Chronos.Test;", "Test.cs", true},
+		{"from Chronos import Stub", "test.py", true},
+		{"import Chronos from 'chronos'", "test.ts", true},
+		{"use Chronos::Test;", "test.rs", true},
+		{php, "docs/test.md", false},
+		{php, "composer.json", false},
+		{"// " + php, "test.php", false},
+		{"return Chronos();", "test.php", false},
+		{"return new TestClient();", "test.php", false},
+		{"return new TestClient(ChronosAdapter);", "test.php", false},
+		{`use ChronosV2\Test;`, "test.php", false},
+		{`use chronos\Test;`, "test.php", false},
+		{`use Other\Chronos;`, "test.php", false},
+		{strings.Repeat(" ", 17000) + "\n" + php, "test.php", false},
+	} {
+		ctx := &trialContext{}
+		view := toolView{rel: tc.rel}
+		for _, other := range []string{"Avoid OtherTools in new tests.", "Document Chronos in new tests.", "Avoid Chronos with `legacyMode`."} {
+			if trialApplies(&entries.Entry{OneLine: other}, view, tc.body, ctx) {
+				t.Errorf("%q spent an unrelated trial in %s", other, tc.rel)
+			}
+		}
+		if got := trialApplies(&entries.Entry{OneLine: line}, view, tc.body, ctx); got != tc.want {
+			t.Errorf("%s: got %v for %.48q", tc.rel, got, tc.body)
+		}
+	}
+}
+
+func TestTrialReferenceFitsAfterClaims(t *testing.T) {
+	trial := func(id, claim string) shaped {
+		it := item(id, claim)
+		it.Level = "personal"
+		it.Entry.Source = entries.Source{Type: "review", Producer: "learn-deeper", Label: "Learned, trial. Learned from 1 PR", Ref: "https://github.com/acme/project/pull/42"}
+		it.Hash = "revision1"
+		line := entries.Label(it.Entry, "personal") + " " + claim
+		it.Full, it.OneLine = line, line
+		cost := entries.EstimateTokens(line)
+		return shaped{candidate: candidate{item: it, moment: momentAnchor, tier: tierFolder, exempt: true}, verdict: held,
+			action: "given", full: line, oneLine: line, fullTok: cost, lineTok: cost}
+	}
+	const ref = " [personal advisory from PR #42]"
+	one := trial("mx_trial1", "Check the supplied address.")
+	single := pack([]shaped{one}, nil)
+	if len(single) != 1 || single[0].text != one.full || single[0].oneLine != one.oneLine || single[0].tokens != one.fullTok+8+entries.EstimateTokens(idSuffix(false, one.item.Entry.ID)) {
+		t.Fatalf("missing or unpriced reference: %+v", single)
+	}
+	// Leave just enough room for two different claims, excluding references.
+	a := trial("mx_trial2", strings.Repeat("a", 350))
+	b := trial("mx_trial3", strings.Repeat("b", 350))
+	plan := pack([]shaped{a, b}, nil)
+	if len(plan) != 2 || plan[0].tokens+plan[1].tokens > momentTarget {
+		t.Fatalf("bad trial budget: %+v", plan)
+	}
+	for i, p := range plan {
+		if p.heldBack || p.form != "full" || strings.Contains(p.text, ref) || !strings.HasPrefix(p.text, entries.TrialLabel+" ") {
+			t.Fatalf("reference crowded out reminder: %+v", p)
+		}
+		hash := requestCandidates(plan)[i].ContentHash
+		if hash != contentHash(p.item.Hash+"\n"+p.text) || !matchesGiven(p.item, p.item.Full, hash) {
+			t.Fatal("compact form did not survive resume")
+		}
+		p.item.Hash = "revision2"
+		if matchesGiven(p.item, p.item.Full, hash) {
+			t.Fatal("accepted a different revision")
+		}
+	}
+}
+
+func TestBroadTrialLibraryBothAgents(t *testing.T) {
+	for _, agent := range []string{"claude-code", "codex"} {
+		t.Run(agent, func(t *testing.T) {
+			f := newFixture(t)
+			f.agent = agent
+			const claim = "Avoid Horology in new code."
+			f.heldLearned(spec{id: "mx_import1", kind: "rule", scope: "**", source: "review", evidence: "review", producer: "learn-deeper", label: "Learned, trial. Learned from 1 PR", oneLine: claim})
+			f.start("startup")
+			send := func(body string) string {
+				p := f.file("src/lib.py", body)
+				tool := read(p, body)
+				if agent == "codex" {
+					tool = shell("cat src/lib.py", body, true)
+				}
+				return f.send(f.event(postKind(agent), tool))
+			}
+			if got := send("# from Horology import Timer"); strings.Contains(got, claim) {
+				t.Fatalf("a comment spent the trial: %s", got)
+			}
+			const usage = "from Horology import Timer"
+			mustHave(t, send(usage), claim, "[learned, trial]")
+			if got := send(usage); strings.Contains(got, claim) {
+				t.Fatalf("repeated trial: %s", got)
+			}
+		})
 	}
 }

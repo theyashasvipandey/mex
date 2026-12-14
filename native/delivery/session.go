@@ -258,7 +258,7 @@ func resumeCorrections(h *record.Hooks, ev contract.Event, env Environment) (str
 			if g.Form == "full" {
 				text = it.Full
 			}
-			if contentHash(it.Hash+"\n"+text) == g.ContentHash {
+			if matchesGiven(it, text, g.ContentHash) {
 				continue
 			}
 			s, ok := k.oneLine(g.EntryID, "correction")

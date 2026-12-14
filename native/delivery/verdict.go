@@ -36,7 +36,7 @@ type shaped struct {
 	oneLine   string
 	fullTok   int
 	lineTok   int
-	hashText  string // what the content hash covers
+	trialRef  string // optional review attribution, priced after the claims
 	detail    string // stable receipt reason, never canonical entry text
 	conflicts []string
 }

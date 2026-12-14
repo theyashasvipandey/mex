@@ -469,7 +469,7 @@ func moments(v toolView, snap *entries.Snapshot, hintOK func(*entries.Item) bool
 		}
 	}
 	var failLines []string
-	var phrases map[[2]string]bool
+	var local trialContext
 	if v.failed && v.output != nil {
 		failLines = failureLines(v.output.Text)
 	}
@@ -520,7 +520,7 @@ func moments(v toolView, snap *entries.Snapshot, hintOK func(*entries.Item) bool
 			if touched && learnedProse(e) && !processRule(e) && inScope(it, v.rel) {
 				prose = (len(e.When) == 0 || suppressed(v.project, e.ID)) &&
 					(!e.LearnedTrial() || len(e.When) != 0 || scopeTier(it, v.rel) == tierFile ||
-						!broadLearned(e) || trialApplies(e, v, readText, &phrases))
+						!broadLearned(e) || trialApplies(e, v, readText, &local))
 			}
 			if prose {
 				out = append(out, candidate{item: it, moment: momentAnchor, tier: scopeTier(it, v.rel), rel: v.rel,
@@ -614,7 +614,19 @@ var trialSymbol = lazy(`^[a-zA-Z_][a-zA-Z0-9_]*(?:\.[a-zA-Z_][a-zA-Z0-9_]*)*$`)
 // Do not combine unrelated paths or extensions mentioned in the same rule.
 var trialFileTarget = lazy(`\x60(\.[\w-]+)\x60 +files? +(?:in|under|within) +\x60((?:[\w.@+-]+/)+)\x60`)
 
-func trialApplies(e *entries.Entry, v toolView, readText string, phrases *map[[2]string]bool) bool {
+// One bounded scan per tool view, shared by all broad trials.
+type trialContext struct {
+	phrases map[[2]string]bool
+	imports map[string]bool
+}
+
+// A library name in prose can be a single word. Require both a direct
+// instruction about that name and a matching import in the source window.
+// Do not turn arbitrary capitalized words into triggers.
+var trialLibrary = lazy(`^(?i:(?:(?:never|do not|don't|always|only) )?(?:introduce|use|prefer|avoid|import|add|replace)) ([A-Z][A-Za-z0-9_]{3,63})(?:[ ,;]|\.?$)`)
+var trialImport = lazy(`(?m)^[ \t]*(?:use|using|import|from)[ \t]+([A-Z][A-Za-z0-9_]{3,63})(?:(?:[.\\]|::)[A-Za-z_]|[ \t]+(?:from|import)\b)`)
+
+func trialApplies(e *entries.Entry, v toolView, readText string, local *trialContext) bool {
 	// A manual or changelog describes code, including old examples. Its
 	// path can itself be a target, but a mention is not a use of the API.
 	if shift.DocumentationPath(v.rel) {
@@ -661,21 +673,36 @@ func trialApplies(e *entries.Entry, v toolView, readText string, phrases *map[[2
 	}
 	// Require neighboring terms in order. Never combine a path with
 	// contents, or removed text with added text, to manufacture a match.
-	if *phrases == nil {
-		*phrases = map[[2]string]bool{}
-		// A package name in a manifest is weak topical evidence. Explicit
-		// names and commands have already been checked above.
-		if isManifest(v.rel) {
-			readText, v.added, v.removed = "", "", ""
+	// A package name in a manifest is weak topical evidence. Explicit
+	// names and commands have already been checked above.
+	if isManifest(v.rel) {
+		readText, v.added, v.removed = "", "", ""
+	}
+	if m := trialLibrary().FindStringSubmatch(e.OneLine); m != nil {
+		if local.imports == nil {
+			local.imports = map[string]bool{}
+			for _, text := range []string{readText, v.added, v.removed} {
+				for _, hit := range trialImport().FindAllStringSubmatch(boundedText(text, 16384), 128) {
+					local.imports[hit[1]] = true
+				}
+			}
 		}
+		if local.imports[m[1]] {
+			return true
+		}
+	}
+	if local.phrases == nil {
+		local.phrases = map[[2]string]bool{}
 		for _, text := range []string{v.rel, readText, v.added, v.removed} {
 			for phrase := range rank.ConnectedPairs(boundedText(text, 16384)) {
-				(*phrases)[phrase] = true
+				local.phrases[phrase] = true
 			}
 		}
 	}
 	for phrase := range rank.ConnectedPairs(e.OneLine) {
-		if (*phrases)[phrase] {
+		// A constructor keyword and the first word of its type are weak
+		// evidence on their own ("new tests" and "new TestClient()").
+		if phrase[0] != "new" && local.phrases[phrase] {
 			return true
 		}
 	}

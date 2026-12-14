@@ -351,12 +351,29 @@ func saveCache(path string, c cacheFile) {
 func EstimateTokens(s string) int { return tokens.Prose(s) }
 
 var learnedID = lazy(`^mx_deep[a-f0-9]{32}$`)
+var reviewPR = lazy(`^https://github\.com/[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_.-]{1,100}/pull/([1-9][0-9]{0,9})$`)
+
+const TrialLabel = "[learned, trial]"
+
+// TrialReference adds only a number from a canonical PR link. A review
+// is historical evidence, not approval of the inferred rule.
+func (e *Entry) TrialReference(level string) string {
+	if e.Source.Type == "review" && e.LearnedTrial() {
+		if m := reviewPR().FindStringSubmatch(e.Source.Ref); m != nil {
+			if level == "personal" {
+				return " [personal advisory from PR #" + m[1] + "]"
+			}
+			return " [advisory from PR #" + m[1] + "]"
+		}
+	}
+	return ""
+}
 
 // Label is shared by every delivery form, so content hashes agree on resume.
 func Label(e *Entry, level string) string {
 	// Moving a learned entry into the team's files does not confirm it.
 	if e.LearnedTrial() {
-		return "[learned, trial]"
+		return TrialLabel + e.TrialReference(level)
 	}
 	if (e.Evidence == "mined" || e.Evidence == "observed") && e.Source.Label != "" {
 		return "[" + e.Source.Label + "]"
