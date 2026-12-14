@@ -5,50 +5,98 @@ import (
 	"database/sql"
 	"database/sql/driver"
 	"errors"
+	"sync/atomic"
 	"testing"
 )
 
-// Return a deadline in place of a successful COMMIT, as a driver may do
+// Return one deadline in place of a successful statement, as a driver may do
 // when its cancellation watcher wins the race with returning the result.
-type lateCommitConnection struct{ driver.Conn }
+type lateStatementConnection struct {
+	driver.Conn
+	hook *deadlineConnection
+}
 
-func (c lateCommitConnection) ExecContext(ctx context.Context, query string, args []driver.NamedValue) (driver.Result, error) {
+func (c lateStatementConnection) IsValid() bool {
+	return c.Conn.(driver.Validator).IsValid()
+}
+
+func (c lateStatementConnection) ResetSession(ctx context.Context) error {
+	return c.Conn.(driver.SessionResetter).ResetSession(ctx)
+}
+
+func (c lateStatementConnection) ExecContext(ctx context.Context, query string, args []driver.NamedValue) (driver.Result, error) {
 	result, err := c.Conn.(driver.ExecerContext).ExecContext(ctx, query, args)
-	if err == nil && query == "COMMIT" {
+	if err == nil && query == c.hook.statement && c.hook.fired.CompareAndSwap(false, true) {
 		return nil, context.DeadlineExceeded
 	}
 	return result, err
 }
 
 type deadlineConnection struct {
-	source driver.Driver
-	dsn    string
+	source    driver.Driver
+	dsn       string
+	statement string
+	fired     atomic.Bool
 }
 
-func (c deadlineConnection) Driver() driver.Driver { return c.source }
-func (c deadlineConnection) Connect(context.Context) (driver.Conn, error) {
+func (c *deadlineConnection) Driver() driver.Driver { return c.source }
+func (c *deadlineConnection) Connect(context.Context) (driver.Conn, error) {
 	conn, err := c.source.Open(c.dsn)
 	if err != nil {
 		return nil, err
 	}
-	return lateCommitConnection{conn}, nil
+	return lateStatementConnection{conn, c}, nil
 }
 
-func TestDeliveryCommitTimeoutAfterSuccessReturnsAllReceipts(t *testing.T) {
+func hooksWithLateDeadline(t *testing.T, statement string) (*Hooks, *sql.DB) {
+	t.Helper()
 	location := testLocation(t)
 	h, err := openHooks(location, testBudget)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer h.Close()
+	t.Cleanup(func() { h.Close() })
 	uri, err := databaseURI(location.Hooks)
 	if err != nil {
 		t.Fatal(err)
 	}
 	original := h.db
-	h.db = sql.OpenDB(deadlineConnection{original.Driver(), uri.String()})
+	hook := &deadlineConnection{source: original.Driver(), dsn: uri.String(), statement: statement}
+	h.db = sql.OpenDB(hook)
 	h.db.SetMaxOpenConns(1)
-	defer func() { h.db.Close(); h.db = original }()
+	t.Cleanup(func() {
+		h.db.Close()
+		h.db = original
+		if !hook.fired.Load() {
+			t.Errorf("expected a late deadline for %s", statement)
+		}
+	})
+	return h, original
+}
+
+func TestDeliveryBeginTimeoutReleasesWriter(t *testing.T) {
+	h, independent := hooksWithLateDeadline(t, "BEGIN IMMEDIATE")
+	result, err := h.CheckAndMark(deliveryRequest())
+	if !errors.Is(err, context.DeadlineExceeded) || len(result.Receipts) != 0 {
+		t.Fatalf("unexpected delivery after deadline: %v, %d receipts", err, len(result.Receipts))
+	}
+	c, err := independent.Conn(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	for _, stmt := range []string{"PRAGMA busy_timeout=1", "BEGIN IMMEDIATE", "ROLLBACK"} {
+		if _, err := c.ExecContext(t.Context(), stmt); err != nil {
+			t.Fatalf("independent writer %s: %v", stmt, err)
+		}
+	}
+	if retry, err := h.CheckAndMark(deliveryRequest()); err != nil || len(retry.Receipts) == 0 {
+		t.Fatalf("pooled writer could not deliver: %v, %d receipts", err, len(retry.Receipts))
+	}
+}
+
+func TestDeliveryCommitTimeoutAfterSuccessReturnsAllReceipts(t *testing.T) {
+	h, original := hooksWithLateDeadline(t, "COMMIT")
 	req := deliveryRequest()
 	req.Candidates = req.Candidates[:1]
 	req.Budget = 3000

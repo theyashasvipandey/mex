@@ -97,10 +97,11 @@ func migrate(ctx context.Context, db *sql.DB, migrations []migration) error {
 			return err
 		}
 		err = func() error {
+			defer func() { _, _ = conn.ExecContext(context.Background(), "ROLLBACK") }()
 			if _, err := conn.ExecContext(ctx, "BEGIN IMMEDIATE"); err != nil {
 				return err
 			}
-			defer func() { _, _ = conn.ExecContext(context.Background(), "ROLLBACK") }()
+
 			var current int
 			if err := conn.QueryRowContext(ctx, "PRAGMA user_version").Scan(&current); err != nil {
 				return err
@@ -141,10 +142,11 @@ func initializeEmptyHooks(ctx context.Context, db *sql.DB, steps []migration) (b
 		return false, err
 	}
 	defer conn.Close()
+	defer func() { _, _ = conn.ExecContext(context.Background(), "ROLLBACK") }()
 	if _, err = conn.ExecContext(ctx, "BEGIN IMMEDIATE"); err != nil {
 		return false, err
 	}
-	defer func() { _, _ = conn.ExecContext(context.Background(), "ROLLBACK") }()
+
 	var current int
 	if err = conn.QueryRowContext(ctx, "PRAGMA user_version").Scan(&current); err != nil {
 		return false, err
@@ -734,10 +736,16 @@ func (hooks *Hooks) write(ctx context.Context, statement string, args ...any) er
 }
 
 func (hooks *Hooks) retryStatement(ctx context.Context, conn *sql.Conn, statement string, args ...any) error {
-	return retryConn(ctx, conn, hooks.budget.writerBusy, hooks.busyTimeout(), func() error {
+	err := retryConn(ctx, conn, hooks.budget.writerBusy, hooks.busyTimeout(), func() error {
 		_, err := conn.ExecContext(ctx, statement, args...)
 		return err
 	})
+	// The driver may report cancellation after SQLite acquired the writer.
+	// The caller's normal rollback defer only runs after a successful BEGIN.
+	if statement == "BEGIN IMMEDIATE" && (errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled)) {
+		_, _ = conn.ExecContext(context.Background(), "ROLLBACK")
+	}
+	return err
 }
 
 // retryConn runs one statement in short busy waits. SQLite's own handler
