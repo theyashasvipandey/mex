@@ -79,6 +79,12 @@ checked before adding that evidence. A new job also keeps the selected source ex
 request in its temporary data. A retry can reuse them when the pinned revision, drafts and earlier rules
 still match. Older jobs keep their original prompt format.
 
+An instruction that applies to every case can stay proposed even after the reviewer accepts it.
+If all the quotes cited as general rules explicitly exclude cases and the instruction drops the
+exclusion, the agent leaves the wording and evidence for a person to review. This check looks for
+explicit language such as “every other” and “unless”. It cannot recover an exception that was
+already missing from the cited passages.
+
 ## What a learned rule carries
 
 - `when` patterns: the anti-pattern (the code reviewers objected to) and, where the fix has one, the required form.

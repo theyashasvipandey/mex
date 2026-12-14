@@ -188,23 +188,43 @@ it("attributes a shorter verified alternative to the pull request that supplied 
   expect(proof.cluster.members.map(member => member.candidate.id)).toEqual([...earlier, cited].map(item => item.id));
 });
 
+async function review(claim: string, quotes: string[], checkPreferences = true) {
+  const items = quotes.map((quote, i) => observation(i + 1, { quote, norm: claim }));
+  const { drafts } = parseNorms(JSON.stringify({ norms: [{
+    text: claim, kind: "api-design", scope: [fixturePath], support: items.map(x => x.id), patternable: false,
+  }] }), items, [], new Map(), [fixturePath]);
+  const { entry, support } = drafts[0]!;
+  const proof = await proveEntry(entry, support, context({ tree: tree({ [fixturePath]: "queueTransport" }) }));
+  return routeEntry(proof, { host: "github.com", slug: "acme/app" }, { id: "best", version: "test" },
+    { gateKept: true, checkPreferences });
+}
+
 it("holds an imperative backed only by a general preference for review, even after a keep", async () => {
   const preferred = "We prefer `queueTransport` for new retry paths in `src/queue.ts`.";
-  const review = async (claim: string, quotes: string[], checkPreferences = true) => {
-    const items = quotes.map((quote, i) => observation(i + 1, { quote, norm: claim }));
-    const { drafts } = parseNorms(JSON.stringify({ norms: [{
-      text: claim, kind: "api-design", scope: [fixturePath], support: items.map(x => x.id), patternable: false,
-    }] }), items, [], new Map(), [fixturePath]);
-    const { entry, support } = drafts[0]!;
-    const proof = await proveEntry(entry, support, context({ tree: tree({ [fixturePath]: "queueTransport" }) }));
-    return routeEntry(proof, { host: "github.com", slug: "acme/app" }, { id: "best", version: "test" },
-      { gateKept: true, checkPreferences });
-  };
   expect(await review(fixtureNorm, [preferred])).toMatchObject({ status: "proposed", proposal: { status: "proposed" } });
   expect(await review(fixtureNorm, [preferred], false)).toMatchObject({ status: "active" });
   expect(await review("Prefer `queueTransport` for new retry paths in `src/queue.ts`.", [preferred])).toMatchObject({ status: "active" });
   expect(await review(fixtureNorm, [preferred, fixtureNorm])).toMatchObject({ status: "active" });
   expect(await review(fixtureNorm, ["Use `queueTransport` instead of `prefer` for retries."])).toMatchObject({ status: "active" });
+});
+
+it("keeps a universal instruction as a proposal when its only general evidence excludes cases", async () => {
+  const blanket = "Use `queueTransport` on every retry path.";
+  const other = "Every other retry path already uses `queueTransport`.";
+  const except = "Use `queueTransport` on all retry paths except the offline worker.";
+  const unless = "Always use `queueTransport` unless the worker is offline.";
+  for (const sources of [[other], [except], [unless], [except, other]]) {
+    expect(await review(blanket, sources)).toMatchObject({
+      status: "proposed", proposal: { status: "proposed", oneLine: blanket, source: { quote: sources[0] } },
+    });
+  }
+  expect(await review(blanket, [other], false)).toMatchObject({ status: "active" });
+  expect(await review(blanket, [other, blanket])).toMatchObject({ status: "active" });
+  expect(await review(except, [except])).toMatchObject({ status: "active" });
+  expect(await review(unless, [unless])).toMatchObject({ status: "active" });
+  expect(await review("Use `queueTransport` on every other retry path.", [other])).toMatchObject({ status: "active" });
+  expect(await review("Use `queueTransport` in `all` mode.", [except])).toMatchObject({ status: "active" });
+  expect(await review(blanket, ["Use `queueTransport` to recover from `except` on all retry paths."])).toMatchObject({ status: "active" });
 });
 
 it("proves a submission policy reference with the normal pinned document checks", async () => {
