@@ -689,10 +689,6 @@ export async function harvestBatch(plan: HarvestPlan, cursor: HarvestCursor | un
     }
   }
   const template = changesByPull.length ? await templateLines(tree) : new Set<string>();
-  if (plan.recentDecisions && read) {
-    const recent = changesByPull.flatMap(change => recentPull(change, plan, template, reviewers, gaps, read) ?? []);
-    if (recent.length) next.recentPulls = newestRecentPulls([...recent, ...(next.recentPulls ?? [])], plan.until);
-  }
   const byItem = new Map(changesByPull.map(change => [change.item, change]));
   const foundByItem = new Map<typeof work[number], Candidate[]>();
   for (const item of work) {
@@ -708,6 +704,12 @@ export async function harvestBatch(plan: HarvestPlan, cursor: HarvestCursor | un
         template, item.emitted.length ? undefined : descriptions)
       : await localCandidates(plan, item.source, item.point, docTree, reader, gaps, reviewers, revert, discussion);
     foundByItem.set(item, found);
+  }
+  // Plain discussion comments have no direct permission field. Reuse grants
+  // established by changeCandidates in this batch, without another forge call.
+  if (plan.recentDecisions && read) {
+    const recent = changesByPull.flatMap(change => recentPull(change, plan, template, reviewers, gaps, read) ?? []);
+    if (recent.length) next.recentPulls = newestRecentPulls([...recent, ...(next.recentPulls ?? [])], plan.until);
   }
   if (reader.limitReached || reviewReader.limitReached) gaps.messages.add("Some code regions exceeded the local read limit.");
   const ranked = [...foundByItem].flatMap(([item, found]) =>

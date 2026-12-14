@@ -806,6 +806,10 @@ export function observeAuthors(read: ReviewRead, items: Change[], related: Reado
   for (const { item, row, threads } of items) {
     read.observe(row);
     for (const comment of [...discussions(row), ...(item.source === "merged" ? threads.flatMap(thread => connection(thread.comments).nodes) : [])]) read.observe(comment);
+    // Register closed-thread identities for redaction before cleaning any PR text.
+    if (item.source === "closed") for (const thread of threads) {
+      for (const comment of connection(thread.comments).nodes) person(comment.author, read.reviewers);
+    }
     for (const event of connection(row.timelineItems).nodes) person(event.actor, read.reviewers);
   }
   for (const row of related.values()) for (const comment of discussions(row)) read.observe(comment);

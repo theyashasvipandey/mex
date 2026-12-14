@@ -18,7 +18,7 @@ import * as harvestIndex from "../harvest/index.js";
 import { productionPath } from "../harvest/local.js";
 import { addHarvestEvidence, censusFor, emptyHarvestEvidence, estimateCensus, projectHarvestSpend } from "../harvest/estimate.js";
 import { authored, decides, decisionsFirst, hasDecisionsSection } from "../harvest/description.js";
-import { readSpokenText, reviewedFiles, ReviewRead } from "../harvest/forge.js";
+import { observeAuthors, readSpokenText, reviewedFiles, ReviewRead } from "../harvest/forge.js";
 import { Gaps } from "../harvest/evidence.js";
 import { align, hunkSpan, RegionReader, reviewRegions } from "../harvest/regions.js";
 import { offerLearning } from "../offer.js";
@@ -850,6 +850,16 @@ describe("PR descriptions", () => {
     expect(text).toMatch(/closedAt\s+author\{__typename login\} reviewThreads\{totalCount\}/u);
   }, GIT_FIXTURE_TIMEOUT);
 
+  it("redacts closed thread reviewers before extracting a PR without granting write access", () => {
+    const read = new ReviewRead({ repo: source } as ForgeClient, new Gaps());
+    observeAuthors(read, [{
+      item: { source: "closed", point: { id: "41", at: "2026-11-15T11:00:00Z" } }, row: {},
+      threads: [{ comments: { nodes: [{ author, authorCanPushToRepository: true }] } }],
+    }], new Map());
+    expect(read.reviewers.redact("@cedar-owner and Cedar Example", "all")).toBe("[reviewer] and [reviewer]");
+    expect(read.knowsWriter("cedar-owner")).toBe(false);
+  });
+
   it("remembers who may push for the whole run, and a review outranks an earlier refusal", async () => {
     const lookups: string[] = [];
     const client = { repo: source, anonymous: false, graphql: async () => ({}),
@@ -914,7 +924,7 @@ describe("PR descriptions", () => {
   ])("uses association only for an unavailable permission near a verified maintainer close (%s, %s, %s)", async (permission, at, verified, included) => {
     const row = fixture.closed[0];
     const reason = "Agree on the transport design before submitting an implementation.";
-    const { candidates } = await drain(options(closeWindow), forge({
+    const { candidates, cursor } = await drain(options({ ...closeWindow, recentDecisions: true }), forge({
       permissions: { "cedar-owner": permission },
       closed: { comments: { ...row.comments, nodes: [{ ...row.comments.nodes[0], author, authorAssociation: "MEMBER", body: reason, createdAt: at }] },
         reviews: verified ? row.reviews : { nodes: [] } },
@@ -923,6 +933,9 @@ describe("PR descriptions", () => {
     const candidate = candidates.find(item => item.kind === "closed-pr");
     expect(Boolean(candidate)).toBe(included);
     expect(!!candidate?.lines?.[0]?.writeVerified).toBe(permission === "write");
+    const recent = cursor.recentPulls?.find(pull => pull.point.id === "41")?.texts.find(item => item.text === reason);
+    expect(recent?.node).toBe(row.comments.nodes[0].id);
+    expect(!!recent?.writeVerified).toBe(permission === "write");
     if (included) expect(text).toContain("maintainer: " + reason);
     else expect(text).not.toContain("maintainer: " + reason);
   }, GIT_FIXTURE_TIMEOUT);
