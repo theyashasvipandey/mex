@@ -448,6 +448,7 @@ func (hooks *Hooks) CheckAndMark(req DeliveryRequest) (result DeliveryResult, er
 	// use it. Per-entry modes and receipts remain independent.
 	gates := map[string]string{}
 	var windows surfaceWindowBatch
+	var delivered int
 	var ruleCursor *int64
 	for _, c := range req.Candidates {
 		if c.Surface == "" {
@@ -657,10 +658,7 @@ func (hooks *Hooks) CheckAndMark(req DeliveryRequest) (result DeliveryResult, er
 			usedLanes[c.Lane] += c.Tokens
 			approved[c.EntryID] = true
 			if c.Action != "shadow" {
-				err = probeCounter(ctx, conn, stamp[:10], req.Session.Agent, "delivered")
-			}
-			if err != nil {
-				return result, err
+				delivered++
 			}
 			for _, oldID := range blockedIDs[id] {
 				if err = deliveredLater(ctx, conn, req, e.Number, oldID, stamp); err != nil {
@@ -676,6 +674,12 @@ func (hooks *Hooks) CheckAndMark(req DeliveryRequest) (result DeliveryResult, er
 				e.TokensSent += c.Tokens
 			}
 		}
+	}
+	if err = windows.flush(ctx, conn, req); err != nil {
+		return result, err
+	}
+	if err = probeCounter(ctx, conn, stamp[:10], req.Session.Agent, "delivered", delivered); err != nil {
+		return result, err
 	}
 	for _, c := range req.Conflicts {
 		if present[c.Winner] {

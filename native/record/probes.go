@@ -93,7 +93,7 @@ func observeProbes(ctx context.Context, c *sql.Conn, req DeliveryRequest, epoch 
 			return err
 		}
 		if n > 0 {
-			if err = probeCounter(ctx, c, stamp[:10], req.Session.Agent, o.Kind); err != nil {
+			if err = probeCounter(ctx, c, stamp[:10], req.Session.Agent, o.Kind, 1); err != nil {
 				return err
 			}
 		}
@@ -109,11 +109,11 @@ func observeProbes(ctx context.Context, c *sql.Conn, req DeliveryRequest, epoch 
 	return nil
 }
 
-func probeCounter(ctx context.Context, c *sql.Conn, day, agent, kind string) error {
-	if !telemetryAgent(agent) {
+func probeCounter(ctx context.Context, c *sql.Conn, day, agent, kind string, count int) error {
+	if count == 0 || !telemetryAgent(agent) {
 		return nil
 	}
-	_, err := c.ExecContext(ctx, `INSERT INTO counters_go(day,name,value) VALUES(?,?,1) ON CONFLICT(day,name) DO UPDATE SET value=min(2147483647,value+1)`, day, "agent:"+agent+":knowledge."+kind)
+	_, err := c.ExecContext(ctx, `INSERT INTO counters_go(day,name,value) VALUES(?,?,?) ON CONFLICT(day,name) DO UPDATE SET value=min(2147483647,value+excluded.value)`, day, "agent:"+agent+":knowledge."+kind, count)
 	return err
 }
 
