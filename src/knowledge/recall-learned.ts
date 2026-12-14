@@ -14,6 +14,7 @@ import { practiceDelivery, practiceLine, versionPinned } from "../learn-deeper/p
 import { hasSecret } from "./gates.js";
 import { BROAD_LEARNED_REASON, learnedScopeClassifier } from "./learned-scope.js";
 import { isLearned } from "./native-select.js";
+import { isPackageNotice, practiceClaim } from "./package-notice.js";
 import { claimHash } from "./state.js";
 import { expand, personalSnapshot, type StoredEntry } from "./store.js";
 import { reportHold, reportTarget } from "./agent-report.js";
@@ -105,7 +106,7 @@ export function describeLearnedRecall(item: StoredEntry, options: KnowledgeOptio
   const mex: KnowledgeEntry["mex"] & { fix?: Fix } = item.entry.mex;
   const label = mex.source.label ? `${item.label} ${mex.source.label}` : item.label;
   const broadScope = learnedScopeClassifier({ checkout: project.root, projectId: project.projectId, recordDirectory: project.location.directory });
-  const canStart = !mex.when?.some(trigger => trigger.type !== "hand-in") && !versionPinned(mex.one_line)
+  const canStart = !isPackageNotice(item.entry) && !mex.when?.some(trigger => trigger.type !== "hand-in") && !versionPinned(mex.one_line)
     && mex.practice?.verdict !== "not-followed" && broadScope(mex.scope);
   const result = { id, level: item.level, label, verdict,
     ...(canStart ? { deliveryReason: BROAD_LEARNED_REASON } : {}) };
@@ -137,7 +138,7 @@ export function describeLearnedRecall(item: StoredEntry, options: KnowledgeOptio
   if (mex.practice?.verdict === "not-followed") {
     return { ...result, action: "withheld", message: `Withheld. The team's recent pull requests do not follow this.${evidence ? " " + evidence : ""}` };
   }
-  if (practiceDelivery(mex.practice, mex.one_line) === "nowhere") {
+  if (practiceDelivery(mex.practice, practiceClaim(item.entry)) === "nowhere") {
     return { ...result, action: "withheld", message: "Withheld. A specific release or version needs confirmation from recent pull requests." };
   }
   return { ...result, action: "given", message: `Current checks hold.${evidence ? " " + evidence : ""}${boundary}`,

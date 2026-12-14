@@ -14,3 +14,13 @@ func (e *Entry) Learned() bool {
 func (e *Entry) LearnedTrial() bool {
 	return e.Learned() && strings.HasPrefix(e.Source.Label, "Learned, trial. ")
 }
+
+// PackageNotice remains a locator when a user confirms the trial.
+func (e *Entry) PackageNotice() bool {
+	return e.Kind == "rule" && e.Source.PackageNotice(e.ID)
+}
+
+func (s Source) PackageNotice(id string) bool {
+	return s.Type == "docs" && s.Model == nil && s.Learned(id) &&
+		strings.TrimPrefix(s.Label, "Learned, trial. ") == "Package migration notice"
+}

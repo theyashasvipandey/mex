@@ -774,7 +774,17 @@ func collect(ev contract.Event, env Environment, anchors []Anchor, vocabulary *[
 	for _, g := range order {
 		if len(g.cands) > 0 {
 			kept := g.cands[:0]
+			edited := hasEdit(g.views)
+			done := map[string]bool{}
 			for _, c := range g.cands {
+				if c.noticeDone {
+					done[c.item.Entry.ID] = true
+				}
+			}
+			for _, c := range g.cands {
+				if !c.noticeDone && c.item.Entry.PackageNotice() && (edited || done[c.item.Entry.ID]) {
+					continue
+				}
 				if surfaceSetting(env, g.project, record.SurfaceForMoment(c.moment)) != "off" {
 					kept = append(kept, c)
 				}
@@ -1217,7 +1227,11 @@ func releaseHeldRules(h *record.Hooks, ev contract.Event, g *group) error {
 	held := map[string]bool{}
 	armed := map[string][]string{}
 	armedHashes := map[string]string{}
+	observed := map[string]string{}
 	for _, r := range rows {
+		if r.Detail == noticeObserved {
+			observed[r.EntryID] = r.ContentHash
+		}
 		if r.Detail == "prompt-anchor" {
 			armedHashes[r.EntryID] = r.ContentHash
 			armed[r.EntryID] = append(armed[r.EntryID], r.Paths...)
@@ -1225,6 +1239,17 @@ func releaseHeldRules(h *record.Hooks, ev contract.Event, g *group) error {
 		if r.Detail == "investigating" {
 			held[r.EntryID] = true
 		}
+	}
+	// An opened notice or an edit ends this opportunity for the same
+	// agent, context epoch and entry revision. No source text is recorded.
+	if len(observed) > 0 {
+		kept := g.cands[:0]
+		for _, c := range g.cands {
+			if hash := observed[c.item.Entry.ID]; hash == "" || hash != contentHash(c.item.Hash+"\n") {
+				kept = append(kept, c)
+			}
+		}
+		g.cands = kept
 	}
 	if len(held) == 0 && len(armed) == 0 {
 		return nil

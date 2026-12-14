@@ -371,6 +371,15 @@ func (s *shapeEnv) learned(it *entries.Item, rel string) check.LearnedVerdict {
 // weaker proof than the stage's.
 func shapeLearned(s shaped, env *shapeEnv, withhold func() shaped) shaped {
 	it := s.item
+	if s.noticeDone {
+		s = withhold()
+		s.detail = noticeObserved
+		s.verdict = unknown
+		return s
+	}
+	if it.Entry.PackageNotice() && (env == nil || s.moment != momentAnchor || s.rel == "") {
+		return withhold()
+	}
 	if env == nil {
 		// Nothing to check against: never given as true. A held or changed
 		// verdict from the caller is the pointer to recall.
@@ -390,6 +399,10 @@ func shapeLearned(s shaped, env *shapeEnv, withhold func() shaped) shaped {
 	lv := env.learned(it, s.rel)
 	verdict := lv.Verdict
 	s.verdict = verdict
+	if it.Entry.PackageNotice() && verdict != held {
+		// A stale location must not turn into a second, unverified pointer.
+		return withhold()
+	}
 	if it.Entry.RecentDecision() {
 		if s.moment != momentAnchor || verdict != held {
 			return withhold()

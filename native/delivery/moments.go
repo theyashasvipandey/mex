@@ -70,6 +70,7 @@ type toolView struct {
 type candidate struct {
 	anchorPaths   []string
 	anchorRelease bool
+	noticeDone    bool // the agent already opened the evidence or edited this package
 	item          *entries.Item
 	moment        string
 	tier          int
@@ -478,6 +479,21 @@ func moments(v toolView, snap *entries.Snapshot, hintOK func(*entries.Item) bool
 			continue
 		}
 		e := it.Entry
+		if e.PackageNotice() {
+			// A locator has value before a decision, never as an edit warning.
+			if e.Status != "active" || !touched {
+				continue
+			}
+			read := v.name == contract.ToolRead && strings.TrimSpace(readText) != ""
+			if read && v.rel == e.Source.Ref || isEdit(v) && inScope(it, v.rel) {
+				out = append(out, candidate{item: it, moment: momentAnchor, tier: tierFile, rel: v.rel, noticeDone: true})
+			} else if read && inScope(it, v.rel) {
+				out = append(out, candidate{item: it, moment: momentAnchor, tier: scopeTier(it, v.rel), rel: v.rel,
+					noticeDone: strings.Contains(readText, e.Source.Ref) || e.Source.Quote != "" && strings.Contains(readText, e.Source.Quote),
+					exempt:     true, anchorRelease: true, anchorPaths: []string{v.rel}})
+			}
+			continue
+		}
 		if e.RecentDecision() {
 			// A repo-wide decision is in scope at any first read or edit.
 			if e.Status == "active" && !v.subagent && touched && inScope(it, v.rel) {

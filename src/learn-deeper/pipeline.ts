@@ -9,6 +9,8 @@ import { indexDirectory } from "../file-index/store.js";
 import { registerLiterals } from "../knowledge/check.js";
 import { isLearnedEntry, parseEntry, serializeEntry } from "../knowledge/entry.js";
 import { isMirrorRule } from "../knowledge/folder-mirror.js";
+import { isPackageNotice } from "../knowledge/package-notice.js";
+import { readPackageNotices } from "./package-notices.js";
 import { propose, type Proposal } from "../knowledge/gate.js";
 import type { GateContext } from "../knowledge/gate-types.js";
 import { learnedRefused, learnedRefusalKey, learnedWaitingKey } from "../knowledge/mutations.js";
@@ -83,13 +85,14 @@ const TRIAL_SETTINGS_VERSION = 29;
 const RECENT_WRITER_VERSION = 30;
 const SOURCE_CHECK_VERSION = 31;
 const REPEATED_EVIDENCE_VERSION = 32;
+const PACKAGE_NOTICE_VERSION = 33;
 export const Phase = z.enum(["harvest", "triage", "write", "finish"]);
 export const trialReceiptKey = (jobId: string) => "learning.deep.trials." + jobId;
 type TrialEntry = { id: string; issues?: number; procedure?: true; learned?: true; linter?: true; alternatives?: number };
 export const PipelineState = z.object({
   version: z.union([z.literal(22), z.literal(23), z.literal(24), z.literal(COMPACT_TRIAGE_VERSION), z.literal(PITFALL_PATTERN_VERSION),
     z.literal(WEEKLY_OVERLAP_VERSION), z.literal(EVIDENCE_GUARDS_VERSION), z.literal(TRIAL_SETTINGS_VERSION), z.literal(RECENT_WRITER_VERSION),
-    z.literal(SOURCE_CHECK_VERSION), z.literal(REPEATED_EVIDENCE_VERSION)]),
+    z.literal(SOURCE_CHECK_VERSION), z.literal(REPEATED_EVIDENCE_VERSION), z.literal(PACKAGE_NOTICE_VERSION)]),
   phase: Phase, cursor: z.unknown().optional(),
   chunks: z.number().int().nonnegative(), harvestDone: z.boolean(), triaged: z.number().int().nonnegative(),
   early: z.boolean(), batches: z.number().int().nonnegative(), written: z.number().int().nonnegative(),
@@ -101,7 +104,7 @@ export { CURSOR_KEY } from "./harvest/cursor.js";
 
 export const initialState = (cursor?: HarvestCursor): PipelineState =>
   // Older jobs keep their prompt bytes so a saved reply still matches.
-  ({ version: REPEATED_EVIDENCE_VERSION, phase: "harvest", cursor, chunks: 0, triaged: 0, early: false, harvestDone: false, batches: 0, written: 0, counts: {} });
+  ({ version: PACKAGE_NOTICE_VERSION, phase: "harvest", cursor, chunks: 0, triaged: 0, early: false, harvestDone: false, batches: 0, written: 0, counts: {} });
 
 export function canTakeScreenRead(state: PipelineState): boolean {
   return state.phase === "harvest" && state.chunks === 0 && !state.harvestDone
@@ -520,10 +523,10 @@ function saveTrialReceipt(context: Context, project: string, receipt: { counts: 
     .run(project, trialReceiptKey(context.job.id), JSON.stringify(receipt));
 }
 
-type MirrorReceipt = { saved: number; complete: boolean };
+type LocalReceipt = { saved: number; complete: boolean };
 
-async function writeMirrors(input: PipelineInput, project: string, scan: Awaited<ReturnType<typeof readMirrorGroups>>): Promise<MirrorReceipt> {
-  const { context, plan } = input;
+async function writeMirrors(input: PipelineInput, project: string, scan: Awaited<ReturnType<typeof readMirrorGroups>>): Promise<LocalReceipt> {
+  const { plan } = input;
   const support = new Map<string, number>();
   const proposals = scan.groups.flatMap(group => {
     const proposal = mirrorProposal(group, plan);
@@ -531,11 +534,22 @@ async function writeMirrors(input: PipelineInput, project: string, scan: Awaited
     support.set(producerEntryId(proposal.producer, proposal.key), group.commits.length);
     return [proposal];
   });
+  return writeLocalRules(input, project, { proposals, complete: scan.complete }, "folder-mirror", support);
+}
+
+// Record the scan receipt in the publication transaction. Each family owns only
+// its own sweep, so an incomplete pass cannot withdraw another family's rules.
+async function writeLocalRules(input: PipelineInput, project: string, scan: { proposals: Proposal[]; complete: boolean },
+  route: "folder-mirror" | "package-notice", support?: Map<string, number>): Promise<LocalReceipt> {
+  const { context, plan } = input, { proposals } = scan;
+  const mirror = route === "folder-mirror";
+  const includes = mirror ? isMirrorRule : isPackageNotice;
+  const receiptName = mirror ? "mirrors.done" : "notices.done";
   let live = snapshotNotes(context.writer, project).files;
-  const existing = [...live.values()].map(parseEntry).filter(isMirrorRule);
+  const existing = [...live.values()].map(parseEntry).filter(includes);
   const receipt = { saved: 0, complete: scan.complete };
   if (!proposals.length && (!scan.complete || !existing.some(entry => entry.mex.status === "active"))) {
-    save(context, "mirrors.done", receipt);
+    save(context, receiptName, receipt);
     return receipt;
   }
   for (const proposal of proposals) {
@@ -552,8 +566,8 @@ async function writeMirrors(input: PipelineInput, project: string, scan: Awaited
       live = readNotes(gate.location.home, project).files;
     },
     onPublication(gate, name, value) { rememberSetting(gate, context.job, name, value); },
-    ...(scan.complete ? { sweep: { producer: "learn-deeper", includes: isMirrorRule,
-      reason: () => "Recent history no longer supports this folder mirror.",
+    ...(scan.complete ? { sweep: { producer: "learn-deeper", includes,
+      reason: () => mirror ? "Recent history no longer supports this folder mirror." : "The package no longer declares this notice.",
       onRetired(gate, id, before, after) { rememberNote(gate, context.job, id, before, after); },
     } satisfies GateContext["sweep"] } : {}),
     onAccepted(gate, accepted, results) {
@@ -562,15 +576,22 @@ async function writeMirrors(input: PipelineInput, project: string, scan: Awaited
       for (const item of accepted) {
         if (item.change === "unchanged") continue;
         const { entry, entryId } = item;
-        rememberNote(gate, context.job, entryId, live.get(entryId), serializeEntry(entry));
-        rows.push({ entryId, claim: entry.mex.one_line, label: entry.mex.source.label ?? "", support: support.get(entryId) ?? 0,
-          reviewers: 0, proven: false, status: entry.mex.status, route: "folder-mirror", signal: "weak", link: entry.mex.source.ref });
+        const raw = serializeEntry(entry);
+        rememberNote(gate, context.job, entryId, live.get(entryId), raw);
+        if (!mirror) {
+          // Let a status-only review retain ownership of the exact revision.
+          const proof = makeNoteProof(plan, raw, []);
+          rememberSetting(gate, context.job, noteKey(entryId), proof);
+          set.run(project, noteKey(entryId), proof);
+        }
+        rows.push({ entryId, claim: entry.mex.one_line, label: entry.mex.source.label ?? "", support: support ? support.get(entryId) ?? 0 : 1,
+          reviewers: 0, proven: false, status: entry.mex.status, route, signal: "weak", link: entry.mex.source.ref });
         receipt.saved++;
       }
       if (receipt.saved) saveReviewRows(set, project, context.job.id, rows);
       recordUnknownNames(gate, project, context.job.id, nameDrops);
       recordPublicationDrops(gate, project, context.job.id, kept, results);
-      set.run(project, key(context.job, "mirrors.done"), JSON.stringify(receipt));
+      set.run(project, key(context.job, receiptName), JSON.stringify(receipt));
     },
   });
   if (proposals.length) await withPublicationChecks(input, proposals, [], publish);
@@ -1649,7 +1670,7 @@ export async function runPipelineBatch(input: PipelineInput): Promise<{ state: P
     case "finish": {
       // Score existing rules before publishing mirrors. A resumed finish must
       // leave a new mirror's practice unchecked until the next learning window.
-      const mirrorReceipt = load<MirrorReceipt>(context, "mirrors.done");
+      const mirrorReceipt = load<LocalReceipt>(context, "mirrors.done");
       if (mirrorReceipt === undefined) await refreshLearnedPractice({ writer: context.writer, project, until: plan.until,
         at: new Date(deps.now()).toISOString(), gaps: input.gaps, client: deps.client, tree: deps.tree });
       const procedures = plan.procedures && context.writer.setting(project, "learning.procedures") === "true";
@@ -1671,6 +1692,16 @@ export async function runPipelineBatch(input: PipelineInput): Promise<{ state: P
         state.counts["mirror.saved"] = mirrored.saved;
         add(state.counts, "saved", mirrored.saved);
         return result("Checked folders kept in step", mirrored.saved);
+      }
+      if (state.version >= PACKAGE_NOTICE_VERSION) {
+        const notices = load<LocalReceipt>(context, "notices.done") ?? await writeLocalRules(input, project,
+          await readPackageNotices(deps.tree, plan, context.signal), "package-notice");
+        if (!notices.complete) input.gaps.add("Some package notices could not be checked.");
+        if (notices.saved && state.counts["notice.saved"] === undefined) {
+          state.counts["notice.saved"] = notices.saved;
+          add(state.counts, "saved", notices.saved);
+          return result("Checked package guidance", notices.saved);
+        }
       }
       if (procedures && samples) {
         state.counts["trial.procedures"] ??= 0;

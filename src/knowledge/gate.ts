@@ -25,6 +25,7 @@ import { claimHash, localSettings, retiredClaimHashes, saveTombstone } from "./s
 import { teamClaims } from "./team.js";
 import { isRecentDecision } from "./recent-decision.js";
 import { isMirrorRule } from "./folder-mirror.js";
+import { isPackageNotice } from "./package-notice.js";
 
 export type { Accepted, AcceptedEntry, Conflict, Dropped, DropReason, GateContext, GateResult, Observation, ObserveChecks, Proposal, ProposedCheck, Sweep } from "./gate-types.js";
 
@@ -43,7 +44,7 @@ const publicationKey = (id: string) => `knowledge.gate.${id}`;
 const verifiedKey = (id: string) => `knowledge.verified.${id}`;
 const sweepBy = (id: Proposal["producer"]) => id === "setup-recipe" ? "mex setup" : `mex ${id} refresh`;
 const isActive = (e: KnowledgeEntry) => e.mex.status === "active";
-const refreshesLearned = (entry: KnowledgeEntry) => isRecentDecision(entry) || isMirrorRule(entry);
+const refreshesLearned = (entry: KnowledgeEntry) => isRecentDecision(entry) || isMirrorRule(entry) || isPackageNotice(entry);
 
 export function recordVerified(writer: RecordWriter, project: string, id: string,
   how: "check" | "judge" | "person" | "followed", at = new Date(), entryHash?: string): void {
@@ -688,7 +689,8 @@ function saveBatch(proposals: Proposal[], context: GateContext, special?: { entr
       if (owner === "learn-deeper" && (refusedIds.has(id) || refusedClaims.has(claimHash(p.entry.text))
           || refusedClaims.has(claimHash(p.entry.mex.one_line)) || old?.mex.status === "retired"
             && !(old.mex.retired?.by === sweepBy(owner) &&
-              (isRecentDecision(old) && isRecentDecision(p.entry) || isMirrorRule(old) && isMirrorRule(p.entry)))
+              (isRecentDecision(old) && isRecentDecision(p.entry) || isMirrorRule(old) && isMirrorRule(p.entry)
+                || isPackageNotice(old) && isPackageNotice(p.entry)))
         || p.replaces && refusedIds.has(p.replaces))) return drop("forgotten");
       if (owner === "learn-deeper" && !old) {
         const match = learnedClaims.get(claimHash(p.entry.text)) ?? learnedClaims.get(claimHash(p.entry.mex.one_line));
@@ -756,7 +758,8 @@ function saveBatch(proposals: Proposal[], context: GateContext, special?: { entr
       const { entry } = p, { id, source } = entry.mex;
       const old = notes.get(id);
       if (old) entry.mex.created = old.mex.created;
-      if (old?.mex.status === "proposed" && isMirrorRule(entry)) entry.mex.status = old.mex.status;
+      if (old?.mex.status === "proposed" && (isMirrorRule(entry) || isPackageNotice(entry))) entry.mex.status = old.mex.status;
+      if (old && isPackageNotice(old) && isPackageNotice(entry)) source.label = old.mex.source.label;
       const pairing = old && pairingReceipt(old);
       if (pairing) {
         pairingChanged = true;

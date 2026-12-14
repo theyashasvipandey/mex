@@ -146,6 +146,9 @@ func (p *LearnedProof) Verdict(item *entries.Item, rel string) LearnedVerdict {
 	if p == nil || item == nil || item.Entry == nil {
 		return LearnedVerdict{Verdict: Unknown}
 	}
+	if item.Entry.PackageNotice() && !p.ev.currentPackage(item.Entry, rel) {
+		return LearnedVerdict{Verdict: Changed}
+	}
 	key := item.Level + "\n" + item.Entry.ID + "\n" + item.Hash
 	if d, ok := p.decided[key]; ok {
 		return d
@@ -156,7 +159,7 @@ func (p *LearnedProof) Verdict(item *entries.Item, rel string) LearnedVerdict {
 }
 
 func (p *LearnedProof) decide(item *entries.Item, rel string) LearnedVerdict {
-	e := &Entry{ID: item.Entry.ID, Kind: item.Entry.Kind, Status: item.Entry.Status, When: item.Entry.When}
+	e := &Entry{ID: item.Entry.ID, Kind: item.Entry.Kind, Status: item.Entry.Status, When: item.Entry.When, Source: item.Entry.Source}
 	for _, c := range item.Entry.Checks {
 		c := Check(c)
 		switch c.Kind {
@@ -185,7 +188,10 @@ func (p *LearnedProof) decide(item *entries.Item, rel string) LearnedVerdict {
 	evaluation := withRuleSignal(p.ev.inputsHash(l, p.asOf), signal)
 	key, modelHeld := verdictKey(l, learned, evaluation, p.judged)
 	stored, ok := p.storedVerdict(e.ID)
-	if ok && stored.InputsHash == key {
+	// The background check has no read path while the index catches up.
+	// A confirmed package read supplies a new witness for that scope. Run
+	// the ordinary bounded proof below, including all non-scope checks.
+	if ok && stored.InputsHash == key && !(item.Entry.PackageNotice() && stored.Verdict == Unknown && rel != "") {
 		// The key holds the index's state, and an index can lag the disk: a
 		// held scope also needs one file in it that is still there. Until
 		// the index catches up the rule is a pointer, not a stale truth.

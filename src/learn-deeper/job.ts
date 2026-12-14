@@ -83,6 +83,7 @@ function pipelineSummary(state: PipelineState, gaps: readonly string[]): string 
     parts.push(`Saved ${n("saved")} entries, including updates. ${n("proven")} had a proven pattern, ${n("prose")} had prose, and ${n("proposed")} await your tick.`);
   }
   for (const [key, one, many] of [
+    ["notice.saved", "package location saved", "package locations saved"],
     ["trial.issues", "issue source kept", "issue sources kept"], ["trial.linter", "linter suggestion saved", "linter suggestions saved"],
     ["trial.alternatives", "alternative stored", "alternatives stored"], ["trial.procedures", "procedure waiting for a tick", "procedures waiting for a tick"],
     ["trial.pr.followed", "PR description with a Decisions section", "PR descriptions with a Decisions section"],

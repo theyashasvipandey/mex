@@ -6,7 +6,12 @@ import "strings"
 var pinnedRelease = lazy(`(?i)\b(?:v\d+|\d+\.(?:\d+|x)|(?:release|releases|maintenance|stable)[/_-]v?\d+|(?:version|release|branch)\s+[<=>~^]*v?\d+)\b|\b\d+\.\*|\b\d+\s+(?:branch|release|version)\b`)
 
 func (e *Entry) VersionPinned() bool {
-	return pinnedRelease().MatchString(strings.ReplaceAll(e.OneLine, "`", ""))
+	line := e.OneLine
+	if e.PackageNotice() {
+		// A version in a package directory is part of its address.
+		line = strings.TrimPrefix(line, "Package guidance · "+e.Source.Ref+"#L")
+	}
+	return pinnedRelease().MatchString(strings.ReplaceAll(line, "`", ""))
 }
 
 func (e *Entry) PracticeFollowed() bool {

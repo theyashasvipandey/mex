@@ -11,7 +11,7 @@ import { evaluate, nativeRequest, recordChecks } from "../../judge/native.js";
 import { runJudgeSync } from "../../judge/sync.js";
 import { propose } from "../../knowledge/gate.js";
 import { parseEntry } from "../../knowledge/entry.js";
-import { tickLearned } from "../../knowledge/mutations.js";
+import { tickLearned, untickLearned, wrong } from "../../knowledge/mutations.js";
 import { snapshotNotes } from "../../knowledge/personal-store.js";
 import { recallLearned } from "../../knowledge/recall-learned.js";
 import { ModelRunError, type runModel } from "../../model-runner/index.js";
@@ -68,7 +68,7 @@ function fixture() {
   const project = checkout.project_id, head = git("rev-parse", "HEAD");
   const close = () => { writer.close(); vi.unstubAllEnvs(); };
   const index = () => buildIndex({ root, projectId: project, recordDirectory: writer.location.directory, workers: 0 });
-  const hook = (session: string, name: string, extra: Record<string, unknown> = {}) => execFileSync(binary, ["claude-code", name], {
+  const hook = (session: string, name: string, extra: Record<string, unknown> = {}, agent = "claude-code") => execFileSync(binary, [agent, name], {
     env, cwd: root, encoding: "utf8", timeout: 20_000, input: JSON.stringify({ session_id: session, cwd: root, hook_event_name: name, ...extra }),
   });
   return { base, home, root, checkout: checkout.path, project, head, writer, index, close, hook, git };
@@ -261,6 +261,107 @@ it("uses complete commits from an oversized procedure history sample", async () 
     expect(samples[0]?.commits).toEqual(f.git("rev-list", "HEAD").split(/\s+/u));
   } finally { mock.mockRestore(); f.close(); }
 });
+
+it("delivers only current package locators on confirmed reads through both native adapters", async () => {
+  const f = fixture();
+  try {
+    const area = "packages/client-v2", doc = area + "/README.rst", manifest = area + "/pyproject.toml";
+    const notice = "Client\n======\n\n.. note::\n\n   This package is being migrated to\n"
+      + "   `other/client <https://github.com/example/other/tree/main/client>`_.\n   Future development will happen there.\n";
+    const config = '[project]\nname = "client"\nreadme = "README.rst"\n';
+    const write = (name: string, raw: string) => writeFileSync(join(f.root, name), raw);
+    for (const dir of [area + "/src/lib", area + "/tests", "packages/sibling/src/lib"]) mkdirSync(join(f.root, dir), { recursive: true });
+    const code = area + "/src/lib/run.py", test = area + "/tests/test_run.py", sibling = "packages/sibling/src/lib/run.py";
+    for (const path of [code, test, sibling]) write(path, "run()\n");
+    write(doc, notice);
+    write(manifest, config);
+    const model = vi.fn<typeof runModel>(async () => { throw new Error("Unexpected model call"); });
+    const finish = { ...initialState(), phase: "finish" as const };
+    const learn = async (state = finish) => {
+      f.git("add", "packages");
+      f.git("-c", "commit.gpgsign=false", "commit", "--allow-empty", "-qm", "Update guidance");
+      return runLearning({ ...f, head: f.git("rev-parse", "HEAD") }, model, state);
+    };
+    const notes = () => [...snapshotNotes(f.writer, f.project).files.values()].map(parseEntry);
+    await learn({ ...finish, version: 32 });
+    expect(notes()).toEqual([]);
+    const first = await learn();
+    const text = "Package guidance · " + doc + "#L4-L8";
+    expect(notes(), first.summary).toMatchObject([{ text, mex: { kind: "rule", status: "active", evidence: "docs",
+      source: { ref: doc, quote: "Future development will happen there." },
+      scope: [area + "/{src,tests}/**/*.py"] } }]);
+    const id = notes()[0]!.mex.id;
+    expect(reviewRows(f.writer, f.project, first.job.id)).toMatchObject([{ entryId: id, route: "package-notice" }]);
+    await f.index();
+    await nativeRequest({ ...judgeRequest(f), action: "evaluate", store: true });
+    const read = (path: string) => ({ tool_name: "Read", tool_input: { file_path: join(f.root, path) }, tool_response: "run()\n" });
+    const edit = { tool_name: "Edit", tool_input: { file_path: join(f.root, code), old_string: "run()", new_string: "run(1)" },
+      tool_response: "File updated successfully" };
+    const batch = (session: string, ...tools: unknown[]) => f.hook(session, "PostToolBatch", { tool_calls: tools });
+    const claude = (id: string, path = code) => {
+      expect(f.hook(id, "SessionStart", { source: "startup" })).not.toContain(doc);
+      return batch(id, read(path));
+    };
+    const codex = (session: string, path: string, response = "Exit code: 0\nOutput:\nrun()\n") =>
+      f.hook(session, "PostToolUse", { tool_name: "exec_command", tool_use_id: session + "-read",
+        tool_input: { command: "cat " + path }, tool_response: response }, "codex");
+    expect(claude("first")).toContain(text);
+    expect(recallLearned(id, knowledgeOptions(f))).toMatchObject({ action: "given", claim: text });
+    expect(batch("first", read(test))).not.toContain(doc);
+    expect(claude("other", sibling)).not.toContain(doc);
+    expect(batch("write", edit)).not.toContain(doc);
+    expect(batch("write", read(test))).not.toContain(doc);
+    expect(batch("mixed", read(code), edit)).not.toContain(doc);
+    expect(batch("seen", read(code), read(doc))).not.toContain(doc);
+    expect(batch("seen", read(code))).not.toContain(doc);
+    expect(batch("source-first", read(doc))).not.toContain(doc);
+    expect(batch("source-first", read(test))).not.toContain(doc);
+    expect(batch("failed-source", { ...read(doc), tool_response: "" })).not.toContain(doc);
+    expect(batch("failed-source", read(test))).toContain(text);
+    expect(codex("source-codex", doc, "Exit code: 0\nOutput:\n" + notice)).not.toContain(text);
+    expect(codex("source-codex", code)).not.toContain(text);
+    expect(claude("test", test)).toContain(text);
+    expect(codex("other-codex", sibling)).not.toContain(doc);
+    expect(codex("failed", code, "Exit code: 1\nOutput:\nerror")).not.toContain(doc);
+    expect(codex("unconfirmed", code, "Output:\nrun()\n")).not.toContain(doc);
+    expect(codex("codex", code)).toContain(text);
+    write(area + "/src/pyproject.toml", config);
+    expect(claude("nested")).not.toContain(doc);
+    rmSync(join(f.root, area, "src/pyproject.toml"));
+    write(manifest, config.replace("README.rst", "OTHER.rst"));
+    expect(claude("redirect")).not.toContain(id);
+    expect(codex("redirect-c", code)).not.toContain(doc);
+    write(manifest, config);
+    write(doc, "\n" + notice);
+    expect(claude("moved")).not.toContain(doc);
+    expect(recallLearned(id, knowledgeOptions(f))).toMatchObject({ action: "withheld" });
+    write(doc, notice + "\nCorrection. Development has resumed here.\n");
+    expect(claude("reversed")).not.toContain(doc);
+    expect(codex("reversed-c", code)).not.toContain(id);
+    await learn();
+    expect(notes()).toMatchObject([{ mex: { id, status: "retired" } }]);
+    write(doc, "\n" + notice);
+    await learn();
+    expect(notes()).toMatchObject([{ text: "Package guidance · " + doc + "#L5-L9", mex: { id, status: "active" } }]);
+    expect(claude("updated")).toContain(doc + "#L5-L9");
+    untickLearned(id, knowledgeOptions(f));
+    await learn();
+    expect(claude("refused")).not.toContain(doc);
+    tickLearned(id, knowledgeOptions(f));
+    expect(claude("confirmed")).toContain(doc);
+    write(doc, notice);
+    await learn();
+    expect(notes()).toMatchObject([{ text, mex: { id, status: "active", source: { label: "Package migration notice" } } }]);
+    expect(claude("confirmed-moved")).toContain(text);
+    rmSync(join(f.root, doc));
+    expect(claude("deleted")).not.toContain(doc);
+    write(doc, notice);
+    wrong(id, "Keep the local copy", knowledgeOptions(f));
+    await learn();
+    expect(notes().some(item => item.mex.status === "active")).toBe(false);
+    expect(model).not.toHaveBeenCalled();
+  } finally { f.close(); }
+}, 120_000);
 
 it("publishes a folder mirror without a model, reuses history, updates by key, and withdraws a deleted mirror", async () => {
   const f = fixture();

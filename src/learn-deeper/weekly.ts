@@ -4,6 +4,7 @@ import { openHooksReadOnly, type RecordWriter } from "../record/index.js";
 import { isLearnedEntry, parseEntry } from "../knowledge/entry.js";
 import { stageAgeReview, unanchored, UNANCHORED_MAX_MS } from "../knowledge/upkeep.js";
 import { learnedScopeClassifier } from "../knowledge/learned-scope.js";
+import { practiceClaim } from "../knowledge/package-notice.js";
 import { tombstone } from "../knowledge/state.js";
 import { enqueueJob } from "../record/jobs.js";
 import { readTeamCoverage, teamRetired, type TeamCoverage } from "./coverage.js";
@@ -127,7 +128,7 @@ export async function sweepExpiredTrials({ writer, job }: BatchContext, plan: Le
           if (status !== "active" || !isLearnedEntry(entry.mex) || !source.label?.startsWith(LEARNED_TRIAL_LABEL)
             || now - Date.parse(created) < UNANCHORED_MAX_MS || !unanchored(entry) || tombstone(writer, project, id)) continue;
           // A version-pinned broad rule is never given, so it never had its trial.
-          if (!when?.length && broadScope(scope) && versionPinned(entry.mex.one_line)) continue;
+          if (!when?.length && broadScope(scope) && versionPinned(practiceClaim(entry))) continue;
           if (hooks?.get("SELECT 1 FROM deliveries WHERE project_id=? AND entry_id=? AND action='given' LIMIT 1", project, id)) continue;
           expired.push({ id, created, entryHash: sourceDigest(raw) });
         }
