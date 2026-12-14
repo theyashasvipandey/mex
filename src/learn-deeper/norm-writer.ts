@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { KNOWLEDGE_LIMITS } from "../knowledge/contract.js";
 import { hasSecret, stripHidden } from "../knowledge/gates.js";
 import { claimHash } from "../knowledge/state.js";
 import { draftSupport, localFix, type DraftSupport } from "./draft-evidence.js";
@@ -79,14 +80,14 @@ export function packObservations(items: readonly Observation[], earlier: readonl
   return batches;
 }
 
-export function docsParts(items: readonly Candidate[]): PromptParts {
+export function docsParts(items: readonly Candidate[], completeQuotes = true): PromptParts {
   const files = new Map<string, string[]>();
   for (const item of items) if (item.path) {
     const passages = files.get(item.path) ?? [];
     passages.push([...(item.document?.headings ?? []), item.text].join("\n"));
     files.set(item.path, passages);
   }
-  return { fixed: docWriter + "\n\n", evidence: [...files].map(([path, passages]) =>
+  return { fixed: docWriter(completeQuotes ? KNOWLEDGE_LIMITS.sourceQuoteWords : undefined) + "\n\n", evidence: [...files].map(([path, passages]) =>
     "=== FILE " + path + "\n" + passages.join("\n\n")).join("\n\n") };
 }
 

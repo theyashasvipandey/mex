@@ -147,6 +147,47 @@ it("keeps a quote that runs over a line break, as the gate will look for it", ()
   expect(keptQuote(proof("Handlers use the api logger.", "Handlers use console."))).toBeUndefined();
 });
 
+it("keeps a complete source quote or leaves the lesson proposed when the exception cannot fit", async () => {
+  const claim = "Run the repository integration checks on every change to the API before sending the pull request to the team for their review and final approval";
+  expect(claim.split(" ")).toHaveLength(25);
+  const long = claim + " unless the change is documentation.";
+  const plan = { host: "github.com", slug: "acme/app" };
+  const model = { id: "best", version: "test" };
+  const proof = await proveDoc(long, long, long);
+  const current = routeEntry(proof, plan, model);
+  expect(current).toMatchObject({ status: "proposed", proposal: { status: "proposed" } });
+  if ("dropped" in current) throw new Error(current.dropped);
+  expect(current.proposal.source.quote).toBeUndefined();
+  expect(current.proposal.checks).toContainEqual(expect.objectContaining({
+    kind: "quote", target: expect.objectContaining({ exact: long }),
+  }));
+  expect(routeEntry(proof, plan, model, { completeQuotes: false })).toMatchObject({
+    status: "active", proposal: { source: { quote: claim } },
+  });
+  const fits = await proveDoc(claim, claim, claim);
+  expect(routeEntry(fits, plan, model)).toMatchObject({ status: "active", proposal: { source: { quote: claim } } });
+});
+
+it("attributes a shorter verified alternative to the pull request that supplied it", async () => {
+  const long = "Use the shared API logger for all messages emitted from inside service request handlers in this project to keep our diagnostic information consistent across all services.";
+  const earlier = Array.from({ length: 6 }, (_, i) => thread(i + 3, "packages/api/src/users.ts", { text: long }));
+  const cited = thread(40, "packages/api/src/orders.ts");
+  const cluster = clusterOf([...earlier, cited]);
+  const entry = draft(cluster);
+  entry.clauses[0]!.quotes = [...earlier.map(item => ({ id: item.id, quote: long })), { id: cited.id, quote: loggingClaim }];
+  const proof = await proveEntry(entry, cluster, context());
+  expect(proof.quotes.map(item => item.quote)).toEqual([...earlier.map(() => long), loggingClaim]);
+  const routed = routeEntry(proof, { host: "github.com", slug: "acme/app" }, { id: "best", version: "test" });
+  expect(routed).toMatchObject({ status: "active", proposal: {
+    source: { ref: "https://github.com/acme/app/pull/40", quote: loggingClaim, text: cited.text },
+  } });
+  if ("dropped" in routed) throw new Error(routed.dropped);
+  const checks = routed.proposal.checks!.filter(check => check.kind === "source");
+  expect(checks).toHaveLength(6);
+  expect(checks).toContainEqual(expect.objectContaining({ target: { url: cited.link }, saw: { hash: cited.hash } }));
+  expect(proof.cluster.members.map(member => member.candidate.id)).toEqual([...earlier, cited].map(item => item.id));
+});
+
 it("holds an imperative backed only by a general preference for review, even after a keep", async () => {
   const preferred = "We prefer `queueTransport` for new retry paths in `src/queue.ts`.";
   const review = async (claim: string, quotes: string[], checkPreferences = true) => {

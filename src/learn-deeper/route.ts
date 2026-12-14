@@ -28,7 +28,7 @@ import { handInProcessRule, uncheckedPractice } from "./practice.js";
 import { LEARNED_TRIAL_LABEL } from "./trial-outcomes.js";
 import type { WriterModel } from "./entries.js";
 
-export const ROUTE_LIMITS = { fixtureLines: 40, fixtureBytes: 12 << 10, sourceChecks: 6, quoteWords: 25, quoteContext: 32 } as const;
+export const ROUTE_LIMITS = { fixtureLines: 40, fixtureBytes: 12 << 10, sourceChecks: 6, quoteWords: KNOWLEDGE_LIMITS.sourceQuoteWords, quoteContext: 32 } as const;
 
 const sha = (text: string) => `sha256:${createHash("sha256").update(text).digest("hex")}`;
 
@@ -56,7 +56,7 @@ function pullLink(candidate: Candidate): string | undefined {
 }
 
 /** At most 25 words of a supporting quote, from prose rather than code, with no secret. Personal only (D9). */
-export function keptQuote(proof: ProofResult): { quote: string; text: string } | undefined {
+export function keptQuote(proof: ProofResult, completeQuotes = true): { quote: string; text: string; candidate: Candidate } | undefined {
   const members = new Map(proof.cluster.members.map(member => [member.candidate.id, member.candidate]));
   for (const { id, quote } of proof.quotes) {
     const candidate = members.get(id);
@@ -66,8 +66,11 @@ export function keptQuote(proof: ProofResult): { quote: string; text: string } |
       .find(text => text?.includes(quote.replace(/\s+/gu, " ").trim()));
     if (!prose) continue;
     const words = quote.trim().split(/\s+/u);
-    const cut = words.slice(0, ROUTE_LIMITS.quoteWords).join(" ");
-    if (cut && !hasSecret(cut) && prose.includes(cut)) return { quote: cut, text: prose };
+    // The writer can cite 30 words. The final five can contain the entire
+    // exception. Try the next verified quote before falling back to review.
+    if (completeQuotes && words.length > ROUTE_LIMITS.quoteWords) continue;
+    const kept = words.slice(0, ROUTE_LIMITS.quoteWords).join(" ");
+    if (kept && !hasSecret(kept) && prose.includes(kept)) return { quote: kept, text: prose, candidate };
   }
   return undefined;
 }
@@ -137,14 +140,21 @@ function overstatesPreference(proof: ProofResult): boolean {
 
 /** Build the gate proposal for one proven lesson, or say why there is none. */
 export function routeEntry(proof: ProofResult, plan: { host: string; slug: string }, model: WriterModel,
-  { gateKept = true, checkPreferences = false }: { gateKept?: boolean; checkPreferences?: boolean } = {}): Routed | { dropped: string } {
+  { gateKept = true, checkPreferences = false, completeQuotes = true }:
+  { gateKept?: boolean; checkPreferences?: boolean; completeQuotes?: boolean } = {}): Routed | { dropped: string } {
   if (proof.dropped) return { dropped: proof.dropped };
   const { cluster, draft } = proof;
   const members = cluster.members.map(member => member.candidate);
   const checks: ProposedCheck[] = [];
   const scopes = proof.scope;
   for (const scope of scopes) checks.push({ kind: "scope", role: "complete", target: { glob: scope } } as ProposedCheck);
+  const kept = keptQuote(proof, completeQuotes);
+  const cited = completeQuotes ? kept?.candidate : undefined;
   const reviews = members.filter(candidate => pullLink(candidate) && candidate.nodeIds.length);
+  // Keep the quoted review covered by the source check budget even when
+  // earlier reviews supplied only longer quotations.
+  const citedIndex = cited ? reviews.indexOf(cited) : -1;
+  if (citedIndex >= ROUTE_LIMITS.sourceChecks) reviews.unshift(...reviews.splice(citedIndex, 1));
   for (const candidate of [...new Map(reviews.map(candidate => [candidate.link + "\n" + candidate.hash, candidate])).values()].slice(0, ROUTE_LIMITS.sourceChecks)) {
     checks.push({ kind: "source", role: "supporting", target: { url: candidate.link }, saw: { hash: candidate.hash } } as ProposedCheck);
   }
@@ -204,10 +214,9 @@ export function routeEntry(proof: ProofResult, plan: { host: string; slug: strin
   }
   if (!checks.length || checks.length > 32) return { dropped: "the checks could not hold it within the entry limit" };
 
-  const first = primary(cluster);
-  const ref = cluster.source === "docs" ? first.path ?? first.link : pullLink(reviews[0] ?? first) ?? first.link;
+  const first = cited ?? primary(cluster);
+  const ref = cluster.source === "docs" ? first.path ?? first.link : pullLink(cited ?? reviews[0] ?? first) ?? first.link;
   const sourceType = cluster.source === "docs" ? "docs" : "review";
-  const kept = keptQuote(proof);
   const lint = proof.lint && !proven ? [`This repo's linter can enforce it: enable \`${proof.lint.rule}\` in \`${proof.lint.config}\`.`] : [];
   const alternatives = proof.alternatives.map(item => `Considered and ruled out: ${item.option} (${item.reason}).`);
   const newUsesOnly = proven && stored.some(item => item.newUsesOnly);

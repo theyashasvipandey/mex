@@ -771,7 +771,7 @@ async function writeDrafts(input: PipelineInput, name: string, counts: PipelineS
   }
   const documents = name === "early" ? [] : candidates.filter(candidate => candidate.kind === "doc" && !candidate.document?.consumerUsage);
   const docs = await runStageCalls(packDocumentSources(documents).map((batch, i) => async stageControl => {
-    const parts = docsParts(batch);
+    const parts = docsParts(batch, input.state.version >= REPEATED_EVIDENCE_VERSION);
     const reply = await call({ ...input, stageControl }, "docs." + i, promptText(parts), "best", Math.min(48, batch.length), fixedOf(parts));
     return { reply, parsed: parseDocs(reply.text, batch, paths, guardEchoes) };
   }), modelParallelism(input));
@@ -1073,6 +1073,7 @@ async function writeWindow(input: PipelineInput, state: PipelineState, name: str
   const drafts = await writeDrafts(input, name, counts, selected, candidates, earlier, legacy);
   const unique = [...new Map(drafts.map(draft => [draft.support.key, draft])).values()];
   const proved = await proveDrafts(input, name, counts, unique, legacy, savedNorms);
+  const completeQuotes = state.version >= REPEATED_EVIDENCE_VERSION;
   const queue = proved.flatMap(({ draft, proof: checked }) => {
     // An already enforced rule still fails proof even with suggestions off.
     const proof = suggestLinter || !checked.lint ? checked : { ...checked, lint: undefined };
@@ -1083,7 +1084,7 @@ async function writeWindow(input: PipelineInput, state: PipelineState, name: str
     }
     if (old && !draft.support.observations.some(observation => !stored.find(item => item.id === observation.id)?.normId)) return [];
     if (old && input.context.writer.setting(project, learnedWaitingKey(old.id))) draft.support.refused = true;
-    const routed = routeEntry(proof, input.plan.origin, draft.model);
+    const routed = routeEntry(proof, input.plan.origin, draft.model, { completeQuotes });
     if ("dropped" in routed || draft.requiresPattern && !routed.proven) { add(counts, "proof-dropped"); return []; }
     const quote = draft.support.source === "docs" && routed.route === "process-rule" ? proof.quotes[0]?.quote : undefined;
     const rule: GateRule = { id: draft.support.key, text: routed.proposal.text, kind: routed.proposal.kind,
@@ -1114,13 +1115,15 @@ async function writeWindow(input: PipelineInput, state: PipelineState, name: str
         repairVerdicts, part => part.rule.id);
       if (!parts.length) { dropNotes(item.draft.support, verdict); return []; }
       return parts.flatMap(part => {
-        const routed = routeEntry(part.proof, input.plan.origin, item.draft.model, { checkPreferences: state.version >= SOURCE_CHECK_VERSION });
+        const routed = routeEntry(part.proof, input.plan.origin, item.draft.model, {
+          completeQuotes, checkPreferences: state.version >= SOURCE_CHECK_VERSION,
+        });
         return "dropped" in routed ? [] : [{ draft: { ...part.draft, support: part.proof.cluster }, routed }];
       });
     }
     if (verdict && verdict !== "keep") { dropNotes(item.draft.support, verdict); return []; }
     const routed = routeEntry(item.proof, input.plan.origin, item.draft.model, {
-      gateKept: verdict === "keep", checkPreferences: !item.old && state.version >= SOURCE_CHECK_VERSION,
+      gateKept: verdict === "keep", completeQuotes, checkPreferences: !item.old && state.version >= SOURCE_CHECK_VERSION,
     });
     return "dropped" in routed ? [] : [{ draft: { ...item.draft, support: item.proof.cluster }, routed, earlier: item.old }];
   });

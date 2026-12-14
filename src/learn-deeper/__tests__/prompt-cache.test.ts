@@ -104,6 +104,10 @@ it("gives every call of a stage the same fixed text and the same full prompt", (
   const docs = docsParts([candidate(1, "The queue retries once.", { kind: "doc", path: "docs/queue.md" })]);
   expect(docs.fixed).toBe(docsParts([candidate(2, "The parser rejects comments.", { kind: "doc", path: "docs/parser.md" })]).fixed);
   expect(docs.evidence).toContain("docs/queue.md");
+  expect(docs.fixed).toContain("at most 25 words");
+  expect(docs.fixed).toContain("including conditions and exceptions");
+  expect(docsParts([], false).fixed).toContain("at most 30 words, that states the rule");
+  expect(docs.fixed.length).toBeLessThanOrEqual(docsParts([], false).fixed.length);
   expect(promptText(docs)).toBe(docsPrompt([candidate(1, "The queue retries once.", { kind: "doc", path: "docs/queue.md" })]));
   const pattern: PatternInput = { id: "rule-1", claim: "Use the helper.", scope: ["src/queue.ts"], stop: "anti", pairs: [] };
   const plain = patternParts([pattern]);
