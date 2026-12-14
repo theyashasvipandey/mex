@@ -501,8 +501,8 @@ func moments(v toolView, snap *entries.Snapshot, hintOK func(*entries.Item) bool
 			continue
 		}
 		if e.RecentDecision() {
-			// A repo-wide decision is in scope at any first read or edit.
-			if e.Status == "active" && !v.subagent && touched && inScope(it, v.rel) {
+			if e.Status == "active" && !v.subagent && touched && inScope(it, v.rel) &&
+				(v.name != contract.ToolRead || recentReadApplies(it, v, readText, &local)) {
 				out = append(out, candidate{item: it, moment: momentAnchor, tier: scopeTier(it, v.rel), rel: v.rel,
 					exempt: true, anchorRelease: true, anchorPaths: []string{v.rel}})
 			}
@@ -618,6 +618,39 @@ var trialFileTarget = lazy(`\x60(\.[\w-]+)\x60 +files? +(?:in|under|within) +\x6
 type trialContext struct {
 	phrases map[[2]string]bool
 	imports map[string]bool
+}
+
+// A reviewed API may be written without backticks. Recognize lower camel
+// case, snake case and explicit calls. A product name such as GitHub or a
+// language such as TypeScript is not enough to narrow a general policy.
+var recentAPI = lazy(`\b(?:[a-z][a-z0-9]+(?:[A-Z][a-z]|_[a-z])\w*|[A-Za-z]\w{2,}\()`)
+
+// Don't spend a personal trial on the first unrelated file when the
+// decision itself identifies a narrower subject. Explicit scopes, accepted
+// decisions and general repository policies still apply at first touch.
+func recentReadApplies(it *entries.Item, v toolView, readText string, local *trialContext) bool {
+	e := it.Entry
+	if it.Level != "personal" || !e.LearnedTrial() || e.Source.Type != "review" ||
+		!repoWideScope(e) || len(e.When) != 0 || e.Practice != nil {
+		return true
+	}
+	names := recentAPI().FindAllString(e.OneLine, -1)
+	if len(names) == 0 {
+		return true
+	}
+	if shift.DocumentationPath(v.rel) {
+		readText = ""
+	}
+	for _, token := range names {
+		name := strings.TrimSuffix(token, "(")
+		if containsSymbol(v.rel, name) || containsSymbol(readText, name) {
+			return true
+		}
+	}
+	// Keep independent topic evidence (e.g. invoice totals). Remove the
+	// API first so a partial identifier can't match through its word pairs.
+	subject := recentAPI().ReplaceAllString(e.OneLine, ",")
+	return trialApplies(&entries.Entry{OneLine: subject}, v, readText, local)
 }
 
 // A library name in prose can be a single word. Require both a direct

@@ -127,3 +127,128 @@ func TestRecentDecisionsComeAtTheFirstTouchNotAtStart(t *testing.T) {
 		})
 	}
 }
+
+func TestRecentAPITrialWaitsForRelatedRead(t *testing.T) {
+	const id = "mx_deep0123456789abcdef0123456789abcdef"
+	const line = "Preserve invoice totals through settleInvoiceBatch when retrying payments."
+	for _, agent := range []string{"claude-code", "codex"} {
+		t.Run(agent, func(t *testing.T) {
+			f := newFixture(t)
+			f.agent, f.project = agent, "g-0123456789abcdef01234567"
+			root, err := place.RealPath(f.root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			f.root = root
+			f.heldLearned(spec{id: id, kind: "decision", level: "personal", scope: "**",
+				source: "review", evidence: "review", ref: "https://github.com/example/ledger/pull/73",
+				label: "Learned, trial. Recent decision. PR #73", producer: "learn-deeper", oneLine: line})
+			raw, err := os.ReadFile(filepath.Join(f.home, "projects", f.project, "notes", id+".md"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			db, err := sql.Open("sqlite", filepath.Join(f.dir, "record.db"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer db.Close()
+			if _, err = db.Exec("CREATE TABLE settings(scope TEXT,key TEXT,value TEXT,PRIMARY KEY(scope,key))"); err != nil {
+				t.Fatal(err)
+			}
+			lease := func(expiry time.Time) {
+				t.Helper()
+				target := entries.RecentTarget{ID: id, Hash: fmt.Sprintf("sha256:%x", sha256.Sum256(raw))}
+				data, err := json.Marshal(map[string]any{"targets": []entries.RecentTarget{target}, "expires": expiry})
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err := db.Exec("INSERT OR REPLACE INTO settings VALUES(?,?,?)", f.project, "learning.deep.recent.v1", string(data)); err != nil {
+					t.Fatal(err)
+				}
+			}
+			lease(time.Now().Add(time.Hour))
+			visit := func(session, rel, text string) string {
+				t.Helper()
+				f.session = session
+				path := f.file(rel, text)
+				tool := read(path, text)
+				if agent == "codex" {
+					tool = shell("cat "+rel, text, true)
+				}
+				return f.send(f.event(postKind(agent), tool))
+			}
+			const rel, use = "billing/worker.go", "return settleInvoiceBatch(input)"
+			mustBeEmpty(t, visit("payment", "docs/history.md", use))
+			mustBeEmpty(t, visit("payment", "other.go", "invoice(totals)"))
+			mustBeEmpty(t, visit("payment", rel, "settleInvoiceBatchOther(input)"))
+			mustHave(t, visit("payment", rel, use), line, "PR #73")
+			mustBeEmpty(t, visit("payment", rel, use))
+			mustHave(t, visit("subject", "ledger.py", "invoice_totals = batch.sum()"), line)
+			f.session = "edit"
+			mustHave(t, f.send(f.event(postKind(agent), edit(f.file("other.go", "package example"), "package main"))), line)
+			lease(time.Now().Add(-time.Hour))
+			mustBeEmpty(t, visit("expired", rel, use))
+			lease(time.Now().Add(time.Hour))
+			f.file("policy.json", "{\"active\":false}")
+			mustBeEmpty(t, visit("stale", rel, use))
+		})
+	}
+}
+
+func TestRecentReadKeepsPoliciesAndSpecificScopes(t *testing.T) {
+	const label = "Learned, trial. Recent decision. PR #32"
+	const claim = "Use build_index only from the scheduler."
+	base := entries.Entry{Kind: "decision", Scope: []string{"**"}, OneLine: claim,
+		Source: entries.Source{Type: "review", Producer: "learn-deeper", Label: label}}
+	applies := func(e entries.Entry, level, rel, text string) bool {
+		t.Helper()
+		it := entries.Item{Entry: &e, Level: level}
+		return recentReadApplies(&it, toolView{rel: rel, name: contract.ToolRead}, text, &trialContext{})
+	}
+	for _, line := range []string{
+		"Keep releases compatible across every supported platform.",
+		"Run TypeScript checks in GitHub Actions before merging.",
+		"Retain macOS and iOS support in all changes.",
+	} {
+		e := base
+		e.OneLine = line
+		if !applies(e, "personal", "lib/example.ex", "") {
+			t.Errorf("narrowed project policy: %s", line)
+		}
+	}
+	for _, scope := range [][]string{{"lib/example.ex"}, {"lib/**"}, {"**", "lib/**"}} {
+		e := base
+		e.Scope = scope
+		if !applies(e, "personal", "lib/example.ex", "") {
+			t.Errorf("narrowed explicit scope: %v", scope)
+		}
+	}
+	confirmed := base
+	confirmed.Source.Label = "Recent decision. PR #32"
+	person := base
+	person.Source.Type = "person"
+	if !applies(base, "team", "other.txt", "") || !applies(confirmed, "personal", "other.txt", "") ||
+		!applies(person, "personal", "other.txt", "") {
+		t.Fatal("narrowed team or accepted advice")
+	}
+	for _, tc := range []struct {
+		line, file, text string
+		want             bool
+	}{
+		{claim, "tools/worker.py", "def build_index(ctx):", true},
+		{claim, "tools/build_index.py", "", true},
+		{claim, "tools/worker.py", "def rebuild_index(ctx):", false},
+		{claim, "tools/worker.py", "δbuild_index(ctx)", false},
+		{claim, "docs/usage.md", "build_index(ctx)", false},
+		{"Use `StartQueue()` to initialize.", "main.go", "StartQueue()", true},
+		{"Use `StartQueue()` to initialize.", "main.go", "StopQueue()", false},
+		{"Use `nextOffset` for pagination.", "lib.r", "nextOffset()", true},
+		{"Use `nextOffset` for pagination.", "lib.r", "nextOffset$old", false},
+	} {
+		e := base
+		e.OneLine = tc.line
+		if got := applies(e, "personal", tc.file, tc.text); got != tc.want {
+			t.Errorf("claim %q on %s %q: got %t, want %t", tc.line, tc.file, tc.text, got, tc.want)
+		}
+	}
+}

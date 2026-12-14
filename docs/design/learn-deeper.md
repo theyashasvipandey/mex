@@ -66,6 +66,19 @@ disputed, it names a specific literal, symbol, or path, and a concrete file can 
 files, not the whole repo. A process trial is shown at hand-in only when that file was touched. Two or more pull
 requests, a disputed review, an issue, a vague sentence, or no pinned file keep the earlier treatment.
 
+On a new, non-weekly run the writer looks for repeated choices and individual decisions in the same pass.
+An explanation in a merged pull request can support a narrow personal trial when the author has verified
+write access. The writer must cite the author's own words and identify the relevant files. Each must be a
+changed production file in the observed area where at least two of the cited identifiers still appear
+together in a short code expression. The names help locate the choice. They cannot establish the decision
+on their own. This path needs an explicit keep from the reviewer. It cannot create a blocking pattern,
+revive a rejected entry or turn a local implementation into a hand-in requirement.
+
+When a later draft claims to support a rule saved early in the same run, its scope and restrictions are
+checked before adding that evidence. A new job also keeps the selected source examples for each review
+request in its temporary data. A retry can reuse them when the pinned revision, drafts and earlier rules
+still match. Older jobs keep their original prompt format.
+
 ## What a learned rule carries
 
 - `when` patterns: the anti-pattern (the code reviewers objected to) and, where the fix has one, the required form.
@@ -93,10 +106,17 @@ and contributor and decision documents in one bounded call. Each decision
 needs an exact quote. A newer merge that reverses the decision removes it.
 Submission requirements go through the process rule checks.
 
-Up to eight recent decisions are kept as trials. Each reaches the agent at the
-first read or edit of a file it covers (any file, for a repo-wide one) while
-its checks hold. Each decision goes out once per context epoch. Weekly learning rechecks the sample and retires
+Up to eight recent decisions are kept as trials. A decision reaches the agent on the first applicable
+read or edit while its checks hold. For a repository-wide personal trial that names an API, a file read
+needs a matching identifier or other evidence of the subject. An unrelated read leaves the trial
+available for a later match. General repository policies and explicit file scopes keep their usual timing.
+Each decision goes out once per context epoch. Weekly learning rechecks the sample and retires
 decisions it can no longer support. Use `mex wrong <id> "<reason>"` to report one.
+
+If a review names an unverified release, its instruction stays hidden. A matching source read can still
+point to a current migration guide when a live personal trial names the file and one guide, and the guide
+has a unique passage connecting the two major versions, a function in the read and a sentence from the review.
+The pointer gives the function and location. The agent must check whether the transition applies.
 
 | Learned thing | When the agent gets it |
 | --- | --- |
