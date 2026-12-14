@@ -17,6 +17,8 @@ import { openRecordReadOnly } from "../../record/index.js";
 import { clearLearningRows, learningRunPrefix, UNPARSED_REPLY } from "../../record/learning-rows.js";
 import { ZERO } from "../../record/usage.js";
 import { PinnedTree } from "../git.js";
+import { noteKey } from "../coverage.js";
+import { networkProofKey, readNetworkGroups } from "../network-proof.js";
 import { planHarvest } from "../harvest/index.js";
 import { createLearnKind } from "../job.js";
 import { initialState, runPipelineBatch } from "../pipeline.js";
@@ -162,6 +164,35 @@ async function runRecent(model: ReturnType<typeof vi.fn<typeof runModel>>, prepa
   }
 }
 
+it("keeps all review checks when a repeated decision exceeds the portable proof limit", async () => {
+  const numbers = Array.from({ length: 10 }, (_, i) => 47 + i);
+  const model = vi.fn<typeof runModel>(async () => reply({ findings: [{
+    headline: "Display filters live upstream", for_agent: teamQuote, why: "The renderer owns display filters.",
+    kind: "decided", evidence: numbers.map((_, i) => ({ source: "s" + (numbers.length + i + 1), quote: teamQuote })),
+  }] }));
+  const { writer, project, job, error, again } = await runRecent(model, (pull, pulls) => {
+    pulls.length = 0;
+    for (const number of numbers) pulls.push({ ...pull, point: { ...pull.point, id: String(number) },
+      texts: [{ ...pull.texts[0]!, node: "comment_" + number, where: "thread",
+        link: `https://github.com/example/memory/pull/${number}#discussion_r${number}` }] });
+  });
+  try {
+    expect(error).toBeUndefined();
+    const [entry] = notes(writer, job);
+    expect(entry?.mex.one_line).toBe(teamQuote);
+    const id = entry!.mex.id;
+    const refs = JSON.parse(writer.setting(project, noteKey(id))!).sources as { id: string }[];
+    expect(new Set(refs.map(source => source.id)).size).toBe(8);
+    expect(refs.every(source => /^github:discussion_r:\d+$/u.test(source.id))).toBe(true);
+    const groups = () => readNetworkGroups(writer.setting(project, networkProofKey(id))!);
+    const before = groups();
+    expect(before.flatMap(group => group.nodes).sort()).toEqual(numbers.map(number => "comment_" + number));
+    await again(model);
+    expect(model).toHaveBeenCalledTimes(1);
+    expect(groups()).toEqual(before);
+  } finally { writer.close(); }
+});
+
 it.each([false, true])("checks release expiry only with version limits enabled (%s)", async enabled => {
   if (enabled) {
     const settings = openWeekly();
@@ -206,7 +237,7 @@ it.each([false, true])("checks release expiry only with version limits enabled (
   } finally { writer.close(); }
 }, 60_000);
 
-it("saves a recent decision with a clipped label and a mixed file scope", async () => {
+it("saves a recent decision with a complete source label and a mixed file scope", async () => {
   const model = vi.fn<typeof runModel>(async () => reply({ findings: [{
     headline: "Keep official framework support to JUnit 4 and 5",
     for_agent: teamQuote, why: "The upstream renderer owns filters.", kind: "decided", evidence: [{ source: "s2", quote: teamQuote }],
@@ -226,7 +257,7 @@ it("saves a recent decision with a clipped label and a mixed file scope", async 
       expect.objectContaining({ kind: "source", role: "supporting", saw: { hash: sourceDigest(teamQuote) },
         target: { url: "https://github.com/example/memory/pull/47" } }),
     ]);
-    expect(entry?.mex.source.label?.endsWith(" ")).toBe(false);
+    expect(entry?.mex.source.label).toBe("Learned, trial. Recent decision. PR #47");
     expect(readPublicationDrops(result.writer.setting(result.project, publicationDropsKey(result.job.id)))).toEqual([]);
   } finally { result.writer.close(); }
 });

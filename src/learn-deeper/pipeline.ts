@@ -26,7 +26,7 @@ import { learningRunPrefix, UNPARSED_REPLY } from "../record/learning-rows.js";
 import { shortHash } from "../record/project.js";
 import { activityFor, saveActivity, sourceSubject, stageOfCall, type DeepActivity, type Subject } from "./activity.js";
 import { rememberNote, rememberObservationLinks, rememberObservations, rememberSetting } from "./cancel.js";
-import { coverageKey, knownHotPaths, learningProof, makeNoteProof, noteKey, readTeamCoverage, saveSourceReads, sourceRead, type SourceRef } from "./coverage.js";
+import { coverageKey, knownHotPaths, learningProof, makeNoteProof, noteKey, readTeamCoverage, recentProofSources, saveSourceReads, sourceRead, type SourceRef } from "./coverage.js";
 import { dispositionKey, mergeDispositions, readDispositions, type CandidateDisposition } from "./dispositions.js";
 import { partitionKnownNames, scanForTree } from "./known-names.js";
 import { recordPublicationDrops, recordUnknownNames } from "./publication-drops.js";
@@ -82,13 +82,14 @@ export const EVIDENCE_GUARDS_VERSION = 28;
 const TRIAL_SETTINGS_VERSION = 29;
 const RECENT_WRITER_VERSION = 30;
 const SOURCE_CHECK_VERSION = 31;
+const REPEATED_EVIDENCE_VERSION = 32;
 export const Phase = z.enum(["harvest", "triage", "write", "finish"]);
 export const trialReceiptKey = (jobId: string) => "learning.deep.trials." + jobId;
 type TrialEntry = { id: string; issues?: number; procedure?: true; learned?: true; linter?: true; alternatives?: number };
 export const PipelineState = z.object({
   version: z.union([z.literal(22), z.literal(23), z.literal(24), z.literal(COMPACT_TRIAGE_VERSION), z.literal(PITFALL_PATTERN_VERSION),
     z.literal(WEEKLY_OVERLAP_VERSION), z.literal(EVIDENCE_GUARDS_VERSION), z.literal(TRIAL_SETTINGS_VERSION), z.literal(RECENT_WRITER_VERSION),
-    z.literal(SOURCE_CHECK_VERSION)]),
+    z.literal(SOURCE_CHECK_VERSION), z.literal(REPEATED_EVIDENCE_VERSION)]),
   phase: Phase, cursor: z.unknown().optional(),
   chunks: z.number().int().nonnegative(), harvestDone: z.boolean(), triaged: z.number().int().nonnegative(),
   early: z.boolean(), batches: z.number().int().nonnegative(), written: z.number().int().nonnegative(),
@@ -100,7 +101,7 @@ export { CURSOR_KEY } from "./harvest/cursor.js";
 
 export const initialState = (cursor?: HarvestCursor): PipelineState =>
   // Older jobs keep their prompt bytes so a saved reply still matches.
-  ({ version: SOURCE_CHECK_VERSION, phase: "harvest", cursor, chunks: 0, triaged: 0, early: false, harvestDone: false, batches: 0, written: 0, counts: {} });
+  ({ version: REPEATED_EVIDENCE_VERSION, phase: "harvest", cursor, chunks: 0, triaged: 0, early: false, harvestDone: false, batches: 0, written: 0, counts: {} });
 
 export function canTakeScreenRead(state: PipelineState): boolean {
   return state.phase === "harvest" && state.chunks === 0 && !state.harvestDone
@@ -877,9 +878,9 @@ async function evaluateDrafts(input: PipelineInput, name: string, counts: Pipeli
   const verdicts = new Map<string, GateVerdict>();
   if (!rules.length) return verdicts;
   const { context } = input, project = context.job.project_id!;
-  const { earlier: compared, drafts, named, ...repository } =
-    await collectGateEvidence(input.deps.tree, rules, earlier.filter(rule => !rule.refused));
-  let shared = load<Omit<GateEvidence, "earlier" | "drafts" | "named">>(context, "gate.shared");
+  const { earlier: compared, drafts, named, guides, ...repository } =
+    await collectGateEvidence(input.deps.tree, rules, earlier.filter(rule => !rule.refused), input.state.version >= REPEATED_EVIDENCE_VERSION);
+  let shared = load<Omit<GateEvidence, "earlier" | "drafts" | "named" | "guides">>(context, "gate.shared");
   if (!shared) {
     const defaults = context.writer.setting(project, DEFAULTS_SETTING) !== "off"
       ? parseDefaultsReport(context.writer.setting(defaultsScope(input.plan.checkout), DEFAULTS_REPORT)) : undefined;
@@ -887,7 +888,7 @@ async function evaluateDrafts(input: PipelineInput, name: string, counts: Pipeli
     shared = { ...repository, defaults: defaultRuleTexts(defaults) };
     save(context, "gate.shared", shared);
   }
-  const evidence = { ...shared, earlier: compared, drafts, named, namedInstructionCitations: input.state.version >= SOURCE_CHECK_VERSION };
+  const evidence = { ...shared, earlier: compared, drafts, named, guides, namedInstructionCitations: input.state.version >= SOURCE_CHECK_VERSION };
   await runStageCalls(gateBatches(rules, evidence, legacy, gateRuleLimit(input.state.version)).map((batch, i) => async () => {
     const apply = (text: string, requested: readonly GateRule[]) => {
       const outcome = parseGate(text, requested, evidence, legacy);
@@ -1139,8 +1140,9 @@ function keepUnparsedReply({ context }: PipelineInput, text: string): void {
 
 async function readRecent(input: PipelineInput) {
   const { context, deps, plan } = input;
+  const repeatedEvidence = input.state.version >= REPEATED_EVIDENCE_VERSION;
   const { prompt, sources } = recentInput(load<RecentPull[]>(context, "recent.pulls") ?? [],
-    load<Candidate[]>(context, "recent.local") ?? [], plan.until, input.state.version >= RECENT_WRITER_VERSION);
+    load<Candidate[]>(context, "recent.local") ?? [], plan.until, input.state.version >= RECENT_WRITER_VERSION, repeatedEvidence);
   if (!prompt) return { decisions: [], process: [], superseded: new Map<string, number>(),
     model: { id: "unknown", version: "unknown" }, tokens: 0, calls: 0 };
   input.subject = { subject: "Recent team decisions" };
@@ -1153,7 +1155,7 @@ async function readRecent(input: PipelineInput) {
   const guardEchoes = input.state.version >= EVIDENCE_GUARDS_VERSION;
   const existing = await existingKnowledge(deps.tree, guardEchoes ? "recent" : "legacy");
   let text = reply.text;
-  let result = parseRecent(text, sources, existing, guardEchoes);
+  let result = parseRecent(text, sources, existing, guardEchoes, repeatedEvidence);
   let calls = 1, tokens = reply.tokens, model = reply.model;
   // One more try when the reply is not JSON. A JSON reply with nothing usable is kept for diagnosis.
   if (!result && replyJson(text) === undefined && text.trim()) {
@@ -1163,7 +1165,7 @@ async function readRecent(input: PipelineInput) {
       tokens += repair.tokens;
       model = repair.model;
       text = repair.text || text;
-      result = parseRecent(repair.text, sources, existing, guardEchoes);
+      result = parseRecent(repair.text, sources, existing, guardEchoes, repeatedEvidence);
     } catch (error) {
       keepUnparsedReply(input, text);
       throw error;
@@ -1196,7 +1198,7 @@ async function publishRecent(input: PipelineInput, state: PipelineState, recent:
     } catch { return []; }
   }));
   const items = recent.decisions.filter(item => !known(item.for_agent, item.for_agent))
-    .flatMap(item => recentProposal(item, plan, recent.model, path => deps.tree.has(path)) ?? []);
+    .flatMap(item => recentProposal(item, plan, recent.model, path => deps.tree.has(path), state.version >= REPEATED_EVIDENCE_VERSION) ?? []);
   for (const item of items) if (writer.setting(project, learnedTrialKey(item.id)) === "permanent") {
     item.proposal.label = item.proposal.label?.replace(LEARNED_TRIAL_LABEL, "");
   }
@@ -1237,9 +1239,11 @@ async function publishRecent(input: PipelineInput, state: PipelineState, recent:
         targets.push({ id: item.id, hash, confirmed });
         if (kept.change !== "unchanged") rememberNote(gate, job, item.id, live.get(item.id), raw);
         if (!gate.setting(project, learnedTrialKey(item.id))) setValue(gate, learnedTrialKey(item.id), "trial");
-        const refs = item.item.citations.map(({ source }) => ({ id: source.node ?? source.candidate?.id ?? source.link,
-          hash: source.hash ?? source.candidate?.hash ?? sourceDigest(source.text), link: source.link }));
-        setValue(gate, noteKey(item.id), makeNoteProof(plan, raw, refs, item.item.date.slice(0, 10)));
+        const sources = state.version >= REPEATED_EVIDENCE_VERSION
+          ? recentProofSources(item.item.citations.map(({ source }) => source))
+          : item.item.citations.map(({ source }) => ({ id: source.node ?? source.candidate?.id ?? source.link,
+            hash: source.hash ?? source.candidate?.hash ?? sourceDigest(source.text), link: source.link }));
+        setValue(gate, noteKey(item.id), makeNoteProof(plan, raw, sources, item.item.date.slice(0, 10)));
         setValue(gate, networkProofKey(item.id), JSON.stringify(item.groups));
         for (const group of item.groups) setValue(gate, networkRowKey(group.url, group.hash),
           JSON.stringify({ state: "same", at: new Date(deps.now()).toISOString() }));

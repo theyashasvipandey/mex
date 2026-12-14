@@ -4,6 +4,7 @@ import { globPrefix, globToRegExp } from "../file-index/glob.js";
 import { backgroundEnvironment } from "../filter/environment.js";
 import { GENERATED_MARK, ruleFormat } from "../knowledge/rule-files.js";
 import type { PinnedTree } from "./git.js";
+import { documentPathKind } from "./harvest/documents.js";
 import { excerpt, safePath, safeRaw } from "./harvest/evidence.js";
 import type { GateRule } from "./norm-gate.js";
 
@@ -37,6 +38,8 @@ export interface GateEvidence {
   earlier: { id: string; claim: string }[];
   drafts: { id: string; claim: string; scope: string[] }[];
   named: ReadonlyMap<string, NamedEvidence[]>;
+  /** Contributor guidance can qualify a review without being a standing agent instruction. */
+  guides?: ReadonlyMap<string, EvidenceFile[]>;
   /** New jobs may cite a target's own search excerpts from a listed agent file. */
   namedInstructionCitations?: boolean;
   /** The defaults selected for the checkout, when the setting is on. */
@@ -326,13 +329,65 @@ async function readGroups<T, R>(items: readonly T[], read: (item: T) => Promise<
   return results;
 }
 
+// A named symbol can occur hundreds of times in examples before its exception
+// in a contributor guide. Rank complete lines, independently of code search.
+async function contributorEvidence(files: readonly string[], rules: readonly GateRule[], read: (path: string) => Promise<string[] | undefined>) {
+  const guides = new Map<string, EvidenceFile[]>();
+  const targets = rules.filter(rule => rule.source === "review" && rule.support?.length);
+  if (!targets.length || !files.length) return guides;
+  const documents = await readGroups(files, async path => ({ path, lines: await read(path) ?? [] }));
+  for (const rule of targets) {
+    const text = safeRaw(rule.text)?.toLowerCase();
+    if (!text) continue;
+    const terms = [...new Set(namesOf(rule, text, []).map(name => name.toLowerCase())
+      .filter(name => /^[\w.-]{3,64}$/u.test(name)))];
+    if (!terms.length) continue;
+    const words = new Set(text.match(/[\w-]{4,}/gu));
+    const matches: { score: number; path: string; lines: string[]; at: number }[] = [];
+    for (const { path, lines } of documents) {
+      for (let at = 0; at < lines.length; at++) {
+        const raw = lines[at]!.trim();
+        if (!raw || Buffer.byteLength(raw) > 420) continue;
+        const line = raw.toLowerCase().replace(/<[^>]*>/gu, " ");
+        const hits = terms.filter(term => containsNeedle(line, term));
+        if (!hits.length) continue;
+        const qualifiers = /\b(?:if|unless|except|instead|may|can|optional|only|must|never|required)\b/u.test(line);
+        const overlap = [...new Set(line.match(/[\w-]{4,}/gu))].filter(word => words.has(word)).length;
+        // A mention of a project or file alone says nothing about the rule.
+        if (!qualifiers && hits.length === 1 && overlap < 2) continue;
+        if (hits.every(term => PATH_SUFFIX.test(term)) && overlap < 4) continue;
+        matches.push({ score: hits.length * 2 + overlap + (qualifiers ? 4 : 0), path, lines, at });
+      }
+    }
+    const selected: EvidenceFile[] = [];
+    for (const { path, lines, at } of matches.sort((a, b) => b.score - a.score)) {
+      if (selected.some(file => file.path === path && file.lines.some(site => Math.abs(site.line - at - 1) <= 1))) continue;
+      const indexes = [at];
+      for (const direction of [-1, 1]) for (const step of [1, 2]) {
+        const i = at + direction * step, line = lines[i]?.trim();
+        if (!line || Buffer.byteLength(line) > 160) break;
+        if (!/^<[^>]*>$/u.test(line)) indexes.push(i);
+      }
+      const site = { path, lines: fileLines(lines, indexes, 5, 420) };
+      if (bytes([...selected, site]) > 1_600) continue;
+      selected.push(site);
+      if (selected.length === 2) break;
+    }
+    if (selected.length) guides.set(rule.id, selected);
+  }
+  return guides;
+}
+
 export async function collectGateEvidence(tree: PinnedTree, rules: readonly GateRule[],
-  earlier: readonly { id: string; claim: string }[] = []): Promise<GateEvidence> {
+  earlier: readonly { id: string; claim: string }[] = [], checkGuides = false): Promise<GateEvidence> {
   const paths = [...tree.paths()].filter(path => safePath(path) && !PRIVATE_PATH.test(path));
   const ranked = [...paths].sort(byDepth);
+  const guidePaths = checkGuides ? ranked.filter(path =>
+    /^(?:(?:\.github|docs?)\/)?(?:contributing|development|hacking|conventions|style)(?:\.[^/]+)?$/iu.test(path)
+      && documentPathKind(path) === "doc").slice(0, 4) : [];
   const cache = new Map<string, Promise<string[] | undefined>>();
   const read = (path: string) => {
-    if (!cache.has(path)) cache.set(path, tree.read(path).then(raw => raw === undefined ? undefined : linesOf(raw, instructionPath(path))));
+    if (!cache.has(path)) cache.set(path, tree.read(path).then(raw => raw === undefined ? undefined : linesOf(raw, instructionPath(path) || guidePaths.includes(path))));
     return cache.get(path)!;
   };
   const manifests = ranked.filter(path => MANIFEST.test(posix.basename(path))).slice(0, 12);
@@ -421,7 +476,7 @@ export async function collectGateEvidence(tree: PinnedTree, rules: readonly Gate
       const safe = safeRaw(text);
       return safe === undefined ? [] : [{ id: excerpt(id, 120), claim: excerpt(safe, 260), scope: scope.slice(0, 3) }];
     }), 3_000),
-    named,
+    named, ...(checkGuides ? { guides: await contributorEvidence(guidePaths, rules, read) } : {}),
   };
 }
 

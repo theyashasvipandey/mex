@@ -46,9 +46,10 @@ export function newestRecentPulls<T extends RecentPullRef>(refs: readonly T[], u
     });
 }
 
-export function recentInput(pulls: readonly RecentPull[], local: readonly Candidate[], until: string, requireClosedWriter = false) {
+export function recentInput(pulls: readonly RecentPull[], local: readonly Candidate[], until: string, requireClosedWriter = false,
+  repeatedEvidence = requireClosedWriter) {
   const sources = new Map<string, RecentSource>();
-  const parts = [recentDecisionWriter];
+  const parts = [recentDecisionWriter(repeatedEvidence)];
   let bytes = Buffer.byteLength(parts[0]!);
   let evidence = false;
   const append = (record: unknown, ceiling = RECENT_PROMPT_BYTES) => {
@@ -117,14 +118,22 @@ export function recentInput(pulls: readonly RecentPull[], local: readonly Candid
 // A verbatim quote can be the whole cited passage. The stored excerpt is clipped later.
 const quote = z.string().trim().min(10).max(2_000);
 const citation = z.object({ source: z.string().max(16), quote });
+const SINGLE_PR_EXCERPTS = 6;
 const finding = z.object({
   headline: z.string().trim().min(4).max(80), why: z.string().trim().min(1).max(240),
   for_agent: z.string().trim().min(10).max(200),
   kind: z.enum(["decided", "ruled_out", "watch_out", "process"]),
   scope: z.enum(["repo", "files"]).optional(),
-  evidence: z.array(citation).min(1).max(6),
+  evidence: z.array(citation).min(1).max(SINGLE_PR_EXCERPTS),
   superseded_by: z.array(citation).max(6).optional(),
 });
+// A writer can supply more than its requested sample for a repeated decision.
+// Each excerpt can cost a check. Leave eight of the entry's 32 for file scope.
+const repeatedFinding = finding.extend({ evidence: z.array(citation).min(1).max(24) });
+// Process findings are observations for the policy writer, never delivered
+// verbatim. Use the observation bound so the writer gets the whole condition.
+const processFinding = repeatedFinding.extend({ kind: z.literal("process"), for_agent: z.string().trim().min(10).max(600) });
+const currentFinding = repeatedFinding.or(processFinding);
 const response = z.object({ findings: z.array(z.unknown()).max(32) });
 const QUOTE_WORDS = 25;
 
@@ -177,21 +186,21 @@ function storedQuote(source: string, recovered: string): string | undefined {
   return undefined;
 }
 
-function prepareFinding(row: unknown): unknown {
+function prepareFinding(row: unknown, keepProcess: boolean): unknown {
   if (!row || typeof row !== "object" || Array.isArray(row)) return row;
   const item = row as Record<string, unknown>;
   const instruction = typeof item.for_agent === "string" ? squash(stripHidden(item.for_agent)) : item.for_agent;
-  const clipped = clipField(instruction, 200, 10);
+  const clipped = keepProcess && item.kind === "process" ? instruction : clipField(instruction, 200, 10);
   const for_agent = typeof instruction === "string" && typeof clipped === "string" && clipped !== instruction
     && !unclippedQuote(clipped, instruction, true) ? instruction : clipped;
   return { ...item, headline: clipField(item.headline, 80, 4), why: clipField(item.why, 240, 1), for_agent };
 }
 
-function prepareReply(value: unknown): unknown {
+function prepareReply(value: unknown, keepProcess: boolean): unknown {
   if (!value || typeof value !== "object" || Array.isArray(value)) return value;
   const findings = (value as { findings?: unknown }).findings;
   if (!Array.isArray(findings)) return value;
-  return { ...(value as Record<string, unknown>), findings: findings.slice(0, 32).map(prepareFinding) };
+  return { ...(value as Record<string, unknown>), findings: findings.slice(0, 32).map(row => prepareFinding(row, keepProcess)) };
 }
 type Citation = { source: RecentSource; quote: string };
 export type RecentFinding = z.infer<typeof finding> & { citations: Citation[]; date: string; support: number };
@@ -225,30 +234,42 @@ function cited(item: z.infer<typeof citation>, sources: ReadonlyMap<string, Rece
 }
 
 export function parseRecent(text: string, sources: ReadonlyMap<string, RecentSource>, duplicate: (text: string, line: string) => boolean,
-  guardEchoes = true) {
-  const result = response.safeParse(prepareReply(replyJson(text)));
+  guardEchoes = true, repeatedEvidence = guardEchoes) {
+  const result = response.safeParse(prepareReply(replyJson(text), repeatedEvidence));
   if (!result.success) return undefined;
   const supported: RecentFinding[] = [];
   const superseded = new Map<string, number>();
   let valid = 0;
   const merged = [...sources.values()].filter(source => source.kind === "merged" && !source.reverted && source.pull !== undefined);
   for (const row of result.data.findings) {
-    const parsed = finding.safeParse(row);
+    const parsed = (repeatedEvidence ? currentFinding : finding).safeParse(row);
     if (!parsed.success) continue;
     valid++;
     const data = parsed.data;
     const clean = [data.headline, data.why, data.for_agent];
     if (clean.some(value => squash(value) !== value || stripHidden(value) !== value || hasSecret(value))
       || !statesAction(data.for_agent)) continue;
-    const citations = data.evidence.flatMap(item => {
+    const checked = data.evidence.flatMap(item => {
       const match = cited(item, sources, data.for_agent);
       return match ? [match] : [];
     });
     // Each quote can supply a different part of the instruction.
-    if (citations.length !== data.evidence.length) continue;
+    if (checked.length !== data.evidence.length) continue;
+    // Check every quote before deduplicating. Identical statements from
+    // different PRs are independent evidence, and a source can qualify itself.
+    const seen = new Set<string>();
+    const citations = repeatedEvidence ? checked.filter(({ source }, index) => {
+      const key = source.id + "\n" + squash(data.evidence[index]!.quote);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }) : checked;
+    if (citations.length !== checked.length) data.evidence = citations.map(({ source, quote }) => ({ source: source.id, quote }));
     const pulls = citations.filter(({ source }) => source.pull !== undefined);
     const current = pulls.filter(({ source }) => !source.reverted);
     if (!current.length && pulls.length) continue;
+    // More quotes from a single discussion do not establish recurrence.
+    if (checked.length > SINGLE_PR_EXCERPTS && new Set(current.map(({ source }) => source.pull)).size < 2) continue;
     // An edit to an ADR does not make the PR that established a decision newer.
     const date = (current.length ? current : citations).map(({ source }) =>
       source.completed && source.completed > source.at ? source.completed : source.at).sort().at(-1)!;

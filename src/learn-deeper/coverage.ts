@@ -8,6 +8,7 @@ import { claimHash } from "../knowledge/state.js";
 import type { RecordReader, RecordWriter } from "../record/index.js";
 import { command, repoPath, type PinnedTree } from "./git.js";
 import type { LearningPlan } from "./plan.js";
+import type { RecentSource } from "./recent-decisions.js";
 import { repository, sourceDigest, type LearningSource, type Repository } from "./source.js";
 
 export const MANIFEST_PATH = ".mex/sources.json";
@@ -99,6 +100,24 @@ const NoteProof = z.object({ origin: repositorySchema.optional(), source: reposi
   support: LessonSupport.optional(),
   evidenceDay: z.string().regex(/^\d{4}-\d{2}-\d{2}$/u).optional() }).strict();
 export const noteKey = (id: string) => `learning.deep.note.${id}`;
+
+/** Network checks use GraphQL node ids. Portable note proofs use the same
+ * forge identities as ordinary learning, never a comment id as a thread id. */
+export function recentProofSources(sources: readonly RecentSource[]): SourceRef[] {
+  const unique = new Map<string, SourceRef>();
+  for (const source of sources) {
+    const { candidate, link, pull } = source;
+    let id = candidate?.id;
+    if (source.node && pull && link.startsWith("https://github.com/")) {
+      const fragment = /#(issuecomment-|pullrequestreview-|discussion_r)([1-9]\d*)$/u.exec(link);
+      if (fragment) id = `github:${fragment[1]}:${fragment[2]}`;
+      else if (source.where === "description") id = `gh:pr:${pull}`;
+    }
+    const hash = source.hash ?? candidate?.hash;
+    if (id && hash && ForgeSource.safeParse({ id, hash, link }).success) unique.set(id, { id, hash, link });
+  }
+  return [...unique.values()].slice(-8);
+}
 
 function readProof(value: string | undefined, raw: string): z.infer<typeof NoteProof> | undefined {
   if (!value || Buffer.byteLength(value) > 20_000) return undefined;

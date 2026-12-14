@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { Reviewers } from "../reviewers.js";
-import { Gaps, newCandidate } from "../harvest/evidence.js";
+import { evidenceDigest, Gaps, newCandidate } from "../harvest/evidence.js";
+import { networkObservations } from "../network.js";
+import { readNetworkGroups } from "../network-proof.js";
 import { captureChanges, changes, readSpokenText, recentPull, type Change } from "../harvest/forge.js";
 import { finishRecentPulls } from "../harvest/index.js";
 import { emptyHarvestEvidence } from "../harvest/estimate.js";
@@ -257,6 +259,85 @@ describe("recent decision evidence", () => {
     expect(parse(input, [{ ...row, evidence: [row.evidence[0], { source: second.id, quote: "Use a new renderer." }] }])?.decisions).toEqual([]);
   });
 
+  it("keeps each source check at maximum scope and reports changes to late evidence", async () => {
+    const pulls = Array.from({ length: 24 }, (_, index) => {
+      const item = pull(index + 1, quote);
+      item.paths = ["src/filter" + index + ".ts"];
+      Object.assign(item.texts[0]!, { hash: evidenceDigest([quote]), writeVerified: true, where: "comment" });
+      return item;
+    });
+    const input = recentInput(pulls, [], until, true, true);
+    expect(Buffer.byteLength(input.prompt)).toBeLessThanOrEqual(Buffer.byteLength(recentInput(pulls, [], until, true, false).prompt));
+    const evidence = [...input.sources.values()].filter(item => item.cite).map(item => ({ source: item.id, quote }));
+    const row = { ...finding(evidence[0]!.source, quote), scope: "files", evidence };
+    const decision = parse(input, [row])!.decisions[0]!;
+    const result = recentProposal(decision, { source, origin: source } as LearningPlan,
+      { id: "fixture", version: "fixture" }, () => true)!;
+    expect(result.proposal.checks).toHaveLength(32);
+    const groups = readNetworkGroups(JSON.stringify(result.groups));
+    expect(groups).toHaveLength(24);
+    const graphql = vi.fn(async (_query: string, input: { ids: string[] }) => ({
+      nodes: input.ids.map((id, index) => index === 21 ? {} : index === 22 ? null : { id, body: index === 23 ? "Edited" : quote }),
+    }));
+    const checks = await networkObservations({ graphql }, groups);
+    expect(graphql).toHaveBeenCalledTimes(1);
+    expect(checks.map(item => item.state)).toEqual([...Array(21).fill("same"), "deleted", "edited"]);
+  });
+
+  it("accepts repeated rejections within the check budget and validates even the last quote before deduplication", () => {
+    const second = "Send filter changes to the upstream renderer.";
+    const pulls = Array.from({ length: 23 }, (_, index) => {
+      const item = pull(index + 1, quote + " " + second);
+      item.paths = ["src/filter" + index + ".ts"];
+      Object.assign(item.texts[0]!, { hash: "sha256:" + "a".repeat(64), writeVerified: true, where: "comment" });
+      return item;
+    });
+    const { prompt, sources } = recentInput(pulls, [], until, true, true);
+    expect(prompt).toContain("at most 8 excerpts");
+    expect(prompt).not.toContain("cite each of them");
+    expect(recentInput(pulls, [], until, true, false).prompt).toContain("cite each of them");
+    const evidence = [...sources.values()].filter(item => item.cite).map(item => ({ source: item.id, quote }));
+    const first = evidence[0]!;
+    const another = { ...first, quote: second };
+    const read = (items: typeof evidence, repeated = true, scope = "files") =>
+      parseRecent(JSON.stringify({ findings: [{ ...finding(first.source, quote), scope, evidence: items }] }),
+        sources, () => false, true, repeated)?.decisions[0];
+    expect(read(evidence, false)).toBeUndefined();
+    const decision = read([...evidence, another])!;
+    expect(decision.support).toBe(23);
+    expect(decision.citations).toHaveLength(24);
+    const proposal = recentProposal(decision, { source, origin: source } as LearningPlan,
+      { id: "fixture", version: "fixture" }, () => true)!;
+    expect(proposal.groups).toHaveLength(23);
+    expect(proposal.proposal.checks).toHaveLength(31);
+    expect(read([...evidence, another, first])).toBeUndefined();
+
+    const repeated = [...evidence.slice(0, 9), first, { ...first, quote: "Do not  patch display filters here." }, another];
+    const compact = read(repeated)!;
+    expect(compact.evidence).toHaveLength(10);
+    expect(compact.citations.map(item => item.quote)).toEqual([...Array(9).fill(quote), second]);
+    expect(read(Array(8).fill(first), true, "repo")).toBeUndefined();
+    expect(read(Array(8).fill(first))).toBeUndefined();
+    expect(read([...repeated, { ...first, quote: "Never submit any changes." }])).toBeUndefined();
+    expect(read([...repeated, { source: "s999", quote }])).toBeUndefined();
+    const denied = evidence[8]!.source;
+    sources.set(denied, { ...sources.get(denied)!, cite: false });
+    expect(read(repeated)).toBeUndefined();
+  });
+
+  it("passes repeated submission evidence through the ordinary writer with each independent PR intact", () => {
+    const policy = "Add a changelog fragment to every pull request.";
+    const input = recentInput(Array.from({ length: 12 }, (_, i) => pull(i + 1, policy, old, "merged")), [], until, true);
+    const evidence = [...input.sources.values()].filter(item => item.cite).map(item => ({ source: item.id, quote: policy }));
+    const row = { ...finding(evidence[0]!.source, policy), kind: "process", evidence: [...evidence, evidence[0]] };
+    const result = parse(input, [row])!;
+    expect(result.decisions).toEqual([]);
+    expect(result.process[0]?.support).toBe(12);
+    const next = recentProcess(result.process);
+    expect(next.observations).toHaveLength(12);
+    expect(new Set(next.observations.map(item => item.pull)).size).toBe(12);
+  });
+
   it("combines an objection from a reverted PR with current support and excludes its old description", () => {
     const reverted = { ...pull(3, quote, old, "merged"), reverted: true as const };
     reverted.texts = [
@@ -291,6 +372,12 @@ describe("recent decision evidence", () => {
     const model = { id: "fixture", version: "fixture" };
     expect(recentProposal(scoped, plan, model, () => true)?.proposal.anchors?.scope).toEqual(["src/filter.ts"]);
     expect(recentProposal(scoped, plan, model, () => false)).toBeUndefined();
+    const long = { ...scoped, headline: "Support these file formats only in builds that enable the preview flag" };
+    const current = recentProposal(long, plan, model, () => true)?.proposal;
+    expect(current?.label).toBe("Learned, trial. Recent decision. PR #3");
+    expect(current?.oneLine).toBe(scoped.for_agent);
+    expect(recentProposal(long, plan, model, () => true, false)?.proposal.label)
+      .toBe(("Learned, trial. Recent decision. " + long.headline).slice(0, 80).trimEnd());
   });
 
   it("drops an overlong instruction whose condition would be cut off", () => {
@@ -299,6 +386,20 @@ describe("recent decision evidence", () => {
     expect(parse(input, [finding("s2", quote, instruction)])).toBeUndefined();
     const short = "Do not patch display filters here.";
     expect(parse(input, [finding("s2", quote, short + " " + "Display adapter detail. ".repeat(9))])?.decisions).toHaveLength(1);
+  });
+
+  it("passes a complete submission condition to the next writer and preserves the old checkpoint", () => {
+    const input = recentInput([pull(3)], [], until);
+    const prefix = "Add a change note for every user-facing pull request. ";
+    const instruction = prefix + "Use a separate note for each change. ".repeat(3)
+      + "Omit this step if no release entry is needed.";
+    expect(instruction.length).toBeGreaterThan(200);
+    const read = (text: string, wide = true) => parseRecent(JSON.stringify({ findings: [
+      { ...finding("s2", quote, text), kind: "process" },
+    ] }), input.sources, () => false, true, wide);
+    expect(read(instruction)?.process[0]?.for_agent).toBe(instruction);
+    expect(read(instruction, false)?.process[0]?.for_agent).not.toBe(instruction);
+    expect(read(instruction.repeat(4))).toBeUndefined();
   });
 
   it("checks newer accepted changes for explicit reversals and verifies claimed contradiction citations", () => {

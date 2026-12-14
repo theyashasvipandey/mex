@@ -32,6 +32,32 @@ const rule = (id: string, text = "Use the adapter registry.", extra: Partial<Gat
   id, text, source: "review", kind: "conventions", route: "code-rule", scope: ["**"], ...extra,
 });
 
+it("shows matching contributor exceptions only to the supported target, without granting duplicate authority", async () => {
+  const exception = "An isolated `memory` backend may still use the direct driver in a sandbox.";
+  const { tree, put } = await fixture({
+    "CONTRIBUTING.md": ["# Backends", "Use the central registry.", exception,
+      "<!-- mex:rules:start -->", "Only use the generated memory driver.", "<!-- mex:rules:end -->"].join("\n"),
+    "vendor/CONTRIBUTING.md": "Never use a memory backend from vendor.",
+    "packages/other/CONTRIBUTING.md": "Always use the disconnected memory backend.",
+  });
+  put("CONTRIBUTING.md", "Use the uncommitted memory backend.");
+  const a = rule("one", "Never use the direct driver for a `memory` backend.", { support: ["Move this driver to the registry."] });
+  const b = rule("two", "Keep the `redis` backend in a separate package.", { support: ["Use the redis package."] });
+  const old = await collectGateEvidence(tree, [a, b]);
+  const evidence = await collectGateEvidence(tree, [a, b], [], true);
+  expect(gatePrompt([a], old)).not.toContain('"guides"');
+  expect(gatePrompt([b], evidence)).not.toContain('"guides"');
+  expect(gatePrompt([a], evidence, true)).not.toContain('"guides"');
+  const prompt = gatePrompt([a], evidence);
+  expect(prompt).toContain('"guides"');
+  expect(prompt).toContain(exception);
+  expect(prompt).not.toMatch(/uncommitted|generated memory/u);
+  // Ordinary name search may still find examples in packages. They are not repository-wide guides.
+  expect(evidence.guides?.get("one")?.map(site => site.path)).toEqual(["CONTRIBUTING.md"]);
+  expect(parseGate(JSON.stringify({ verdicts: [{ rule: "D1", verdict: "drop-duplicate",
+    duplicateOf: "CONTRIBUTING.md:3" }] }), [a], evidence).missing).toEqual(["one"]);
+});
+
 it("judges overreach only against complete, safe proof quotations visible for that draft", async () => {
   const { tree } = await fixture({ "src/a.ts": "export {};" });
   const quote = "Prefer the registry except for adapters in isolated tests.";
