@@ -172,6 +172,7 @@ func (hooks *Hooks) CheckAndMark(req DeliveryRequest) (result DeliveryResult, er
 	if req.Now.IsZero() {
 		req.Now = time.Now()
 	}
+	hooks.prepareSurfaceHint(req)
 	ctx, cancel := context.WithTimeout(context.Background(), hooks.budget.writer)
 	defer cancel()
 	conn, err := hooks.db.Conn(ctx)

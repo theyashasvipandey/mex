@@ -303,11 +303,14 @@ type surfaceFiringTotal struct {
 	created                    int64
 }
 
+func hasSurfaceTarget(c DeliveryCandidate) bool {
+	t := c.Target
+	return !c.Correction && c.EntryID != "mex:start-brief" &&
+		(len(t.Scopes)+len(t.Paths)+len(t.Names)+len(t.Commands) > 0 || t.Failure != "")
+}
+
 func (b *surfaceWindowBatch) add(ctx context.Context, c *sql.Conn, req DeliveryRequest, e Epoch, r Receipt) error {
-	if r.Correction || r.EntryID == "mex:start-brief" || (r.Action != "given" && r.Action != "replaced" && r.Action != "shadow" && r.Action != "held-back" && r.Action != "control") {
-		return nil
-	}
-	if len(r.Target.Scopes)+len(r.Target.Paths)+len(r.Target.Names)+len(r.Target.Commands) == 0 && r.Target.Failure == "" {
+	if !hasSurfaceTarget(r.DeliveryCandidate) || (r.Action != "given" && r.Action != "replaced" && r.Action != "shadow" && r.Action != "held-back" && r.Action != "control") {
 		return nil
 	}
 	if b.byID == nil {
@@ -455,12 +458,33 @@ func SurfacePending(directory, session, agent string) bool {
 	info, err := os.Lstat(surfacePendingPath(directory, session, agent))
 	return err == nil && info.IsDir() && info.Mode()&os.ModeSymlink == 0
 }
+
+// Creating the first marker can stall on a busy filesystem. Do that work
+// before taking SQLite's writer lock. The marker can only trigger a lookup.
+// A competing writer can retire it, so syncSurfacePending still checks the
+// actual windows and the marker under the lock before every commit.
+func (h *Hooks) prepareSurfaceHint(req DeliveryRequest) {
+	for _, c := range req.Candidates {
+		if c.Action == "withheld" || !hasSurfaceTarget(c) {
+			continue
+		}
+		if !SurfacePending(h.directory, req.Session.SessionID, req.AgentID) {
+			_, _ = h.setSurfacePending(req, true)
+		}
+		return
+	}
+}
+
 func (h *Hooks) syncSurfacePending(ctx context.Context, c *sql.Conn, req DeliveryRequest) (func(bool), error) {
-	noop := func(bool) {}
 	var pending bool
 	if err := c.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM surface_windows WHERE session_id=? AND agent_id=? AND settled=0)`, req.Session.SessionID, req.AgentID).Scan(&pending); err != nil {
-		return noop, err
+		return func(bool) {}, err
 	}
+	return h.setSurfacePending(req, pending)
+}
+
+func (h *Hooks) setSurfacePending(req DeliveryRequest, pending bool) (func(bool), error) {
+	noop := func(bool) {}
 	p := surfacePendingPath(h.directory, req.Session.SessionID, req.AgentID)
 	if !pending {
 		if _, err := os.Lstat(p); os.IsNotExist(err) {
