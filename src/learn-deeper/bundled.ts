@@ -5,7 +5,7 @@
  * No new model prompt. The sentence split matches the writer's.
  */
 import { KNOWLEDGE_LIMITS } from "../knowledge/entry.js";
-import { statesAction, squash } from "./lesson-text.js";
+import { independentAction, statesAction, squash } from "./lesson-text.js";
 import type { GateRule, GateVerdict } from "./norm-gate.js";
 import type { Draft } from "./norm-writer.js";
 import type { ProofResult } from "./prove.js";
@@ -32,17 +32,17 @@ function specificToken(text: string): string {
   return /\b([a-z]+[A-Z][\w$]*|[A-Z][A-Za-z0-9]{2,})\b/u.exec(text)?.[1]?.toLowerCase() ?? "";
 }
 
-function splitConjunction(sentence: string): string[] | undefined {
+function splitConjunction(sentence: string, strict: boolean): string[] | undefined {
   if ((sentence.match(/`/gu) ?? []).length % 2 !== 0) return;
   const parts = sentence.split(/\s+;\s+|\s+\band\b\s+/iu).map(part => part.trim()).filter(Boolean);
-  if (parts.length < 2 || !parts.every(part => statesAction(part, "rule"))) return;
+  if (parts.length < 2 || !parts.every(part => strict ? independentAction(part) : statesAction(part, "rule"))) return;
   const keys = parts.map(specificToken);
   if (keys.some(key => !key) || new Set(keys).size < 2) return;
   return parts;
 }
 
 /** One string per action, or undefined when the text is still one action. */
-export function splitBundledNorm(text: string): string[] | undefined {
+export function splitBundledNorm(text: string, strict = true): string[] | undefined {
   const pieces = sentences(text);
   const groups: string[] = [];
   let current = "";
@@ -56,7 +56,7 @@ export function splitBundledNorm(text: string): string[] | undefined {
   }
   if (current) groups.push(current.trim());
   if (groups.length >= 2) return groups;
-  return splitConjunction(groups[0] ?? pieces[0] ?? text);
+  return splitConjunction(groups[0] ?? pieces[0] ?? text, strict);
 }
 
 export interface BundledDraft {
@@ -70,8 +70,8 @@ export interface BundledDraft {
  * not an action, or is too long for the one-line field, is left out. Fewer than
  * two parts means the norm cannot be split.
  */
-export function bundledDrafts(proof: ProofResult, draft: Draft, rule: GateRule): BundledDraft[] | undefined {
-  const parts = splitBundledNorm(rule.text);
+export function bundledDrafts(proof: ProofResult, draft: Draft, rule: GateRule, strict = true): BundledDraft[] | undefined {
+  const parts = splitBundledNorm(rule.text, strict);
   if (!parts || parts.length < 2) return;
   const made: BundledDraft[] = [];
   for (const [index, text] of parts.entries()) {

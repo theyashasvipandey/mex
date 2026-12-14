@@ -147,6 +147,25 @@ it("keeps a quote that runs over a line break, as the gate will look for it", ()
   expect(keptQuote(proof("Handlers use the api logger.", "Handlers use console."))).toBeUndefined();
 });
 
+it("holds an imperative backed only by a general preference for review, even after a keep", async () => {
+  const preferred = "We prefer `queueTransport` for new retry paths in `src/queue.ts`.";
+  const review = async (claim: string, quotes: string[], checkPreferences = true) => {
+    const items = quotes.map((quote, i) => observation(i + 1, { quote, norm: claim }));
+    const { drafts } = parseNorms(JSON.stringify({ norms: [{
+      text: claim, kind: "api-design", scope: [fixturePath], support: items.map(x => x.id), patternable: false,
+    }] }), items, [], new Map(), [fixturePath]);
+    const { entry, support } = drafts[0]!;
+    const proof = await proveEntry(entry, support, context({ tree: tree({ [fixturePath]: "queueTransport" }) }));
+    return routeEntry(proof, { host: "github.com", slug: "acme/app" }, { id: "best", version: "test" },
+      { gateKept: true, checkPreferences });
+  };
+  expect(await review(fixtureNorm, [preferred])).toMatchObject({ status: "proposed", proposal: { status: "proposed" } });
+  expect(await review(fixtureNorm, [preferred], false)).toMatchObject({ status: "active" });
+  expect(await review("Prefer `queueTransport` for new retry paths in `src/queue.ts`.", [preferred])).toMatchObject({ status: "active" });
+  expect(await review(fixtureNorm, [preferred, fixtureNorm])).toMatchObject({ status: "active" });
+  expect(await review(fixtureNorm, ["Use `queueTransport` instead of `prefer` for retries."])).toMatchObject({ status: "active" });
+});
+
 it("proves a submission policy reference with the normal pinned document checks", async () => {
   const quote = "If you use an LLM for your contribution, read the [AI policy](AI_POLICY.md) before opening a PR.";
   const doc = contributorDoc(quote);

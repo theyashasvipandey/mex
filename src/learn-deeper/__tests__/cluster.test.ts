@@ -104,6 +104,43 @@ it("keeps a specific one-PR norm only at a concrete file", () => {
   expect(parse([first, second], [first.id, second.id], { scope: ["repo"] }).drafts[0]?.entry.scope).toEqual(["**"]);
 });
 
+it("resolves a maintainer's quoted filename inside one observed directory for a one-PR trial", () => {
+  const text = "Move shared retry helpers into `queue.ts`.";
+  const one = observation(1, { sourceKind: "review-thread", source: { ...observation(1).source, reviewers: candidate(1).reviewers },
+    stated_as_rule: false, response: "changed",
+    scope: ["src/"], norm: text, quote: "Can we move those helpers into queue.ts?" });
+  const paths = [fixturePath, "src/worker.ts", "tests/queue.ts"];
+  const run = (item = one, claim = text, files = paths, scope: string[] | "repo" = "repo", resolve = true) =>
+    parseNorms(JSON.stringify({ norms: [{ ...norm, text: claim, scope, support: ["o1"] }] }),
+      [item], [], new Map(), files, false, true, resolve);
+
+  expect(run().drafts[0]).toMatchObject({ entry: { scope: [fixturePath] }, support: { support: 1, pulls: [1] } });
+  expect(run({ ...one, scope: ["src"] }, text, paths, ["src/**"]).drafts[0]?.entry.scope).toEqual([fixturePath]);
+  expect(run(one, text, paths, "repo", false).drops).toEqual({ support: 1 });
+  for (const scope of ["repo" as const, ["**"], ["src", "tests"], ["missing"], ["src/**"]]) {
+    expect(run({ ...one, scope }).drops).toEqual({ support: 1 });
+  }
+  expect(run(one, text, paths, ["tests/"]).drops).toEqual({ support: 1 });
+  expect(run(one, text, ["tests/queue.ts"]).drops).toEqual({ support: 1 });
+  expect(run(one, text, [...paths, "src/nested/queue.ts"]).drops).toEqual({ support: 1 });
+  expect(run({ ...one, response: "disputed" }).drops).toEqual({ support: 1 });
+  expect(run({ ...one, sourceKind: "conversation" }).drops).toEqual({ support: 1 });
+  expect(run({ ...one, source: { ...one.source, reviewers: [] } }).drops).toEqual({ support: 1 });
+  for (const quote of ["Move these helpers.", "Move to old-queue.ts", "Move to Queue.ts", "Move to other/queue.ts",
+    "Move from worker.ts to queue.ts", "Move to queue.ts.bak"]) {
+    expect(run({ ...one, quote }).drops).toEqual({ support: 1 });
+  }
+  expect(run(one, "Move shared retry helpers. See `queue.ts`.").drops).toEqual({ support: 1 });
+  expect(run(one, "Move helpers to `queue.ts`, not `worker.ts`.").drops).toEqual({ support: 1 });
+  const shadow = [...paths, "queue.ts"];
+  expect(run(one, text, shadow).drafts[0]?.entry.scope).toEqual([fixturePath]);
+  expect(run(one, text, shadow, "repo", false).drafts[0]?.entry.scope).toEqual(["queue.ts"]);
+  expect(run(one, text, [...shadow, "src/nested/queue.ts"]).drops).toEqual({ support: 1 });
+  expect(run(one, text, ["queue.ts", "src/worker.ts"]).drops).toEqual({ support: 1 });
+  expect(run(one, text, shadow, ["queue.ts"]).drops).toEqual({ support: 1 });
+  expect(run({ ...one, scope: ["queue.ts"] }, text, shadow).drafts[0]?.entry.scope).toEqual(["queue.ts"]);
+});
+
 it("refuses unsupported ids, generic wording, unknown scope and later disputed evidence", () => {
   const one = observation(1);
   expect(parse([one], [one.id, "made-up"]).drops).toEqual({ "unknown-support": 1 });

@@ -7,6 +7,16 @@ import type { ProofResult } from "../prove.js";
 const joined = "Read history only through `listForView`. Take tokens only through `RotatingConnectionTokenService`.";
 const oneSentence = "Read history only through `listForView` and take tokens only through `RotatingConnectionTokenService`.";
 
+it("does not turn a directory description or an inherited condition into a separate rule", () => {
+  const layout = "Put adapter documentation in `docs/` and serverless edge functions for custom logic in `functions/`.";
+  expect(splitBundledNorm(layout)).toBeUndefined();
+  expect(splitBundledNorm(layout, false)).toHaveLength(2);
+  expect(splitBundledNorm("When changing `docs/`, refresh `index.json` and update `guide.md`.")).toBeUndefined();
+  expect(splitBundledNorm("Use `a and b` and register `c`.")).toBeUndefined();
+  expect(splitBundledNorm("Read `state.json` and update `output.log` unless offline.")).toBeUndefined();
+  expect(splitBundledNorm("Update `history.md` and regenerate `api.json`.")).toHaveLength(2);
+});
+
 it("splits a bundled norm into one action each and drops one that cannot be split", () => {
   expect(splitBundledNorm(joined)).toEqual([
     "Read history only through `listForView`.",

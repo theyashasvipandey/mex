@@ -205,6 +205,7 @@ it.each(["claude-code", "codex"] as const)("publishes the first triage window's 
     expect(isGatePrompt(prompt)).toBe(true);
     expect(fixed).toBeDefined();
     fixedGates.push(fixed!);
+    expect(prompt.slice(fixed!.length)).toContain('"support":' + JSON.stringify([guidance]));
     if (!earlyId) return reply(gateReply(prompt, () => ({ verdict: "keep" })));
     expect(prompt.slice(fixed!.length)).toContain(JSON.stringify({ id: earlyId, claim: policyClaim }));
     return reply(gateReply(prompt, rule => {

@@ -121,8 +121,23 @@ export interface Routed {
   patternCounts: ReadonlyMap<string, number>;
 }
 
+// One-off examples cannot upgrade an explicit project preference to a mandate.
+// Leave the proposal for a person to review, without rewriting the cited words.
+function overstatesPreference(proof: ProofResult): boolean {
+  if (proof.cluster.source !== "review") return false;
+  const general = new Set(proof.cluster.observations.filter(item => item.stated_as_rule).map(item => item.id));
+  const quotes = proof.quotes.filter(item => general.has(item.id));
+  const prose = (text: string) => text.replace(/`[^`]*`/gu, " ");
+  const preference = /\b(?:prefers?|preferred|preferably|preference)\b/iu;
+  if (!quotes.length || !quotes.every(item => preference.test(prose(item.quote)))) return false;
+  const claim = prose(proof.claim);
+  return /\b(?:must|mandatory|required|always|never)\b/iu.test(claim)
+    || !preference.test(claim) && !/\b(?:generally|normally|ideally|where possible|when possible)\b/iu.test(claim);
+}
+
 /** Build the gate proposal for one proven lesson, or say why there is none. */
-export function routeEntry(proof: ProofResult, plan: { host: string; slug: string }, model: WriterModel, gateKept = true): Routed | { dropped: string } {
+export function routeEntry(proof: ProofResult, plan: { host: string; slug: string }, model: WriterModel,
+  { gateKept = true, checkPreferences = false }: { gateKept?: boolean; checkPreferences?: boolean } = {}): Routed | { dropped: string } {
   if (proof.dropped) return { dropped: proof.dropped };
   const { cluster, draft } = proof;
   const members = cluster.members.map(member => member.candidate);
@@ -202,7 +217,7 @@ export function routeEntry(proof: ProofResult, plan: { host: string; slug: strin
   // A proven stop uses the ordinary rule delivery. The gate also needs the
   // existing rule fallback for a prose pitfall with no narrow scope or symbol.
   const convertedPitfall = draft.kind === "pitfall" && (proven || scopes.length === 1 && scopes[0] === "**" && !proof.symbol);
-  const status = learnedStatus(gateKept, !!cluster.refused, !!kept);
+  const status = learnedStatus(gateKept && !(checkPreferences && overstatesPreference(proof)), !!cluster.refused, !!kept);
   const key = JSON.stringify([plan.host, plan.slug.toLowerCase(), "lesson", cluster.key]);
   // Shown when work is handed in. It is not matched against an edit.
   const handIn = draft.route === "process-rule" ? [{ type: "hand-in" as const, match: "structural" as const, pattern: "hand-in" }] : [];

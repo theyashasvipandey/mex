@@ -197,6 +197,15 @@ const FRAGMENT = /^(?:we|it|this|that|and|or|no)\b/u;
 // Openings of a description rather than an instruction: an article, a pronoun or a gerund.
 const DESCRIBING = /^(?:the|a|an|this|that|these|those|it|its|there|[a-z]+ing)\b/iu;
 
+// Splitting a sentence needs positive evidence of a new instruction. The
+// permissive fallback for complete writer sentences also accepts noun phrases.
+export function independentAction(text: string): boolean {
+  const prose = text.replace(/`[^`]*`/gu, " ");
+  if (prose.includes("`") || /\b(?:when|if|unless|except|before|after|once|until|while|whenever)\b/iu.test(prose)
+    || /^(?:for|in|to|only)\b/iu.test(prose)) return false;
+  return IMPERATIVE.test(prose) || /^(?:take|regenerate)\b/iu.test(prose) || CONVENTION.test(prose);
+}
+
 /**
  * A pitfall must say what to do: every imprecise pitfall in OSS-92 only described its trap. Other
  * kinds read as instructions unless they open like a description, since an imperative list is never complete.

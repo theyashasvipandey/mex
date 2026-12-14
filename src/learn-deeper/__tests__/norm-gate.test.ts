@@ -32,6 +32,44 @@ const rule = (id: string, text = "Use the adapter registry.", extra: Partial<Gat
   id, text, source: "review", kind: "conventions", route: "code-rule", scope: ["**"], ...extra,
 });
 
+it("judges overreach only against complete, safe proof quotations visible for that draft", async () => {
+  const { tree } = await fixture({ "src/a.ts": "export {};" });
+  const quote = "Prefer the registry except for adapters in isolated tests.";
+  const a = rule("a", undefined, { support: [quote, quote, "<private>hidden</private>", "界".repeat(601), "Keep the fallback."] });
+  const b = rule("b", "Use the second registry.", { support: ["<private>hidden"] });
+  const plain = rule("a");
+  const evidence = await collectGateEvidence(tree, [a, b]);
+  const prompt = gatePrompt([a, b], evidence);
+  expect(prompt).toContain('"support":' + JSON.stringify([quote, "Keep the fallback."]));
+  expect(prompt).toContain("drop-overreach");
+  expect(prompt).not.toMatch(/hidden|界/u);
+  expect(gatePrompt([plain], evidence)).not.toContain("drop-overreach");
+  expect(gatePrompt([a], evidence, true)).toBe(gatePrompt([plain], evidence, true));
+  const reply = JSON.stringify({ verdicts: ["D1", "D2"].map(rule => ({ rule, verdict: "drop-overreach" })) });
+  expect(parseGate(reply, [a, b], evidence)).toMatchObject({
+    results: [{ id: "a", verdict: "drop-overreach" }], missing: ["b"],
+  });
+  expect(parseGate(reply, [plain], evidence).missing).toEqual(["a"]);
+  expect(parseGate(JSON.stringify({ verdicts: [{ rule: "a", verdict: "drop-overreach", reason: "Mixed up scope." }] }),
+    [a], evidence, true).missing).toEqual(["a"]);
+});
+
+it("counts quotation bytes and the extra instruction when packing and retrying gates", async () => {
+  const { tree } = await fixture({ "src/a.ts": "export {};" });
+  const rules = Array.from({ length: 80 }, (_, i) => rule("a" + i, "Route adapter " + i + " through the registry.",
+    { support: ["界".repeat(580), "a", "b", "c", "fifth"] }));
+  const evidence = await collectGateEvidence(tree, rules);
+  const batches = gateBatches(rules, evidence, false, 100);
+  expect(batches.length).toBeGreaterThan(1);
+  expect(batches.flat()).toEqual(rules);
+  for (const batch of batches) {
+    const prompt = gatePrompt(batch, evidence);
+    expect(Buffer.byteLength(prompt)).toBeLessThanOrEqual(GATE_PROMPT_BYTES);
+    expect(prompt).not.toContain("fifth");
+    expect(gatePrompt(batch.slice(-1), evidence)).toContain("drop-overreach");
+  }
+});
+
 it("collects monorepo manifests, lock names, type and formatting checks, and pinned CI commands", async () => {
   const { tree, put } = await fixture({
     "package.json": JSON.stringify({ name: "workspace", version: "2.1.0", engines: { node: ">=22" },
@@ -179,6 +217,28 @@ it("offers human instructions and earlier learned claims for comparison and hide
     { id: "A", verdict: "drop-duplicate", reason: "It is already an instruction.", duplicateOf: "AGENTS.md:1" },
     { id: "B", verdict: "drop-duplicate", reason: "The existing claim says this.", duplicateOf: "old-wheel" },
   ] });
+});
+
+it("checks clipped instruction files against the named lines actually shown for the same rule", async () => {
+  const { tree } = await fixture({ "AGENTS.md": "Run the tests first." });
+  const rules = [rule("a"), rule("b")];
+  const evidence = await collectGateEvidence(tree, rules);
+  const lines = [{ line: 67, text: "Use the adapter registry." }];
+  const named = new Map([["a", [{ name: "registry", status: "found" as const,
+    sites: [{ path: "AGENTS.md", lines }, { path: "src/example.ts", lines }] }]]]);
+  const previous = { ...evidence, named };
+  const current = { ...previous, namedInstructionCitations: true };
+  const reply = (duplicateOf: string) => JSON.stringify({ verdicts: rules.map(({ id }) => ({
+    rule: id, verdict: "drop-duplicate", reason: "Already instructed.", duplicateOf,
+  })) });
+  expect(gatePrompt(rules, current)).toContain('[67,"Use the adapter registry."]');
+  expect(parseGate(reply("AGENTS.md:67"), rules, current)).toMatchObject({
+    results: [{ id: "a", verdict: "drop-duplicate", duplicateOf: "AGENTS.md:67" }], missing: ["b"],
+  });
+  expect(parseGate(reply("AGENTS.md:67"), rules, previous).missing).toEqual(["a", "b"]);
+  for (const cite of ["AGENTS.md:68", "src/example.ts:67"]) {
+    expect(parseGate(reply(cite), rules, current).missing).toEqual(["a", "b"]);
+  }
 });
 
 it("uses contributor policy quotes to prove local requirements and only allows visible duplicate citations", async () => {

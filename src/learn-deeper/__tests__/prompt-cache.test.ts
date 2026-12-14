@@ -161,12 +161,24 @@ it.each([false, true])("shares the early and final gate system prompt (legacy: %
   });
 });
 
+it("keeps source guidance in the shared writer prefix only for new jobs", () => {
+  const item = observation(1);
+  const prior = normParts([item], []);
+  const revised = normParts([item], [], false, true);
+  expect(prior.fixed).not.toContain("file-scoped trial");
+  expect(revised.fixed).toContain("file-scoped trial");
+  expect(revised.fixed).toContain("conditions, exceptions and strength");
+  expect(revised.evidence).toBe(prior.evidence);
+  expect(normParts([item], [], true, true)).toEqual(normParts([item], [], true));
+});
+
 it("packs a new gate call to the estimate and keeps an older job at 40", () => {
   expect(gateRuleLimit(22)).toBe(40);
   expect(gateRuleLimit(23)).toBe(40);
   expect(gateRuleLimit(24)).toBe(48);
   expect(gateRuleLimit(25)).toBe(48);
-  expect(initialState().version).toBe(30);
+  expect(initialState().version).toBe(31);
+  expect(PipelineState.safeParse({ ...initialState(), version: 30 }).success).toBe(true);
   expect(PipelineState.safeParse({ ...initialState(), version: 29 }).success).toBe(true);
   expect(PipelineState.safeParse({ ...initialState(), version: 28 }).success).toBe(true);
   expect(PipelineState.safeParse({ ...initialState(), version: 27 }).success).toBe(true);

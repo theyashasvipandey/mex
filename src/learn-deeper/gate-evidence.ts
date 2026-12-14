@@ -37,6 +37,8 @@ export interface GateEvidence {
   earlier: { id: string; claim: string }[];
   drafts: { id: string; claim: string; scope: string[] }[];
   named: ReadonlyMap<string, NamedEvidence[]>;
+  /** New jobs may cite a target's own search excerpts from a listed agent file. */
+  namedInstructionCitations?: boolean;
   /** The defaults selected for the checkout, when the setting is on. */
   defaults?: readonly string[];
 }

@@ -45,21 +45,21 @@ function observationInput(item: Observation, index: number, legacy: boolean) {
 }
 
 const oldest = (a: Observation, b: Observation) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id);
-export function normParts(items: readonly Observation[], earlier: readonly EarlierNorm[], legacy = false): PromptParts {
+export function normParts(items: readonly Observation[], earlier: readonly EarlierNorm[], legacy = false, checkSources = false): PromptParts {
   return {
-    fixed: normWriter(legacy, learnedFollowUpsEnabled()) + "\nOptional lint is {config,rule} only for a known rule that would enforce the observation. For a decision with an option explicitly ruled out and its reason, optional alternatives is [{option,reason}].\nExisting rules and refusals:\n" + JSON.stringify(earlier) + "\n",
+    fixed: normWriter(legacy, learnedFollowUpsEnabled(), checkSources) + "\nOptional lint is {config,rule} only for a known rule that would enforce the observation. For a decision with an option explicitly ruled out and its reason, optional alternatives is [{option,reason}].\nExisting rules and refusals:\n" + JSON.stringify(earlier) + "\n",
     evidence: [...items].sort(oldest).map((item, index) => JSON.stringify(observationInput(item, index, legacy))).join("\n"),
   };
 }
 
-export function normPrompt(items: readonly Observation[], earlier: readonly EarlierNorm[], legacy = false): string {
-  return promptText(normParts(items, earlier, legacy));
+export function normPrompt(items: readonly Observation[], earlier: readonly EarlierNorm[], legacy = false, checkSources = false): string {
+  return promptText(normParts(items, earlier, legacy, checkSources));
 }
 
-export function packObservations(items: readonly Observation[], earlier: readonly EarlierNorm[], legacy = false): Observation[][] {
+export function packObservations(items: readonly Observation[], earlier: readonly EarlierNorm[], legacy = false, checkSources = false): Observation[][] {
   if (!items.length) return [];
   const ordered = [...items].sort(oldest);
-  const limit = Math.max(30_000, WRITER_CHAR_LIMIT - normPrompt([], earlier, legacy).length);
+  const limit = Math.max(30_000, WRITER_CHAR_LIMIT - normPrompt([], earlier, legacy, checkSources).length);
   // A batch can produce one norm per observation without overflowing the reply envelope.
   const rowLimit = legacy ? Infinity : MAX_NORMS;
   const size = (item: Observation, index: number) => JSON.stringify(observationInput(item, index, legacy)).length + 1;
@@ -104,14 +104,45 @@ const reviewKinds = new Set(["review-thread", "conversation", "review-summary"])
  * carries it. Vague wording, an issue, or no concrete file still drops.
  * Two or more pull requests never come through here.
  */
-function singlePrTrial(text: string, observations: Observation[], paths: readonly string[]): string[] | undefined {
+function singlePrTrial(text: string, observations: Observation[], paths: readonly string[], scope?: Observation["scope"]): string[] | undefined {
   const pulls = unique(observations.flatMap(item => item.pull === undefined ? [] : [item.pull]));
   const newest = observations.at(-1);
   if (!newest || newest.response === "disputed" || pulls.length !== 1) return;
   if (!observations.some(item => item.pull !== undefined && reviewKinds.has(item.sourceKind))) return;
   if (!namedInRepo(text, observations.flatMap(item => [item.quote, item.norm]), paths)) return;
   const files = trialFiles(text, observations, paths);
+  // A bare filename can match a root file even though the review was about
+  // a package. Resolve the reference inside that package or decline the trial.
+  if (scope && observations.length === 1 && newest.sourceKind === "review-thread"
+    && newest.scope !== "repo" && newest.scope.length === 1 && !files.some(file => file.includes("/"))) {
+    const directory = newest.scope[0]!.replace(/\/$/u, "");
+    if (directory && directory !== "repo" && !/[*?{}]/u.test(directory) && !paths.includes(directory)) {
+      return quotedTrialFile(text, newest, directory, paths, scope);
+    }
+  }
   return files.length ? files : undefined;
+}
+
+// Count complete path tokens before accepting one bare filename. A suffix of
+// a different path and a choice between two files are both ambiguous.
+function soleFilename(value: string): string | undefined {
+  const token = /(?:^|[\s("'\x60\[])([\w@./-]+\.[a-z][\w-]*)(?=[\s)"'\x60\],;:!?]|\.(?:\s|$)|$)/giu;
+  const names = unique([...value.matchAll(token)].map(match => match[1]!));
+  if (names.length === 1 && !names[0]!.includes("/")) return names[0];
+}
+
+// The location of a comment need not be the requested target, e.g. a test
+// requested during a code review. Use the reviewer's own words instead.
+function quotedTrialFile(text: string, item: Observation, directory: string, paths: readonly string[],
+  scope: Observation["scope"]): string[] | undefined {
+  if (!item.source.node || !item.source.reviewers?.length) return;
+  const name = soleFilename(item.quote);
+  if (!name || soleFilename(claimAndWhy(text).claim) !== name) return;
+  const matches = paths.filter(path => path.startsWith(directory + "/") && path.endsWith("/" + name));
+  const file = matches[0];
+  if (matches.length !== 1 || !file || /[*?{}]/u.test(file) || pinnedScope(file, matches) !== file
+    || !scopeFor(scope, matches).length) return;
+  return matches;
 }
 
 function trialFiles(text: string, observations: Observation[], paths: readonly string[]): string[] {
@@ -243,7 +274,8 @@ function verifiedAuthor(item: Observation, current?: Candidate): boolean {
 }
 
 export function parseNorms(text: string, items: readonly Observation[], earlier: readonly EarlierNorm[],
-  candidates: ReadonlyMap<string, Candidate>, paths: readonly string[], legacy = false, guardEchoes = !legacy) {
+  candidates: ReadonlyMap<string, Candidate>, paths: readonly string[], legacy = false, guardEchoes = !legacy,
+  resolveQuotedFiles = guardEchoes) {
   const parsed = normReply.safeParse(replyJson(text));
   const drafts: Draft[] = [], drops: Record<string, number> = {};
   const drop = (reason: string) => { drops[reason] = (drops[reason] ?? 0) + 1; };
@@ -269,7 +301,7 @@ export function parseNorms(text: string, items: readonly Observation[], earlier:
     let scopes: string[];
     if (thin) {
       // One specific review becomes a file-scoped trial. Anything thinner is still dropped.
-      const files = singlePrTrial(text, observations, paths);
+      const files = singlePrTrial(text, observations, paths, resolveQuotedFiles ? scope : undefined);
       if (!files) { drop("support"); continue; }
       scopes = files;
     } else scopes = scopeFor(scope, paths);
