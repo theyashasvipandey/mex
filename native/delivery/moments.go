@@ -14,6 +14,7 @@ import (
 	"github.com/mex-memory/mex/native/delivery/entries"
 	"github.com/mex-memory/mex/native/delivery/rank"
 	"github.com/mex-memory/mex/native/index"
+	"github.com/mex-memory/mex/native/index/shift"
 	"github.com/mex-memory/mex/native/internal/contract"
 	"github.com/mex-memory/mex/native/internal/shellparse"
 	"github.com/mex-memory/mex/native/record/place"
@@ -592,6 +593,11 @@ var trialSymbol = lazy(`^[a-zA-Z_][a-zA-Z0-9_]*(?:\.[a-zA-Z_][a-zA-Z0-9_]*)*$`)
 var trialFileTarget = lazy(`\x60(\.[\w-]+)\x60 +files? +(?:in|under|within) +\x60((?:[\w.@+-]+/)+)\x60`)
 
 func trialApplies(e *entries.Entry, v toolView, readText string, phrases *map[[2]string]bool) bool {
+	// A manual or changelog describes code, including old examples. Its
+	// path can itself be a target, but a mention is not a use of the API.
+	if shift.DocumentationPath(v.rel) {
+		readText, v.added, v.removed = "", "", ""
+	}
 	named := false
 	fileTarget := strings.Contains(e.OneLine, "`.")
 	for _, span := range backticked(e.OneLine) {
@@ -635,18 +641,19 @@ func trialApplies(e *entries.Entry, v toolView, readText string, phrases *map[[2
 	// contents, or removed text with added text, to manufacture a match.
 	if *phrases == nil {
 		*phrases = map[[2]string]bool{}
+		// A package name in a manifest is weak topical evidence. Explicit
+		// names and commands have already been checked above.
+		if isManifest(v.rel) {
+			readText, v.added, v.removed = "", "", ""
+		}
 		for _, text := range []string{v.rel, readText, v.added, v.removed} {
-			terms := rank.Tokens(boundedText(text, 16384))
-			for i := 1; i < len(terms); i++ {
-				if terms[i-1] != terms[i] {
-					(*phrases)[[2]string{terms[i-1], terms[i]}] = true
-				}
+			for phrase := range rank.ConnectedPairs(boundedText(text, 16384)) {
+				(*phrases)[phrase] = true
 			}
 		}
 	}
-	terms := rank.Tokens(e.OneLine)
-	for i := 1; i < len(terms); i++ {
-		if (*phrases)[[2]string{terms[i-1], terms[i]}] {
+	for phrase := range rank.ConnectedPairs(e.OneLine) {
+		if (*phrases)[phrase] {
 			return true
 		}
 	}

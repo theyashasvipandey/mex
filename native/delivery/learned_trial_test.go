@@ -204,3 +204,61 @@ func TestTrialFileTargetDoesNotOverrideStaleEvidence(t *testing.T) {
 		t.Fatalf("stale trial shown: %s", got)
 	}
 }
+
+func TestBroadTrialWaitsForRelevantFile(t *testing.T) {
+	for _, agent := range []string{"claude-code", "codex"} {
+		t.Run(agent, func(t *testing.T) {
+			f := newFixture(t)
+			f.agent = agent
+			const api = "Pass a timezone to `renderClock`."
+			const topic = "Preserve calendar dates when grouping payments."
+			const manual = "Keep `.md` files under `guide/` consistent with `README.md`."
+			const manifest = "Update the dependency versions in `package.json` together."
+			for i, line := range []string{api, topic, manual, manifest} {
+				f.heldLearned(spec{id: fmt.Sprintf("mx_trial%d", i), kind: "rule", scope: "**", source: "docs", evidence: "docs", producer: "learn-deeper", label: "Learned, trial. Learned from guide", oneLine: line})
+			}
+			f.start("startup")
+			send := func(rel, text string) string {
+				p := f.file(rel, text)
+				tool := read(p, text)
+				if agent == "codex" {
+					tool = shell("cat "+rel, text, true)
+				}
+				return f.send(f.event(postKind(agent), tool))
+			}
+			doc := send("guide/history.md", "Changes in renderClock for calendar dates.")
+			mustHave(t, doc, manual)
+			pkg := send("package.json", `{"name":"calendar-dates"}`)
+			mustHave(t, pkg, manifest)
+			for _, got := range []string{doc, pkg, send("src/a.ts", "calendar('dates')"), send("src/b.ts", "calendar}\n  dates: []")} {
+				if strings.Contains(got, api) || strings.Contains(got, topic) {
+					t.Errorf("indirect mention spent a trial: %s", got)
+				}
+			}
+			mustHave(t, send("src/c.ts", "renderClock(calendarDates)"), api, topic)
+		})
+	}
+}
+
+func TestBroadTrialConnectedTerms(t *testing.T) {
+	e := &entries.Entry{OneLine: "Use shared definitions for every request."}
+	for _, tc := range []struct {
+		view toolView
+		want bool
+	}{
+		{toolView{added: "sharedDefinitions"}, true},
+		{toolView{removed: "shared_definitions"}, true},
+		{toolView{added: "from '@org/shared-definitions'"}, true},
+		{toolView{rel: "src/shared/definitions/reader.ts"}, true},
+		{toolView{added: "shared", removed: "definitions"}, false},
+		{toolView{added: "shared = definitions"}, false},
+		{toolView{added: "shared\ndefinitions"}, false},
+		{toolView{rel: "manual.rst", added: "shared definitions"}, false},
+		{toolView{rel: "app/go.mod", removed: "org/shared-definitions"}, false},
+	} {
+		var phrases map[[2]string]bool
+		if got := trialApplies(e, tc.view, "", &phrases); got != tc.want {
+			t.Errorf("trialApplies(%+v) = %v", tc.view, got)
+		}
+	}
+}
