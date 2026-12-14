@@ -3,6 +3,9 @@ import type { RecordWriter } from "../record/index.js";
 import { MIRROR_SETTING } from "./mirrors.js";
 
 const trials = {
+  "learning.rejectedAlternatives": ["Deep analysis can test one cited alternative against a reviewed fix.", "Deep analysis skips new alternative checks. Existing entries keep their checks."],
+  "learning.versionLimits": ["Deep analysis checks explicit root package version limits on new decisions.", "Deep analysis skips new version limits. Existing entries keep their checks."],
+  "learning.linter": ["Deep analysis can suggest enabling a linter rule. No extra model calls.", "Deep analysis skips new linter suggestions. Existing entries keep their checks."],
   "learning.stopCheck": ["MEX checks changed code against scoped prose rules in the background, within the 3% automatic allowance.", "MEX skips prose rule checks after Stop and spends no tokens on them."],
   "learning.procedures": ["Deep analysis can name procedures from co-changes, with up to five cheap calls within the 3% automatic allowance.", "Deep analysis skips procedure naming and spends no tokens on it."],
   [MIRROR_SETTING]: ["Deep analysis looks for folders kept in step. On by default. No model calls.", "Deep analysis skips looking for folders kept in step."],

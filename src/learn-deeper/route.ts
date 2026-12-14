@@ -12,6 +12,7 @@
  */
 import { createHash } from "node:crypto";
 import { slashPath } from "../file-index/glob.js";
+import { pointer } from "../repo-start/recipes/source.js";
 import { hasSecret } from "../knowledge/gates.js";
 import { KNOWLEDGE_LIMITS } from "../knowledge/entry.js";
 import type { Proposal, ProposedCheck } from "../knowledge/gate.js";
@@ -176,10 +177,15 @@ export function routeEntry(proof: ProofResult, plan: { host: string; slug: strin
   }
   const proven = stored.some(item => item.type === stop);
   if (proven) checks.push(...patternChecks);
-  // Trial: "enable rule X". Its check says the config doesn't name the rule yet; once the team enables it the linter
-  // enforces the lesson, the check fails and the suggestion is withheld.
+  // Keep disabled and absent rules distinct. Recheck the pinned severity on publication.
   if (proof.lint && !proven) {
-    checks.push({ kind: "pattern", role: "complete", target: { scope: proof.lint.config, pattern: proof.lint.rule, match: "literal", expect: "exact" }, saw: { count: 0 } } as ProposedCheck);
+    const { config, rule, disabled } = proof.lint;
+    if (disabled) {
+      const path = disabled.array ? pointer("rules", rule, 0) : pointer("rules", rule);
+      checks.push({ kind: "key", role: "complete", target: { file: config, pointer: path }, saw: { value: disabled.value } });
+    } else {
+      checks.push({ kind: "pattern", role: "complete", target: { scope: config, pattern: rule, match: "literal", expect: "exact" }, saw: { count: 0 } });
+    }
   }
   if (!checks.length || checks.length > 32) return { dropped: "the checks could not hold it within the entry limit" };
 

@@ -3,6 +3,17 @@ import { commandCheckTarget, references, type References } from "../knowledge/re
 import { safePath } from "./harvest/evidence.js";
 
 const READ = /^(?:read|consult|review|follow)\s+`([\w./-]+\.(?:md|mdx|rst|txt))`(?=[\s.,;!]|$)/iu;
+const ROOT_LIMIT = /\buntil (?:the )?root package reaches (?:version )?(v?\d+(?:\.\d+){0,2})[.!]?$/iu;
+
+// Never infer the root version from a dependency release or an unqualified
+// "until v5". The cited evidence must name the same package and boundary.
+export function withVersionEvidence(proposal: Proposal, has: (path: string) => boolean): Proposal {
+  if (proposal.kind !== "decision" || !hasRoom(proposal) || proposal.checks?.some(check => check.kind === "until")) return proposal;
+  const version = ROOT_LIMIT.exec((proposal.oneLine || proposal.text).trim())?.[1];
+  if (!version || ROOT_LIMIT.exec(proposal.source.quote?.trim() ?? "")?.[1] !== version || !has("package.json")) return proposal;
+  const target = { file: "package.json", pointer: "/version", version: version.toLowerCase() };
+  return { ...proposal, checks: [...(proposal.checks ?? []), { kind: "until", role: "complete", target }] };
+}
 
 function hasRoom(proposal: Proposal): boolean {
   return (proposal.checks?.length ?? 0) + (proposal.anchors?.symbols?.length ?? 0) < 32;

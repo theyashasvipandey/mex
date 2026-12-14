@@ -19,7 +19,7 @@ import { checkDirectiveHistory, checkPatterns, checkPinnedPatterns, type Pattern
 import type { GateContext } from "../knowledge/gate.js";
 import { sanitizeText } from "../knowledge/gates.js";
 import { references, type References } from "../knowledge/references.js";
-import { linterRuleEnabled } from "./linter-config.js";
+import { linterRule, type DisabledRule } from "./linter-config.js";
 import { draftSupport, localFix, type DraftSupport } from "./draft-evidence.js";
 import { command, type PinnedTree } from "./git.js";
 import { safePath, safeRaw } from "./harvest/evidence.js";
@@ -65,7 +65,7 @@ export interface ProofResult {
   historyAdds?: number;
   notAlwaysFollowed: boolean;
   /** Trial: a lesson an existing linter rule enforces, proposed as "enable rule X". */
-  lint?: { config: string; rule: string };
+  lint?: { config: string; rule: string; disabled?: DisabledRule };
   /** The options a decision beat, each with why it lost (trial: decision alternatives). */
   alternatives: Array<{ option: string; reason: string }>;
   /** Why parts were removed; sent back in the one repair turn. */
@@ -280,6 +280,20 @@ export function gitHistory(tree: PinnedTree) {
   undefined, PROOF_LIMITS.historyBytes, 20_000, true).catch(() => undefined);
 }
 
+export function citesRejection(source: string, option: string, reason: string): boolean {
+  const name = squash(option).toLowerCase();
+  const why = squash(reason).toLowerCase();
+  if (!name || !why) return false;
+  // The option must be the object of the decision. "We never rejected X"
+  // and "we rejected Y because X..." cannot support a restriction on X.
+  return squash(source).toLowerCase().split(/[.!?;](?=\s|$)/u).some(statement => {
+    const match = /^(?:(?:we|the team|the maintainers) (?:have |has )?)?(?:ruled out|decided against|rejected) (?:using )?(?:(?:an?|the) )?(.+)$/u.exec(statement.trim());
+    const rest = match?.[1]?.replace(/[\x60"']/gu, "");
+    return !!rest && rest.startsWith(name) && /^[\s,:-]/u.test(rest.slice(name.length))
+      && rest.slice(name.length).includes(why);
+  });
+}
+
 /** Prove one writer entry against its cluster's evidence and today's tree. */
 export async function proveEntry(draft: WriterEntry, cluster: DraftSupport, context: ProofContext): Promise<ProofResult> {
   const failures: string[] = [];
@@ -483,9 +497,11 @@ export async function proveEntry(draft: WriterEntry, cluster: DraftSupport, cont
     const config = await context.tree.read(draft.lint.config);
     if (config === undefined) failures.push(`the linter config ${draft.lint.config} isn't in the repo`);
     else {
-      const enabled = linterRuleEnabled(config, draft.lint.rule);
-      if (enabled === true) return drop(`the linter config already names ${draft.lint.rule}`);
-      if (enabled === false) result.lint = draft.lint;
+      const setting = linterRule(config, draft.lint.rule);
+      if (setting?.enabled) return drop(`the linter config already names ${draft.lint.rule}`);
+      if (setting && (!setting.disabled || /\.jsonc?$/iu.test(draft.lint.config))) {
+        result.lint = setting.disabled ? { ...draft.lint, disabled: setting.disabled } : draft.lint;
+      }
     }
   }
   // An untested alternative may explain a decision. Only an ordinary
@@ -493,10 +509,7 @@ export async function proveEntry(draft: WriterEntry, cluster: DraftSupport, cont
   for (const alternative of draft.alternatives ?? []) {
     if ((draft.route === "decision" || draft.route === "ruled-out") &&
         [...members.values()].some(candidate => [candidate.text, candidate.prText ?? ""].some(source =>
-          squash(source).toLowerCase().split(/[.!?;](?=\s|$)/u).some(statement =>
-            /\b(?:ruled out|decided against|rejected)\b/u.test(statement) &&
-            statement.includes(squash(alternative.option).toLowerCase()) &&
-            statement.includes(squash(alternative.reason).toLowerCase()))))) {
+          citesRejection(source, alternative.option, alternative.reason)))) {
       result.alternatives.push({ option: alternative.option, reason: alternative.reason });
     }
   }

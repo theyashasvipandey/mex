@@ -30,7 +30,7 @@ import { coverageKey, knownHotPaths, learningProof, makeNoteProof, noteKey, read
 import { dispositionKey, mergeDispositions, readDispositions, type CandidateDisposition } from "./dispositions.js";
 import { partitionKnownNames, scanForTree } from "./known-names.js";
 import { recordPublicationDrops, recordUnknownNames } from "./publication-drops.js";
-import { withCommandEvidence, withGuideEvidence } from "./instruction-evidence.js";
+import { withCommandEvidence, withGuideEvidence, withVersionEvidence } from "./instruction-evidence.js";
 import { repositoryNameLookup, rewriteRepositoryNames } from "./repository-names.js";
 import type { WriterModel } from "./entries.js";
 import { Stopped } from "./forge.js";
@@ -61,7 +61,7 @@ import { promptText, type PromptParts } from "./prompt-parts.js";
 import { packMore, packUnits, reviewUnits, unitKey, type OpenPack, type PRUnit } from "./pr-units.js";
 import { procedureParts, procedureProposal, procedureSamples, type ProcedureSample } from "./procedures.js";
 import { overlappingPrior } from "./prior-overlap.js";
-import { proveEntry, stoppingType, type ProofResult } from "./prove.js";
+import { citesRejection, proveEntry, stoppingType, type ProofResult } from "./prove.js";
 import { routeEntry, type Routed } from "./route.js";
 import { sourceDigest, type Repository } from "./source.js";
 import { runStageCalls, type StageCalls, type StageControl } from "./stage-calls.js";
@@ -415,7 +415,12 @@ async function withPublicationChecks<T>(input: PipelineInput, proposals: readonl
     extra && (proposal => extra(originals.get(proposal) ?? proposal)), known);
   if (!screened.kept.length) return run({}, screened.kept, screened.dropped);
   const guardEvidence = input.state.version >= EVIDENCE_GUARDS_VERSION;
-  const kept = guardEvidence ? screened.kept.map(item => withGuideEvidence(item, path => deps.tree.has(path))) : screened.kept;
+  const has = (path: string) => deps.tree.has(path);
+  const limits = guardEvidence && context.writer.setting(context.job.project_id!, "learning.versionLimits") === "true";
+  const kept = guardEvidence ? screened.kept.map(item => {
+    const guided = withGuideEvidence(item, has);
+    return limits ? withVersionEvidence(guided, has) : guided;
+  }) : screened.kept;
   const maxFiles = deps.stagedFiles ?? PIPELINE_LIMITS.stagedFiles;
   const scopeGlobs = [...new Set(kept.flatMap(proposal => proposal.anchors?.scope ?? []))];
   const checks = kept.flatMap(proposal => proposal.checks ?? []);
@@ -763,11 +768,32 @@ async function writeDrafts(input: PipelineInput, name: string, counts: PipelineS
 
 async function proveDrafts(input: PipelineInput, name: string, counts: PipelineState["counts"], drafts: Awaited<ReturnType<typeof writeDrafts>>,
   legacy: boolean, prior: readonly EarlierNorm[]) {
+  // Freeze the optional prompt format before the first eligible batch. A
+  // settings change must not strand a saved pattern reply after interruption.
+  const useAlternatives = () => {
+    if (input.state.version < EVIDENCE_GUARDS_VERSION) return false;
+    const key = "pattern-alternatives";
+    const saved = load<boolean>(input.context, key);
+    if (saved !== undefined) return saved;
+    const enabled = input.context.writer.setting(input.context.job.project_id!, "learning.rejectedAlternatives") === "true";
+    save(input.context, key, enabled);
+    return enabled;
+  };
   const queue: PatternInput[] = drafts.flatMap(({ entry, support, patternable }) => {
     // Preserve the pattern prompts of jobs that may already have paid for them.
     if (entry.route === "pitfall" && input.state.version < PITFALL_PATTERN_VERSION) return [];
     const stop = stoppingType(entry), pairs = evidencePairs(support.members, entry.scope);
-    return patternable && stop && pairs.length && !support.earlier ? [{ id: support.key, claim: entry.claim, scope: entry.scope, stop, pairs }] : [];
+    if (!patternable || !stop || !pairs.length || support.earlier) return [];
+    const request: PatternInput = { id: support.key, claim: entry.claim, scope: entry.scope, stop, pairs };
+    if (stop === "rejected" && entry.why && entry.alternatives?.length === 1 && useAlternatives()) {
+      const { option, reason } = entry.alternatives[0]!;
+      if (/^[a-zA-Z_$][\w$]{1,63}$/u.test(option)
+        && entry.claim.length + entry.why.length + option.length + reason.length <= 850
+        && pairs.every(pair => support.observations.some(item => item.id === pair.member && citesRejection(item.quote, option, reason)))) {
+        request.alternative = { option, reason };
+      }
+    }
+    return [request];
   });
   const proofs = new Map<string, ProofResult>();
   const context = { tree: input.deps.tree, check: { projectPath: input.plan.checkout }, gaps: input.gaps,
@@ -797,20 +823,23 @@ async function proveDrafts(input: PipelineInput, name: string, counts: PipelineS
     const reply = await call(input, stage, promptText(parts), "best", list.length, fixedOf(parts));
     add(counts, "calls.pattern");
     add(counts, "tokens.pattern", reply.tokens);
-    const { fields, failures } = parsePatterns(reply.text, list, legacy);
-    const prove = async (items: PatternInput[], patterns: typeof fields, acceptPartial: boolean) => {
+    const parsed = parsePatterns(reply.text, list, legacy);
+    const { fields, failures } = parsed;
+    const prove = async (items: PatternInput[], reply: typeof parsed, acceptPartial: boolean) => {
       const pending = items.flatMap(({ id }) => {
-        const pattern = patterns.get(id), draft = drafts.find(item => item.support.key === id);
+        const pattern = reply.fields.get(id), draft = drafts.find(item => item.support.key === id);
         return pattern && draft ? [{ support: draft.support, entry: { ...draft.entry, ...pattern } }] : [];
       });
       for (const item of pending) {
         const result = await proveEntry(item.entry, item.support, context);
+        // Only publish a nested stop when the proof retained both explanations.
+        if (reply.nested.has(item.support.key) && (!result.reasons.length || !result.alternatives.length)) continue;
         if (acceptPartial || (result.when.length > 0 && result.when.length === item.entry.when.length)) {
           proofs.set(item.support.key, result);
         }
       }
     };
-    await prove(list, fields, true);
+    await prove(list, parsed, true);
     const repairs = list.flatMap(item => {
       const proof = proofs.get(item.id), previous = fields.get(item.id);
       const failure = failures.get(item.id);
@@ -826,7 +855,7 @@ async function proveDrafts(input: PipelineInput, name: string, counts: PipelineS
       if (repair) {
         add(counts, "calls.pattern-repair");
         add(counts, "tokens.pattern", repair.tokens);
-        await prove(repairs, parsePatterns(repair.text, repairs, legacy).fields, false);
+        await prove(repairs, parsePatterns(repair.text, repairs, legacy), false);
       }
     }
   }));
@@ -1034,7 +1063,10 @@ async function writeWindow(input: PipelineInput, state: PipelineState, name: str
   const drafts = await writeDrafts(input, name, counts, selected, candidates, earlier, legacy);
   const unique = [...new Map(drafts.map(draft => [draft.support.key, draft])).values()];
   const proved = await proveDrafts(input, name, counts, unique, legacy, savedNorms);
-  const queue = proved.flatMap(({ draft, proof }) => {
+  const suggestLinter = state.version < EVIDENCE_GUARDS_VERSION || input.context.writer.setting(project, "learning.linter") === "true";
+  const queue = proved.flatMap(({ draft, proof: checked }) => {
+    // An already enforced rule still fails proof even with suggestions off.
+    const proof = suggestLinter || !checked.lint ? checked : { ...checked, lint: undefined };
     const old = savedNorms.find(item => item.id === draft.support.earlier || claimHash(item.claim) === claimHash(draft.entry.claim));
     if (old?.refused) {
       add(counts, "producer-dropped.forgotten");

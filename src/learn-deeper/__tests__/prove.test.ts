@@ -832,7 +832,7 @@ describe("trials", () => {
     const entry = draft(cluster, { when: [], fix: undefined, lint: { config: ".eslintrc.json", rule: "no-console" } });
     const off = await proveEntry(entry, cluster, context({ tree: tree({ ...HEAD, ".eslintrc.json": "{ \"rules\": { \"no-console\": \"off\" } }\n" }) }));
     expect(off.dropped).toBeUndefined();
-    expect(off.lint).toEqual({ config: ".eslintrc.json", rule: "no-console" });
+    expect(off.lint).toEqual({ config: ".eslintrc.json", rule: "no-console", disabled: { value: "off", array: false } });
     const comment = await proveEntry(entry, cluster, context({ tree: tree({ ...HEAD, ".eslintrc.json": "// no-console is the name people use\n" }) }));
     expect(comment.dropped).toBeUndefined();
     expect(comment.lint).toBeUndefined();

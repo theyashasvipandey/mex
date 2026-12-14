@@ -1,7 +1,9 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it, vi } from "vitest";
+import { setLearningTrial } from "../trial-settings.js";
 import { buildIndex } from "../../file-index/build.js";
+import { queuePendingJudgements } from "../../judge/pending.js";
 import { runCheck } from "../../knowledge/check.js";
 import { buildKnowledgeCommands } from "../../knowledge/cli.js";
 import { tickLearned } from "../../knowledge/mutations.js";
@@ -158,6 +160,50 @@ async function runRecent(model: ReturnType<typeof vi.fn<typeof runModel>>, prepa
     throw error;
   }
 }
+
+it.each([false, true])("checks release expiry only with version limits enabled (%s)", async enabled => {
+  if (enabled) {
+    const settings = openWeekly();
+    try { setLearningTrial(settings, "learning.versionLimits", "on", repo); }
+    finally { settings.close(); }
+  }
+  const rule = "Keep display filters upstream until the root package reaches v5.";
+  const manifest = join(repo, "package.json");
+  const save = (version: string) => writeFileSync(manifest, JSON.stringify({ name: "fixture", version }));
+  save("5.0.0-rc.1");
+  const model = vi.fn<typeof runModel>(async () => reply({ findings: [{
+    headline: "Keep display filters upstream", for_agent: rule, why: "The current renderer owns display filters.",
+    kind: "decided", evidence: [{ source: "s2", quote: rule }],
+  }] }));
+  const result = await runRecent(model, pull => { pull.texts[0]!.text = rule; });
+  const { writer, project, job } = result;
+  try {
+    expect(result.error).toBeUndefined();
+    const [entry] = notes(writer, job);
+    expect(entry).toBeDefined();
+    if (!enabled) {
+      expect(entry?.mex.checks?.some(check => check.kind === "until")).toBeFalsy();
+      return;
+    }
+    expect(entry?.mex.checks).toContainEqual(expect.objectContaining({ kind: "until", role: "complete",
+      target: { file: "package.json", pointer: "/version", version: "v5" } }));
+    const index = () => buildIndex({ root: repo, projectId: project, recordDirectory: writer.location.directory, workers: 0 });
+    const verdict = () => runCheck({ home: writer.location.home, projectPath: repo }).entries.find(item => item.id === entry!.mex.id)?.verdict;
+    await index();
+    expect(verdict()).toBe("held");
+    const session = "version";
+    hook("SessionStart", session, { source: "startup" });
+    const change = { tool_name: "apply_patch", tool_input: { command:
+      "*** Begin Patch\n*** Update File: package.json\n@@\n-5.0.0-rc.1\n+5.0.0\n*** End Patch" } };
+    hook("PreToolUse", session, change);
+    save("5.0.0");
+    hook("PostToolUse", session, { ...change, tool_response: "Success. Updated the following files:\nM package.json\n" });
+    hook("Stop", session);
+    await index();
+    expect(verdict()).toBe("broken");
+    await expect.poll(() => queuePendingJudgements(writer, enqueueJob), { timeout: 2000 }).toBe(1);
+  } finally { writer.close(); }
+}, 60_000);
 
 it("saves a recent decision with a clipped label and a mixed file scope", async () => {
   const model = vi.fn<typeof runModel>(async () => reply({ findings: [{

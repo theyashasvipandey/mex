@@ -15,6 +15,8 @@ import { tickLearned } from "../../knowledge/mutations.js";
 import { snapshotNotes } from "../../knowledge/personal-store.js";
 import { recallLearned } from "../../knowledge/recall-learned.js";
 import { ModelRunError, type runModel } from "../../model-runner/index.js";
+import { parsePatterns, patternPrompt } from "../write.js";
+import { gateReply, isGatePrompt } from "./fixtures/gate.js";
 import { openHooksReadOnly, openRecord } from "../../record/index.js";
 import { enqueueJob, ownerId, registerJobKind, requeueReadyJobs, runOneBatch, type JobRow } from "../../record/jobs.js";
 import { shortHash } from "../../record/project.js";
@@ -360,6 +362,85 @@ it("names every folder in one mutual group's proposal and keeps evidence out of 
   expect(mirrorProposal({ roots: [...roots].reverse(), commits: commits.slice(1), extensions: [".ts"], pairs: [] }, plan)?.key).toBe(proposal.key);
 });
 
+it("accepts only the offered option with the same reason, its own literal and a complete fixture", () => {
+  const base = { id: "dates", stop: "rejected" as const, claim: "Use Temporal instead of moment.", scope: ["src/**"], pairs: [] };
+  const alternative = { option: "moment", reason: "doubled the bundle" };
+  const input = [{ ...base, alternative }];
+  const full = { ...alternative, rejected: { match: "literal", pattern: "from 'moment'" } };
+  const row = { id: "p1", alternative: full, fix: { pair: 0, start: 1, end: 1 }, examples: { flag: "moment", ok: "Temporal" } };
+  const reply = (patch = {}) => JSON.stringify({ patterns: [{ ...row, ...patch }] });
+  expect(patternPrompt([base])).not.toContain("supplied alternative");
+  expect(patternPrompt(input)).toContain("supplied alternative");
+  expect(parsePatterns(reply(), [base]).fields.size).toBe(0);
+  expect(parsePatterns(reply(), input).nested.has("dates")).toBe(true);
+  const mixed = parsePatterns(reply({ when: [] }), input);
+  expect(mixed.fields.get("dates")?.when).toEqual([]);
+  expect(mixed.failures.size).toBe(0);
+  expect(mixed.nested.size).toBe(0);
+  for (const patch of [{ fix: undefined }, { examples: undefined },
+    { alternative: { ...full, reason: "another reason" } }, { alternative: { ...full, option: "another" } },
+    { alternative: { ...full, rejected: { match: "literal", pattern: "from 'momentary'" } } }]) {
+    expect(parsePatterns(reply(patch), input).fields.size).toBe(0);
+  }
+});
+
+it.each(["off", "on", "abstain", "unsupported", "negated"])("proves a cited alternative through publication and edit (%s)", async mode => {
+  const f = fixture();
+  try {
+    if (mode !== "off") setLearningTrial(f.writer, "learning.rejectedAlternatives", "on", f.root);
+    const path = "sdk/client.ts";
+    const land = (text: string) => {
+      writeFileSync(join(f.root, path), text + "\n");
+      f.git("add", path);
+      f.git("-c", "commit.gpgsign=false", "commit", "-qm", "Update date handling");
+      f.head = f.git("rev-parse", "HEAD");
+      return { path, commit: f.head, start: 1, end: 1, text, hash: sourceDigest(text) };
+    };
+    const before = land("import moment from 'moment';");
+    const after = land("import { Temporal } from 'temporal-polyfill';");
+    const norm = "Use Temporal instead of moment for dates.";
+    const why = "Temporal keeps time zones.";
+    const text = norm + " " + why + (mode === "negated" ? " We never rejected moment because it doubled the bundle."
+      : mode === "unsupported" ? " Someone mentioned moment because it doubled the bundle."
+      : " We rejected moment because it doubled the bundle.");
+    const candidate: Candidate = { id: "gh:thread:1", kind: "review-thread", pull: 1, path, text, hash: sourceDigest(text),
+      link: "https://github.com/acme/service/pull/1#discussion_r1", at: "2026-05-01T00:00:00Z", nodeIds: [],
+      reviewers: [sourceDigest("reviewer")], signal: "strong", code: { before, after, anchor: before.text },
+      weights: { actedOn: true, familiar: false, guidelineLink: false, generalising: true, smallPr: true, hotUnknown: false } };
+    const alternative = { option: "moment", reason: "doubled the bundle" };
+    const rejected = { match: "literal", pattern: "from 'moment'" };
+    const prompts: string[] = [];
+    const model = vi.fn<typeof runModel>(async request => {
+      if (request.role === "cheap") return modelReply({ o: [{ i: "i1", q: text, n: norm, w: why,
+        k: "api-design", s: [path], f: "decision", g: true, r: "changed" }] });
+      if (isGatePrompt(request.prompt)) return modelReply(gateReply(request.prompt));
+      if (request.prompt.startsWith("You turn observations")) return modelReply({ norms: [{
+        text: norm + " " + why, kind: "api-design", scope: [path], support: ["o1"], patternable: true,
+        alternatives: [{ ...alternative, rejected }],
+      }] });
+      prompts.push(request.prompt);
+      return modelReply({ patterns: [{ id: "p1", ...(mode !== "on" ? { when: [] }
+        : { alternative: { ...alternative, rejected }, fix: { pair: 0, start: 1, end: 1 }, examples: { flag: before.text, ok: after.text } }) }] });
+    });
+    const result = await runLearning(f, model, { ...initialState(), phase: "triage", chunks: 1, batches: 1, harvestDone: true }, [candidate]);
+    expect(prompts, result.summary).toHaveLength(1);
+    expect(prompts[0]!.includes("supplied alternative")).toBe(mode === "on" || mode === "abstain");
+    const [entry] = [...snapshotNotes(f.writer, f.project).files.values()].map(parseEntry);
+    expect(entry, result.summary).toBeDefined();
+    if (mode === "negated" || mode === "unsupported") expect(entry!.text).not.toContain("Considered and ruled out");
+    await f.index();
+    if (entry!.mex.status === "proposed") tickLearned(entry!.mex.id, knowledgeOptions(f));
+    f.hook("dates", "SessionStart", { source: "startup" });
+    const reply = f.hook("dates", "PreToolUse", { tool_name: "Write", tool_use_id: "reintroduce",
+      tool_input: { file_path: join(f.root, path), content: before.text + "\n" } });
+    expect(reply.includes("deny"), reply).toBe(mode === "on");
+    if (mode === "on") {
+      expect(reply).toContain("keeps time zones");
+      expect(reply).toContain("doubled the bundle");
+    }
+  } finally { f.close(); }
+}, 60_000);
+
 it("keeps a separate count of issue candidates that pass sorting", async () => {
   const f = fixture();
   try {
@@ -378,10 +459,25 @@ it("keeps a separate count of issue candidates that pass sorting", async () => {
   } finally { f.close(); }
 }, 60_000);
 
-it("receipts linter suggestions and alternatives only after the gate saves them", async () => {
+it.each([
+  ["absent", "no-console", undefined, 1],
+  ["disabled", "no-console", "off", 1],
+  ["disabled array", "@plugin/a~b", [0, { option: "private" }], 1],
+  ["enabled", "no-console", "error", 0],
+  ["unknown", "no-console", "unknown", 0],
+  ["default", "no-console", "off", 0],
+  ["opt out", "no-console", "off", 0],
+  ["enabled while off", "no-console", "error", 0],
+] as const)("receipts linter suggestions and alternatives only after the gate saves them (%s)", async (mode, rule, severity, count) => {
   const f = fixture();
   try {
-    writeFileSync(join(f.root, ".eslintrc.json"), '{"rules":{"eqeqeq":"error"}}\n');
+    if (mode !== "default") {
+      setLearningTrial(f.writer, "learning.linter", "on", f.root);
+      if (mode === "opt out" || mode === "enabled while off") setLearningTrial(f.writer, "learning.linter", "off", f.root);
+    }
+    const config = join(f.root, ".eslintrc.json");
+    const writeRule = (value: unknown) => writeFileSync(config, JSON.stringify({ rules: { eqeqeq: "error", [rule]: value } }) + "\n");
+    writeRule(severity);
     f.git("add", ".eslintrc.json");
     f.git("-c", "commit.gpgsign=false", "commit", "-qm", "Add lint settings");
     f.head = f.git("rev-parse", "HEAD");
@@ -400,17 +496,44 @@ it("receipts linter suggestions and alternatives only after the gate saves them"
         const observations = promptObservations(request.prompt);
         return modelReply({ policies: [], norms: observations.map(item => ({
           text: item.norm, kind: item.kind, scope: item.scope, support: [item.id], patternable: false,
-          ...(item.pr === 1 ? { lint: { config: ".eslintrc.json", rule: "no-console" } }
+          ...(item.pr === 1 ? { lint: { config: ".eslintrc.json", rule } }
             : { alternatives: [{ option: "Remote proxy", reason: "offline requests must work" }] }),
         })) });
       }
       return modelReply({ verdicts: [] });
     });
     const result = await runLearning(f, model, { ...initialState(), phase: "triage", chunks: 1, batches: 1, harvestDone: true }, [lint, decision]);
-    expect(result.receipt?.counts, JSON.stringify(result.receipt)).toMatchObject({ "trial.linter": 1, "trial.alternatives": 1 });
-    expect(result.receipt.entries).toEqual(expect.arrayContaining([expect.objectContaining({ linter: true }), expect.objectContaining({ alternatives: 1 })]));
-    expect(result.summary).toContain("Counted 1 linter suggestion saved.");
+    expect(result.receipt?.counts["trial.linter"] ?? 0, JSON.stringify(result.receipt)).toBe(count);
+    expect(result.receipt.entries).toContainEqual(expect.objectContaining({ alternatives: 1 }));
     expect(result.summary).toContain("Counted 1 alternative stored.");
+    const entries = [...snapshotNotes(f.writer, f.project).files.values()].map(parseEntry);
+    const found = entries.find(entry => entry.text.includes("enable `" + rule + "`"));
+    if (!count) {
+      expect(found).toBeUndefined();
+      expect(entries.some(entry => entry.text.includes("Avoid console output"))).toBe(severity !== "error");
+      return;
+    }
+    expect(result.summary).toContain("Counted 1 linter suggestion saved.");
+    const id = found!.mex.id;
+    expect(result.receipt.entries).toContainEqual(expect.objectContaining({ id, linter: true }));
+    if (severity === undefined) return;
+    expect(found!.mex.checks).toContainEqual(expect.objectContaining({
+      kind: "key", role: "complete", target: { file: ".eslintrc.json", pointer: rule === "no-console" ? "/rules/no-console" : "/rules/@plugin~1a~0b/0" },
+      saw: { value: Array.isArray(severity) ? 0 : "off" },
+    }));
+    expect(JSON.stringify(found)).not.toContain("private");
+    const options = knowledgeOptions(f);
+    await f.index();
+    if (found!.mex.status === "proposed") tickLearned(id, options);
+    expect(recallLearned(id, options)).toMatchObject({ verdict: "held", action: "given" });
+    writeFileSync(config, JSON.stringify({ rules: { eqeqeq: "warn", [rule]: severity } }));
+    await f.index();
+    await nativeRequest({ ...judgeRequest(f), action: "evaluate", store: true });
+    expect(recallLearned(id, options)).toMatchObject({ verdict: "held", action: "given" });
+    writeRule(Array.isArray(severity) ? ["error"] : "error");
+    await f.index();
+    await nativeRequest({ ...judgeRequest(f), action: "evaluate", store: true });
+    expect(recallLearned(id, options)).toMatchObject({ verdict: "broken", action: "withheld" });
   } finally { f.close(); }
 }, 60_000);
 

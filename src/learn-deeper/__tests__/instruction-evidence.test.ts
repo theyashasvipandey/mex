@@ -3,12 +3,29 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import type { Proposal } from "../../knowledge/gate.js";
-import { withCommandEvidence, withGuideEvidence } from "../instruction-evidence.js";
+import { withCommandEvidence, withGuideEvidence, withVersionEvidence } from "../instruction-evidence.js";
 
 function rule(text: string): Proposal {
   return { producer: "learn-deeper", kind: "rule", text, oneLine: text, model: "none",
     anchors: { scope: ["src/**"] }, source: { type: "docs", ref: "CONTRIBUTING.md" } };
 }
+
+it("requires matching version evidence for the root package, including the named release", () => {
+  const text = "Keep the bridge until the root package reaches v5.1.";
+  const decision: Proposal = { ...rule(text), kind: "decision", source: { type: "docs", ref: "policy.md", quote: text } };
+  const result = withVersionEvidence(decision, () => true);
+  expect(result.checks?.[0]).toMatchObject({ kind: "until", target: { version: "v5.1" } });
+  const upper = text.replace("v5.1", "V5.1");
+  expect(withVersionEvidence({ ...decision, oneLine: upper, text: upper, source: { ...decision.source, quote: upper } },
+    () => true).checks?.[0]).toMatchObject({ kind: "until", target: { version: "v5.1" } });
+  expect(withVersionEvidence(result, () => true)).toBe(result);
+  expect(withVersionEvidence(decision, () => false)).toBe(decision);
+  for (const quote of [text.replace("v5.1", "v6"), text.replace("the root package", "TypeScript"),
+    text.replace("v5.1", "v5.1-rc.1"), text + " Or use a different adapter."]) {
+    const other = { ...decision, source: { ...decision.source, quote } };
+    expect(withVersionEvidence(other, () => true)).toBe(other);
+  }
+});
 
 it("binds only direct instructions to read a file in the pinned tree", () => {
   const exists = (path: string) => path === "guide/review.md";
