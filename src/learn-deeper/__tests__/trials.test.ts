@@ -305,7 +305,7 @@ it("delivers only current package locators on confirmed reads through both nativ
     const codex = (session: string, path: string, response = "Exit code: 0\nOutput:\nrun()\n") =>
       f.hook(session, "PostToolUse", { tool_name: "exec_command", tool_use_id: session + "-read",
         tool_input: { command: "cat " + path }, tool_response: response }, "codex");
-    expect(claude("first")).toContain(text);
+    expect(claude("first")).toContain(text + " — Migration notice. Check where the fix belongs.");
     expect(recallLearned(id, knowledgeOptions(f))).toMatchObject({ action: "given", claim: text });
     expect(batch("first", read(test))).not.toContain(doc);
     expect(claude("other", sibling)).not.toContain(doc);
@@ -324,7 +324,7 @@ it("delivers only current package locators on confirmed reads through both nativ
     expect(codex("other-codex", sibling)).not.toContain(doc);
     expect(codex("failed", code, "Exit code: 1\nOutput:\nerror")).not.toContain(doc);
     expect(codex("unconfirmed", code, "Output:\nrun()\n")).not.toContain(doc);
-    expect(codex("codex", code)).toContain(text);
+    expect(codex("codex", code)).toContain(text + " — Migration notice. Check where the fix belongs.");
     write(area + "/src/pyproject.toml", config);
     expect(claude("nested")).not.toContain(doc);
     rmSync(join(f.root, area, "src/pyproject.toml"));

@@ -479,6 +479,12 @@ func moments(v toolView, snap *entries.Snapshot, hintOK func(*entries.Item) bool
 			continue
 		}
 		e := it.Entry
+		if e.FolderMirror() && markedHandIn(e) && e.Status == "active" && touched &&
+			v.name == contract.ToolRead && strings.TrimSpace(readText) != "" && inScope(it, v.rel) {
+			out = append(out, candidate{item: it, moment: momentAnchor, tier: tierFolder, rel: v.rel,
+				anchorRelease: true, anchorPaths: []string{v.rel}})
+			continue
+		}
 		if e.PackageNotice() {
 			// A locator has value before a decision, never as an edit warning.
 			if e.Status != "active" || !touched {

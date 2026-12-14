@@ -44,6 +44,7 @@ type shaped struct {
 // shapeEnv gives the verdict stage what it may read: the checkout's files and
 // the file index, both bounded.
 type shapeEnv struct {
+	views           []toolView
 	recordDirectory string
 	project         string
 	checkout        string
@@ -380,6 +381,10 @@ func shapeLearned(s shaped, env *shapeEnv, withhold func() shaped) shaped {
 	if it.Entry.PackageNotice() && (env == nil || s.moment != momentAnchor || s.rel == "") {
 		return withhold()
 	}
+	mirror := it.Entry.FolderMirror() && s.moment == momentAnchor
+	if mirror && (env == nil || s.rel == "" || !s.anchorRelease) {
+		return withhold()
+	}
 	if env == nil {
 		// Nothing to check against: never given as true. A held or changed
 		// verdict from the caller is the pointer to recall.
@@ -399,9 +404,32 @@ func shapeLearned(s shaped, env *shapeEnv, withhold func() shaped) shaped {
 	lv := env.learned(it, s.rel)
 	verdict := lv.Verdict
 	s.verdict = verdict
+	if mirror {
+		// The lightweight selector has no practice fields. Require the full
+		// co-change record before inferring a relationship between files.
+		if verdict != held || it.Entry.Practice == nil || it.Entry.Practice.Form != "co-change" {
+			return withhold()
+		}
+		pair := env.documentTwin(it.Entry.Scope, s.rel)
+		if pair == "" || documentHandled(env.views, pair) {
+			return withhold()
+		}
+		s.oneLine = entries.Label(it.Entry, it.Level) + " Related documentation · " + pair + " — Check whether this change also applies there."
+		s.lineTok = entries.EstimateTokens(s.oneLine)
+		s.full, s.fullTok = s.oneLine, s.lineTok
+		return s
+	}
 	if it.Entry.PackageNotice() && verdict != held {
 		// A stale location must not turn into a second, unverified pointer.
 		return withhold()
+	}
+	if it.Entry.PackageNotice() {
+		// A bare README path doesn't explain why it matters. Identify the
+		// decision without treating the migration as a ban on backports.
+		s.oneLine += " — Migration notice. Check where the fix belongs."
+		s.lineTok = entries.EstimateTokens(s.oneLine)
+		s.full, s.fullTok = s.oneLine, s.lineTok
+		return s
 	}
 	if it.Entry.RecentDecision() {
 		if s.moment != momentAnchor || verdict != held {

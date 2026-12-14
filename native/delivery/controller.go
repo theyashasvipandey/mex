@@ -903,7 +903,7 @@ func deliver(h *record.Hooks, ev contract.Event, env Environment, g *group, reti
 	pathCoverage := map[string]coverage{g.firstRel: cov}
 	var ruleFiles []record.DeliveryCandidate
 	coveredIDs := map[string]bool{}
-	senv := &shapeEnv{recordDirectory: env.RecordDirectory, project: g.project, checkout: g.checkout, hooks: h}
+	senv := &shapeEnv{recordDirectory: env.RecordDirectory, project: g.project, checkout: g.checkout, hooks: h, views: g.views}
 	defer senv.close()
 	// Strongest moment per entry, then the verdict decides the form.
 	best := map[string]candidate{}

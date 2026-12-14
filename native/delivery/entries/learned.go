@@ -20,6 +20,14 @@ func (e *Entry) PackageNotice() bool {
 	return e.Kind == "rule" && e.Source.PackageNotice(e.ID)
 }
 
+// Match the reserved label in knowledge/folder-mirror.ts. A general
+// co-change rule does not imply a one-to-one mapping between two files.
+func (e *Entry) FolderMirror() bool {
+	return e.Kind == "rule" && e.Source.Producer == "learn-deeper" && e.Source.Type == "mined" &&
+		strings.HasPrefix(strings.TrimPrefix(e.Source.Label, "Learned, trial. "), "Mined folder mirrors ") &&
+		len(e.Scope) == 2
+}
+
 func (s Source) PackageNotice(id string) bool {
 	return s.Type == "docs" && s.Model == nil && s.Learned(id) &&
 		strings.TrimPrefix(s.Label, "Learned, trial. ") == "Package migration notice"
