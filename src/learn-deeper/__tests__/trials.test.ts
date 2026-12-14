@@ -328,6 +328,14 @@ it("delivers only current package locators on confirmed reads through both nativ
     write(area + "/src/pyproject.toml", config);
     expect(claude("nested")).not.toContain(doc);
     rmSync(join(f.root, area, "src/pyproject.toml"));
+    write(manifest, config + '\n[tool.changelog]\ndirectory = ".changes"\n');
+    expect(claude("tool-setting")).toContain(text);
+    expect(codex("tool-setting-c", code)).toContain(text);
+    expect(recallLearned(id, knowledgeOptions(f))).toMatchObject({ action: "given", claim: text });
+    write(manifest, config.replace('"client"', '"other"'));
+    expect(claude("renamed")).not.toContain(doc);
+    write(manifest, config + "[project]\n");
+    expect(claude("malformed")).not.toContain(doc);
     write(manifest, config.replace("README.rst", "OTHER.rst"));
     expect(claude("redirect")).not.toContain(id);
     expect(codex("redirect-c", code)).not.toContain(doc);

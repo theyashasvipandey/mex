@@ -50,19 +50,33 @@ func (ev *Evaluator) currentPackage(e *entries.Entry, rel string) bool {
 		if err != nil || !info.Mode().IsRegular() || info.Size() > 96<<10 {
 			return false
 		}
-		bound := false
-		for _, c := range e.Checks {
-			if c.Kind == "source" && c.Role == Complete && c.Target["file"] == file {
-				raw := ev.files.read(file)
-				if raw.err != nil || !raw.same(c.Files[file]) {
-					return false
-				}
-				bound = true
+	}
+	var source, name, link bool
+	for _, c := range e.Checks {
+		if c.Role != Complete {
+			continue
+		}
+		switch {
+		case c.Kind == "source" && c.Target["file"] == doc:
+			raw := ev.files.read(doc)
+			if raw.err != nil || !raw.same(c.Files[doc]) {
+				return false
+			}
+			source = true
+		case c.Kind == "key" && c.Target["file"] == manifest:
+			// A tool setting can change independently of the project.
+			// Recheck changed keys even when a cached verdict is available.
+			raw := ev.files.read(manifest)
+			if raw.err != nil || c.Files[manifest] == "" || !raw.same(c.Files[manifest]) && ev.key(Check(c)).Status != Pass {
+				return false
+			}
+			switch str(c.Target, "pointer") {
+			case "/project/name":
+				name = str(c.Saw, "value") != ""
+			case "/project/readme", "/project/readme/file":
+				link = str(c.Saw, "value") == path.Base(doc)
 			}
 		}
-		if !bound {
-			return false
-		}
 	}
-	return true
+	return source && name && link
 }

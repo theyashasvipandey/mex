@@ -19,7 +19,7 @@ const pinned = (files: Record<string, string | undefined>) => {
 it("locates complete affirmative notices without delivering a policy or copying the destination", async () => {
   const tree = pinned({
     "pyproject.toml": manifest, "README.rst": rst.replaceAll("\n", "\r\n"), "src/client/tests/a.py": "",
-    "src/plugin/pyproject.toml": '[project]\nreadme = { file = "ReadMe.md", content-type = "text/markdown" }',
+    "src/plugin/pyproject.toml": '[project]\nname = "plugin"\nreadme = { file = "ReadMe.md", content-type = "text/markdown" }',
     "src/plugin/ReadMe.md": md, "src/plugin/test/check.py": "", "src/plugin/lib.py": "",
     "tests/nested/pyproject.toml": "", "tests/nested/src/a.py": "",
   });
@@ -31,10 +31,14 @@ it("locates complete affirmative notices without delivering a policy or copying 
     { text: "Package guidance · src/plugin/ReadMe.md#L3-L5", model: "none", anchors: { scope: ["src/plugin/test/**/*.py"] } },
   ]);
   for (const p of result.proposals) {
-    expect(p.checks?.map(check => check.kind)).toEqual(["scope", "quote", "source", "source"]);
+    expect(p.checks?.map(check => check.kind)).toEqual(["scope", "quote", "source", "key", "key"]);
     expect(p.oneLine).toBe(p.text);
   }
   expect(tree.lastChanged).toHaveBeenCalledTimes(4);
+  expect(result.proposals[1]?.checks?.slice(-2)).toMatchObject([
+    { target: { pointer: "/project/name" }, saw: { value: "plugin" } },
+    { target: { pointer: "/project/readme/file" }, saw: { value: "ReadMe.md" } },
+  ]);
 });
 
 it.each([
@@ -62,7 +66,7 @@ it("does not read notices inside Markdown examples or accept malformed links", (
 
 it("requires the exact local declaration, code, a readable source and current branch", async () => {
   const files = { "pyproject.toml": manifest, "README.rst": rst, "src/client.py": "" };
-  for (const declaration of ["", "[project", "[tool]\nreadme = 'README.rst'", manifest.replace("README", "../README"),
+  for (const declaration of ["", "[project", "[project]\nreadme = 'README.rst'", "[tool]\nreadme = 'README.rst'", manifest.replace("README", "../README"),
     manifest.replace("README", "readme"), manifest + "# <private>"]) {
     expect((await readPackageNotices(pinned({ ...files, "pyproject.toml": declaration }), plan)).proposals).toEqual([]);
   }

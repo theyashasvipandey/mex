@@ -44,10 +44,14 @@ function linkedReadme(raw: string) {
   if (safeRaw(raw) !== raw || raw.includes(GENERATED_MARK)) return;
   try {
     const project = parse(raw).project;
-    if (!project || typeof project !== "object" || !("readme" in project)) return;
+    if (!project || typeof project !== "object" || !("readme" in project) || !("name" in project)
+      || typeof project.name !== "string" || !/^[\w.-]{1,150}$/u.test(project.name)) return;
     const value = project.readme;
-    const file = value && typeof value === "object" && "file" in value ? value.file : value;
-    if (typeof file === "string" && /^readme\.(?:rst|md)$/iu.test(file)) return file;
+    const table = value && typeof value === "object" && "file" in value && !("text" in value);
+    const file = table ? value.file : value;
+    if (typeof file === "string" && /^readme\.(?:rst|md)$/iu.test(file)) {
+      return { name: project.name, file, pointer: table ? "/project/readme/file" : "/project/readme" };
+    }
   } catch { /* An unparseable manifest establishes no link. */ }
 }
 
@@ -87,17 +91,17 @@ export async function readPackageNotices(tree: PinnedTree, plan: Pick<LearningPl
     const packages = group.flatMap((manifest, j) => {
       const body = bodies[j];
       if (body === undefined) { complete = false; return []; }
-      const name = linkedReadme(body), root = manifest.slice(0, -manifestName.length);
-      if (!name || !tree.has(root + name) || documentPathKind(root + name) !== "doc") return [];
+      const link = linkedReadme(body), root = manifest.slice(0, -manifestName.length);
+      if (!link || !tree.has(root + link.file) || documentPathKind(root + link.file) !== "doc") return [];
       const areas = ["src", "tests", "test"].filter(dir => dirs.has(root + dir));
       if (!areas.length) return [];
       // Source and test reads are alternatives. One confirmed read should prove
       // membership even while the index is catching up with a new checkout.
       const area = areas.length === 1 ? areas[0]! : "{" + areas.join(",") + "}";
-      return [{ manifest, body, path: root + name, scope: [root + area + "/**/*.py"] }];
+      return [{ manifest, link, path: root + link.file, scope: [root + area + "/**/*.py"] }];
     });
     const docs = await tree.readMany(packages.map(p => p.path));
-    for (const [j, { manifest, body, path, scope }] of packages.entries()) {
+    for (const [j, { manifest, link, path, scope }] of packages.entries()) {
       const raw = docs[j];
       if (raw === undefined) { complete = false; continue; }
       const notice = migrationNotice(path, raw);
@@ -108,11 +112,12 @@ export async function readPackageNotices(tree: PinnedTree, plan: Pick<LearningPl
       if (dates.some(date => !date || date > plan.until)) { complete = false; continue; }
       const text = "Package guidance · " + path + "#L" + notice.start + "-L" + notice.end;
       const checks: ProposedCheck[] = scope.map(glob => ({ kind: "scope", role: "complete", target: { glob } }));
-      // A relocated quote alone can survive a later reversal. Bind the entire document
-      // and the declaring manifest, even when only the last sentence is kept for recall.
+      // A relocated quote can survive a reversal. Bind the entire README, but only
+      // the declaring keys in the manifest. Build-tool settings can change independently.
       checks.push({ kind: "quote", role: "complete", target: { file: path, exact: notice.quote, prefix: "", suffix: "" } },
         { kind: "source", role: "complete", target: { file: path }, saw: { hash: textHash(raw) } },
-        { kind: "source", role: "complete", target: { file: manifest }, saw: { hash: textHash(body) } });
+        { kind: "key", role: "complete", target: { file: manifest, pointer: "/project/name" }, saw: { value: link.name } },
+        { kind: "key", role: "complete", target: { file: manifest, pointer: link.pointer }, saw: { value: link.file } });
       proposals.push({ producer: "learn-deeper", key: JSON.stringify([plan.origin, "package-notice", manifest]),
         kind: "rule", text, oneLine: text, label: PACKAGE_NOTICE_LABEL, model: "none", anchors: { scope }, checks,
         source: { type: "docs", ref: path, quote: notice.quote, text: raw }, evidenceClass: "docs", evidence: [manifest, path] });

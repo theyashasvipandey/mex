@@ -12,15 +12,16 @@ import (
 func TestPackageNoticeBindings(t *testing.T) {
 	root := t.TempDir()
 	doc, manifest := "pkg/README.md", "pkg/pyproject.toml"
-	body, config := "# Library\n\n> Migrating.\n", "[project]\nreadme='README.md'\n"
+	body, config := "# Library\n\n> Migrating.\n", "[project]\nname='library'\nreadme='README.md'\n"
 	code := "pkg/src/part/mod.py"
 	write(t, root, doc, body)
 	write(t, root, manifest, config)
 	write(t, root, code, "pass\n")
 	e := &entries.Entry{ID: "mx_deepabc123", Kind: "rule", Status: "active",
 		Source: entries.Source{Type: "docs", Ref: doc, Producer: "learn-deeper", Label: "Package migration notice"}}
-	for _, file := range []string{doc, manifest} {
-		c := record(t, root, "source", Complete, map[string]any{"file": file})
+	e.Checks = append(e.Checks, entries.Check(record(t, root, "source", Complete, map[string]any{"file": doc})))
+	for _, key := range []string{"/project/name", "/project/readme"} {
+		c := record(t, root, "key", Complete, map[string]any{"file": manifest, "pointer": key})
 		e.Checks = append(e.Checks, entries.Check(c))
 	}
 	current := func(path string) bool { return evaluator(t, root).currentPackage(e, path) }
@@ -41,6 +42,17 @@ func TestPackageNoticeBindings(t *testing.T) {
 	}
 	e.Source.Label = "Learned, trial. Package migration notice"
 	write(t, root, doc, body)
+	write(t, root, manifest, config+"\n[tool.changelog]\nfolder='changes'\n")
+	if !current(code) || evaluator(t, root).EvaluateItem(e).Verdict != Held {
+		t.Fatal("unrelated tooling invalidated the package identity")
+	}
+	for _, changed := range []string{config + "[project]\n", strings.ReplaceAll(config, "library", "renamed"), strings.ReplaceAll(config, "README", "OTHER")} {
+		write(t, root, manifest, changed)
+		if current(code) {
+			t.Fatal("accepted an invalid package binding")
+		}
+	}
+	write(t, root, manifest, config)
 	write(t, root, "pkg/src/part/pyproject.toml", config)
 	if current(code) {
 		t.Fatal("crossed a nested package")
