@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mex-memory/mex/native/delivery/entries"
 	"github.com/mex-memory/mex/native/internal/contract"
 )
 
@@ -140,5 +141,66 @@ func TestRepoTrialNeedsConnectedEvidence(t *testing.T) {
 			t.Errorf("shared words spent a trial: %s", got)
 		}
 		mustHave(t, f.send(f.event(contract.PostToolBatch, read(p, tc.related))), tc.claim)
+	}
+}
+
+func TestTrialFileTargetNeedsTheNamedFolderAndExtension(t *testing.T) {
+	for _, agent := range []string{"claude-code", "codex"} {
+		t.Run(agent, func(t *testing.T) {
+			f := newFixture(t)
+			f.agent = agent
+			const line = "Keep `.adoc` files under `guide/pages/` consistent with `README.md`."
+			f.heldLearned(spec{id: "mx_review1", kind: "rule", scope: "**", source: "docs", evidence: "docs", producer: "learn-deeper", label: "Learned, trial. Learned from a guide", oneLine: line})
+			f.start("startup")
+			send := func(rel string, interrupted bool) string {
+				p := f.file(rel, "example")
+				tool := read(p, "example")
+				if agent == "codex" {
+					tool = shell("cat "+rel, "example", true)
+				}
+				tool.Output.Interrupted = interrupted
+				return f.send(f.event(postKind(agent), tool))
+			}
+			for _, rel := range []string{"other/a.adoc", "guide/pages-old/a.adoc", "guide/pages/a.adoc.bak", "guide/pages/a.md", "other/guide/pages/a.adoc", "guide/pages/.adoc"} {
+				if got := send(rel, false); strings.Contains(got, line) {
+					t.Fatalf("%s spent the trial: %s", rel, got)
+				}
+			}
+			const rel = "guide/pages/tutorial/start.adoc"
+			if got := send(rel, true); strings.Contains(got, line) {
+				t.Fatalf("interrupted read spent the trial: %s", got)
+			}
+			mustHave(t, send(rel, false), line)
+			if got := send(rel, false); strings.Contains(got, line) {
+				t.Fatalf("duplicate: %s", got)
+			}
+		})
+	}
+}
+
+func TestTrialFileTargetDoesNotInventConnections(t *testing.T) {
+	for _, tc := range []struct{ line, rel string }{
+		{"Keep `.txt` files in `guide/pages/` short.", "guide/pages/a.go"},
+		{"Check `.txt` files in `guide/` and `.sql` files under `examples/` against `README.md`.", "examples/sample.txt"},
+		{"For `.ts` files under `lib/`, call `safeLookup` with a limit.", "lib/app.ts"},
+		{"For `.ts` files under `lib/`, call `res.json()` with the model.", "lib/app.ts"},
+		{"For `.ts` files under `lib/`, run `compiler build --release` with tracing.", "lib/app.ts"},
+	} {
+		var phrases map[[2]string]bool
+		if trialApplies(&entries.Entry{OneLine: tc.line}, toolView{rel: tc.rel}, "", &phrases) {
+			t.Errorf("%q fired on %s", tc.line, tc.rel)
+		}
+	}
+}
+
+func TestTrialFileTargetDoesNotOverrideStaleEvidence(t *testing.T) {
+	f := newFixture(t)
+	const line = "Keep `.toml` files within `examples/` consistent with `GUIDE.md`."
+	f.heldLearned(spec{id: "mx_review1", kind: "rule", scope: "**", source: "docs", evidence: "docs", producer: "learn-deeper", label: "Learned, trial. Learned from a guide", oneLine: line})
+	f.start("startup")
+	f.file("policy.json", `{"active":false}`)
+	p := f.file("examples/app.toml", "example = true")
+	if got := f.send(f.event(postKind(f.agent), read(p, "example = true"))); strings.Contains(got, line) {
+		t.Fatalf("stale trial shown: %s", got)
 	}
 }

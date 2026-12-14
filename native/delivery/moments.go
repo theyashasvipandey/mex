@@ -587,13 +587,18 @@ func moments(v toolView, snap *entries.Snapshot, hintOK func(*entries.Item) bool
 // never another file in a batch or an extra read of the working tree.
 var trialSymbol = lazy(`^[a-zA-Z_][a-zA-Z0-9_]*(?:\.[a-zA-Z_][a-zA-Z0-9_]*)*$`)
 
+// Only bind a suffix and a folder when the rule directly connects them.
+// Do not combine unrelated paths or extensions mentioned in the same rule.
+var trialFileTarget = lazy(`\x60(\.[\w-]+)\x60 +files? +(?:in|under|within) +\x60((?:[\w.@+-]+/)+)\x60`)
+
 func trialApplies(e *entries.Entry, v toolView, readText string, phrases *map[[2]string]bool) bool {
 	named := false
+	fileTarget := strings.Contains(e.OneLine, "`.")
 	for _, span := range backticked(e.OneLine) {
 		// Build and release are common words in source files. For a
 		// command with options, look for the actual invocation prefix.
 		if prefix, _, ok := strings.Cut(span, " -"); ok && prefix != "" {
-			named = true
+			named, fileTarget = true, false
 			for _, text := range []string{readText, v.added, v.removed} {
 				if containsSymbol(text, prefix) {
 					return true
@@ -606,8 +611,19 @@ func trialApplies(e *entries.Entry, v toolView, readText string, phrases *map[[2
 			continue
 		}
 		named = true
+		fileTarget = fileTarget && !call && pathInText().FindString(name) == name
 		for _, text := range []string{v.rel, readText, v.added, v.removed} {
 			if containsSymbol(text, name) {
+				return true
+			}
+		}
+	}
+	// A second filename (e.g. README.md) does not have to occur in a
+	// matching file. A named API or command still needs its own evidence.
+	if fileTarget {
+		for _, target := range trialFileTarget().FindAllStringSubmatch(e.OneLine, 4) {
+			named = true
+			if strings.HasPrefix(v.rel, target[2]) && path.Ext(v.rel) == target[1] && path.Base(v.rel) != target[1] {
 				return true
 			}
 		}
