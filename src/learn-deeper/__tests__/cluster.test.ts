@@ -6,6 +6,23 @@ const norm = { text: fixtureNorm, kind: "api-design", scope: [fixturePath], patt
 const parse = (items: ReturnType<typeof observation>[], support = items.map(item => item.id), extra = {}, paths = [fixturePath]) =>
   parseNorms(JSON.stringify({ policies: [], norms: [{ ...norm, support, ...extra }] }), items, [], new Map(), paths);
 
+it.each(["issue", "closed-pr"] as const)("requires write access, contrast and a resolved file for %s evidence", sourceKind => {
+  const text = "Avoid `directTransport` in `src/queue.ts`.";
+  const quoted = "We decided against `directTransport` in `src/queue.ts` because messages can arrive out of order.";
+  const first = observation(1, { form: "decision", quote: quoted, norm: text, at: "2026-11-16T00:00:00.000Z" });
+  const other = observation(2, { form: "decision", sourceKind, quote: quoted, norm: text, writeVerified: true,
+    ...(sourceKind === "issue" ? { pull: undefined } : {}) });
+  const review = (item = other, scope: string | string[] = [fixturePath], guards = true) =>
+    parseNorms(JSON.stringify({ norms: [{ ...norm, text, scope, support: ["o1", "o2"] }] }),
+      [first, item], [], new Map(), [fixturePath, "README.md"], false, guards);
+  expect(review().drafts[0]?.entry.route).toBe("ruled-out");
+  expect(review({ ...other, writeVerified: undefined }).drafts).toHaveLength(0);
+  expect(review({ ...other, quote: "The queue uses `directTransport`." }).drafts).toHaveLength(0);
+  expect(review(other, "repo").drafts).toHaveLength(0);
+  expect(review(other, ["src/missing.ts"]).drafts).toHaveLength(0);
+  expect(review({ ...other, writeVerified: undefined }, "repo", false).drafts).toHaveLength(1);
+});
+
 it("combines repeated decisions across distinct PRs and counts each PR only once", () => {
   const first = observation(1, { form: "decision", why: "Queue ordering.", stated_as_rule: false });
   const second = observation(2, { form: "decision", why: "Ordering must not change.", stated_as_rule: false });

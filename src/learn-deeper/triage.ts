@@ -50,6 +50,7 @@ export const Observation = z.object({
   pull: z.number().int().positive().optional(),
   at: z.string().datetime(),
   sourceKind: z.enum(sourceKinds),
+  writeVerified: z.literal(true).optional(),
   ...observationFields,
 }).strict();
 export type Observation = z.infer<typeof Observation>;
@@ -184,6 +185,7 @@ export function parseTriage(text: string, units: readonly PRUnit[], candidates: 
       id: sourceDigest(JSON.stringify([candidate.id, node ?? line.id, quote])),
       source: { id: candidate.id, link: line.link ?? candidate.link, hash, node,
         reviewers: line.role === "maintainer (PR author)" ? [] : line.reviewer ? [line.reviewer] : candidate.reviewers },
+      ...(node && line.writeVerified ? { writeVerified: true } : {}),
       pull: candidate.pull ?? candidate.related?.pulls?.[0], at: line.at, sourceKind: candidate.kind });
     if (!observed.success) { drop("source"); continue; }
     if (observations.has(observed.data.id)) { drop("duplicate"); continue; }

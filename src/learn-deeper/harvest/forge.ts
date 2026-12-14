@@ -243,7 +243,7 @@ Promise<Array<{ count: number; points: Array<HarvestPoint & { silent: boolean; b
   });
 }
 
-interface Comment { id: string; databaseId?: string; at: string; raw: string; login: string; }
+interface Comment { id: string; databaseId?: string; at: string; raw: string; login: string; writeVerified?: true; }
 export interface Discussion { raw: string; bodies: string[]; reviewers: string[]; nodeIds: string[]; commentHashes: Record<string, string>; }
 
 export { trivialDiscussion } from "../chatter.js";
@@ -321,7 +321,11 @@ export class ReviewRead {
     const result: Comment[] = [];
     for (const row of rows) {
       const comment = this.comment(row, start, end);
-      if (comment && await this.canWrite(row, comment.login, allowAssociation?.(comment))) result.push(comment);
+      if (!comment || !await this.canWrite(row, comment.login, allowAssociation?.(comment))) continue;
+      // A verified closer may let us read an associate's explanation. Only the
+      // comment author's own grant can establish a decision for future work.
+      if (directPermission(row, comment.login) ?? this.knowsWriter(comment.login)) comment.writeVerified = true;
+      result.push(comment);
     }
     return result;
   }
@@ -970,6 +974,7 @@ export async function changeCandidates(plan: HarvestPlan, change: Change, thread
       if (!text || (closed ? closureStatus(text) : trivialDiscussion(text))) return [];
       const own = comment.login === author?.login;
       const line: DiscussionLine = { id: comment.id, at: comment.at, text, role: own ? "maintainer (PR author)" : "maintainer",
+        writeVerified: comment.writeVerified,
         hash: evidenceDigest([comment.raw]), reviewer: own ? undefined : reviewerKey(plan.source.slug, comment.login) };
       return [{ comment, line }];
     });

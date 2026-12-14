@@ -751,6 +751,7 @@ describe("PR descriptions", () => {
     }
     expect(bounded.find(item => item.kind === "closed-pr")?.nodeIds).toEqual(["IC_fixture41"]);
     expect(bounded.find(item => item.kind === "issue")?.nodeIds).toEqual(["IC_fixture61"]);
+    expect(bounded.find(item => item.kind === "issue")?.lines?.[0]?.writeVerified).toBe(true);
     expect(queries.join("\n")).toMatch(/:pullRequest\(number:\d+\)\{id number title body lastEditedAt/u);
     expect(queries.join("\n")).toMatch(/:issue\(number:\d+\)\{id number title body lastEditedAt/u);
 
@@ -905,6 +906,7 @@ describe("PR descriptions", () => {
   }, GIT_FIXTURE_TIMEOUT);
 
   it.each([
+    ["write", "2026-11-15T11:00:00Z", true, true],
     [null, "2026-11-15T11:00:00Z", true, true],
     ["read", "2026-11-15T11:00:00Z", true, false],
     [null, "2026-11-13T11:00:00Z", true, false],
@@ -920,6 +922,7 @@ describe("PR descriptions", () => {
     const text = renderUnits(prUnits(candidates)).text;
     const candidate = candidates.find(item => item.kind === "closed-pr");
     expect(Boolean(candidate)).toBe(included);
+    expect(!!candidate?.lines?.[0]?.writeVerified).toBe(permission === "write");
     if (included) expect(text).toContain("maintainer: " + reason);
     else expect(text).not.toContain("maintainer: " + reason);
   }, GIT_FIXTURE_TIMEOUT);
@@ -961,7 +964,7 @@ describe("PR descriptions", () => {
     const reply = { item, quote: reason, norm: reason, why: "The transport design is still being discussed.", kind: "process",
       scope: "repo", form: "decision", stated_as_rule: false, response: "unknown" };
     const parse = (row: object) => parseTriage(JSON.stringify({ observations: [row] }), units, new Map([[closure.id, closure]]), 24);
-    expect(parse(reply).observations[0]).toMatchObject({ sourceKind: "closed-pr", pull: 41,
+    expect(parse(reply).observations[0]).toMatchObject({ sourceKind: "closed-pr", pull: 41, writeVerified: true,
       quote: reason, source: { node: first.id, hash: sourceDigest(first.body) } });
     expect(parse({ ...reply, why: "" }).drops).toEqual({ "no-policy-reason": 1 });
     expect(parse({ ...reply, quote: "The model invented this quote." }).drops).toEqual({ "quote-not-found": 1 });

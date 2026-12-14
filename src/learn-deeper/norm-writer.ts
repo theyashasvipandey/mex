@@ -4,7 +4,7 @@ import { claimHash } from "../knowledge/state.js";
 import { draftSupport, localFix, type DraftSupport } from "./draft-evidence.js";
 import type { Candidate } from "./harvest/types.js";
 import { WRITER_CHAR_LIMIT } from "./harvest/estimate.js";
-import { newCandidate } from "./harvest/evidence.js";
+import { contrastive, newCandidate } from "./harvest/evidence.js";
 import { distinctReason, readsAsComment, repeatsSubject, statesAction, squash, polarityMismatch } from "./lesson-text.js";
 import { processConfirmed } from "./prove.js";
 import { replyJson } from "./reply.js";
@@ -267,6 +267,17 @@ export function parseNorms(text: string, items: readonly Observation[], earlier:
     const draft = toDraft(text, kind, scopes, members,
       supporting.map(item => ({ id: item.id, quote: item.quote })), supporting, source, patternable, guardEchoes, extend, !!refusal);
     if (draft) {
+      // Closure status and the writer's paraphrase cannot establish a rejection.
+      // Require the cited author's contrast and a file in the pinned checkout.
+      if (guardEchoes) {
+        const decisions = supporting.filter(item => item.sourceKind === "issue"
+          || item.sourceKind === "closed-pr" && draft.entry.route === "ruled-out");
+        if (decisions.length && (!scopes.every(scope => paths.includes(scope))
+          || decisions.some(item => !item.writeVerified || !contrastive(item.quote)))) {
+          drop("decision-evidence");
+          continue;
+        }
+      }
       if (guardEchoes && !extend && repeatsSubject(draft.entry.claim, supporting.map(item => subject(candidates.get(item.source.id))))) {
         drop("subject-echo");
         continue;

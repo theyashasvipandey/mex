@@ -10,6 +10,7 @@ export type DiscussionRole = "maintainer" | "maintainer (PR author)" | "PR autho
 export interface DiscussionLine {
   id: string;
   role: DiscussionRole;
+  writeVerified?: true;
   at: string;
   text: string;
   path?: string;
