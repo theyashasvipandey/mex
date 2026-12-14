@@ -66,9 +66,38 @@ func packReserved(items []shaped, companions func(id string) *shaped, reserveBud
 	return packInto(items, companions, reserveBudget, scorer, 0)
 }
 
+func trialReminder(s shaped) bool {
+	e := s.item.Entry
+	return s.moment == momentAnchor && e.LearnedTrial() && !e.RecentDecision() && len(e.When) == 0
+}
+
+// A location can change where work belongs, but its path has little lexical
+// overlap with the code. Let one verified notice precede speculative folder
+// rules for the same read. Keep stronger evidence in place and use the
+// ordinary token budget. No promotion for late or unverified locations.
+func prioritizeReadNotice(items []shaped) {
+	for i, s := range items {
+		if s.moment != momentAnchor || s.action != "given" || s.verdict != held || s.rel == "" || !s.item.Entry.PackageNotice() {
+			continue
+		}
+		j := i
+		for j > 0 {
+			prev := items[j-1]
+			if !trialReminder(prev) || prev.rel != s.rel || prev.reserve || prev.tier != tierFolder || prev.action != "given" {
+				break
+			}
+			j--
+		}
+		copy(items[j+1:i+1], items[j:i])
+		items[j] = s
+		return
+	}
+}
+
 func packInto(items []shaped, companions func(string) *shaped, reserveBudget int, scorer Scorer, budget int) []planned {
 	laneUsed := map[string]int{}
 	sort.SliceStable(items, func(i, j int) bool { return scorer.Less(items[i], items[j]) })
+	prioritizeReadNotice(items)
 	var out []planned
 	seen := map[string]bool{}
 	used, reserved := 0, 0
@@ -100,7 +129,7 @@ func packInto(items []shaped, companions func(string) *shaped, reserveBudget int
 		// A trial at first touch has no demonstrated violation. Keep these
 		// reminders within the normal target. Later touches can surface the
 		// rest without crowding out corrections or a proven edit warning.
-		if s.moment == momentAnchor && s.item.Entry.LearnedTrial() && !s.item.Entry.RecentDecision() && len(s.item.Entry.When) == 0 {
+		if trialReminder(s) {
 			limit = momentTarget
 		}
 		if s.reserve {
