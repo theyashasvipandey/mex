@@ -72,7 +72,7 @@ export async function previewHarvest(plan: HarvestPlan, deps: HarvestDeps, curso
   }
   const census = censusFor(candidates, tree);
   const { total, ceiling } = estimateCensus(census, plan.agent);
-  const prompt = plan.recentDecisions && recentInput(final?.recentPulls ?? [], candidates, plan.until).prompt;
+  const prompt = plan.recentDecisions && recentInput(final?.recentPulls ?? [], candidates, plan.until, true).prompt;
   const reserve = plan.recentDecisions && (prompt || final?.recentRefs?.length || final?.recentLocal?.length)
     ? recentReservation(plan.agent, prompt || undefined) : { estimate: 0, ceiling: 0 };
   return { ...plan, census, estimate: total + reserve.estimate, ceiling: ceiling + reserve.ceiling, gaps: mergeGapLines([...gaps]) };
@@ -690,7 +690,7 @@ export async function harvestBatch(plan: HarvestPlan, cursor: HarvestCursor | un
   }
   const template = changesByPull.length ? await templateLines(tree) : new Set<string>();
   if (plan.recentDecisions && read) {
-    const recent = changesByPull.flatMap(change => recentPull(change, plan, template, reviewers, gaps) ?? []);
+    const recent = changesByPull.flatMap(change => recentPull(change, plan, template, reviewers, gaps, read) ?? []);
     if (recent.length) next.recentPulls = newestRecentPulls([...recent, ...(next.recentPulls ?? [])], plan.until);
   }
   const byItem = new Map(changesByPull.map(change => [change.item, change]));
@@ -861,7 +861,7 @@ export async function finishRecentPulls(plan: HarvestPlan, cursor: HarvestCursor
       }
       observeAuthors(read, group, new Map());
       for (const change of group) {
-        const pull = recentPull(change, plan, template, read.reviewers, gaps);
+        const pull = recentPull(change, plan, template, read.reviewers, gaps, read);
         if (pull) current.push(pull);
       }
     }

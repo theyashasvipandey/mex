@@ -85,6 +85,9 @@ export function recentProcess(findings: readonly RecentFinding[]) {
     const id = "recent:" + (source.node ?? source.candidate?.id ?? hash);
     const candidate = newCandidate({ ...source.candidate, id, kind, hash, text: source.text,
       at: source.at, link: source.link, path: source.path, pull: source.pull, changedPaths: source.paths,
+      ...(kind === "closed-pr" && source.node && source.hash && source.writeVerified === true ? {
+        lines: [{ id: source.node, hash, at: source.at, role: "maintainer" as const, text: source.text, writeVerified: true as const }],
+      } : {}),
       nodeIds: source.node ? [source.node] : [], reviewers: [] }, { actedOn: source.actedOn });
     candidates.push(candidate);
     observations.push({

@@ -34,12 +34,35 @@ const parse = (input: ReturnType<typeof recentInput>, findings: object[], duplic
   parseRecent(JSON.stringify({ findings }), input.sources, duplicate);
 
 describe("recent decision evidence", () => {
+  it("binds write access to the reviewer of the cited closed PR comment", () => {
+    const review = (login: string, allowed: boolean) => ({ author: { login }, authorCanPushToRepository: allowed });
+    const input = captured(change({ comments: { nodes: [
+      act(quote, { id: "yes", pullRequestReview: review("Reviewer", true) }),
+      act(quote, { id: "association" }),
+      act(quote, { id: "other", pullRequestReview: review("another", true) }),
+      act(quote, { id: "denied", authorCanPushToRepository: false }),
+    ] } }))!;
+    expect(input.texts.filter(item => item.writeVerified).map(item => item.node)).toEqual(["yes"]);
+    const checked = recentInput([input], [], until, true);
+    expect([...checked.sources.values()].filter(item => item.cite).map(item => item.node)).toEqual(["yes"]);
+    expect(checked.prompt).not.toContain("writeVerified");
+    const association = [...checked.sources.values()].find(item => item.node === "association")!;
+    expect(parse(checked, [finding(association.id, quote)])?.decisions).toEqual([]);
+    const cached = recentPull(change({ comments: { nodes: [
+      act(quote, { id: "known" }),
+      act(quote, { id: "denied", authorCanPushToRepository: false }),
+    ] } }), { source, until }, new Set(), new Reviewers(), new Gaps(), { knowsWriter: login => login === "reviewer" });
+    expect(cached?.texts.filter(item => item.writeVerified).map(item => item.node)).toEqual(["known"]);
+    expect([...recentInput([input], [], until, false).sources.values()].filter(item => item.cite)).toHaveLength(4);
+  });
+
   it.each(["capture", "reread"])("keeps a decision in the third closed-thread comment on %s", async mode => {
     const decision = "Refactor accessibility snapshots during the alpha.";
     const replies = [
       act("Move accessibility results into a report.", { id: "suggestion" }),
       act("Can we keep the extension interface small?", { id: "question" }),
-      act(decision, { id: "decision", authorAssociation: "COLLABORATOR" }),
+      act(decision, { id: "decision", authorAssociation: "COLLABORATOR",
+        pullRequestReview: { author: { login: "reviewer" }, authorCanPushToRepository: true } }),
       act("Replace the proposed workaround.", { id: "lateEdit", lastEditedAt: until }),
       act("Keep the workaround in the extension.", { id: "fifth" }),
     ];
@@ -60,9 +83,10 @@ describe("recent decision evidence", () => {
     const capture = mode === "capture" ? await captureChanges(client, [item]) : undefined;
     if (capture) await readSpokenText(client, capture.spoken);
     const [loaded] = await changes(client, [item], new Gaps(), () => true, capture?.rows);
-    const input = recentInput([captured(loaded!)!], [], until);
+    const input = recentInput([captured(loaded!)!], [], until, true);
     const third = [...input.sources.values()].find(item => item.node === "decision");
-    expect(third).toMatchObject({ text: decision, cite: true, path: "src/filter.ts" });
+    expect(third).toMatchObject({ text: decision, cite: true, writeVerified: true, path: "src/filter.ts" });
+    expect([...input.sources.values()].find(item => item.node === "suggestion")?.cite).toBe(false);
     const result = finding(third!.id, decision);
     expect(parse(input, [{ ...result, scope: "files" }])?.decisions).toMatchObject([{ for_agent: decision, scope: "files" }]);
     expect(parse(input, [{ ...result, scope: "repo" }])?.decisions).toEqual([]);

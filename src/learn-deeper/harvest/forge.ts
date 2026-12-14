@@ -541,7 +541,7 @@ export async function changes(client: Client, items: ForgeItem[], gaps: Gaps, pa
 
 /** Project team prose out of the rows already read. No permission or file lookups. */
 export function recentPull(change: Change, plan: Pick<HarvestPlan, "source" | "until">, template: ReadonlySet<string>,
-  reviewers: Reviewers, gaps: Gaps): RecentPull | undefined {
+  reviewers: Reviewers, gaps: Gaps, read?: Pick<ReviewRead, "knowsWriter">): RecentPull | undefined {
   const { item: { source, point }, row, threads } = change;
   if (source === "issue" || !beforeRecentCutoff(point.at, plan.until)
     || source === "closed" && (row.state !== "CLOSED" || row.mergedAt != null)) return;
@@ -570,7 +570,9 @@ export function recentPull(change: Change, plan: Pick<HarvestPlan, "source" | "u
     const hunk = where === "thread" ? string(fact.diffHunk) : undefined;
     const code = hunk && safeRaw(hunk) !== undefined
       ? clean(hunk.split("\n").filter(line => !line.startsWith("@@")).slice(-8).join("\n"), 500) : undefined;
-    texts.push({ text, at, cite: !own, node, hash: evidenceDigest([raw]), link: id ? link + "#" + fragment + id : link, path, actedOn, where, code });
+    const verified = !own && source === "closed" && (directPermission(fact, who.login) ?? read?.knowsWriter(who.login));
+    texts.push({ text, at, cite: !own, node, hash: evidenceDigest([raw]), link: id ? link + "#" + fragment + id : link,
+      path, actedOn, where, code, ...(verified ? { writeVerified: true } : {}) });
   };
   for (const rowComment of connection(row.comments).nodes) add(rowComment, "comment", "issuecomment-");
   for (const review of connection(row.reviews).nodes) add(review, "review", "pullrequestreview-");

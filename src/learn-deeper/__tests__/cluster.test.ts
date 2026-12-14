@@ -66,6 +66,11 @@ it("requires independent verbatim recent process evidence for an unnamed repo-wi
   expect(draft([first, second]).drafts[0]?.entry.route).toBe("process-rule");
   expect(draft([first, { ...second, pull: 1 }]).drafts).toEqual([]);
   expect(draft([first, recent(2, "A changelog fragment would help.")]).drops).toEqual({ unnamed: 1 });
+  const closed = { ...second, sourceKind: "closed-pr" as const, writeVerified: true as const };
+  expect(draft([first, closed]).drafts[0]?.entry.route).toBe("process-rule");
+  expect(draft([first, { ...closed, writeVerified: undefined }]).drops).toEqual({ "decision-evidence": 1 });
+  expect(draft([first, { ...closed, sourceKind: "issue" }]).drafts).toEqual([]);
+  expect(draft([first, recent(3), { ...closed, quote: "Sometimes include release notes." }]).drafts).toEqual([]);
 });
 
 it.each([

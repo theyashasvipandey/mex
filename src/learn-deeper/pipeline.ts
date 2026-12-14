@@ -80,12 +80,13 @@ const WEEKLY_OVERLAP_VERSION = 27;
 // Preserve saved prompts and batch membership when resuming older jobs.
 export const EVIDENCE_GUARDS_VERSION = 28;
 const TRIAL_SETTINGS_VERSION = 29;
+const RECENT_WRITER_VERSION = 30;
 export const Phase = z.enum(["harvest", "triage", "write", "finish"]);
 export const trialReceiptKey = (jobId: string) => "learning.deep.trials." + jobId;
 type TrialEntry = { id: string; issues?: number; procedure?: true; learned?: true; linter?: true; alternatives?: number };
 export const PipelineState = z.object({
   version: z.union([z.literal(22), z.literal(23), z.literal(24), z.literal(COMPACT_TRIAGE_VERSION), z.literal(PITFALL_PATTERN_VERSION),
-    z.literal(WEEKLY_OVERLAP_VERSION), z.literal(EVIDENCE_GUARDS_VERSION), z.literal(TRIAL_SETTINGS_VERSION)]),
+    z.literal(WEEKLY_OVERLAP_VERSION), z.literal(EVIDENCE_GUARDS_VERSION), z.literal(TRIAL_SETTINGS_VERSION), z.literal(RECENT_WRITER_VERSION)]),
   phase: Phase, cursor: z.unknown().optional(),
   chunks: z.number().int().nonnegative(), harvestDone: z.boolean(), triaged: z.number().int().nonnegative(),
   early: z.boolean(), batches: z.number().int().nonnegative(), written: z.number().int().nonnegative(),
@@ -97,7 +98,7 @@ export { CURSOR_KEY } from "./harvest/cursor.js";
 
 export const initialState = (cursor?: HarvestCursor): PipelineState =>
   // Older jobs keep their prompt bytes so a saved reply still matches.
-  ({ version: TRIAL_SETTINGS_VERSION, phase: "harvest", cursor, chunks: 0, triaged: 0, early: false, harvestDone: false, batches: 0, written: 0, counts: {} });
+  ({ version: RECENT_WRITER_VERSION, phase: "harvest", cursor, chunks: 0, triaged: 0, early: false, harvestDone: false, batches: 0, written: 0, counts: {} });
 
 export function canTakeScreenRead(state: PipelineState): boolean {
   return state.phase === "harvest" && state.chunks === 0 && !state.harvestDone
@@ -1132,7 +1133,7 @@ function keepUnparsedReply({ context }: PipelineInput, text: string): void {
 async function readRecent(input: PipelineInput) {
   const { context, deps, plan } = input;
   const { prompt, sources } = recentInput(load<RecentPull[]>(context, "recent.pulls") ?? [],
-    load<Candidate[]>(context, "recent.local") ?? [], plan.until);
+    load<Candidate[]>(context, "recent.local") ?? [], plan.until, input.state.version >= RECENT_WRITER_VERSION);
   if (!prompt) return { decisions: [], process: [], superseded: new Map<string, number>(),
     model: { id: "unknown", version: "unknown" }, tokens: 0, calls: 0 };
   input.subject = { subject: "Recent team decisions" };

@@ -41,7 +41,7 @@ it("publishes the exact checked decision, retires a missing one, and honors mex 
   const at = new Date(Date.parse(window.until) - 60_000).toISOString();
   const link = "https://github.com/example/memory/pull/47";
   const pulls: RecentPull[] = [{ source: "closed", point: { id: "47", at }, title: "Change display filters",
-    paths: [path], texts: [{ at, cite: true, text: quote, link, node: "team_node", hash: sourceDigest(quote) }] }];
+    paths: [path], texts: [{ at, cite: true, writeVerified: true, text: quote, link, node: "team_node", hash: sourceDigest(quote) }] }];
   let keep = true;
   const model = vi.fn<typeof runModel>(async request => {
     expect(request.prompt).toContain("Find up to 8 things this team decided");
@@ -125,8 +125,9 @@ async function runRecent(model: ReturnType<typeof vi.fn<typeof runModel>>, prepa
     const window = reviewWindow();
     const at = new Date(Date.parse(window.until) - 60_000).toISOString();
     const pulls: RecentPull[] = [{ source: "closed", point: { id: "47", at }, title: "Change display filters",
-      paths: [path], texts: [{ at, cite: true, text: teamQuote, link: "https://github.com/example/memory/pull/47", node: "team_node" }] }];
+      paths: [path], texts: [{ at, cite: true, writeVerified: true, text: teamQuote, link: "https://github.com/example/memory/pull/47", node: "team_node" }] }];
     prepare?.(pulls[0]!, pulls);
+    for (const item of pulls) for (const source of item.texts) source.hash ??= sourceDigest(source.text);
     const head = commit("Add " + path);
     const tree = (await PinnedTree.open(repo, head))!;
     const agent = "codex" as const;
@@ -220,7 +221,11 @@ it("saves a recent decision with a clipped label and a mixed file scope", async 
     expect(result.out?.results).toBe(1);
     const [entry] = notes(result.writer, result.job);
     expect(entry?.mex.scope).toEqual([expect.stringMatching(/^renderer-\d+\.ts$/u)]);
-    expect(entry?.mex.checks).toEqual([expect.objectContaining({ kind: "scope", target: { glob: entry?.mex.scope[0] } })]);
+    expect(entry?.mex.checks).toEqual([
+      expect.objectContaining({ kind: "scope", target: { glob: entry?.mex.scope[0] } }),
+      expect.objectContaining({ kind: "source", role: "supporting", saw: { hash: sourceDigest(teamQuote) },
+        target: { url: "https://github.com/example/memory/pull/47" } }),
+    ]);
     expect(entry?.mex.source.label?.endsWith(" ")).toBe(false);
     expect(readPublicationDrops(result.writer.setting(result.project, publicationDropsKey(result.job.id)))).toEqual([]);
   } finally { result.writer.close(); }
@@ -262,6 +267,16 @@ it("publishes a widened recent quote without cutting it back to 25 words", async
     expect(result.error).toBeUndefined();
     expect(result.out?.results).toBe(1);
     expect(notes(result.writer, result.job)[0]?.mex.source.quote).toBe(passage);
+  } finally { result.writer.close(); }
+});
+
+it("does not spend a recent decision call on unverified closed PR comments", async () => {
+  const model = vi.fn<typeof runModel>(async () => reply({ findings: [] }));
+  const result = await runRecent(model, pull => { delete pull.texts[0]!.writeVerified; });
+  try {
+    expect(result.error).toBeUndefined();
+    expect(model).not.toHaveBeenCalled();
+    expect(result.out?.results).toBe(0);
   } finally { result.writer.close(); }
 });
 

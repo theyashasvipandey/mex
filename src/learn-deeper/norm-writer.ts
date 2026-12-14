@@ -161,13 +161,17 @@ function namedInRepo(text: string, sources: readonly string[], paths: readonly s
   });
 }
 
+function quotesRecentPolicy(item: Observation, claim: string): boolean {
+  return item.kind === "process" && item.source.id.startsWith("recent:")
+    && item.pull !== undefined && squash(item.quote) === claim;
+}
+
 function corroboratedRecentProcess(text: string, observations: readonly Observation[]): boolean {
   const { claim, why } = claimAndWhy(text);
   if (!processConfirmed({ claim, why })) return false;
   // A process can be specific to this team without naming a file or tool.
   // Two independent verbatim statements anchor it to this repo.
-  return new Set(observations.flatMap(item => item.kind === "process" && item.source.id.startsWith("recent:")
-    && item.pull !== undefined && squash(item.quote) === claim ? [item.pull] : [])).size >= 2;
+  return new Set(observations.filter(item => quotesRecentPolicy(item, claim)).map(item => item.pull)).size >= 2;
 }
 
 /** A valid writer check wins. An invalid one is dropped. A missing one is read from the text. */
@@ -281,7 +285,11 @@ export function parseNorms(text: string, items: readonly Observation[], earlier:
       // Require the cited author's contrast and a file in the pinned checkout.
       if (guardEchoes) {
         const closed = supporting.filter(item => item.sourceKind === "issue" || item.sourceKind === "closed-pr");
-        const decisions = closed.filter(item => item.sourceKind === "issue" || item.form === "decision");
+        // Recent submission policies use the decision form too. They need the
+        // exact policy on two PRs, not a rejected option and a code file.
+        const policy = draft.entry.route === "process-rule" && corroboratedRecentProcess(text, supporting);
+        const decisions = closed.filter(item => item.sourceKind === "issue" || item.form === "decision"
+          && !(policy && quotesRecentPolicy(item, draft.entry.claim)));
         if (closed.some(item => !verifiedAuthor(item, candidates.get(item.source.id))) || decisions.length && (!scopes.every(scope => paths.includes(scope))
           || decisions.some(item => !contrastive(item.quote)))) {
           drop("decision-evidence");

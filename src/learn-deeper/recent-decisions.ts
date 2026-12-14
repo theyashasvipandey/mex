@@ -24,7 +24,7 @@ export function recentReservation(agent: HarvestPlan["agent"], prompt?: string) 
 
 export type RecentPullRef = { source: "merged" | "closed"; point: HarvestPoint; reverted?: true };
 export interface RecentText { text: string; at: string; cite: boolean; link?: string; node?: string; hash?: string; path?: string; actedOn?: boolean;
-  where?: "description" | "comment" | "review" | "thread"; code?: string }
+  where?: "description" | "comment" | "review" | "thread"; code?: string; writeVerified?: true }
 export interface RecentPull extends RecentPullRef { title: string; paths: string[]; texts: RecentText[] }
 export interface RecentSource extends RecentText { id: string; kind: "merged" | "closed" | "revert" | "doc" | "adr"; link: string;
   paths: string[]; pull?: number; completed?: string; candidate?: Candidate; reverted?: boolean }
@@ -46,7 +46,7 @@ export function newestRecentPulls<T extends RecentPullRef>(refs: readonly T[], u
     });
 }
 
-export function recentInput(pulls: readonly RecentPull[], local: readonly Candidate[], until: string) {
+export function recentInput(pulls: readonly RecentPull[], local: readonly Candidate[], until: string, requireClosedWriter = false) {
   const sources = new Map<string, RecentSource>();
   const parts = [recentDecisionWriter];
   let bytes = Buffer.byteLength(parts[0]!);
@@ -65,7 +65,11 @@ export function recentInput(pulls: readonly RecentPull[], local: readonly Candid
     evidence ||= cite;
     sources.set(id, { ...source, id });
   };
-  const selected = newestRecentPulls(pulls, until);
+  // Only the forge can grant permission. Keep unverified discussion for context
+  // without letting it trigger a paid call or supply a citation.
+  const selected = newestRecentPulls(pulls, until).map(pull => !requireClosedWriter || pull.source !== "closed" ? pull : {
+    ...pull, texts: pull.texts.map(item => item.writeVerified === true && item.node && item.hash ? item : { ...item, cite: false }),
+  });
   // Contributor guides already have a writer. Use them as context here only
   // when the run has a decision source to compare with them.
   const decisionSource = selected.some(pull => !pull.reverted && pull.texts.some(text => text.cite && beforeRecentCutoff(text.at, until)))
