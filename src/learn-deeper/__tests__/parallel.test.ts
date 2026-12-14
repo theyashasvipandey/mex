@@ -106,7 +106,7 @@ it.each(["serial", "normal", "usage limit", "dead worker", "cancel"] as const)(
       const prompts: string[] = [];
       const model = vi.fn<typeof runModel>(async request => {
         if (request.role === "best") {
-          return request.prompt.startsWith("You turn observations") ? reply({ policies: [], norms: [] }) : docReply(request);
+          return request.prompt.startsWith("You turn ") ? reply({ policies: [], norms: [] }) : docReply(request);
         }
         const admission = await budget.acquireModelAdmission({
           agent: request.agent, model: "fixture", projectPath: request.projectRoot, consented: request.consented,

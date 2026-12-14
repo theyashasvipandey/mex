@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { PinnedTree } from "../git.js";
 import { collectGateEvidence, gateBatches, gatePrompt, parseGate, parseGateWithCounts,
   GATE_BATCH_RULES, GATE_PROMPT_BYTES, type GateRule } from "../norm-gate.js";
@@ -175,6 +175,11 @@ it("looks up scoped paths, globs, named terms, and options with bounded, pinned 
   expect(named("branch", "release/next")?.status).toBe("found");
   expect(data.named.get("override")).toEqual([{ name: "ReplacementName", status: "NOT FOUND", sites: [] }]);
   expect(await collectGateEvidence(tree, rules)).toEqual(data);
+  const bulk = vi.spyOn(tree, "readMany");
+  const batched = await collectGateEvidence(tree, rules, [], false, true);
+  expect(bulk).toHaveBeenCalled();
+  expect(batched).toEqual(data);
+  expect(gatePrompt(rules, batched)).toEqual(gatePrompt(rules, data));
 });
 
 it("looks up saved scopes with the same globs that match delivery paths", async () => {

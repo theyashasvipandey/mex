@@ -21,7 +21,7 @@ export function polarityMismatch(clause: string, quote: string): boolean {
   return a.alternatives.length === 2 && b.alternatives.length === 2 && useA === avoidB && avoidA === useB;
 }
 
-const RESTRICTION = /\b(?:not|no|never|don['’]t|doesn['’]t|can['’]t|cannot|won['’]t|shouldn['’]t|mustn['’]t|avoid|without|only|unless|except(?:ion)?|otherwise|until|if|when|before|after|rather|instead)\b/iu;
+export const RESTRICTION = /\b(?:not|no|never|don['’]t|doesn['’]t|can['’]t|cannot|won['’]t|shouldn['’]t|mustn['’]t|avoid|without|only|unless|except(?:ion)?|otherwise|until|if|when|before|after|rather|instead)\b/iu;
 const WORD = /[\p{L}\p{N}_$]/u;
 const LIST = /^[ \t]*(?:[-+*]|\d+[.)]|#\.)[ \t]+/u;
 const HEADING = /^ {0,3}(?:#{1,6}|={1,6})[ \t]+/u;
@@ -210,9 +210,10 @@ export function independentAction(text: string): boolean {
  * A pitfall must say what to do: every imprecise pitfall in OSS-92 only described its trap. Other
  * kinds read as instructions unless they open like a description, since an imperative list is never complete.
  */
-export function statesAction(claim: string, kind?: string): boolean {
+export function statesAction(claim: string, kind?: string, annotations = false): boolean {
   const text = squash(claim);
   if (IMPERATIVE.test(text) || MODAL.test(text) || CONVENTION.test(text)) return true;
+  if (annotations && /^(?:decorate|annotate) .+?\bwith \x60?@[A-Za-z_]\w*\b/iu.test(text)) return true;
   return kind !== "pitfall" && !DESCRIBING.test(text);
 }
 

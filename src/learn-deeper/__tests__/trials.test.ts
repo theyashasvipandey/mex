@@ -540,7 +540,7 @@ it.each(["off", "on", "abstain", "unsupported", "negated"])("proves a cited alte
       if (request.role === "cheap") return modelReply({ o: [{ i: "i1", q: text, n: norm, w: why,
         k: "api-design", s: [path], f: "decision", g: true, r: "changed" }] });
       if (isGatePrompt(request.prompt)) return modelReply(gateReply(request.prompt));
-      if (request.prompt.startsWith("You turn observations")) return modelReply({ norms: [{
+      if (request.prompt.startsWith("You turn ")) return modelReply({ norms: [{
         text: norm + " " + why, kind: "api-design", scope: [path], support: ["o1"], patternable: true,
         alternatives: [{ ...alternative, rejected }],
       }] });
@@ -620,7 +620,7 @@ it.each([
         i: "i" + (i + 1), q: item.text, n: item.text.split(". ")[0] + ".", ...(i ? { w: "Offline requests must work." } : {}),
         k: "api-design", s: [item.path], f: i ? "decision" : "stated", g: true, r: "unknown",
       })) });
-      if (request.prompt.startsWith("You turn observations")) {
+      if (request.prompt.startsWith("You turn ")) {
         if (mode === "mid-run setting change") setLearningTrial(f.writer, "learning.linter", "off", f.root);
         const observations = promptObservations(request.prompt);
         return modelReply({ policies: [], norms: observations.map(item => ({

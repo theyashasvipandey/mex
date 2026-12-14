@@ -315,7 +315,7 @@ it("shows a recent process finding at hand-in after the ordinary writer saves it
   const rule = "Add a changelog fragment to every pull request.";
   const model = vi.fn<typeof runModel>(async ({ prompt }) => {
     if (isGatePrompt(prompt)) return reply(gateReply(prompt));
-    if (prompt.startsWith("You turn observations")) {
+    if (prompt.startsWith("You turn ")) {
       const support = prompt.split("\n").filter(line => /^\{"id":"o\d+"/u.test(line))
         .map(line => JSON.parse(line).id as string);
       expect(support).toHaveLength(2);

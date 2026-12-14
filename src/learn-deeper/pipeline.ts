@@ -56,7 +56,9 @@ import { defaultRuleTexts, defaultsScope, DEFAULTS_REPORT, DEFAULTS_SETTING, par
 import { bundledDrafts, keptRepairs } from "./bundled.js";
 import { docsParts, normParts, packObservations, parseDocs, parseNorms, type Draft, type EarlierNorm } from "./norm-writer.js";
 import { localFix } from "./draft-evidence.js";
-import { observationCutoff, readObservations, saveObservations, supportObservations } from "./observations.js";
+import { supportsEarlyRule } from "./early-replacement.js";
+import { localChoices } from "./local-choice.js";
+import { observationCutoff, readObservations, saveObservations, supportObservations, type StoredObservation } from "./observations.js";
 import { LEARN_KIND, promptEstimate, reviewWindow, type LearningPlan } from "./plan.js";
 import { chunkCandidates, REUSED_READ, REVIEW_FILL_PROGRESS, reviewFillGroup, screenMetaKey, ScreenReviewChanged, takeScreenRead, type ScreenTake } from "./screen-read.js";
 import { promptText, type PromptParts } from "./prompt-parts.js";
@@ -86,13 +88,14 @@ const RECENT_WRITER_VERSION = 30;
 const SOURCE_CHECK_VERSION = 31;
 const REPEATED_EVIDENCE_VERSION = 32;
 const PACKAGE_NOTICE_VERSION = 33;
+const DECISION_ACTION_VERSION = 34;
 export const Phase = z.enum(["harvest", "triage", "write", "finish"]);
 export const trialReceiptKey = (jobId: string) => "learning.deep.trials." + jobId;
 type TrialEntry = { id: string; issues?: number; procedure?: true; learned?: true; linter?: true; alternatives?: number };
 export const PipelineState = z.object({
   version: z.union([z.literal(22), z.literal(23), z.literal(24), z.literal(COMPACT_TRIAGE_VERSION), z.literal(PITFALL_PATTERN_VERSION),
     z.literal(WEEKLY_OVERLAP_VERSION), z.literal(EVIDENCE_GUARDS_VERSION), z.literal(TRIAL_SETTINGS_VERSION), z.literal(RECENT_WRITER_VERSION),
-    z.literal(SOURCE_CHECK_VERSION), z.literal(REPEATED_EVIDENCE_VERSION), z.literal(PACKAGE_NOTICE_VERSION)]),
+    z.literal(SOURCE_CHECK_VERSION), z.literal(REPEATED_EVIDENCE_VERSION), z.literal(PACKAGE_NOTICE_VERSION), z.literal(DECISION_ACTION_VERSION)]),
   phase: Phase, cursor: z.unknown().optional(),
   chunks: z.number().int().nonnegative(), harvestDone: z.boolean(), triaged: z.number().int().nonnegative(),
   early: z.boolean(), batches: z.number().int().nonnegative(), written: z.number().int().nonnegative(),
@@ -104,7 +107,7 @@ export { CURSOR_KEY } from "./harvest/cursor.js";
 
 export const initialState = (cursor?: HarvestCursor): PipelineState =>
   // Older jobs keep their prompt bytes so a saved reply still matches.
-  ({ version: PACKAGE_NOTICE_VERSION, phase: "harvest", cursor, chunks: 0, triaged: 0, early: false, harvestDone: false, batches: 0, written: 0, counts: {} });
+  ({ version: DECISION_ACTION_VERSION, phase: "harvest", cursor, chunks: 0, triaged: 0, early: false, harvestDone: false, batches: 0, written: 0, counts: {} });
 
 export function canTakeScreenRead(state: PipelineState): boolean {
   return state.phase === "harvest" && state.chunks === 0 && !state.harvestDone
@@ -767,21 +770,26 @@ function rememberMetrics(counts: PipelineState["counts"], key: string, drops: Re
   for (const [reason, number] of Object.entries(drops)) add(counts, key + "." + reason, number);
 }
 
-async function writeDrafts(input: PipelineInput, name: string, counts: PipelineState["counts"], observations: readonly Observation[],
+async function writeDrafts(input: PipelineInput, name: string, counts: PipelineState["counts"], observations: readonly StoredObservation[],
   candidates: readonly Candidate[], prior: readonly EarlierNorm[], legacy: boolean): Promise<Array<Draft & { model: WriterModel }>> {
   const guardEchoes = input.state.version >= EVIDENCE_GUARDS_VERSION;
   const paths = [...input.deps.tree.paths()];
   const map = new Map(candidates.map(candidate => [candidate.id, candidate]));
   const drafts: Array<Draft & { model: WriterModel }> = [];
   const checkSources = input.state.version >= SOURCE_CHECK_VERSION;
-  const norms = await runStageCalls(packObservations(observations, prior, legacy, checkSources).map((batch, i) => async stageControl => {
-    const parts = normParts(batch, prior, legacy, checkSources);
+  const decisions = input.state.version >= DECISION_ACTION_VERSION && !input.weekly;
+  const choices = decisions && name === "window" && observations.length
+    ? await localChoices(observations.filter(item => !item.normId), map, input.deps.tree) : undefined;
+  const options = { decisions, choices };
+  const norms = await runStageCalls(packObservations(observations, prior, legacy, checkSources, options).map((batch, i) => async stageControl => {
+    const parts = normParts(batch, prior, legacy, checkSources, options);
     const historical = promptText(parts);
     const singleFix = batch.some(item => item.pull === undefined && localFix(map.get(item.source.id)));
     if (singleFix) parts.evidence += "\n\nA cause-commit or revert with no PR can support a single pitfall when its recorded reason identifies a repeatable code mistake. Use kind pitfall and patternable true. Code proof is checked separately.";
     const reply = await call({ ...input, stageControl }, "norm." + name + "." + i, promptText(parts), "best", Math.min(48, Math.ceil(batch.length / 3)),
       fixedOf(parts), false, singleFix ? () => sourceDigest(historical) : undefined);
-    return { reply, parsed: parseNorms(reply.text, batch, prior, map, paths, legacy, guardEchoes, checkSources) };
+    return { reply, parsed: parseNorms(reply.text, batch, prior, map, paths, legacy, guardEchoes, checkSources,
+      input.state.version >= DECISION_ACTION_VERSION, choices) };
   }), modelParallelism(input));
   for (const { reply, parsed } of norms) {
     add(counts, "tokens.norm", reply.tokens);
@@ -894,14 +902,29 @@ async function proveDrafts(input: PipelineInput, name: string, counts: PipelineS
   })));
 }
 
-async function evaluateDrafts(input: PipelineInput, name: string, counts: PipelineState["counts"],
-  rules: GateRule[], earlier: readonly EarlierNorm[], legacy: boolean): Promise<Map<string, GateVerdict>> {
-  const verdicts = new Map<string, GateVerdict>();
-  if (!rules.length) return verdicts;
+function gateWindow(digest: string, { earlier, drafts, named, guides }: GateEvidence) {
+  return { digest, earlier, drafts, named: [...named], guides: guides && [...guides] };
+}
+
+async function evidenceForWindow(input: PipelineInput, name: string, rules: GateRule[],
+  earlier: readonly EarlierNorm[]): Promise<GateEvidence> {
   const { context } = input, project = context.job.project_id!;
-  const { earlier: compared, drafts, named, guides, ...repository } =
-    await collectGateEvidence(input.deps.tree, rules, earlier.filter(rule => !rule.refused), input.state.version >= REPEATED_EVIDENCE_VERSION);
   let shared = load<Omit<GateEvidence, "earlier" | "drafts" | "named" | "guides">>(context, "gate.shared");
+  const prior = earlier.filter(rule => !rule.refused);
+  const citations = input.state.version >= SOURCE_CHECK_VERSION;
+  // A bounded search may return different sites on the same revision under
+  // load. Recover the exact transient inputs for this job's paid gate request.
+  const digest = input.state.version >= DECISION_ACTION_VERSION
+    ? sourceDigest(JSON.stringify([input.deps.tree.head, rules, prior])) : undefined;
+  const slot = "gate.evidence." + name;
+  const pinned = digest && shared ? load<ReturnType<typeof gateWindow>>(context, slot) : undefined;
+  if (shared && pinned && pinned.digest === digest) {
+    return { ...shared, earlier: pinned.earlier, drafts: pinned.drafts, named: new Map(pinned.named),
+      guides: pinned.guides && new Map(pinned.guides), namedInstructionCitations: citations };
+  }
+  const collected = await collectGateEvidence(input.deps.tree, rules, prior,
+    input.state.version >= REPEATED_EVIDENCE_VERSION, input.state.version >= DECISION_ACTION_VERSION);
+  const { earlier: compared, drafts, named, guides, ...repository } = collected;
   if (!shared) {
     const defaults = context.writer.setting(project, DEFAULTS_SETTING) !== "off"
       ? parseDefaultsReport(context.writer.setting(defaultsScope(input.plan.checkout), DEFAULTS_REPORT)) : undefined;
@@ -909,7 +932,15 @@ async function evaluateDrafts(input: PipelineInput, name: string, counts: Pipeli
     shared = { ...repository, defaults: defaultRuleTexts(defaults) };
     save(context, "gate.shared", shared);
   }
-  const evidence = { ...shared, earlier: compared, drafts, named, guides, namedInstructionCitations: input.state.version >= SOURCE_CHECK_VERSION };
+  if (digest) save(context, slot, gateWindow(digest, collected));
+  return { ...shared, earlier: compared, drafts, named, guides, namedInstructionCitations: citations };
+}
+
+async function evaluateDrafts(input: PipelineInput, name: string, counts: PipelineState["counts"],
+  rules: GateRule[], earlier: readonly EarlierNorm[], legacy: boolean): Promise<Map<string, GateVerdict>> {
+  const verdicts = new Map<string, GateVerdict>();
+  if (!rules.length) return verdicts;
+  const evidence = await evidenceForWindow(input, name, rules, earlier);
   await runStageCalls(gateBatches(rules, evidence, legacy, gateRuleLimit(input.state.version)).map((batch, i) => async () => {
     const apply = (text: string, requested: readonly GateRule[]) => {
       const outcome = parseGate(text, requested, evidence, legacy);
@@ -1092,6 +1123,8 @@ async function writeWindow(input: PipelineInput, state: PipelineState, name: str
   const legacy = state.version === 22;
   const { linter: suggestLinter } = trialSettings(input);
   const drafts = await writeDrafts(input, name, counts, selected, candidates, earlier, legacy);
+  const first = !input.weekly && name === "window" && state.version >= DECISION_ACTION_VERSION
+    ? new Map(reviewRows(input.context.writer, project, input.context.job.id).map(row => [row.entryId, row.claim])) : undefined;
   const unique = [...new Map(drafts.map(draft => [draft.support.key, draft])).values()];
   const proved = await proveDrafts(input, name, counts, unique, legacy, savedNorms);
   const completeQuotes = state.version >= REPEATED_EVIDENCE_VERSION;
@@ -1099,11 +1132,18 @@ async function writeWindow(input: PipelineInput, state: PipelineState, name: str
     // An already enforced rule still fails proof even with suggestions off.
     const proof = suggestLinter || !checked.lint ? checked : { ...checked, lint: undefined };
     const old = savedNorms.find(item => item.id === draft.support.earlier || claimHash(item.claim) === claimHash(draft.entry.claim));
+    // A scoped case must pass the gate in its own right. An older matching
+    // sentence cannot supply permission to publish it or broaden its scope.
+    if (draft.localContext && old) { add(counts, "local-already-known"); return []; }
     if (old?.refused) {
       add(counts, "producer-dropped.forgotten");
       return [];
     }
     if (old && !draft.support.observations.some(observation => !stored.find(item => item.id === observation.id)?.normId)) return [];
+    if (old && draft.support.earlier === old.id && first?.get(old.id) === old.claim && !supportsEarlyRule(old.entry.mex, proof)) {
+      add(counts, "support-unrelated");
+      return [];
+    }
     if (old && input.context.writer.setting(project, learnedWaitingKey(old.id))) draft.support.refused = true;
     const routed = routeEntry(proof, input.plan.origin, draft.model, { completeQuotes });
     if ("dropped" in routed || draft.requiresPattern && !routed.proven) { add(counts, "proof-dropped"); return []; }
@@ -1111,6 +1151,7 @@ async function writeWindow(input: PipelineInput, state: PipelineState, name: str
     const rule: GateRule = { id: draft.support.key, text: routed.proposal.text, kind: routed.proposal.kind,
       route: routed.route, scope: routed.proposal.anchors?.scope ?? [], source: draft.support.source,
       ...(quote ? { document: { path: routed.proposal.source.ref, quote } }
+        : draft.localContext ? { support: [draft.localContext, proof.quotes[0]!.quote] }
         : state.version >= SOURCE_CHECK_VERSION ? { support: proof.quotes.map(item => item.quote) } : {}) };
     return [{ draft, proof, old, rule }];
   });
@@ -1118,7 +1159,7 @@ async function writeWindow(input: PipelineInput, state: PipelineState, name: str
   // One repair for a bundled norm: split into actions and gate those parts. A part
   // that is still bundled, or a norm that will not split, is dropped.
   const repairs = queue.flatMap(item => {
-    if (item.old || verdicts.get(item.rule.id) !== "drop-bundled") return [];
+    if (item.old || item.draft.localContext || verdicts.get(item.rule.id) !== "drop-bundled") return [];
     return bundledDrafts(item.proof, item.draft, item.rule, state.version >= SOURCE_CHECK_VERSION) ?? [];
   });
   const repairVerdicts = repairs.length
@@ -1131,6 +1172,10 @@ async function writeWindow(input: PipelineInput, state: PipelineState, name: str
   };
   const publish = queue.flatMap(item => {
     const verdict = item.old ? "keep" : verdicts.get(item.rule.id);
+    if (item.draft.localContext && verdict !== "keep") {
+      dropNotes(item.draft.support, verdict ?? "local-unconfirmed");
+      return [];
+    }
     if (verdict === "drop-bundled") {
       const parts = keptRepairs(bundledDrafts(item.proof, item.draft, item.rule, state.version >= SOURCE_CHECK_VERSION) ?? [],
         repairVerdicts, part => part.rule.id);

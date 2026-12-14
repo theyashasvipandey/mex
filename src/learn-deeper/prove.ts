@@ -304,7 +304,7 @@ export async function proveEntry(draft: WriterEntry, cluster: DraftSupport, cont
   const result: ProofResult = { cluster, draft, pairs, claim: draft.claim, reasons: [], quotes: [], scope: [], when: [],
     notAlwaysFollowed: false, alternatives: [], failures };
   const drop = (why: string) => ({ ...result, dropped: why });
-  if (!statesAction(draft.claim, draft.kind)) {
+  if (!statesAction(draft.claim, draft.kind, true)) {
     failures.push("the claim states no action: say what an agent should do or avoid, in your own words");
     return drop("the claim states no action");
   }

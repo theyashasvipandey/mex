@@ -181,7 +181,8 @@ it("packs a new gate call to the estimate and keeps an older job at 40", () => {
   expect(gateRuleLimit(23)).toBe(40);
   expect(gateRuleLimit(24)).toBe(48);
   expect(gateRuleLimit(25)).toBe(48);
-  expect(initialState().version).toBe(33);
+  expect(initialState().version).toBe(34);
+  expect(PipelineState.safeParse({ ...initialState(), version: 33 }).success).toBe(true);
   expect(PipelineState.safeParse({ ...initialState(), version: 32 }).success).toBe(true);
   expect(PipelineState.safeParse({ ...initialState(), version: 31 }).success).toBe(true);
   expect(PipelineState.safeParse({ ...initialState(), version: 30 }).success).toBe(true);

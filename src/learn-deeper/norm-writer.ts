@@ -3,6 +3,7 @@ import { KNOWLEDGE_LIMITS } from "../knowledge/contract.js";
 import { hasSecret, stripHidden } from "../knowledge/gates.js";
 import { claimHash } from "../knowledge/state.js";
 import { draftSupport, localFix, type DraftSupport } from "./draft-evidence.js";
+import { localCitation, type LocalChoices } from "./local-choice.js";
 import type { Candidate } from "./harvest/types.js";
 import { WRITER_CHAR_LIMIT } from "./harvest/estimate.js";
 import { contrastive, newCandidate } from "./harvest/evidence.js";
@@ -17,12 +18,13 @@ import { findQuote, NormKind, NormScope, type Observation } from "./triage.js";
 import { derivePracticeCheck } from "./practice-derive.js";
 import { handInProcessRule, parsePracticeCheck } from "./practice.js";
 import { WriterEntry } from "./write.js";
-import { docWriter, normWriter } from "./writer-prompts.js";
+import { docWriter, localChoiceAsk, normWriter } from "./writer-prompts.js";
 
 const writerFields = { text: z.string().trim().min(1).max(950), kind: NormKind, scope: NormScope };
 const norm = z.object({ ...writerFields, support: z.array(z.string()).min(1).max(256), patternable: z.boolean(),
   extends: z.string().optional(), refusal: z.string().optional(), lint: WriterEntry.shape.lint, alternatives: WriterEntry.shape.alternatives,
   follow: z.array(z.string().max(300)).max(4).optional(), check: z.unknown().optional() }).strict();
+const choiceNorm = norm.extend({ localQuote: z.string().trim().min(1).max(1800).optional() });
 const doc = z.object({ ...writerFields, source: z.string().max(512), quote: z.string().trim().min(1).max(1800)
   .refine(text => text.split(/\s+/u).length <= 30), check: z.unknown().optional() }).strict();
 const policy = z.object({ policy: z.string().min(1).max(950), support: z.array(z.string()).min(1).max(256), prs: z.number().int().nonnegative() }).strict();
@@ -36,34 +38,42 @@ const families: string[][] = [
 ];
 
 export interface EarlierNorm { id: string; claim: string; refused?: boolean }
-export interface Draft { entry: WriterEntry; support: DraftSupport; patternable: boolean; requiresPattern?: boolean }
+export interface Draft { entry: WriterEntry; support: DraftSupport; patternable: boolean; requiresPattern?: boolean; localContext?: string }
 
-function observationInput(item: Observation, index: number, legacy: boolean) {
+export interface WriterOptions { decisions?: boolean; choices?: LocalChoices }
+
+function observationInput(item: Observation, index: number, legacy: boolean, choices?: LocalChoices) {
   const { id, at, sourceKind: source, pull: pr, quote, norm, why, kind, scope, form, stated_as_rule, response } = item;
   const date = at.slice(0, 10);
   return legacy ? { id, date, source, pr, quote, norm, why, kind, scope, form, stated_as_rule, response }
-    : { id: "o" + (index + 1), obs: [pr ?? null, date, source, quote, norm, kind, scope, form, stated_as_rule, response, ...(why ? [why] : [])] };
+    : { id: "o" + (index + 1), obs: [pr ?? null, date, source, quote, norm, kind, scope, form, stated_as_rule, response, ...(why ? [why] : [])],
+      local: choices?.get(id) };
 }
 
 const oldest = (a: Observation, b: Observation) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id);
-export function normParts(items: readonly Observation[], earlier: readonly EarlierNorm[], legacy = false, checkSources = false): PromptParts {
+export function normParts(items: readonly Observation[], earlier: readonly EarlierNorm[], legacy = false, checkSources = false,
+  { decisions, choices }: WriterOptions = {}): PromptParts {
+  const local = !legacy && items.some(item => choices?.has(item.id));
   return {
-    fixed: normWriter(legacy, learnedFollowUpsEnabled(), checkSources) + "\nOptional lint is {config,rule} only for a known rule that would enforce the observation. For a decision with an option explicitly ruled out and its reason, optional alternatives is [{option,reason}].\nExisting rules and refusals:\n" + JSON.stringify(earlier) + "\n",
-    evidence: [...items].sort(oldest).map((item, index) => JSON.stringify(observationInput(item, index, legacy))).join("\n"),
+    fixed: normWriter(legacy, learnedFollowUpsEnabled(), checkSources, decisions) + "\nOptional lint is {config,rule} only for a known rule that would enforce the observation. For a decision with an option explicitly ruled out and its reason, optional alternatives is [{option,reason}].\nExisting rules and refusals:\n" + JSON.stringify(earlier) + "\n"
+      + (local ? localChoiceAsk + "\n" : ""),
+    evidence: [...items].sort(oldest).map((item, index) => JSON.stringify(observationInput(item, index, legacy, choices))).join("\n"),
   };
 }
 
-export function normPrompt(items: readonly Observation[], earlier: readonly EarlierNorm[], legacy = false, checkSources = false): string {
-  return promptText(normParts(items, earlier, legacy, checkSources));
+export function normPrompt(items: readonly Observation[], earlier: readonly EarlierNorm[], legacy = false, checkSources = false, options?: WriterOptions): string {
+  return promptText(normParts(items, earlier, legacy, checkSources, options));
 }
 
-export function packObservations(items: readonly Observation[], earlier: readonly EarlierNorm[], legacy = false, checkSources = false): Observation[][] {
+export function packObservations(items: readonly Observation[], earlier: readonly EarlierNorm[], legacy = false, checkSources = false,
+  options: WriterOptions = {}): Observation[][] {
   if (!items.length) return [];
   const ordered = [...items].sort(oldest);
-  const limit = Math.max(30_000, WRITER_CHAR_LIMIT - normPrompt([], earlier, legacy, checkSources).length);
+  const overhead = !legacy && options.choices?.size ? localChoiceAsk.length + 1 : 0;
+  const limit = Math.max(30_000, WRITER_CHAR_LIMIT - normPrompt([], earlier, legacy, checkSources, options).length - overhead);
   // A batch can produce one norm per observation without overflowing the reply envelope.
   const rowLimit = legacy ? Infinity : MAX_NORMS;
-  const size = (item: Observation, index: number) => JSON.stringify(observationInput(item, index, legacy)).length + 1;
+  const size = (item: Observation, index: number) => JSON.stringify(observationInput(item, index, legacy, options.choices)).length + 1;
   if (ordered.length <= rowLimit && ordered.reduce((sum, item, index) => sum + size(item, index), 0) <= limit) return [[...items]];
   const batches: Observation[][] = [];
   for (const family of families) {
@@ -193,6 +203,21 @@ function namedInRepo(text: string, sources: readonly string[], paths: readonly s
   });
 }
 
+// An identifier can lose its Markdown delimiters during synthesis. Require a
+// complete, case-sensitive code name in the instruction and the original quote.
+// Neither a generated paraphrase nor an example in the rationale is evidence.
+function citesCodeName(text: string, observations: readonly Observation[]): boolean {
+  const { claim } = claimAndWhy(text);
+  const words = new Set(claim.match(/@?[\p{L}\p{N}_$]+/gu));
+  return observations.some(item => {
+    for (const match of item.quote.matchAll(/\x60(@?[A-Z][a-z]\w*)(?:\(\))?\x60/gu)) {
+      const name = match[1]!;
+      if ((name.startsWith("@") || /[a-z][A-Z]/u.test(name)) && words.has(name)) return true;
+    }
+    return false;
+  });
+}
+
 function quotesRecentPolicy(item: Observation, claim: string): boolean {
   return item.kind === "process" && item.source.id.startsWith("recent:")
     && item.pull !== undefined && squash(item.quote) === claim;
@@ -246,7 +271,7 @@ function subject(candidate: Candidate | undefined): string | undefined {
 
 function toDraft(text: string, kind: z.infer<typeof NormKind>, scope: string[], members: Candidate[],
   quotes: Array<{ id: string; quote: string }>, observations: Observation[], source: DraftSupport["source"],
-  patternable: boolean, guardEchoes: boolean, earlier?: string, refused = false): Draft | undefined {
+  patternable: boolean, guardEchoes: boolean, earlier?: string, refused = false, concreteActions = false): Draft | undefined {
   const { claim, why: original } = claimAndWhy(text);
   const why = guardEchoes ? distinctReason(claim, original) : original;
   const decision = observations.length && observations.every(item => item.form === "decision");
@@ -255,7 +280,7 @@ function toDraft(text: string, kind: z.infer<typeof NormKind>, scope: string[], 
   const process = processConfirmed({ claim, why });
   const route = process ? "process-rule" : ruledOut ? "ruled-out" : kind === "pitfall" ? "pitfall" : decision ? "decision" : "code-rule";
   const entryKind = route === "pitfall" ? "pitfall" : route === "decision" || route === "ruled-out" ? "decision" : "rule";
-  if (!scope.length || !statesAction(claim, entryKind) || readsAsComment(claim) || stripHidden(text) !== text || hasSecret(text)) return;
+  if (!scope.length || !statesAction(claim, entryKind, concreteActions) || readsAsComment(claim) || stripHidden(text) !== text || hasSecret(text)) return;
   if (quotes.every(item => polarityMismatch(claim, item.quote))) return;
   const key = claimHash(claim).slice(7);
   const entry: WriterEntry = { cluster: key, route, kind: entryKind, claim, why,
@@ -276,7 +301,7 @@ function verifiedAuthor(item: Observation, current?: Candidate): boolean {
 
 export function parseNorms(text: string, items: readonly Observation[], earlier: readonly EarlierNorm[],
   candidates: ReadonlyMap<string, Candidate>, paths: readonly string[], legacy = false, guardEchoes = !legacy,
-  resolveQuotedFiles = guardEchoes) {
+  resolveQuotedFiles = guardEchoes, concreteActions = false, choices?: LocalChoices) {
   const parsed = normReply.safeParse(replyJson(text));
   const drafts: Draft[] = [], drops: Record<string, number> = {};
   const drop = (reason: string) => { drops[reason] = (drops[reason] ?? 0) + 1; };
@@ -286,9 +311,10 @@ export function parseNorms(text: string, items: readonly Observation[], earlier:
   for (const item of parsed.data.policies ?? []) if (item.support.some(id => !known.has(id))
     || new Set(item.support.map(id => known.get(id)?.pull).filter(Boolean)).size !== item.prs) drop("policy-support");
   for (const value of parsed.data.norms) {
-    const data = norm.safeParse(value);
+    const data = choiceNorm.safeParse(value);
     if (!data.success) { drop("format"); continue; }
-    const { support, kind, scope, text, patternable, extends: extend, refusal } = data.data;
+    const { support, kind, scope, text, patternable, extends: extend, refusal, localQuote } = data.data;
+    if (localQuote && !choices) { drop("format"); continue; }
     const evidence = unique(support.map(id => known.get(id)));
     if (evidence.some(item => !item) || extend && (!prior.has(extend) || prior.get(extend)?.refused)
       || refusal && !prior.get(refusal)?.refused) { drop("unknown-support"); continue; }
@@ -300,20 +326,38 @@ export function parseNorms(text: string, items: readonly Observation[], earlier:
       && observations.some(item => localFix(candidates.get(item.source.id)));
     const thin = (!extend && pulls.length < 2 && !solo && !local) || newest.response === "disputed";
     let scopes: string[];
-    if (thin) {
+    let citation: string | undefined;
+    const choice = localQuote && choices?.get(newest.id);
+    if (localQuote) {
+      // A merged implementation choice is personal, advisory and confined to
+      // the current files. It cannot extend or revive an earlier decision.
+      if (!choice || !thin || support.length !== 1 || scope === "repo" || patternable || extend || refusal
+        || kind === "process" || data.data.follow || data.data.alternatives || data.data.check !== undefined || data.data.lint) {
+        drop("local-choice"); continue;
+      }
+      citation = localCitation(choice, claimAndWhy(text).claim, localQuote, scope);
+      if (!citation) { drop("local-citation"); continue; }
+      scopes = scope;
+    } else if (thin) {
       // One specific review becomes a file-scoped trial. Anything thinner is still dropped.
       const files = singlePrTrial(text, observations, paths, resolveQuotedFiles ? scope : undefined);
       if (!files) { drop("support"); continue; }
       scopes = files;
     } else scopes = scopeFor(scope, paths);
     if (!namedInRepo(text, observations.flatMap(item => [item.quote, item.norm]), paths) && !narrowsRepo(scopes, paths)
-      && !corroboratedRecentProcess(text, observations)) { drop("unnamed"); continue; }
+      && !corroboratedRecentProcess(text, observations)
+      && !(concreteActions && citesCodeName(text, observations))) { drop("unnamed"); continue; }
     const supporting = local ? observations.filter(item => localFix(candidates.get(item.source.id))) : observations;
     const members = supporting.map(item => observedCandidate(item, candidates));
     const source = observations.some(item => item.pull !== undefined) ? "review" : "history";
     const draft = toDraft(text, kind, scopes, members,
-      supporting.map(item => ({ id: item.id, quote: item.quote })), supporting, source, patternable, guardEchoes, extend, !!refusal);
+      supporting.map(item => ({ id: item.id, quote: citation ?? item.quote })), supporting, source, patternable, guardEchoes, extend, !!refusal, concreteActions);
     if (draft) {
+      if (choice) {
+        if (draft.entry.route === "process-rule" || handInProcessRule({ learned: true, kind: draft.entry.kind,
+          oneLine: draft.entry.claim, when: draft.entry.when })) { drop("local-choice"); continue; }
+        draft.localContext = choice.text;
+      }
       // Closure status and the writer's paraphrase cannot establish a rejection.
       // Require the cited author's contrast and a file in the pinned checkout.
       if (guardEchoes) {

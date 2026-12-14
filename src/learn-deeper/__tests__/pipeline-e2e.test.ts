@@ -145,7 +145,9 @@ function fixtureClient(current: () => { head: string; pulls: ReturnType<typeof p
   return new ForgeClient(source, "fixture-login", fetch);
 }
 
-it.each(["claude-code", "codex"] as const)("publishes the first triage window's rule and adds later support with %s", async agent => {
+it.each([["claude-code", true], ["codex", true], ["codex", false]] as const)(
+  "publishes the first triage rule with %s, matching later support %s", async (agent, related) => {
+  const next = related ? repeatGuidance : "Use `queueTransport` only in the worker when the server is offline.";
   const fixture = realpathSync(mkdtempSync(join(tmpdir(), "mex-learn-early-")));
   const home = join(fixture, ".mex"), root = join(fixture, "repo");
   mkdirSync(join(root, "src"), { recursive: true });
@@ -169,7 +171,7 @@ it.each(["claude-code", "codex"] as const)("publishes the first triage window's 
   const head = commit("Update the adapter", "2026-11-13T10:00:00Z");
   // Both PRs occupy one time band, so one is still unread at the first triage window.
   const first = pull(31, "2026-11-19T10:00:00Z", [discussion(101, guidance, "2026-11-19T08:00:00Z")], { before, after: head });
-  const later = pull(30, "2026-11-18T10:00:00Z", [discussion(201, repeatGuidance, "2026-11-18T08:00:00Z")], { before, after: head });
+  const later = pull(30, "2026-11-18T10:00:00Z", [discussion(201, next, "2026-11-18T08:00:00Z")], { before, after: head });
   const client = fixtureClient(() => ({ head, pulls: [first, later] }));
   const triaged: string[][] = [];
   const fixedGates: string[] = [];
@@ -179,15 +181,15 @@ it.each(["claude-code", "codex"] as const)("publishes the first triage window's 
     expect(disablePromptCaching).toBe(agent === "claude-code" && !isGatePrompt(prompt) ? true : undefined);
     if (role === "cheap") {
       const items = [...prompt.matchAll(/^\[(i\d+)\] (?:maintainer(?: \(PR author\))?)(?: \([^\n]+\))?: ([^\n]+)/gmu)]
-        .filter(([, , quote]) => quote === guidance || quote === repeatGuidance);
+        .filter(([, , quote]) => quote === guidance || quote === next);
       triaged.push(items.map(([, , quote]) => quote!));
       return reply({ o: items.map(([, item, quote]) => ({
         i: item, q: quote, n: policyClaim, k: "placement", s: [adapter], f: "stated", g: quote === guidance, r: "unknown",
       })) });
     }
-    if (prompt.startsWith("You turn observations")) {
+    if (prompt.startsWith("You turn ")) {
       const items = promptObservations(prompt);
-      const selected = items.filter(item => item.quote === (earlyId ? repeatGuidance : guidance));
+      const selected = items.filter(item => item.quote === (earlyId ? next : guidance));
       expect(selected).toHaveLength(1);
       if (earlyId) expect(prompt).toContain(JSON.stringify({ id: earlyId, claim: policyClaim, refused: false }));
       return reply({ policies: [], norms: [{
@@ -259,16 +261,18 @@ it.each(["claude-code", "codex"] as const)("publishes the first triage window's 
 
     for (let i = 0; i < 20 && get().state === "queued"; i++) await run();
     expect(get().state, String(get().reason)).toMatch(/^done/u);
-    expect(triaged).toEqual([[guidance], [repeatGuidance]]);
+    expect(triaged).toEqual([[guidance], [next]]);
     expect([...snapshotNotes(writer, project).files]).toEqual([[earlyId, raw]]);
-    expect(proof()).toMatchObject({ support: { pulls: [31, 30] }, sources: [
-      earlyProof!.sources[0], { link: expect.stringContaining("/pull/30") },
-    ] });
+    if (related) {
+      expect(proof()).toMatchObject({ support: { pulls: [31, 30] }, sources: [
+        earlyProof!.sources[0], { link: expect.stringContaining("/pull/30") },
+      ] });
+    } else expect(proof()).toEqual(earlyProof);
     expect(readObservations(writer.db, project, window.since).filter(item => item.normId === earlyId).map(item => item.pull).sort())
-      .toEqual([30, 31]);
+      .toEqual(related ? [30, 31] : [31]);
     expect(fixedGates).toEqual([fixedGates[0], fixedGates[0]]);
     expect(JSON.parse(writer.setting(project, trialReceiptKey(job.id))!).counts).toMatchObject({
-      "gate.keep": 1, "gate.drop-duplicate": 1, "support-updates": 1,
+      "gate.keep": 1, "gate.drop-duplicate": 1, [related ? "support-updates" : "support-unrelated"]: 1,
     });
   } finally {
     writer.close();
@@ -332,7 +336,7 @@ it.each([true, false])("learns from a linked local fix only with contrast proof 
           expect(prompt).toContain(claim);
           return reply({ o: [{ i: "i1", q: claim, n: claim, k: "pitfall", s: [adapter], f: "stated", g: false, r: "unknown" }] });
         }
-        if (prompt.startsWith("You turn observations")) {
+        if (prompt.startsWith("You turn ")) {
           expect(prompt).toContain("can support a single pitfall");
           const [item] = promptObservations(prompt);
           expect(item).toMatchObject({ pr: null, quote: claim, stated_as_rule: false });
@@ -511,7 +515,7 @@ it.each(patternCases)("$name", async ({ initial: triggers, repair, failure, repa
       });
       return reply({ o: observations });
     }
-    if (prompt.startsWith("You turn observations")) {
+    if (prompt.startsWith("You turn ")) {
       const items = promptObservations(prompt);
       if (oldRules.length && items.some(item => item.norm === weeklyClaim)) {
         const listed = (JSON.parse(prompt.split("Existing rules and refusals:\n")[1]!.split("\n", 1)[0]!) as Array<{ id: string }>)

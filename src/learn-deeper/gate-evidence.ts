@@ -379,23 +379,38 @@ async function contributorEvidence(files: readonly string[], rules: readonly Gat
 }
 
 export async function collectGateEvidence(tree: PinnedTree, rules: readonly GateRule[],
-  earlier: readonly { id: string; claim: string }[] = [], checkGuides = false): Promise<GateEvidence> {
+  earlier: readonly { id: string; claim: string }[] = [], checkGuides = false, batchReads = false): Promise<GateEvidence> {
   const paths = [...tree.paths()].filter(path => safePath(path) && !PRIVATE_PATH.test(path));
   const ranked = [...paths].sort(byDepth);
   const guidePaths = checkGuides ? ranked.filter(path =>
     /^(?:(?:\.github|docs?)\/)?(?:contributing|development|hacking|conventions|style)(?:\.[^/]+)?$/iu.test(path)
       && documentPathKind(path) === "doc").slice(0, 4) : [];
   const cache = new Map<string, Promise<string[] | undefined>>();
+  const parse = (path: string, raw: string | undefined) =>
+    raw === undefined ? undefined : linesOf(raw, instructionPath(path) || guidePaths.includes(path));
   const read = (path: string) => {
-    if (!cache.has(path)) cache.set(path, tree.read(path).then(raw => raw === undefined ? undefined : linesOf(raw, instructionPath(path) || guidePaths.includes(path))));
+    if (!cache.has(path)) cache.set(path, tree.read(path).then(raw => parse(path, raw)));
     return cache.get(path)!;
+  };
+  // Preserve the selected files and their order. Bound even the single-file
+  // fallback in readMany if a batch fails.
+  const preload = async (files: string[]) => {
+    if (!batchReads || files.length < 3) {
+      await readGroups(files, read);
+      return;
+    }
+    for (let i = 0; i < files.length; i += 16) {
+      const group = files.slice(i, i + 16);
+      const bodies = await tree.readMany(group);
+      group.forEach((path, index) => cache.set(path, Promise.resolve(parse(path, bodies[index]))));
+    }
   };
   const manifests = ranked.filter(path => MANIFEST.test(posix.basename(path))).slice(0, 12);
   const locks = ranked.filter(path => LOCK.test(posix.basename(path))).slice(0, 12);
   const configs = ranked.filter(path => CONFIG.test(posix.basename(path))).slice(0, 12);
   const workflows = ranked.filter(path => CI.test(path)).slice(0, 12);
   const instructions = ranked.filter(instructionPath).slice(0, 12);
-  await readGroups([...new Set([...manifests, ...configs, ...workflows, ...instructions])], read);
+  await preload([...new Set([...manifests, ...configs, ...workflows, ...instructions])]);
 
   const manifestFiles = await Promise.all(manifests.map(async path => ({ path, lines: manifestLines(path, await read(path) ?? []) })));
   const configFiles = await Promise.all(configs.map(async path => ({ path, lines: headerLines(await read(path) ?? [], 32) })));
@@ -434,7 +449,7 @@ export async function collectGateEvidence(tree: PinnedTree, rules: readonly Gate
       if (sitesToRead.size >= MAX_SITE_READS) break;
     }
   }
-  await readGroups([...sitesToRead], read);
+  await preload([...sitesToRead]);
   const named = new Map<string, NamedEvidence[]>();
   for (const { id, names } of requests) {
     const items: NamedEvidence[] = [];
