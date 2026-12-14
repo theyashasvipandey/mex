@@ -199,9 +199,12 @@ func (ev *Evaluator) Evaluate(e *Entry) Result {
 		}
 		// A moved line range is stale even if the words still match. A
 		// learned locator must pass the same exact check during recall.
-		if e.Kind == "rule" && e.Source.PackageNotice(e.ID) && c.Kind == "source" && r.Status == Pass &&
-			(len(r.FilesChanged) != 0 || c.Files[str(c.Target, "file")] == "") {
-			r.Status, r.Reason = Fail, "package guidance needs a fresh location"
+		if e.Kind == "rule" && e.Source.PackageNotice(e.ID) && c.Kind == "source" && r.Status == Pass {
+			doc := str(c.Target, "file")
+			if c.Files[doc] == "" || len(r.FilesChanged) > 0 &&
+				(len(r.FilesChanged) != 1 || r.FilesChanged[0] != doc || !ev.files.read(doc).samePackageDocument(c.Files[doc])) {
+				r.Status, r.Reason = Fail, "package guidance needs a fresh location"
+			}
 		}
 		if r.Relink != nil {
 			res.Inputs[r.Relink.File] = inputState(ev.files.read(r.Relink.File))

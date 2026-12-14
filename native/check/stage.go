@@ -504,6 +504,11 @@ func matchScope(scope, path string) bool {
 // index's snapshot when a check reads the index.
 func (ev *Evaluator) inputsHash(l Loaded, asOf string) string {
 	lines := []string{"entry " + l.Hash}
+	// Previous builds rejected a notice on any final-newline change.
+	// Re-evaluate those entries on upgrade without flushing other verdicts.
+	if l.Entry.Kind == "rule" && l.Entry.Source.PackageNotice(l.Entry.ID) {
+		lines = append(lines, "package notice proof v2")
+	}
 	for _, c := range l.Entry.Checks {
 		for _, f := range targetFiles(c) {
 			lines = append(lines, "file "+f+" "+inputState(ev.files.read(f)))

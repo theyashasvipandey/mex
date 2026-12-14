@@ -340,6 +340,10 @@ it("delivers only current package locators on confirmed reads through both nativ
     expect(claude("redirect")).not.toContain(id);
     expect(codex("redirect-c", code)).not.toContain(doc);
     write(manifest, config);
+    write(doc, notice + "\n\n");
+    expect(claude("trailing-lines")).toContain(text);
+    expect(codex("trailing-lines-c", code)).toContain(text);
+    expect(recallLearned(id, knowledgeOptions(f))).toMatchObject({ action: "given", claim: text });
     write(doc, "\n" + notice);
     expect(claude("moved")).not.toContain(doc);
     expect(recallLearned(id, knowledgeOptions(f))).toMatchObject({ action: "withheld" });

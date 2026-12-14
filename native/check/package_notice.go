@@ -1,6 +1,7 @@
 package check
 
 import (
+	"bytes"
 	"errors"
 	"io/fs"
 	"path"
@@ -9,9 +10,32 @@ import (
 	"github.com/mex-memory/mex/native/delivery/entries"
 )
 
-// The ordinary source check ignores whitespace. A line locator cannot: blank
-// lines can move the entire notice. Use the recorded file hashes (allowing
-// checkout line endings), even for cached verdicts and confirmed trials.
+// The ordinary source check collapses whitespace. For a line locator we
+// must also prove that every earlier line break is still in place. Allow
+// checkout conversion and an editor adding or removing final newlines.
+// Compare with the recorded digest, so a new paragraph elsewhere in the
+// document still invalidates the locator even if the quote hasn't moved.
+func (r fileRead) samePackageDocument(want string) bool {
+	if want == "" || r.err != nil {
+		return false
+	}
+	if r.same(want) {
+		return true
+	}
+	lf := bytes.ReplaceAll(r.data, []byte("\r\n"), []byte("\n"))
+	body := bytes.TrimRight(lf, "\n")
+	// The original bytes aren't stored. Try the two conventional endings
+	// for each checkout style. Other unmatched digests need a refresh.
+	for _, end := range [][]byte{nil, []byte("\n")} {
+		candidate := append(body[:len(body):len(body)], end...)
+		if hashBytes(candidate) == want || hashBytes(bytes.ReplaceAll(candidate, []byte("\n"), []byte("\r\n"))) == want {
+			return true
+		}
+	}
+	return false
+}
+
+// Apply the document binding even for cached verdicts and confirmed trials.
 func (ev *Evaluator) currentPackage(e *entries.Entry, rel string) bool {
 	doc := e.Source.Ref
 	if !safeRelative(doc) || !safeRelative(rel) || !strings.HasSuffix(rel, ".py") {
@@ -59,7 +83,7 @@ func (ev *Evaluator) currentPackage(e *entries.Entry, rel string) bool {
 		switch {
 		case c.Kind == "source" && c.Target["file"] == doc:
 			raw := ev.files.read(doc)
-			if raw.err != nil || !raw.same(c.Files[doc]) {
+			if !raw.samePackageDocument(c.Files[doc]) {
 				return false
 			}
 			source = true
