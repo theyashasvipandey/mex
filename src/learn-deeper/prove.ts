@@ -289,8 +289,10 @@ export function citesRejection(source: string, option: string, reason: string): 
   return squash(source).toLowerCase().split(/[.!?;](?=\s|$)/u).some(statement => {
     const match = /^(?:(?:we|the team|the maintainers) (?:have |has )?)?(?:ruled out|decided against|rejected) (?:using )?(?:(?:an?|the) )?(.+)$/u.exec(statement.trim());
     const rest = match?.[1]?.replace(/[\x60"']/gu, "");
-    return !!rest && rest.startsWith(name) && /^[\s,:-]/u.test(rest.slice(name.length))
-      && rest.slice(name.length).includes(why);
+    if (!rest?.startsWith(name)) return false;
+    const causal = /^ (?:because|since) (.+)$/u.exec(rest.slice(name.length))?.[1];
+    if (!causal) return false;
+    return causal === why || causal.replace(/^(?:it|they|this) (?:(?:is|was|were|are) )?/u, "") === why;
   });
 }
 

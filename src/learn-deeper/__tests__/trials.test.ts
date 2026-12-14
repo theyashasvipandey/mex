@@ -16,6 +16,7 @@ import { snapshotNotes } from "../../knowledge/personal-store.js";
 import { recallLearned } from "../../knowledge/recall-learned.js";
 import { ModelRunError, type runModel } from "../../model-runner/index.js";
 import { parsePatterns, patternPrompt } from "../write.js";
+import { citesRejection } from "../prove.js";
 import { gateReply, isGatePrompt } from "./fixtures/gate.js";
 import { openHooksReadOnly, openRecord } from "../../record/index.js";
 import { enqueueJob, ownerId, registerJobKind, requeueReadyJobs, runOneBatch, type JobRow } from "../../record/jobs.js";
@@ -362,6 +363,15 @@ it("names every folder in one mutual group's proposal and keeps evidence out of 
   expect(mirrorProposal({ roots: [...roots].reverse(), commits: commits.slice(1), extensions: [".ts"], pairs: [] }, plan)?.key).toBe(proposal.key);
 });
 
+it("binds a rejection to the exact option and a stated reason", () => {
+  const accepted = (quote: string) => citesRejection(quote, "moment", "doubled the bundle");
+  expect(accepted("We rejected moment because it doubled the bundle.")).toBe(true);
+  expect(accepted("We rejected moment-timezone because it doubled the bundle.")).toBe(false);
+  expect(accepted("We rejected moment for licensing reasons, not because it doubled the bundle.")).toBe(false);
+  expect(accepted("We rejected moment because we doubted that it doubled the bundle.")).toBe(false);
+  expect(accepted("We never rejected moment because it doubled the bundle.")).toBe(false);
+});
+
 it("accepts only the offered option with the same reason, its own literal and a complete fixture", () => {
   const base = { id: "dates", stop: "rejected" as const, claim: "Use Temporal instead of moment.", scope: ["src/**"], pairs: [] };
   const alternative = { option: "moment", reason: "doubled the bundle" };
@@ -377,6 +387,9 @@ it("accepts only the offered option with the same reason, its own literal and a 
   expect(mixed.fields.get("dates")?.when).toEqual([]);
   expect(mixed.failures.size).toBe(0);
   expect(mixed.nested.size).toBe(0);
+  const disabled = parsePatterns(reply({ when: [] }), [base]);
+  expect(disabled.fields.get("dates")?.when).toEqual([]);
+  expect(disabled.failures.size).toBe(0);
   for (const patch of [{ fix: undefined }, { examples: undefined },
     { alternative: { ...full, reason: "another reason" } }, { alternative: { ...full, option: "another" } },
     { alternative: { ...full, rejected: { match: "literal", pattern: "from 'momentary'" } } }]) {
@@ -461,6 +474,8 @@ it("keeps a separate count of issue candidates that pass sorting", async () => {
 
 it.each([
   ["absent", "no-console", undefined, 1],
+  ["mid-run setting change", "no-console", undefined, 1],
+  ["old checkpoint", "no-console", undefined, 1],
   ["disabled", "no-console", "off", 1],
   ["disabled array", "@plugin/a~b", [0, { option: "private" }], 1],
   ["enabled", "no-console", "error", 0],
@@ -471,7 +486,7 @@ it.each([
 ] as const)("receipts linter suggestions and alternatives only after the gate saves them (%s)", async (mode, rule, severity, count) => {
   const f = fixture();
   try {
-    if (mode !== "default") {
+    if (mode !== "default" && mode !== "old checkpoint") {
       setLearningTrial(f.writer, "learning.linter", "on", f.root);
       if (mode === "opt out" || mode === "enabled while off") setLearningTrial(f.writer, "learning.linter", "off", f.root);
     }
@@ -493,6 +508,7 @@ it.each([
         k: "api-design", s: [item.path], f: i ? "decision" : "stated", g: true, r: "unknown",
       })) });
       if (request.prompt.startsWith("You turn observations")) {
+        if (mode === "mid-run setting change") setLearningTrial(f.writer, "learning.linter", "off", f.root);
         const observations = promptObservations(request.prompt);
         return modelReply({ policies: [], norms: observations.map(item => ({
           text: item.norm, kind: item.kind, scope: item.scope, support: [item.id], patternable: false,
@@ -502,7 +518,9 @@ it.each([
       }
       return modelReply({ verdicts: [] });
     });
-    const result = await runLearning(f, model, { ...initialState(), phase: "triage", chunks: 1, batches: 1, harvestDone: true }, [lint, decision]);
+    const state = initialState();
+    if (mode === "old checkpoint") state.version = 28;
+    const result = await runLearning(f, model, { ...state, phase: "triage", chunks: 1, batches: 1, harvestDone: true }, [lint, decision]);
     expect(result.receipt?.counts["trial.linter"] ?? 0, JSON.stringify(result.receipt)).toBe(count);
     expect(result.receipt.entries).toContainEqual(expect.objectContaining({ alternatives: 1 }));
     expect(result.summary).toContain("Counted 1 alternative stored.");

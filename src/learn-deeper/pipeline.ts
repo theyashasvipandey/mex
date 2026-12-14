@@ -79,12 +79,13 @@ const PITFALL_PATTERN_VERSION = 26;
 const WEEKLY_OVERLAP_VERSION = 27;
 // Preserve saved prompts and batch membership when resuming older jobs.
 export const EVIDENCE_GUARDS_VERSION = 28;
+const TRIAL_SETTINGS_VERSION = 29;
 export const Phase = z.enum(["harvest", "triage", "write", "finish"]);
 export const trialReceiptKey = (jobId: string) => "learning.deep.trials." + jobId;
 type TrialEntry = { id: string; issues?: number; procedure?: true; learned?: true; linter?: true; alternatives?: number };
 export const PipelineState = z.object({
   version: z.union([z.literal(22), z.literal(23), z.literal(24), z.literal(COMPACT_TRIAGE_VERSION), z.literal(PITFALL_PATTERN_VERSION),
-    z.literal(WEEKLY_OVERLAP_VERSION), z.literal(EVIDENCE_GUARDS_VERSION)]),
+    z.literal(WEEKLY_OVERLAP_VERSION), z.literal(EVIDENCE_GUARDS_VERSION), z.literal(TRIAL_SETTINGS_VERSION)]),
   phase: Phase, cursor: z.unknown().optional(),
   chunks: z.number().int().nonnegative(), harvestDone: z.boolean(), triaged: z.number().int().nonnegative(),
   early: z.boolean(), batches: z.number().int().nonnegative(), written: z.number().int().nonnegative(),
@@ -96,7 +97,7 @@ export { CURSOR_KEY } from "./harvest/cursor.js";
 
 export const initialState = (cursor?: HarvestCursor): PipelineState =>
   // Older jobs keep their prompt bytes so a saved reply still matches.
-  ({ version: EVIDENCE_GUARDS_VERSION, phase: "harvest", cursor, chunks: 0, triaged: 0, early: false, harvestDone: false, batches: 0, written: 0, counts: {} });
+  ({ version: TRIAL_SETTINGS_VERSION, phase: "harvest", cursor, chunks: 0, triaged: 0, early: false, harvestDone: false, batches: 0, written: 0, counts: {} });
 
 export function canTakeScreenRead(state: PipelineState): boolean {
   return state.phase === "harvest" && state.chunks === 0 && !state.harvestDone
@@ -162,6 +163,19 @@ function save({ writer, job }: Context, name: string, value: unknown): void {
 function load<T>(context: Context, name: string): T | undefined {
   const raw = context.writer.setting(context.job.project_id!, key(context.job, name));
   return raw ? JSON.parse(raw) as T : undefined;
+}
+
+// A change in trial settings can change the pattern or gate prompt. Pin the
+// selections before the first write window so a paid reply survives a restart.
+function trialSettings({ context, state }: PipelineInput) {
+  if (state.version < TRIAL_SETTINGS_VERSION) return { linter: true, alternatives: false, limits: false };
+  const saved = load<{ linter: boolean; alternatives: boolean; limits: boolean }>(context, "trial-settings");
+  if (saved) return saved;
+  const enabled = (key: string) => context.writer.setting(context.job.project_id!, key) === "true";
+  const settings = { linter: enabled("learning.linter"), alternatives: enabled("learning.rejectedAlternatives"),
+    limits: enabled("learning.versionLimits") };
+  save(context, "trial-settings", settings);
+  return settings;
 }
 
 /** A durable per-candidate reason. The key is not job-scoped, so cleanup keeps it. */
@@ -416,7 +430,7 @@ async function withPublicationChecks<T>(input: PipelineInput, proposals: readonl
   if (!screened.kept.length) return run({}, screened.kept, screened.dropped);
   const guardEvidence = input.state.version >= EVIDENCE_GUARDS_VERSION;
   const has = (path: string) => deps.tree.has(path);
-  const limits = guardEvidence && context.writer.setting(context.job.project_id!, "learning.versionLimits") === "true";
+  const limits = guardEvidence && trialSettings(input).limits;
   const kept = guardEvidence ? screened.kept.map(item => {
     const guided = withGuideEvidence(item, has);
     return limits ? withVersionEvidence(guided, has) : guided;
@@ -768,24 +782,14 @@ async function writeDrafts(input: PipelineInput, name: string, counts: PipelineS
 
 async function proveDrafts(input: PipelineInput, name: string, counts: PipelineState["counts"], drafts: Awaited<ReturnType<typeof writeDrafts>>,
   legacy: boolean, prior: readonly EarlierNorm[]) {
-  // Freeze the optional prompt format before the first eligible batch. A
-  // settings change must not strand a saved pattern reply after interruption.
-  const useAlternatives = () => {
-    if (input.state.version < EVIDENCE_GUARDS_VERSION) return false;
-    const key = "pattern-alternatives";
-    const saved = load<boolean>(input.context, key);
-    if (saved !== undefined) return saved;
-    const enabled = input.context.writer.setting(input.context.job.project_id!, "learning.rejectedAlternatives") === "true";
-    save(input.context, key, enabled);
-    return enabled;
-  };
+  const { alternatives } = trialSettings(input);
   const queue: PatternInput[] = drafts.flatMap(({ entry, support, patternable }) => {
     // Preserve the pattern prompts of jobs that may already have paid for them.
     if (entry.route === "pitfall" && input.state.version < PITFALL_PATTERN_VERSION) return [];
     const stop = stoppingType(entry), pairs = evidencePairs(support.members, entry.scope);
     if (!patternable || !stop || !pairs.length || support.earlier) return [];
     const request: PatternInput = { id: support.key, claim: entry.claim, scope: entry.scope, stop, pairs };
-    if (stop === "rejected" && entry.why && entry.alternatives?.length === 1 && useAlternatives()) {
+    if (stop === "rejected" && entry.why && entry.alternatives?.length === 1 && alternatives) {
       const { option, reason } = entry.alternatives[0]!;
       if (/^[a-zA-Z_$][\w$]{1,63}$/u.test(option)
         && entry.claim.length + entry.why.length + option.length + reason.length <= 850
@@ -1060,10 +1064,10 @@ async function writeWindow(input: PipelineInput, state: PipelineState, name: str
   const counts = { ...state.counts };
   // Version 22 jobs retain their prompt bytes and batch boundaries so paid replies can be recovered.
   const legacy = state.version === 22;
+  const { linter: suggestLinter } = trialSettings(input);
   const drafts = await writeDrafts(input, name, counts, selected, candidates, earlier, legacy);
   const unique = [...new Map(drafts.map(draft => [draft.support.key, draft])).values()];
   const proved = await proveDrafts(input, name, counts, unique, legacy, savedNorms);
-  const suggestLinter = state.version < EVIDENCE_GUARDS_VERSION || input.context.writer.setting(project, "learning.linter") === "true";
   const queue = proved.flatMap(({ draft, proof: checked }) => {
     // An already enforced rule still fails proof even with suggestions off.
     const proof = suggestLinter || !checked.lint ? checked : { ...checked, lint: undefined };

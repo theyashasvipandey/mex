@@ -788,7 +788,9 @@ describe("pattern replies", () => {
   });
   it("distinguishes a deliberate abstention from an omitted row or trigger list", () => {
     const parse = (patterns: unknown[]) => parsePatterns(JSON.stringify({ patterns }), [item]);
-    expect(parse([{ id: item.id, when: [] }])).toEqual({ fields: new Map([[item.id, { when: [] }]]), failures: new Map() });
+    expect(parse([{ id: item.id, when: [] }])).toEqual({
+      fields: new Map([[item.id, { when: [] }]]), failures: new Map(), nested: new Set(),
+    });
     expect(parse([{ id: item.id }]).failures.get(item.id)).toBe("The pattern row was malformed.");
     expect(parse([]).failures.get(item.id)).toBe("The reply omitted this rule's pattern row.");
   });

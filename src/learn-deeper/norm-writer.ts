@@ -228,6 +228,16 @@ function toDraft(text: string, kind: z.infer<typeof NormKind>, scope: string[], 
   return { entry, support, patternable };
 }
 
+// Observations are insert-only so a second harvest cannot restore a forgotten
+// lesson. Refresh only the grant, and only for the same reviewed comment.
+function verifiedAuthor(item: Observation, current?: Candidate): boolean {
+  if (!current) return item.writeVerified === true;
+  const node = item.source.node;
+  return !!node && current.kind === item.sourceKind && current.nodeIds.includes(node)
+    && !!current.lines?.some(line => line.id === node && line.hash === item.source.hash
+      && line.writeVerified && findQuote(line.text, item.quote, true));
+}
+
 export function parseNorms(text: string, items: readonly Observation[], earlier: readonly EarlierNorm[],
   candidates: ReadonlyMap<string, Candidate>, paths: readonly string[], legacy = false, guardEchoes = !legacy) {
   const parsed = normReply.safeParse(replyJson(text));
@@ -270,10 +280,10 @@ export function parseNorms(text: string, items: readonly Observation[], earlier:
       // Closure status and the writer's paraphrase cannot establish a rejection.
       // Require the cited author's contrast and a file in the pinned checkout.
       if (guardEchoes) {
-        const decisions = supporting.filter(item => item.sourceKind === "issue"
-          || item.sourceKind === "closed-pr" && draft.entry.route === "ruled-out");
-        if (decisions.length && (!scopes.every(scope => paths.includes(scope))
-          || decisions.some(item => !item.writeVerified || !contrastive(item.quote)))) {
+        const closed = supporting.filter(item => item.sourceKind === "issue" || item.sourceKind === "closed-pr");
+        const decisions = closed.filter(item => item.sourceKind === "issue" || item.form === "decision");
+        if (closed.some(item => !verifiedAuthor(item, candidates.get(item.source.id))) || decisions.length && (!scopes.every(scope => paths.includes(scope))
+          || decisions.some(item => !contrastive(item.quote)))) {
           drop("decision-evidence");
           continue;
         }

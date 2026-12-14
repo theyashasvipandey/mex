@@ -140,12 +140,13 @@ export function parsePatterns(text: string, input: readonly PatternInput[], lega
       const offered = input.find(rule => rule.id === id)?.alternative;
       // Only the pattern stage may propose a stop. A norm's optional matcher
       // cannot supply examples, or override an explicit empty when.
+      if (!legacy && item && typeof item === "object" && "alternative" in item
+        && "when" in item && Array.isArray(item.when) && !item.when.length) {
+        fields.set(id, { when: [] });
+        failures.delete(id);
+        continue;
+      }
       if (!legacy && offered && stop.get(id) === "rejected") {
-        if (item && typeof item === "object" && "when" in item && Array.isArray(item.when) && !item.when.length) {
-          fields.set(id, { when: [] });
-          failures.delete(id);
-          continue;
-        }
         const reply = alternativeReply.safeParse(item);
         if (reply.success) {
           const { alternative: { option, reason, rejected }, fix, examples, symbol } = reply.data;

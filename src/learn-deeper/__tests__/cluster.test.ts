@@ -17,6 +17,22 @@ it.each(["issue", "closed-pr"] as const)("requires write access, contrast and a 
       [first, item], [], new Map(), [fixturePath, "README.md"], false, guards);
   expect(review().drafts[0]?.entry.route).toBe("ruled-out");
   expect(review({ ...other, writeVerified: undefined }).drafts).toHaveLength(0);
+  const positive = "Use queueTransport, not directTransport in src/queue.ts.";
+  const reworded = (verified: true | undefined) => parse([{ ...first, norm: positive }, { ...other, norm: positive,
+    writeVerified: verified }], undefined, { text: positive });
+  expect(reworded(true).drafts[0]?.entry.route).toBe("decision");
+  expect(reworded(undefined).drafts).toHaveLength(0);
+  const line = { id: other.source.node!, hash: other.source.hash, at: other.at, role: "maintainer" as const,
+    text: quoted, writeVerified: true as const };
+  const refreshed = (grant: true | undefined, hash = line.hash, saved?: true) => {
+    const current = candidate(2, quoted, { id: other.source.id, kind: sourceKind, nodeIds: [line.id],
+      lines: [{ ...line, hash, writeVerified: grant }] });
+    return parseNorms(JSON.stringify({ norms: [{ ...norm, text, support: ["o1", "o2"] }] }),
+      [first, { ...other, writeVerified: saved }], [], new Map([[current.id, current]]), [fixturePath]);
+  };
+  expect(refreshed(true).drafts).toHaveLength(1);
+  expect(refreshed(true, first.source.hash + "mismatch").drafts).toHaveLength(0);
+  expect(refreshed(undefined, line.hash, true).drafts).toHaveLength(0);
   expect(review({ ...other, quote: "The queue uses `directTransport`." }).drafts).toHaveLength(0);
   expect(review(other, "repo").drafts).toHaveLength(0);
   expect(review(other, ["src/missing.ts"]).drafts).toHaveLength(0);
