@@ -750,7 +750,7 @@ func (hooks *Hooks) CheckAndMark(req DeliveryRequest) (result DeliveryResult, er
 	committed := false
 	defer func() { cleanupHint(committed) }()
 	next("record-commit")
-	if _, err = conn.ExecContext(ctx, "COMMIT"); err != nil {
+	if _, err = conn.ExecContext(ctx, "COMMIT"); err != nil && !confirmedDelivery(conn, result.Receipts, err) {
 		return DeliveryResult{}, err
 	}
 	committed = true
@@ -760,6 +760,26 @@ func (hooks *Hooks) CheckAndMark(req DeliveryRequest) (result DeliveryResult, er
 	}
 	result.Epoch = e
 	return result, nil
+}
+
+// SQLite may finish COMMIT just as the driver observes the writer deadline.
+// Never retry a write here. A fresh read transaction can only start if the
+// previous transaction ended, so it cannot see our own uncommitted inserts.
+// One newly inserted receipt and its random block ID prove the atomic batch.
+func confirmedDelivery(conn *sql.Conn, receipts []Receipt, commitErr error) bool {
+	if !errors.Is(commitErr, context.DeadlineExceeded) || len(receipts) == 0 {
+		return false
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), ReaderOperationTimeout)
+	defer cancel()
+	if _, err := conn.ExecContext(ctx, "BEGIN DEFERRED"); err != nil {
+		return false
+	}
+	defer conn.ExecContext(context.Background(), "ROLLBACK")
+	r := receipts[0]
+	var found bool
+	err := conn.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM deliveries WHERE id=? AND block_id=?)", r.ID, r.BlockID).Scan(&found)
+	return err == nil && found
 }
 
 func receiptID() (string, error) {
