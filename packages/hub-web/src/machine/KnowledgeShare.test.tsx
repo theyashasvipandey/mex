@@ -37,6 +37,18 @@ function openRefreshing(snapshot: MachineShareSnapshot) {
 }
 
 describe("Knowledge Share page", () => {
+  it("offers a personal review path and leaves sharing locked when nothing qualifies", () => {
+    const { snapshot } = fixtureShare("share-empty");
+    openRefreshing({ ...snapshot, visibility: "unknown", visibilityReason: "lookupFailed", identityMissing: true,
+      excluded: [{ id: "mx_reviewme", title: "Use the local server", needsConfirmation: true, reason: "Needs your confirmation" }] });
+    expect(screen.getByText(/GitHub didn’t return a visibility result/)).toBeVisible();
+    expect(screen.getByText("Git identity unavailable in this checkout")).toBeVisible();
+    expect(screen.getByRole("link", { name: /Review note.*Use the local server/ })).toHaveAttribute("href",
+      "/repos/acme-api/knowledge/items/acme-api%3AonlyYou%3Amx_reviewme?reviewForShare=mx_reviewme");
+    expect(screen.queryByRole("button", { name: /^Check \d/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Create share branch" })).toBeNull();
+  });
+
   it("keeps new notes unchecked after the user has chosen what to share", async () => {
     const { snapshot } = fixtureShare("populated");
     const { user, refresh } = openRefreshing(snapshot);
@@ -58,7 +70,7 @@ describe("Knowledge Share page", () => {
     expect(screen.getByRole("button", { name: "Finish it" })).toHaveAttribute("aria-disabled", "true");
   });
 
-  it("links to a repo when the dashboard is scoped to All repos", () => {
+  it("links to a repo when the dashboard is scoped to Workspace", () => {
     open("share-empty");
     expect(screen.getByRole("link", { name: "acme/api" })).toHaveAttribute("href", "/repos/acme-api/knowledge/share");
   });

@@ -107,7 +107,7 @@ export class KnowledgeShare {
 
   async #run(operation: ShareOperation): Promise<ShareOperationResult> {
     if (this.#closed) throw failed();
-    if (this.#children.size >= maxProcesses) throw new HubRequestError(503, "MEX_BUSY", "MEX is busy", "Couldn't save; try again.");
+    if (this.#children.size >= maxProcesses) throw new HubRequestError(503, "MEX_BUSY", "mex is busy", "Couldn't save; try again.");
     const sibling = new URL("./knowledge-share-worker.js", import.meta.url);
     const script = existsSync(sibling) ? sibling : new URL("../../../dist/knowledge-share-worker.js", import.meta.url);
     const env: NodeJS.ProcessEnv = { ...process.env, ...this.env, MEX_BACKGROUND: "1", GIT_TERMINAL_PROMPT: "0",
@@ -160,7 +160,7 @@ function stop(child: ChildProcess) {
 }
 
 function failed() {
-  return Object.assign(new Error("MEX couldn’t finish. Check for an unfinished share and try again."), { status: 503, code: "SHARE_UNAVAILABLE" });
+  return Object.assign(new Error("mex couldn’t finish. Check for an unfinished share and try again."), { status: 503, code: "SHARE_UNAVAILABLE" });
 }
 
 function conflict() {
