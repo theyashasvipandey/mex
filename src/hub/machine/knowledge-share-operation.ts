@@ -50,10 +50,10 @@ const messages: Record<string, [number, string]> = {
   SHARE_CLEANUP: [409, "There are extra changes in the share’s temporary folder. Review them in Git before continuing."],
   SHARE_LINK: [409, "A link in the share’s temporary folder needs to be checked before continuing."],
   REVISION_CONFLICT: [409, "The note changed. Check the notes again before editing it."],
-  SHARE_STATE: [409, "MEX couldn’t read the unfinished share. Run mex share in a terminal to check it."],
+  SHARE_STATE: [409, "mex couldn’t read the unfinished share. Run mex share in a terminal to check it."],
   SHARE_CONFIG: [409, "Fix the JSON in .mex/config.json before sharing."],
   SHARE_CHECKS: [409, "A note’s checks did not hold on the default branch. Edit the note or update that branch before sharing."],
-  SHARE_CHECKOUT: [409, "Open the registered Git repo in MEX before sharing."],
+  SHARE_CHECKOUT: [409, "Open the registered Git repo in mex before sharing."],
   SHARE_NO_COMMIT: [409, "Make a Git commit in this repo before sharing."],
   SHARE_BRANCH: [409, "There are too many share branches today. Remove an old share branch or try another day."],
   SHARE_PREVIEW_LIMIT: [409, "These changes are too large to review together. Choose fewer notes."],
@@ -64,7 +64,7 @@ const messages: Record<string, [number, string]> = {
   PUBLIC_CONFIRMATION: [409, "Confirm that anyone could read the notes before continuing."],
   STALE_PREVIEW: [409, "What would be shared changed. Check the notes again."],
   STALE_RECOVERY: [409, "The unfinished share changed. Review the current share and try again."],
-  SECRET_FOUND: [409, "MEX found a possible secret in the files to share. Review the files before trying again."],
+  SECRET_FOUND: [409, "mex found a possible secret in the files to share. Review the files before trying again."],
   MEX_BUSY: [503, "Couldn't save; try again."],
 };
 
@@ -74,7 +74,7 @@ export function shareFailure(error: unknown): { status: number; code: string; de
   const known = Object.hasOwn(messages, code) ? messages[code] : undefined;
   // Never pass through paths, Git output, note contents, or a child's error.
   return known ? { status: known[0], code, detail: known[1] }
-    : { status: 500, code: "SHARE_FAILED", detail: "MEX couldn’t complete the share. Try again, or run mex share in a terminal." };
+    : { status: 500, code: "SHARE_FAILED", detail: "mex couldn’t complete the share. Try again, or run mex share in a terminal." };
 }
 
 const reasonKeys: Record<string, Reason> = {
@@ -88,8 +88,9 @@ function safeText(value: string, max: number) {
   const clean = stripHidden(value);
   return hasSecret(value) || hasSecret(clean) ? mask : clean.slice(0, max);
 }
+const needsConfirmation = "evidence too weak for the team";
 function heldBack(reason: string, trial: boolean, base: string) {
-  if (reason === "evidence too weak for the team") return trial ? "On trial" : "There isn’t enough evidence to share this with the team.";
+  if (reason === needsConfirmation) return trial ? "On trial · needs your confirmation" : "Needs your confirmation";
   if (reason.startsWith("already shared")) return `Already shared on ${base}`;
   if (reason.startsWith("the rule is already recorded")) return `Already recorded on ${base}`;
   if (reason.startsWith("its sources are already covered")) return `Its sources are already covered on ${base}`;
@@ -140,6 +141,9 @@ async function inputs(request: ShareOperation) {
   const visibility: Visibility = destination.github ? (await repositoryPolicy(project.root)).visibility : "unknown";
   const current = pending(options, project.root);
   const snapshot: MachineShareSnapshot = { visibility, identityMissing: false, offered: [], blocked: [], excluded: [], pending: current };
+  if (visibility === "unknown") {
+    snapshot.visibilityReason = !destination.present ? "noOrigin" : !destination.github ? "unsupportedOrigin" : "lookupFailed";
+  }
   try { requireGitIdentity(project.root); }
   catch (error) {
     if ((error as KnowledgeError).code !== "GIT_IDENTITY") throw error;
@@ -175,10 +179,13 @@ function list({ options, project, at, snapshot }: Inputs) {
     try { assertNoSecrets(entry); }
     catch { add(id, "contains a possible secret"); }
     if (!skipped.has(id)) for (const { reason } of shareProblems(entry)) add(id, reason);
-    if (!offered.has(id) && !blocked.has(id)) snapshot.excluded.push({
-      id, title, reason: heldBack(skipped.get(id) ?? "", trial,
-        safeText(plan.baseName, 140).replace(/^origin\//u, "")),
-    });
+    if (!offered.has(id) && !blocked.has(id)) {
+      const reason = skipped.get(id) ?? "";
+      snapshot.excluded.push({
+        id, title, reason: heldBack(reason, trial, safeText(plan.baseName, 140).replace(/^origin\//u, "")),
+        needsConfirmation: reason === needsConfirmation || undefined,
+      });
+    }
   }
   const uses = noteUse(options, project.projectId, plan.share.map(({ id }) => id));
   snapshot.offered = plan.share.filter(({ id }) => !blocked.has(id)).map(({ id, one_line }) => ({

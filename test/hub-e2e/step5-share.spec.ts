@@ -12,6 +12,10 @@ const screenshots = fileURLToPath(new URL("../../test-results/step5/", import.me
 const capture = process.env.MEX_STEP5_SCREENSHOTS === "1";
 let dev: ViteDevServer, cache: string, origin: string;
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("mex-hub-theme", "system"));
+});
+
 test.beforeAll(async () => {
   cache = mkdtempSync(join(tmpdir(), "mex-step5-share-vite-"));
   dev = await createServer({
@@ -79,7 +83,7 @@ for (const [width, theme] of [[1440, "light"], [1440, "dark"], [360, "light"], [
     await expect(page.getByText(/Nothing to share yet/)).toBeVisible();
     await verify(page, "empty", width, theme);
     await open(page, "populated", false);
-    await expect(page.getByText("Which repo do you want to share from?")).toBeVisible();
+    await expect(page.getByText("Share notes with your team")).toBeVisible();
     await verify(page, "all-repos", width, theme);
     await open(page, "share-no-remote");
     await button(page, "Check 2 notes").click();
@@ -109,11 +113,10 @@ test("K3 Share reflows at 200% zoom and supports the manual theme control", asyn
   await expect(page.getByText("Nothing is pushed yet.")).toBeVisible();
   await page.evaluate(() => { document.body.style.zoom = "2"; });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(720);
-  await button(page, "Open menu").click();
   const theme = page.getByRole("button", { name: /Theme: System/u });
   await theme.focus();
   await page.keyboard.press("Enter");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await page.keyboard.press("Enter");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });

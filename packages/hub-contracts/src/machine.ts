@@ -471,6 +471,7 @@ export const MachineDeepOfferSchema = z.object({
     id: MachineDeepAgentIdSchema, name: deepAgentName, reason: z.string().optional(),
   })).max(2),
   blocked: z.string().optional(),
+  preparing: z.boolean().optional(),
   run: z.string().optional(),
 });
 
@@ -1194,9 +1195,12 @@ const shareLocalBranch = z.object({
 
 export const MachineShareSnapshotSchema = z.object({
   visibility: shareVisibility,
+  visibilityReason: z.enum(["noOrigin", "unsupportedOrigin", "lookupFailed"]).optional(),
   identityMissing: z.boolean(),
   offered: z.array(shareNote).max(10_000),
-  excluded: z.array(z.object({ id: shareIdSchema, title: z.string().max(500), reason: z.string().max(300) })).max(10_000),
+  excluded: z.array(z.object({
+    id: shareIdSchema, title: z.string().max(500), reason: z.string().max(300), needsConfirmation: z.boolean().optional(),
+  })).max(10_000),
   blocked: z.array(shareBlocked).max(10_000),
   pending: z.object({
     branch: shareBranchName, started: z.string().date(), running: z.boolean(), branchExists: z.boolean(),

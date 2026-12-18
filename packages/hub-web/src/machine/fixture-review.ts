@@ -17,7 +17,7 @@ const repositoryChecks = {
 } as const;
 const unknownRepository = { status: "blocked", message: "Couldn't check the repository. Sharing needs GitHub access (gh)" } as const;
 const busy = new HubProblemError(503, {
-  title: "MEX is busy.", code: "MEX_BUSY", status: 503, detail: "MEX is busy. Try again in a moment.", requestId: "review-fixture",
+  title: "mex is busy.", code: "MEX_BUSY", status: 503, detail: "mex is busy. Try again in a moment.", requestId: "review-fixture",
 });
 const stale = new HubProblemError(409, {
   title: "Review inputs changed.", code: "STALE_PREVIEW", status: 409,

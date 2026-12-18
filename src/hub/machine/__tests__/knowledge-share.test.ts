@@ -210,6 +210,8 @@ exit 1
       writeFileSync(path, serializeEntry(entry));
     };
     const trial = store("Prefer named exports.");
+    const observed = store("Run the integration tests locally.");
+    change(observed, ({ mex }) => { mex.evidence = "observed"; });
     const server = store("Staging data is on the staging server.");
     change(trial, ({ mex }) => {
       mex.source = { type: "review", producer: "learn-deeper", label: "Learned, trial. From code review",
@@ -220,6 +222,9 @@ exit 1
     change(server, entry => { entry.mex.one_line = entry.text = internal; });
     const read = await snapshot();
     expect(read.offered).toEqual([expect.objectContaining({ id: trial, trial: true })]);
+    expect(read).toMatchObject({ visibility: "unknown", visibilityReason: "noOrigin" });
+    expect(read.excluded).toContainEqual(expect.objectContaining({ id: observed, needsConfirmation: true, reason: "Needs your confirmation" }));
+    expect((await check(observed)).selected).toEqual([]);
     expect(read.blocked).toEqual([expect.objectContaining({ id: server, title: internal, reasons: ["server"] })]);
   });
 

@@ -3,7 +3,7 @@ import {
   type MachineShareReply, type MachineShareRequest, type MachineShareSnapshot,
 } from "@mex/hub-contracts/machine";
 import { useQuery } from "@tanstack/react-query";
-import { Check, CircleX } from "lucide-react";
+import { Check, CircleX, GitBranch, ListChecks, ShieldCheck } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Button } from "../components/primitives/button";
@@ -11,6 +11,7 @@ import { CodeText } from "./CodeText";
 import { HubProblemError, requestJson } from "./api";
 import type { ControlConnection } from "./data";
 import { KnowledgePatch } from "./knowledge-tools-patch";
+import { KnowledgeRepoPicker } from "./knowledge-tools-scope";
 import { retryKnowledgeBusy, useKnowledgeWrite } from "./knowledge-write-state";
 import { dashboardPath } from "./routes";
 import { CopyButton } from "./ui";
@@ -37,6 +38,11 @@ const noteCount = (count: number) => `${count} ${count === 1 ? "note" : "notes"}
 const dateLabel = (value: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })
   .format(new Date(`${value}T00:00:00Z`));
 const itemPath = (repo: string, id: string) => `${dashboardPath("items", repo)}/${encodeURIComponent(`${repo}:onlyYou:${id}`)}`;
+const unknownReasons = {
+  noOrigin: "This checkout has no origin remote.",
+  unsupportedOrigin: "Visibility checks need matching GitHub fetch and push URLs for origin.",
+  lookupFailed: "GitHub didn’t return a visibility result. Check that the GitHub CLI can access this repo from the profile running mex.",
+};
 
 export default function KnowledgeShare({ project, projects, live, fixture }: {
   project?: MachineProject; projects: readonly MachineProject[]; live?: ControlConnection; fixture?: ShareFixture;
@@ -47,12 +53,8 @@ export default function KnowledgeShare({ project, projects, live, fixture }: {
   const [selectedCheckout, setSelectedCheckout] = useState<string>();
   const checkout = checkouts.find(({ path }) => path === selectedCheckout) ?? checkouts.find(({ state }) => state === "on") ?? checkouts[0];
   const item = params.get("item");
-  const content = !project && !projects.length ? <Link to={dashboardPath("setup") + fixtureQuery}>Add a repo</Link> : !project ? <>
-    <p>Which repo do you want to share from?</p>
-    <ul className={styles.repos}>{projects.map(repo => <li key={repo.id}>
-      <Link to={dashboardPath("share", repo.id) + fixtureQuery}>{repo.name}</Link>
-    </li>)}</ul>
-  </> : !checkout ? <p>Open a checkout of this repo in MEX before sharing.</p> : <>
+  const content = !project ? <KnowledgeRepoPicker projects={projects} page="share" suffix={fixtureQuery} />
+    : !checkout ? <p>Open a checkout of this repo in mex before sharing.</p> : <>
     {checkouts.length > 1 && <label className={styles.checkout}>Checkout
       <select value={checkout.path} onChange={event => setSelectedCheckout(event.target.value)}>
         {checkouts.map(({ path }) => <option key={path}>{path}</option>)}
@@ -89,7 +91,7 @@ function ShareSteps({ repo, checkout, item, fixtureQuery, live, fixture }: {
   const previous = useRef(stage);
   const write = useKnowledgeWrite();
   useEffect(() => {
-    if (stage !== previous.current) stageFocus.current?.focus({ preventScroll: true });
+    if (stage !== previous.current) stageFocus.current?.focus();
     previous.current = stage;
   }, [stage]);
   useEffect(() => {
@@ -134,7 +136,7 @@ function ShareSteps({ repo, checkout, item, fixtureQuery, live, fixture }: {
     }, failure => {
       live?.reportDataError(failure);
       const detail = failure instanceof HubProblemError ? failure.problem?.detail : undefined;
-      setError(detail ?? "MEX couldn’t finish the share. Try again.");
+      setError(detail ?? "mex couldn’t finish the share. Try again.");
       if (live) void query.refetch();
     });
   }
@@ -152,21 +154,30 @@ function ShareSteps({ repo, checkout, item, fixtureQuery, live, fixture }: {
     I understand anyone could read these notes if they’re pushed to a public repo.
   </label>;
   const approvalReason = visibility && visibility !== "private" && !confirmed ? "Confirm that anyone could read the notes first." : undefined;
-  const identityReason = current?.identityMissing ? "Set your Git name and email first." : undefined;
+  const identityReason = (snapshot ?? current)?.identityMissing ? "Set your Git name and email first." : undefined;
   const working = write.pending ? "Wait for the current action to finish." : undefined;
+  const excluded = snapshot?.excluded ?? [];
+  const reviewable = excluded.filter(note => note.needsConfirmation);
+  const unavailable = excluded.filter(note => !note.needsConfirmation);
+  const canCheck = offered.length > 0 || !!snapshot?.blocked.length;
+  const blockedNote = excluded.find(note => note.id === item);
+  const unknown = current?.visibilityReason;
 
   return <>
     <header className={styles.intro}>
       <h2 ref={stageFocus} tabIndex={-1}>Share with your team</h2>
-      {stage === 0 && <p>Choose notes to copy to a new branch. Your current branch and uncommitted work stay untouched.</p>}
+      {stage === 0 && <p>Select notes, check the exact changes, then create a local Git branch. Nothing is pushed automatically.</p>}
     </header>
-    <ol aria-label="Share steps" className={styles.steps}>
+    {stage >= 0 && <ol aria-label="Share steps" className={styles.steps}>
       {["Choose", "Check", "Branch"].map((label, index) => <li aria-current={stage === index ? "step" : undefined}
-        data-complete={stage > index} key={label}><strong>{index + 1}</strong> {label}</li>)}
-    </ol>
+        data-complete={stage > index} key={label}>
+        {stage > index ? <Check aria-hidden /> : index === 2 ? <GitBranch aria-hidden /> : index === 1 ? <ShieldCheck aria-hidden /> : <ListChecks aria-hidden />}
+        {label}
+      </li>)}
+    </ol>}
     {visibility && visibility !== "private" && <div className={styles.warning} role="note">
       {visibility === "public" ? <><strong>{repo.name} is public.</strong> Anyone on the internet can read what you share.</>
-        : <><strong>MEX couldn’t tell whether {repo.name} is public.</strong> Anyone can read your notes if they’re pushed to a public repo.</>}
+        : <><strong>Visibility unverified.</strong> {unknown && unknownReasons[unknown]} Treat these notes as public if you push them.</>}
     </div>}
     {notice && <p className={styles.warning} role="status">{notice}</p>}
     {error && <p className={styles.blocked} role="status">{error}</p>}
@@ -176,12 +187,16 @@ function ShareSteps({ repo, checkout, item, fixtureQuery, live, fixture }: {
       <Button disabled={query.isFetching} variant="outline" onClick={() => void query.refetch()}>Try again</Button>
     </div>}
     {write.pending && <p role="status">{write.status ?? "Working on the share…"}</p>}
-    {identityReason && !branch && <div className={styles.warning} role="note">
-      <strong>Git needs your name and email.</strong> Run these commands in a terminal, then check again.
-      <code className={styles.command}>git config --global user.name "Your Name"</code>
-      <code className={styles.command}>git config --global user.email you@example.com</code>
-      {live && <Button variant="outline" onClick={() => void query.refetch()}>Check again</Button>}
-    </div>}
+    {identityReason && !branch && <details className={styles.excluded} open={stage === 1 || !!pending}>
+      <summary>Git identity unavailable in this checkout</summary>
+      <div className={styles.gitHelp}>
+        <p>Git couldn’t identify the author or committer in the profile running mex. You can check notes now. A name and email are required to create the branch.</p>
+        <p>To set them for this repo only, run these commands in the checkout with your own details.</p>
+        <code className={styles.command}>git config --local user.name "Your Name"</code>
+        <code className={styles.command}>git config --local user.email you@example.com</code>
+        {live && <Button size="sm" variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}>Check again</Button>}
+      </div>
+    </details>}
     {branch ? <BranchResult branch={branch} published={published} working={working}
       open={() => act({ action: "open", revision: branch.revision })}
       reset={() => { setBranch(undefined); setPublished(undefined); setNotice(""); setError(""); }} />
@@ -230,8 +245,8 @@ function ShareSteps({ repo, checkout, item, fixtureQuery, live, fixture }: {
           <span className={styles.small}>Nothing is pushed yet.</span>
         </div>
       </> : snapshot ? <>
-        {item !== null && !offered.some(note => note.id === item) && <p role="status" className={styles.warning}>
-          This note isn’t available to share. {snapshot.excluded.find(note => note.id === item)?.reason}
+        {item !== null && !offered.some(note => note.id === item) && !blockedNote?.needsConfirmation && <p role="status" className={styles.warning}>
+          This note isn’t available to share. {blockedNote?.reason}
         </p>}
         {offered.length > 0 ? <fieldset className={styles.notes} disabled={write.pending}>
           <legend className={styles.srOnly}>Notes to share</legend>
@@ -249,17 +264,32 @@ function ShareSteps({ repo, checkout, item, fixtureQuery, live, fixture }: {
               </span></span>
             </label>;
           })}
-        </fieldset> : <p>Nothing to share yet. Notes that are ready to share will appear here.</p>}
-        {snapshot.excluded.length > 0 && <details className={styles.excluded}>
-          <summary>Notes left out ({snapshot.excluded.length})</summary>
-          <ul>{snapshot.excluded.map(({ id, title, reason }) => <li key={id}>
-            <span><CodeText text={title} /></span><span className={styles.small}>{reason}</span>
-          </li>)}</ul>
-        </details>}
-        {(offered.length > 0 || snapshot.blocked.length > 0) && <div className={styles.actions}>
+        </fieldset> : !reviewable.length && <div className={styles.card}>
+          <h3>{canCheck ? "Some notes need a privacy check" : "Nothing to share yet"}</h3>
+          <p className={styles.small}>{canCheck ? "Check the notes to see which details need editing." : "Add a personal note in Items to start a share."}</p>
+          {!canCheck && <Link to={dashboardPath("knowledge", repo.id) + fixtureQuery}>Go to Items</Link>}
+        </div>}
+        {canCheck && <div className={styles.actions}>
           <ShareButton reason={working ?? (selected.length || snapshot.blocked.length ? undefined : "Select at least one note to check.")}
             onClick={() => { setChoices(new Set(selected)); act({ action: "check", selected }); }}>{selected.length ? `Check ${noteCount(selected.length)}` : "Check notes"}</ShareButton>
         </div>}
+        {reviewable.length > 0 && <section className={styles.confirmNotes}>
+          <h3>Confirm before sharing ({reviewable.length})</h3>
+          <p>These notes come from observations. Review a note and save it as your own if it’s accurate. Then choose “Share with team” to run the checks.</p>
+          <ul role="list">
+            {reviewable.map(note => <li key={note.id} data-linked={item === note.id}>
+              <span><CodeText text={note.title} /></span>
+              <Link to={itemPath(repo.id, note.id) + (fixtureQuery ? fixtureQuery + "&" : "?") + "reviewForShare=" + encodeURIComponent(note.id)}
+                aria-label={`Review note: ${note.title}`}>Review note</Link>
+            </li>)}
+          </ul>
+        </section>}
+        {unavailable.length > 0 && <details className={styles.excluded}>
+          <summary>Notes left out ({unavailable.length})</summary>
+          <ul>{unavailable.map(({ id, title, reason }) => <li key={id}>
+            <span><CodeText text={title} /></span><span className={styles.small}>{reason}</span>
+          </li>)}</ul>
+        </details>}
       </> : !query.error && <p role="status">Reading the notes to share…</p>}
   </>;
 }
