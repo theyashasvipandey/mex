@@ -1,0 +1,46 @@
+{
+  "fingerprint": "314619889f996eca308a896b6e893721d14fc2e7741901655bc3cbc360430cfe",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 16360,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3932,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1484,
+    "output_tokens_details": {
+      "thinking_tokens": 451
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 3932,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1484,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 3932,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3932
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.061144000000000004,
+  "response": "{\"policies\":[{\"policy\":\"Unit tests for a component go inside that component's own Tests directory under src/<Component>/Tests (e.g. src/Doctrine/Common/Tests, src/Doctrine/Odm/Tests/Extension/, src/JsonApi/Tests/)\",\"support\":[\"o4\",\"o7\",\"o9\"],\"prs\":3},{\"policy\":\"Behaviour changes need a functional reproducer under tests/Functional/ (e.g. tests/Functional/JsonApi)\",\"support\":[\"o4\",\"o10\"],\"prs\":2},{\"policy\":\"Values that depend on user configuration (enabled formats, Parameter definitions) must be derived from that configuration, not hardcoded or assumed\",\"support\":[\"o2\",\"o11\"],\"prs\":2},{\"policy\":\"Put related tests into the existing test case\",\"support\":[\"o1\"],\"prs\":1},{\"policy\":\"Keep the `:$arg` operation-name hack as a string in a single middleware call in Laravel routes\",\"support\":[\"o3\"],\"prs\":1},{\"policy\":\"Deprecate the method, not the interface, when only the method is deprecated\",\"support\":[\"o5\"],\"prs\":1},{\"policy\":\"Generated Laravel filters retrieve the parameter from $context['parameter']\",\"support\":[\"o6\"],\"prs\":1},{\"policy\":\"Bump minimum dependency versions to avoid supporting edge cases\",\"support\":[\"o8\"],\"prs\":1},{\"policy\":\"Do not recommend parallelised PHP-CS-Fixer runs in contributor docs\",\"support\":[\"o12\"],\"prs\":1}],\"norms\":[{\"text\":\"Put unit tests for a component in that component's own test directory under src/<Component>/Tests (for example src/Doctrine/Common/Tests, src/Doctrine/Odm/Tests/Extension/, src/JsonApi/Tests/), not in the root tests/ directory. Maintainers say component tests are located in the component itself. For example, a Doctrine ODM extension change is tested in src/Doctrine/Odm/Tests/Extension/.\",\"kind\":\"tests\",\"scope\":[\"src/**/Tests/**\"],\"support\":[\"o4\",\"o7\",\"o9\"],\"patternable\":false},{\"text\":\"When fixing or changing API behaviour, add a functional reproducer under tests/Functional/ in the matching subdirectory (for example tests/Functional/JsonApi). Maintainers ask for functional reproducers alongside component unit tests to demonstrate the behaviour end to end.\",\"kind\":\"tests\",\"scope\":[\"tests/Functional/**\"],\"support\":[\"o4\",\"o10\"],\"patternable\":false},{\"text\":\"Do not hardcode values that depend on user configuration in responses or generated documentation; derive them from the configuration itself, such as the enabled formats for supported media types in LDP response headers or the Parameter definition when documenting filter parameters in src/Doctrine/Orm/Filter/. Maintainers reject hardcoding because these values depend on configuration, e.g. a parameter the user declared as non-array must not be documented as an array.\",\"kind\":\"api-design\",\"scope\":\"repo\",\"support\":[\"o2\",\"o11\"],\"patternable\":false}]}"
+}

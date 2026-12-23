@@ -1,0 +1,15 @@
+{
+  "fingerprint": "cf944603e992adf498dcb9481e7f590ac7102fd0e0b297e6bda58b499609e52f",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "high",
+  "ms": 11989,
+  "usage": {
+    "input_tokens": 5900,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 300,
+    "reasoning_output_tokens": 151
+  },
+  "response": "{\n  \"before\": \"The `client` block controls how Bifrost manages its internal worker pool, request logging, authentication enforcement, header policies, SDK compatibility shims, and MCP agent behaviour.\\n\\n---\\n\",\n  \"after\": \"---\\ntitle: \\\"Client Configuration\\\"\\ndescription: \\\"Configure Bifrost's worker pool, request logging, authentication, header policies, SDK compatibility, and MCP agent behaviour.\\\"\\nicon: \\\"sliders\\\"\\n---\\n\\nThe `client` block controls how Bifrost manages its internal worker pool, request logging, authentication enforcement, header policies, SDK compatibility shims, and MCP agent behaviour.\\n\\n---\\n\"\n}"
+}

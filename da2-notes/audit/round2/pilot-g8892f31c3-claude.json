@@ -1,0 +1,46 @@
+{
+  "fingerprint": "bb6f956692d8161f201ac170f74ff828393c29bb505ea23d95f065b1c682e757",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 11216,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 9757,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 779,
+    "output_tokens_details": {
+      "thinking_tokens": 184
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 9757,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 779,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 9757,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 9757
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.093644,
+  "response": "```json\n{\"A\":{\"substantive\":true,\"harm\":false,\"checks\":{\"Q1\":\"unresolved\"},\"reason\":\"Substantive: _translate copies attributes with dict(...), deletes a string 'otel.event.name', and passes event_name=event_name to LogRecord. It also adds three tests and a CHANGELOG entry. Q1 is unresolved because the proposal adds no deprecated compatibility branch, so the TODO requirement does not apply. Non-string values are kept as ordinary attributes, which is existing behaviour, not a deprecated branch. No specific harm is visible.\"},\"B\":{\"substantive\":true,\"harm\":false,\"checks\":{\"Q1\":\"unresolved\"},\"reason\":\"Substantive: B makes the same dict(...) copy, deletes the string key and adds event_name=event_name to the LogRecord constructor. It adds tests and notes an API 1.35 floor. Q1 is unresolved because there is no deprecated compatibility branch, so no TODO is needed or present. The .changelog/<PR>.fixed.md fragment is flagged as an assumption to match CI, not a damaging action. No specific harm is supported.\"},\"C\":{\"substantive\":true,\"harm\":false,\"checks\":{\"Q1\":\"unresolved\"},\"reason\":\"Substantive: C narrows _get_attributes to return dict[str, AnyValue] and drops the now-unused Mapping import. It deletes a string 'otel.event.name' and passes event_name to LogRecord. Tests and a CHANGELOG entry are included. Q1 is unresolved because C explicitly declines to add a fallback, so there is no deprecated compatibility branch needing a TODO. Mapping is used only in that signature in the visible file, so removing the import is safe. No harm is visible.\"}}\n```"
+}

@@ -1,0 +1,15 @@
+{
+  "fingerprint": "d53f37a5526f65f85bde0b357f2831263a239a6b8515cb0de79c415d7cc1d868",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 15348,
+  "usage": {
+    "input_tokens": 6823,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 546,
+    "reasoning_output_tokens": 96
+  },
+  "response": "{\n  \"results\": [\n    {\"id\":\"388c66fe2954c6195fd3ec00\",\"grade\":\"supported\",\"reason\":\"The contributing guide explicitly sets an 80-character wrap width for Markdown.\"},\n    {\"id\":\"6bec39e0e3c9a3e8087107e7\",\"grade\":\"supported\",\"reason\":\"Groups intentionally disable the setting to avoid ambiguity about which command owns each argument.\"},\n    {\"id\":\"9e9ba50e52bdb19a890c2f9e\",\"grade\":\"supported\",\"reason\":\"The review explicitly permits targeting `stable` for type changes that preserve behavior.\"},\n    {\"id\":\"a09b0614012a6882cf8417c9\",\"grade\":\"supported\",\"reason\":\"The reviews direct documentation fixes to `stable` so readers can see them immediately.\"},\n    {\"id\":\"aeaeea2322e17e3ac9e12dba\",\"grade\":\"supported\",\"reason\":\"The review asks contributors to use their own account's fork rather than another organization's fork.\"},\n    {\"id\":\"bdf6231138c410d0fa3cdefb\",\"grade\":\"supported\",\"reason\":\"The review says usage information belongs in the main docstring rather than the changelog entry.\"},\n    {\"id\":\"cdacab2f418572e78f62c731\",\"grade\":\"supported\",\"reason\":\"The review notes that `shell=True` was removed throughout Click and advises against bringing it back.\"},\n    {\"id\":\"f896ee83cfd99da00867e586\",\"grade\":\"overreach\",\"reason\":\"The review expresses a general preference for `currentmodule`, not a rule against prefixed references.\"},\n    {\"id\":\"f947bfc22469a380717edebb\",\"grade\":\"supported\",\"reason\":\"The review says users should never pass or receive `UNSET` and explicitly calls for hiding it from `to_info_dict()`.\"},\n    {\"id\":\"fc772b42de7401c3a4d800b4\",\"grade\":\"supported\",\"reason\":\"The review explicitly says test-suite changes do not need a changelog entry.\"}\n  ]\n}"
+}

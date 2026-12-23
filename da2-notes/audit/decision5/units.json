@@ -1,0 +1,458 @@
+[
+  [
+    {
+      "id": "mx_deep3a598236a1803cd7e134fa1e40f1af95",
+      "body": "[learned, trial] Fold a single-method regression into the matching feature test under `tests/Functional/` when one already covers that behavior.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/api-platform/core/pull/7311"
+    },
+    {
+      "id": "mx_deep7ab62c094bbf7fc8dd2dae7d67277853",
+      "body": "MEX is re-checking a learned rule: `mex recall mx_deep7ab62c094bbf7fc8dd2dae7d67277853`",
+      "trial": false,
+      "source": "review",
+      "ref": "https://github.com/api-platform/core/pull/7958"
+    },
+    {
+      "id": "mx_deepa7917fcbd72f8b25a2fc3cb64aae3ec9",
+      "body": "[learned, trial] Put component unit tests in the component's own test directory, such as `src/Doctrine/Common/Tests` or `src/JsonApi/Tests/`, rather than the top-level test suite.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/api-platform/core/pull/7127"
+    }
+  ],
+  [
+    {
+      "id": "mx_deep35ec8eb1e824e5b7efed5c577ba51ca0",
+      "body": "[learned, trial] Implement provider-specific parsing in the corresponding `core/providers` package, not in shared schemas or shared stream handlers.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/maximhq/bifrost/pull/29"
+    }
+  ],
+  [
+    {
+      "id": "mx_deep79bf4036b1816900112003c1b24f46d1",
+      "body": "[learned, trial] Do not reintroduce `shell=True` in Click code. It has been removed from the codebase entirely.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/pallets/click/pull/3186"
+    }
+  ],
+  [
+    {
+      "id": "mx_deep1b499c1fc0853f6499e87458204f2859",
+      "body": "MEX is re-checking a learned rule: `mex recall mx_deep1b499c1fc0853f6499e87458204f2859`",
+      "trial": false,
+      "source": "docs",
+      "ref": "docs/testing.md"
+    },
+    {
+      "id": "mx_deepa5149a2a35707f23e4589babea865822",
+      "body": "[learned, trial] Use `CliRunner(capture=\"fd\")` when a test needs real file descriptors or must capture writes that bypass the Python streams.",
+      "trial": true,
+      "source": "docs",
+      "ref": "docs/testing.md"
+    },
+    {
+      "id": "mx_deep95a91ad9a3548502b8cae5cce58f962f",
+      "body": "[learned, trial] Keep `UNSET` out of public inputs and outputs, including `to_info_dict()` results and callback arguments.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/pallets/click/pull/3030"
+    },
+    {
+      "id": "mx_deep1be69acda618484d29f40155d63f2bf1",
+      "body": "[learned, trial] When testing a subcommand with `CliRunner.invoke`, include the subcommand name in `args`.",
+      "trial": true,
+      "source": "docs",
+      "ref": "docs/testing.md"
+    },
+    {
+      "id": "mx_deep79bf4036b1816900112003c1b24f46d1",
+      "body": "[learned, trial] Do not reintroduce `shell=True` in Click code.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/pallets/click/pull/3186"
+    }
+  ],
+  [
+    {
+      "id": "mx_deep91c612cef77f1812323cc7769fcbfee7",
+      "body": "[learned, trial] Use `click:run` for runnable examples in `docs` instead of copying their output by hand.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/pallets/click/pull/3171"
+    },
+    {
+      "id": "mx_deep02a3571ce6ef636cb6829d88453136a7",
+      "body": "[learned, trial] Use a `currentmodule` directive in `docs/` instead of adding `click.` or `click.sub.` prefixes to references.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/pallets/click/pull/2960"
+    },
+    {
+      "id": "mx_deepd8e118ec3f3189c0108e82234311633a",
+      "body": "[learned, trial] Target documentation fixes in `docs/` to `stable` so readers can see them immediately.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/pallets/click/pull/2976"
+    },
+    {
+      "id": "mx_deep151f05b0bb749db8fe49189b01d48730",
+      "body": "[learned, trial] Leave existing documentation markup alone unless you are rewriting the sentence that contains it.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/pallets/click/pull/3030"
+    },
+    {
+      "id": "mx_deep5c610e0d2557b965410bc23777255444",
+      "body": "[learned, trial] Wrap Markdown lines at 80 characters.",
+      "trial": true,
+      "source": "docs",
+      "ref": "docs/contributing.md"
+    }
+  ],
+  [
+    {
+      "id": "mx_deep12c3e1faf7f3770dba7e78b3580dcd9e",
+      "body": "[learned, trial] Write new pages in `docs/` in Markdown using MyST now that the parser is available.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/pallets/click/pull/2929"
+    }
+  ],
+  [
+    {
+      "id": "mx_deepf8dc78262a155f56f63d88fca1bd8795",
+      "body": "[learned, trial] Keep imports needed only by particular CLI paths out of the startup import path in `src/click/`.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/pallets/click/pull/3023"
+    },
+    {
+      "id": "mx_deep1da0364f9611fc130a1c315bd3726270",
+      "body": "[learned, trial] Use `if`/`else` statements rather than ternary expressions in `src/click/` when coverage cannot measure both arms of the expression.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/pallets/click/pull/2956"
+    },
+    {
+      "id": "mx_deep052d4ee95a81d594b2febb05d8293679",
+      "body": "[learned, trial] In `src/click`, translate user-facing messages only; leave developer-facing messages untranslated.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/pallets/click/pull/2902"
+    }
+  ],
+  [
+    {
+      "id": "mx_deepbba4194089555c0933e30b0b0bc21568",
+      "body": "[learned, trial] Keep `allow_interspersed_args` disabled for groups.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/pallets/click/pull/3056"
+    }
+  ],
+  [
+    {
+      "id": "mx_deep108059a6b3ae6c86c9cdf6093adfc0ff",
+      "body": "[learned, trial] Add an entry to `CHANGES.md` for user-facing code changes, including bug fixes.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/pallets/click/pull/3023"
+    },
+    {
+      "id": "mx_deep59d4874a979be2da9034f3fd46622264",
+      "body": "[learned, trial] Put usage instructions in the main docstring rather than in the `CHANGES.md` entry.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/pallets/click/pull/3030"
+    }
+  ],
+  [
+    {
+      "id": "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+      "body": "[learned, trial] List only plain or line variants in the font versions in `devicon.json`, not `original` or `original-wordmark` directly.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/devicons/devicon/pull/2525"
+    },
+    {
+      "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+      "body": "[learned, trial] Represent `plain` or `plain-wordmark` as an alias in `devicon.json` when the corresponding original SVG has one path and one fill color.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/devicons/devicon/pull/2287"
+    },
+    {
+      "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+      "body": "[learned, trial] Use only single-path, single-color SVG artwork for font versions in `devicon.json`.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/devicons/devicon/pull/2358"
+    },
+    {
+      "id": "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+      "body": "[learned, trial] Provide a `plain-wordmark` variant when adding an icon with a wordmark.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/devicons/devicon/pull/2173"
+    }
+  ],
+  [
+    {
+      "id": "mx_deep93fa2bdee2a8a1e50980a7cb938d2df7",
+      "body": "[learned, trial] Fit icon SVG artwork within a 128×128 `viewBox`.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/devicons/devicon/pull/2378"
+    },
+    {
+      "id": "mx_deep80a500774a09b5f508269a1e74d831ad",
+      "body": "[learned, trial] Scale icon SVG artwork to touch both opposite `viewBox` edges on at least one axis.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/devicons/devicon/pull/2343"
+    },
+    {
+      "id": "mx_deep9de0caa4cb9bcee70b797c5fc78c2b3e",
+      "body": "[learned, trial] Center icon SVG artwork horizontally and vertically within the `viewBox`.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/devicons/devicon/pull/2324"
+    },
+    {
+      "id": "mx_deep9c6978a433ee31e8a8bcb117a0a1ce19",
+      "body": "[learned, trial] Name icon SVG files `<icon>-<version>.svg`.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/devicons/devicon/pull/2404"
+    },
+    {
+      "id": "mx_deep8c3c6d5988aa7b37ba73d0d39220e7c5",
+      "body": "[learned, trial] Check changed icon SVG IDs and their references for conflicts before submitting the pull request. Duplicate IDs can cause references to resolve incorrectly.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/devicons/devicon/pull/2609"
+    }
+  ],
+  [
+    {
+      "id": "mx_deepe6329fb2650575a6f6b02c42613e852d",
+      "body": "[learned, trial] Optimize icon SVGs before submitting them.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/devicons/devicon/pull/2324"
+    }
+  ],
+  [
+    {
+      "id": "mx_deepdbff0291bc4672f14e6a5d3dc8529e8b",
+      "body": "[learned, trial] Include an `original` SVG version when adding an icon.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/devicons/devicon/pull/2342"
+    }
+  ],
+  [
+    {
+      "id": "mx_deep21b5ec25e74326d9379eb54574d3ae8d",
+      "body": "[learned, trial] Do not overwrite merged-usr symlinks when changing image layers.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/GoogleContainerTools/distroless/pull/1871"
+    }
+  ],
+  [
+    {
+      "id": "mx_deepa8326dc361f68fc9d0051c990675f576",
+      "body": "[learned, trial] For performance changes, report `Jint.Benchmark` results from a benchmark that simulates the affected workload.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/sebastienros/jint/pull/2382"
+    }
+  ],
+  [
+    {
+      "id": "mx_deepcbd5fcc45e38c1f5f9a3e11b52729fcd",
+      "body": "[learned, trial] Use pseudocode rather than implementation code in proposals under `oseps`. The eventual implementation may differ, so real code in a proposal can mislead readers.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/opensandbox-group/OpenSandbox/pull/177"
+    }
+  ],
+  [
+    {
+      "id": "mx_deepaf78efca7090c58a6a51e81868c28700",
+      "body": "[learned, trial] Let exceptions from the instrumented SDK or other non-OTel code propagate through OTel wrappers and hooks.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/4142"
+    },
+    {
+      "id": "mx_deep9ccccc2f102f21d9250b69e383e041f0",
+      "body": "[learned, trial] Add `from __future__ import annotations` where new annotations use built-in generics or `| None`.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/3448"
+    },
+    {
+      "id": "mx_deep29a6df7e1072bc1a0969577983ce0d5d",
+      "body": "[learned, trial] When adding instrumentation for a library you maintain, put the OpenTelemetry instrumentation in the library itself rather than creating an `opentelemetry-instrumentation-*` package here.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/4459"
+    }
+  ],
+  [
+    {
+      "id": "mx_deep07bf646d8254b2b1f737182047f19666",
+      "body": "[learned, trial] For a tool or framework you maintain, prefer native instrumentation using the OpenTelemetry API directly to emit traces, metrics, and logs over adding a contrib package.",
+      "trial": true,
+      "source": "docs",
+      "ref": "CONTRIBUTING.md"
+    },
+    {
+      "id": "mx_deep1ff02a52d10e82e084117c26eef5c3d0",
+      "body": "[learned, trial] Implement HTTP helpers that are not specific to one instrumentation in `opentelemetry-util-http`, not in individual instrumentor packages.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/3674"
+    },
+    {
+      "id": "mx_deep1d240c00b695e8e3a34d5d668a0597c9",
+      "body": "[learned, trial] Do not pin a separately released `opentelemetry-instrumentation-*` package to a single version of its SDK dependency.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/3589"
+    }
+  ],
+  [
+    {
+      "id": "mx_deep8f2e348565a682e837d1ea20f35a6741",
+      "body": "[learned, trial] Import existing attribute-key constants from the semantic-conventions package rather than spelling those keys out locally.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/3374"
+    },
+    {
+      "id": "mx_deep4629df8861797ab631c9dcfe29f8a658",
+      "body": "[learned, trial] Conform to the OpenTelemetry specification's functionality and behavior, but favor Python idioms over copying its API names and argument patterns.",
+      "trial": true,
+      "source": "docs",
+      "ref": "CONTRIBUTING.md"
+    },
+    {
+      "id": "mx_deep5286a9727844d18575d8aa94d3e33096",
+      "body": "[learned, trial] Read the OpenTelemetry Contributor Guide at `open-telemetry/community:guides/contributor/README.md` before contributing.",
+      "trial": true,
+      "source": "docs",
+      "ref": "CONTRIBUTING.md"
+    }
+  ],
+  [
+    {
+      "id": "mx_deepe5bbc47b90cf3ff75b87d0d9b607571d",
+      "body": "[learned, trial] When adding or editing dialect SQL fixtures, run `tox -e generate-fixture-yml` and check in the generated parse-tree YAML; use `-- --dialect <dialect>` or `-- --new-only` to narrow generation where appropriate.",
+      "trial": true,
+      "source": "docs",
+      "ref": "docs/source/guides/contributing/dialect.rst"
+    },
+    {
+      "id": "mx_deepae173413dc1dd5ecaed706e9bfb016ef",
+      "body": "[learned, trial] Put parser regression cases in `test/fixtures/dialects` as `.sql`/`.yml` pairs and regenerate YAML with `tox -e generate-fixture-yml`; during iteration, add `-- -d <dialect>` to limit generation to one dialect.",
+      "trial": true,
+      "source": "docs",
+      "ref": ".github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "id": "mx_deep67f3ff9a6c70b5cb99b84a289f937bdf",
+      "body": "[learned, trial] Express alternatives directly as arguments to `Delimited` instead of adding a `OneOf` solely to group them.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/sqlfluff/sqlfluff/pull/7279"
+    }
+  ],
+  [
+    {
+      "id": "mx_deep9781b038fdb98419b91012aed450fcb5",
+      "body": "[learned, trial] Inspect the generated fixture YAML or the `-s` output from `test/dialects/dialects_test.py` and verify each query element’s segment type.",
+      "trial": true,
+      "source": "docs",
+      "ref": "docs/source/guides/contributing/dialect.rst"
+    },
+    {
+      "id": "mx_deep13f466575406527ccf3c8752d2f2ac8b",
+      "body": "[learned, trial] Write designated parser tests as paired SQL and YAML fixtures under `test/fixtures/dialects/`, not as Python statement tests under `test/dialects/`.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/sqlfluff/sqlfluff/pull/7161"
+    },
+    {
+      "id": "mx_deepb1130ec1241ccdf47c2fe8d49480f88a",
+      "body": "[learned, trial] Verify that SQL in `test/fixtures/dialects/` parses in the actual database engine or a CLI using the same parser, such as `pgsql-parser` for PostgreSQL.",
+      "trial": true,
+      "source": "docs",
+      "ref": "docs/source/guides/contributing/dialect.rst"
+    }
+  ],
+  [
+    {
+      "id": "mx_deep9c5c52af43fde84c5ae340976bc3c0ea",
+      "body": "[learned, trial] Add fixtures under `test/fixtures/dialects/` that exercise each new syntax path a dialect change introduces.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/sqlfluff/sqlfluff/pull/6514"
+    }
+  ],
+  [
+    {
+      "id": "mx_deepd77df99c4d1aea0a92c4b8b52d5377cf",
+      "body": "[learned, trial] Define grammar pieces used by only one statement locally inside that statement's segment class in `src/sqlfluff/dialects`.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/sqlfluff/sqlfluff/pull/7311"
+    },
+    {
+      "id": "mx_deep2f0f5ac23661e4753a7d69c7d2fd35e5",
+      "body": "[learned, trial] Leave statement terminators to `FileSegment` rather than consuming them inside individual statement segments. `FileSegment` handles the statements and their terminators at the same level.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/sqlfluff/sqlfluff/pull/6635"
+    },
+    {
+      "id": "mx_deepfefbe11403631b4b935e59330ceaabf7",
+      "body": "[learned, trial] Factor syntax that dialects need to override into named grammars such as `NotOperatorGrammar`, and reference those grammars rather than hardcoding tokens such as `NOT`.",
+      "trial": true,
+      "source": "docs",
+      "ref": "docs/source/guides/contributing/dialect.rst"
+    }
+  ],
+  [
+    {
+      "id": "mx_deepbd97144705834d6c5a64312bf6c6f61d",
+      "body": "[learned, trial] Preserve the BOM when editing `src/ui/Assets/Languages/Polish.json`.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/SubtitleEdit/subtitleedit/pull/11296"
+    },
+    {
+      "id": "mx_deep48411723812b29fb96681640bae56494",
+      "body": "[learned, trial] Keep CRLF line endings when editing `src/ui/Assets/Languages/Polish.json`.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/SubtitleEdit/subtitleedit/pull/11296"
+    }
+  ],
+  [
+    {
+      "id": "mx_deep39fc4c78259e98fbf913b99dfa7105d5",
+      "body": "[learned, trial] Name `StatusOr` bindings after their underlying value, without wrapper markers such as `maybe_` or `_or`. This avoids multiple names for the same value.",
+      "trial": true,
+      "source": "review",
+      "ref": "https://github.com/google/xls/pull/1792"
+    }
+  ]
+]

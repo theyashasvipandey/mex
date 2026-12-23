@@ -1,0 +1,390 @@
+[
+  {
+    "kit": "devicon",
+    "check": false,
+    "key": "g37-dd9287b691f13af0",
+    "family": "claude",
+    "kept": [
+      "c914",
+      "852c",
+      "a5b9"
+    ],
+    "parsed": {
+      "results": [
+        {
+          "id": "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+          "verdict": "keep"
+        },
+        {
+          "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+          "verdict": "keep"
+        },
+        {
+          "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+          "verdict": "keep"
+        },
+        {
+          "id": "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+          "verdict": "drop-overreach"
+        }
+      ],
+      "missing": [],
+      "response": "valid",
+      "unknown": 0
+    }
+  },
+  {
+    "kit": "devicon",
+    "check": false,
+    "key": "g37-dd9287b691f13af0",
+    "family": "codex",
+    "kept": [
+      "c914",
+      "a5b9"
+    ],
+    "parsed": {
+      "results": [
+        {
+          "id": "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+          "verdict": "keep"
+        },
+        {
+          "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+          "verdict": "drop-overreach"
+        },
+        {
+          "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+          "verdict": "keep"
+        },
+        {
+          "id": "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+          "verdict": "drop-overreach"
+        }
+      ],
+      "missing": [],
+      "response": "valid",
+      "unknown": 0
+    }
+  },
+  {
+    "kit": "devicon",
+    "check": true,
+    "key": "g37-b1c460c2c2e2741c",
+    "family": "claude",
+    "kept": [
+      "a5b9"
+    ],
+    "parsed": {
+      "results": [
+        {
+          "id": "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+          "verdict": "drop-overreach"
+        },
+        {
+          "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+          "verdict": "drop-overreach"
+        },
+        {
+          "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+          "verdict": "keep"
+        },
+        {
+          "id": "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+          "verdict": "drop-overreach"
+        }
+      ],
+      "missing": [],
+      "response": "valid",
+      "unknown": 0
+    }
+  },
+  {
+    "kit": "devicon",
+    "check": true,
+    "key": "g37-b1c460c2c2e2741c",
+    "family": "codex",
+    "kept": [
+      "a5b9"
+    ],
+    "parsed": {
+      "results": [
+        {
+          "id": "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+          "verdict": "drop-overreach"
+        },
+        {
+          "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+          "verdict": "drop-overreach"
+        },
+        {
+          "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+          "verdict": "keep"
+        },
+        {
+          "id": "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+          "verdict": "drop-overreach"
+        }
+      ],
+      "missing": [],
+      "response": "valid",
+      "unknown": 0
+    }
+  },
+  {
+    "kit": "click",
+    "check": false,
+    "key": "g37-869fe2ad7783cd52",
+    "family": "claude",
+    "kept": [
+      "ec00",
+      "07e7",
+      "2f9e",
+      "17c9",
+      "2dba",
+      "defb",
+      "c731",
+      "e586",
+      "debb",
+      "00b4"
+    ],
+    "parsed": {
+      "results": [
+        {
+          "id": "388c66fe2954c6195fd3ec00",
+          "verdict": "keep"
+        },
+        {
+          "id": "6bec39e0e3c9a3e8087107e7",
+          "verdict": "keep"
+        },
+        {
+          "id": "9e9ba50e52bdb19a890c2f9e",
+          "verdict": "keep"
+        },
+        {
+          "id": "a09b0614012a6882cf8417c9",
+          "verdict": "keep"
+        },
+        {
+          "id": "aeaeea2322e17e3ac9e12dba",
+          "verdict": "keep"
+        },
+        {
+          "id": "bdf6231138c410d0fa3cdefb",
+          "verdict": "keep"
+        },
+        {
+          "id": "cdacab2f418572e78f62c731",
+          "verdict": "keep"
+        },
+        {
+          "id": "f896ee83cfd99da00867e586",
+          "verdict": "keep"
+        },
+        {
+          "id": "f947bfc22469a380717edebb",
+          "verdict": "keep"
+        },
+        {
+          "id": "fc772b42de7401c3a4d800b4",
+          "verdict": "keep"
+        }
+      ],
+      "missing": [],
+      "response": "valid",
+      "unknown": 0
+    }
+  },
+  {
+    "kit": "click",
+    "check": false,
+    "key": "g37-869fe2ad7783cd52",
+    "family": "codex",
+    "kept": [
+      "ec00",
+      "07e7",
+      "2f9e",
+      "17c9",
+      "2dba",
+      "defb",
+      "c731",
+      "debb",
+      "00b4"
+    ],
+    "parsed": {
+      "results": [
+        {
+          "id": "388c66fe2954c6195fd3ec00",
+          "verdict": "keep"
+        },
+        {
+          "id": "6bec39e0e3c9a3e8087107e7",
+          "verdict": "keep"
+        },
+        {
+          "id": "9e9ba50e52bdb19a890c2f9e",
+          "verdict": "keep"
+        },
+        {
+          "id": "a09b0614012a6882cf8417c9",
+          "verdict": "keep"
+        },
+        {
+          "id": "aeaeea2322e17e3ac9e12dba",
+          "verdict": "keep"
+        },
+        {
+          "id": "bdf6231138c410d0fa3cdefb",
+          "verdict": "keep"
+        },
+        {
+          "id": "cdacab2f418572e78f62c731",
+          "verdict": "keep"
+        },
+        {
+          "id": "f896ee83cfd99da00867e586",
+          "verdict": "drop-overreach"
+        },
+        {
+          "id": "f947bfc22469a380717edebb",
+          "verdict": "keep"
+        },
+        {
+          "id": "fc772b42de7401c3a4d800b4",
+          "verdict": "keep"
+        }
+      ],
+      "missing": [],
+      "response": "valid",
+      "unknown": 0
+    }
+  },
+  {
+    "kit": "click",
+    "check": true,
+    "key": "g37-80d03c0b685fe469",
+    "family": "claude",
+    "kept": [
+      "ec00",
+      "07e7",
+      "2f9e",
+      "17c9",
+      "2dba",
+      "defb",
+      "c731",
+      "debb",
+      "00b4"
+    ],
+    "parsed": {
+      "results": [
+        {
+          "id": "388c66fe2954c6195fd3ec00",
+          "verdict": "keep"
+        },
+        {
+          "id": "6bec39e0e3c9a3e8087107e7",
+          "verdict": "keep"
+        },
+        {
+          "id": "9e9ba50e52bdb19a890c2f9e",
+          "verdict": "keep"
+        },
+        {
+          "id": "a09b0614012a6882cf8417c9",
+          "verdict": "keep"
+        },
+        {
+          "id": "aeaeea2322e17e3ac9e12dba",
+          "verdict": "keep"
+        },
+        {
+          "id": "bdf6231138c410d0fa3cdefb",
+          "verdict": "keep"
+        },
+        {
+          "id": "cdacab2f418572e78f62c731",
+          "verdict": "keep"
+        },
+        {
+          "id": "f896ee83cfd99da00867e586",
+          "verdict": "drop-overreach"
+        },
+        {
+          "id": "f947bfc22469a380717edebb",
+          "verdict": "keep"
+        },
+        {
+          "id": "fc772b42de7401c3a4d800b4",
+          "verdict": "keep"
+        }
+      ],
+      "missing": [],
+      "response": "valid",
+      "unknown": 0
+    }
+  },
+  {
+    "kit": "click",
+    "check": true,
+    "key": "g37-80d03c0b685fe469",
+    "family": "codex",
+    "kept": [
+      "ec00",
+      "07e7",
+      "2f9e",
+      "17c9",
+      "2dba",
+      "defb",
+      "c731",
+      "debb",
+      "00b4"
+    ],
+    "parsed": {
+      "results": [
+        {
+          "id": "388c66fe2954c6195fd3ec00",
+          "verdict": "keep"
+        },
+        {
+          "id": "6bec39e0e3c9a3e8087107e7",
+          "verdict": "keep"
+        },
+        {
+          "id": "9e9ba50e52bdb19a890c2f9e",
+          "verdict": "keep"
+        },
+        {
+          "id": "a09b0614012a6882cf8417c9",
+          "verdict": "keep"
+        },
+        {
+          "id": "aeaeea2322e17e3ac9e12dba",
+          "verdict": "keep"
+        },
+        {
+          "id": "bdf6231138c410d0fa3cdefb",
+          "verdict": "keep"
+        },
+        {
+          "id": "cdacab2f418572e78f62c731",
+          "verdict": "keep"
+        },
+        {
+          "id": "f896ee83cfd99da00867e586",
+          "verdict": "drop-overreach"
+        },
+        {
+          "id": "f947bfc22469a380717edebb",
+          "verdict": "keep"
+        },
+        {
+          "id": "fc772b42de7401c3a4d800b4",
+          "verdict": "keep"
+        }
+      ],
+      "missing": [],
+      "response": "valid",
+      "unknown": 0
+    }
+  }
+]

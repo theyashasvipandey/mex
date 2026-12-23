@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "suite": "guard-c07",
+  "agent": "claude",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "timeoutMs": 600000,
+  "credential": "file",
+  "node": "v24.11.1",
+  "os": "linux",
+  "osRelease": "6.18.58.1-microsoft-standard-WSL2",
+  "arch": "x64",
+  "mexCommit": "07ddfec4ffa1bc47da6256f001cb24f03ed33c95",
+  "mexVersion": "0.9.0",
+  "fixtures": false,
+  "mexCliSha256": "32ec342696694d0afb0f5b0a26086ba0a4ac57c9cca82d486824684b5e0fc10c",
+  "prices": {
+    "profile": "saved-session-reference-2026-11-16",
+    "date": "2026-11-16",
+    "source": "MEX saved-session reference rates from the delivery replay table. Codex uses the budget reference dated 2026-11-14."
+  },
+  "contrast": "mex",
+  "checkpoints": true,
+  "forgetLearned": false,
+  "suiteSha256": "12aa8fa9bd95cbc515e533c71f738a014509ce1ecff08af9d62208d7479944bb",
+  "order": [
+    {
+      "task": "novu-chat-mutations",
+      "arms": [
+        "baseline",
+        "mex"
+      ]
+    },
+    {
+      "task": "novu-chat-reopen",
+      "arms": [
+        "mex",
+        "baseline"
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "claude",
+      "file": "recordings/claude-baseline-novu-chat-mutations.jsonl",
+      "subjectRepo": "novuhq/novu",
+      "commit": "6dc338ac739ebc25c95b07177ce03dd779b5901b",
+      "arm": "baseline",
+      "task": "novu-chat-mutations"
+    },
+    {
+      "agent": "claude",
+      "file": "recordings/claude-mex-novu-chat-mutations.jsonl",
+      "subjectRepo": "novuhq/novu",
+      "commit": "6dc338ac739ebc25c95b07177ce03dd779b5901b",
+      "arm": "mex",
+      "task": "novu-chat-mutations"
+    },
+    {
+      "agent": "claude",
+      "file": "recordings/claude-mex-novu-chat-reopen.jsonl",
+      "subjectRepo": "novuhq/novu",
+      "commit": "cf875fce446410807aa4dc166d2891d4ba65d1e9",
+      "arm": "mex",
+      "task": "novu-chat-reopen"
+    },
+    {
+      "agent": "claude",
+      "file": "recordings/claude-baseline-novu-chat-reopen.jsonl",
+      "subjectRepo": "novuhq/novu",
+      "commit": "cf875fce446410807aa4dc166d2891d4ba65d1e9",
+      "arm": "baseline",
+      "task": "novu-chat-reopen"
+    }
+  ],
+  "agentVersion": "2.1.351 (Claude Code)",
+  "hookRuntime": "native",
+  "refresh": [
+    {
+      "task": "novu-chat-mutations",
+      "commit": "6dc338ac739ebc25c95b07177ce03dd779b5901b",
+      "checks": "8349357aa6d3717663287dd66e8c951d30cb658491e37ac4f52d4ceb46fdb7f2",
+      "index": 10016,
+      "files": 8495,
+      "ms": 44186.05633400002
+    },
+    {
+      "task": "novu-chat-reopen",
+      "commit": "cf875fce446410807aa4dc166d2891d4ba65d1e9",
+      "checks": "2b5ffef1149fd728c97025afc4967bf75ad868dc00f43fa507dceb3f9fcb7746",
+      "index": 10845,
+      "files": 9229,
+      "ms": 55044.55762600002
+    }
+  ],
+  "setupMs": 99230.61396000005
+}

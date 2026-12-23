@@ -1,0 +1,46 @@
+{
+  "fingerprint": "da41cd2912121abd2ed96fe132fb8f4eff99b13449960174d9d076a203f57ad6",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 19056,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13013,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1859,
+    "output_tokens_details": {
+      "thinking_tokens": 415
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 13013,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1859,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13013,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 13013
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.141292,
+  "response": "```json\n{\"coverage\":[\n{\"id\":\"INS16\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule requires regression tests for bug fixes.\"},\n{\"id\":\"INS47\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers adding tests or a GIN index for JSONB containment queries.\"},\n{\"id\":\"INS48\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers SQL scoping bugs, migration tests, or schema normalization.\"},\n{\"id\":\"INS49\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers enforcing referential integrity through a join table or trigger.\"},\n{\"id\":\"INS50\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers preferring a structural fix over cron cleanup.\"},\n{\"id\":\"INS159\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers issue assignment before opening a PR.\"},\n{\"id\":\"INS163\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers resolving conflicts or keeping a PR free of unrelated changes.\"},\n{\"id\":\"INS164\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers keeping the root admin env-based instead of seeding it.\"},\n{\"id\":\"INS165\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers leaving the token payload unchanged.\"},\n{\"id\":\"INS166\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers avoiding changes to the existing auth schema contracts.\"},\n{\"id\":\"INS167\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers identifying root through the token sub.\"},\n{\"id\":\"INS168\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers keeping JWT verification stateless.\"},\n{\"id\":\"INS169\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers using a single middleware on root-only routes.\"},\n{\"id\":\"INS170\",\"rules\":[\"R4\"],\"contradicts\":[],\"reason\":\"R4 requires API contracts shared by frontend and backend to be defined in shared-schemas.\"},\n{\"id\":\"INS171\",\"rules\":[\"R4\"],\"contradicts\":[],\"reason\":\"R4 requires shared request and response contracts to live in shared-schemas, not be redefined locally.\"},\n{\"id\":\"INS172\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers removing dev history comments.\"},\n{\"id\":\"INS173\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers avoiding unrelated churn such as stripping emojis.\"},\n{\"id\":\"INS175\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers using the shared UI Dialog and theme tokens.\"},\n{\"id\":\"INS176\",\"rules\":[],\"contradicts\":[],\"reason\":\"The comment is mainly about auth approach and churn; R4 covers only one sub-item.\"},\n{\"id\":\"INS177\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers restoring unrelated log lines or comments.\"},\n{\"id\":\"INS179\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers keeping login username validation permissive.\"},\n{\"id\":\"INS180\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers blocking root password changes in the dashboard.\"},\n{\"id\":\"INS181\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers removing dead identity fields from request schemas.\"},\n{\"id\":\"INS184\",\"rules\":[],\"contradicts\":[],\"reason\":\"The main expectation is to drop unused code, which no rule covers.\"},\n{\"id\":\"INS185\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers returning a display username from the session endpoint.\"},\n{\"id\":\"INS186\",\"rules\":[],\"contradicts\":[],\"reason\":\"The follow-up items on churn, dead code, and the schema revert are not covered by any rule.\"},\n{\"id\":\"INS260\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers regression tests or rejecting mutations on tables without a primary key.\"},\n{\"id\":\"INS548\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers test environment coupling or partitioned-table advisor coverage.\"}\n]}\n```"
+}

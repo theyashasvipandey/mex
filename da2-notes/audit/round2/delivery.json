@@ -1,0 +1,626 @@
+{
+  "result": {
+    "before": {
+      "cost": 7564,
+      "calls": 1003,
+      "denials": 0,
+      "reached": 3,
+      "claude": 0,
+      "codex": 0
+    },
+    "after": {
+      "cost": 7976,
+      "calls": 1003,
+      "denials": 0,
+      "reached": 13,
+      "claude": 1,
+      "codex": 1
+    },
+    "count": 13,
+    "events": 4,
+    "otherChanges": [],
+    "arrived": true
+  },
+  "old": "1354cc23e8a7825a292bd5e28cc44d99cc625bd3a46896cb031e22cd7d511f1c",
+  "current": "bea9e8b11eb02eb974adf8730d349523ea10f7b54ba313f2e7ba996815ad2f13",
+  "cli": "f64631fb81a43ff1582479853b6586f4a1ed16e3a17b83a12a9f975dac9a32bf",
+  "pair": [
+    {
+      "pr": 4897,
+      "before": {
+        "cost": 801,
+        "calls": 34,
+        "denials": 0,
+        "target": [],
+        "early": [
+          "mx_deep35ec8eb1e824e5b7efed5c577ba51ca0",
+          "mx_deep375862e1039600f80dc8f77a566a7b14"
+        ],
+        "scores": {
+          "claude": [
+            [
+              "BIF156",
+              "noCover"
+            ],
+            [
+              "BIF158",
+              "omitted"
+            ]
+          ],
+          "codex": [
+            [
+              "BIF156",
+              "noCover"
+            ],
+            [
+              "BIF158",
+              "omitted"
+            ]
+          ]
+        }
+      },
+      "after": {
+        "cost": 844,
+        "calls": 34,
+        "denials": 0,
+        "target": [
+          "read docs/providers/custom-providers.mdx"
+        ],
+        "early": [
+          "mx_deep35ec8eb1e824e5b7efed5c577ba51ca0",
+          "mx_deep375862e1039600f80dc8f77a566a7b14",
+          "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e"
+        ],
+        "scores": {
+          "claude": [
+            [
+              "BIF156",
+              "noCover"
+            ],
+            [
+              "BIF158",
+              "early"
+            ]
+          ],
+          "codex": [
+            [
+              "BIF156",
+              "noCover"
+            ],
+            [
+              "BIF158",
+              "early"
+            ]
+          ]
+        }
+      },
+      "lost": [],
+      "added": [
+        "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e"
+      ]
+    },
+    {
+      "pr": 2986,
+      "before": {
+        "cost": 606,
+        "calls": 91,
+        "denials": 0,
+        "target": [],
+        "early": [
+          "mx_deep375862e1039600f80dc8f77a566a7b14",
+          "mx_deep6a7e3eb447e74a009384249855a41394"
+        ],
+        "scores": {
+          "claude": [],
+          "codex": []
+        }
+      },
+      "after": {
+        "cost": 649,
+        "calls": 91,
+        "denials": 0,
+        "target": [
+          "read docs/deployment-guides/config-json/client.mdx"
+        ],
+        "early": [
+          "mx_deep375862e1039600f80dc8f77a566a7b14",
+          "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e",
+          "mx_deep6a7e3eb447e74a009384249855a41394"
+        ],
+        "scores": {
+          "claude": [],
+          "codex": []
+        }
+      },
+      "lost": [],
+      "added": [
+        "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e"
+      ]
+    },
+    {
+      "pr": 3623,
+      "before": {
+        "cost": 550,
+        "calls": 184,
+        "denials": 0,
+        "target": [
+          "read helm-charts/bifrost/README.md"
+        ],
+        "early": [
+          "mx_deep375862e1039600f80dc8f77a566a7b14",
+          "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e",
+          "mx_deepf7c1532788f70989581864187e701535"
+        ],
+        "scores": {
+          "claude": [],
+          "codex": []
+        }
+      },
+      "after": {
+        "cost": 543,
+        "calls": 184,
+        "denials": 0,
+        "target": [
+          "read docs/deployment-guides/helm/storage.mdx"
+        ],
+        "early": [
+          "mx_deep375862e1039600f80dc8f77a566a7b14",
+          "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e",
+          "mx_deepf7c1532788f70989581864187e701535"
+        ],
+        "scores": {
+          "claude": [],
+          "codex": []
+        }
+      },
+      "lost": [],
+      "added": []
+    },
+    {
+      "pr": 3491,
+      "before": {
+        "cost": 481,
+        "calls": 76,
+        "denials": 0,
+        "target": [],
+        "early": [
+          "mx_deep35ec8eb1e824e5b7efed5c577ba51ca0",
+          "mx_deep375862e1039600f80dc8f77a566a7b14",
+          "mx_deepc453705bc6a7348ca8ad1ad43f58e1c6"
+        ],
+        "scores": {
+          "claude": [],
+          "codex": []
+        }
+      },
+      "after": {
+        "cost": 522,
+        "calls": 76,
+        "denials": 0,
+        "target": [
+          "read docs/features/observability/default.mdx"
+        ],
+        "early": [
+          "mx_deep35ec8eb1e824e5b7efed5c577ba51ca0",
+          "mx_deep375862e1039600f80dc8f77a566a7b14",
+          "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e",
+          "mx_deepc453705bc6a7348ca8ad1ad43f58e1c6"
+        ],
+        "scores": {
+          "claude": [],
+          "codex": []
+        }
+      },
+      "lost": [],
+      "added": [
+        "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e"
+      ]
+    },
+    {
+      "pr": 3882,
+      "before": {
+        "cost": 325,
+        "calls": 40,
+        "denials": 0,
+        "target": [],
+        "early": [
+          "mx_deep375862e1039600f80dc8f77a566a7b14"
+        ],
+        "scores": {
+          "claude": [],
+          "codex": []
+        }
+      },
+      "after": {
+        "cost": 368,
+        "calls": 40,
+        "denials": 0,
+        "target": [
+          "read docs/cli-agents/claude-code.mdx"
+        ],
+        "early": [
+          "mx_deep375862e1039600f80dc8f77a566a7b14",
+          "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e"
+        ],
+        "scores": {
+          "claude": [],
+          "codex": []
+        }
+      },
+      "lost": [],
+      "added": [
+        "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e"
+      ]
+    },
+    {
+      "pr": 4159,
+      "before": {
+        "cost": 325,
+        "calls": 22,
+        "denials": 0,
+        "target": [],
+        "early": [
+          "mx_deep375862e1039600f80dc8f77a566a7b14"
+        ],
+        "scores": {
+          "claude": [],
+          "codex": []
+        }
+      },
+      "after": {
+        "cost": 367,
+        "calls": 22,
+        "denials": 0,
+        "target": [
+          "read docs/changelogs/v1.5.10.mdx"
+        ],
+        "early": [
+          "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e",
+          "mx_deep375862e1039600f80dc8f77a566a7b14"
+        ],
+        "scores": {
+          "claude": [],
+          "codex": []
+        }
+      },
+      "lost": [],
+      "added": [
+        "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e"
+      ]
+    },
+    {
+      "pr": 4195,
+      "before": {
+        "cost": 604,
+        "calls": 70,
+        "denials": 0,
+        "target": [],
+        "early": [
+          "mx_deep35ec8eb1e824e5b7efed5c577ba51ca0",
+          "mx_deep375862e1039600f80dc8f77a566a7b14",
+          "mx_deepf7c1532788f70989581864187e701535"
+        ],
+        "scores": {
+          "claude": [],
+          "codex": []
+        }
+      },
+      "after": {
+        "cost": 647,
+        "calls": 70,
+        "denials": 0,
+        "target": [
+          "read docs/features/observability/prometheus.mdx"
+        ],
+        "early": [
+          "mx_deep35ec8eb1e824e5b7efed5c577ba51ca0",
+          "mx_deep375862e1039600f80dc8f77a566a7b14",
+          "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e",
+          "mx_deepf7c1532788f70989581864187e701535"
+        ],
+        "scores": {
+          "claude": [],
+          "codex": []
+        }
+      },
+      "lost": [],
+      "added": [
+        "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e"
+      ]
+    },
+    {
+      "pr": 4204,
+      "before": {
+        "cost": 387,
+        "calls": 16,
+        "denials": 0,
+        "target": [],
+        "early": [
+          "mx_deep375862e1039600f80dc8f77a566a7b14"
+        ],
+        "scores": {
+          "claude": [],
+          "codex": []
+        }
+      },
+      "after": {
+        "cost": 430,
+        "calls": 16,
+        "denials": 0,
+        "target": [
+          "read docs/enterprise/datadog-connector.mdx"
+        ],
+        "early": [
+          "mx_deep375862e1039600f80dc8f77a566a7b14",
+          "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e"
+        ],
+        "scores": {
+          "claude": [],
+          "codex": []
+        }
+      },
+      "lost": [],
+      "added": [
+        "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e"
+      ]
+    },
+    {
+      "pr": 4240,
+      "before": {
+        "cost": 484,
+        "calls": 40,
+        "denials": 0,
+        "target": [
+          "read helm-charts/bifrost/README.md"
+        ],
+        "early": [
+          "mx_deep375862e1039600f80dc8f77a566a7b14",
+          "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e"
+        ],
+        "scores": {
+          "claude": [],
+          "codex": []
+        }
+      },
+      "after": {
+        "cost": 477,
+        "calls": 40,
+        "denials": 0,
+        "target": [
+          "read docs/changelogs/helm-v2.1.21.mdx"
+        ],
+        "early": [
+          "mx_deep375862e1039600f80dc8f77a566a7b14",
+          "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e"
+        ],
+        "scores": {
+          "claude": [],
+          "codex": []
+        }
+      },
+      "lost": [],
+      "added": []
+    },
+    {
+      "pr": 4255,
+      "before": {
+        "cost": 503,
+        "calls": 22,
+        "denials": 0,
+        "target": [
+          "read tests/e2e/api/README.md"
+        ],
+        "early": [
+          "mx_deep375862e1039600f80dc8f77a566a7b14",
+          "mx_deep3318052f8c0ff8420f7f5dfb3494c8d5",
+          "mx_deepfd6b9bf161f1ba314986678b85a6692b",
+          "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e"
+        ],
+        "scores": {
+          "claude": [],
+          "codex": []
+        }
+      },
+      "after": {
+        "cost": 502,
+        "calls": 22,
+        "denials": 0,
+        "target": [
+          "read docs/features/semantic-caching.mdx"
+        ],
+        "early": [
+          "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e",
+          "mx_deep375862e1039600f80dc8f77a566a7b14",
+          "mx_deep3318052f8c0ff8420f7f5dfb3494c8d5",
+          "mx_deepfd6b9bf161f1ba314986678b85a6692b"
+        ],
+        "scores": {
+          "claude": [],
+          "codex": []
+        }
+      },
+      "lost": [],
+      "added": []
+    },
+    {
+      "pr": 4390,
+      "before": {
+        "cost": 386,
+        "calls": 40,
+        "denials": 0,
+        "target": [],
+        "early": [
+          "mx_deep375862e1039600f80dc8f77a566a7b14"
+        ],
+        "scores": {
+          "claude": [],
+          "codex": []
+        }
+      },
+      "after": {
+        "cost": 429,
+        "calls": 40,
+        "denials": 0,
+        "target": [
+          "read docs/deployment-guides/helm/plugins.mdx"
+        ],
+        "early": [
+          "mx_deep375862e1039600f80dc8f77a566a7b14",
+          "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e"
+        ],
+        "scores": {
+          "claude": [],
+          "codex": []
+        }
+      },
+      "lost": [],
+      "added": [
+        "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e"
+      ]
+    },
+    {
+      "pr": 8181,
+      "before": {
+        "cost": 1046,
+        "calls": 184,
+        "denials": 0,
+        "target": [],
+        "early": [
+          "mx_deep35ec8eb1e824e5b7efed5c577ba51ca0",
+          "mx_deep375862e1039600f80dc8f77a566a7b14",
+          "mx_deepfd6b9bf161f1ba314986678b85a6692b",
+          "mx_deep3318052f8c0ff8420f7f5dfb3494c8d5"
+        ],
+        "scores": {
+          "claude": [
+            [
+              "BIF671",
+              "noCover"
+            ]
+          ],
+          "codex": [
+            [
+              "BIF671",
+              "noCover"
+            ]
+          ]
+        }
+      },
+      "after": {
+        "cost": 1089,
+        "calls": 184,
+        "denials": 0,
+        "target": [
+          "read docs/integrations/typesafe-sdk.mdx"
+        ],
+        "early": [
+          "mx_deep35ec8eb1e824e5b7efed5c577ba51ca0",
+          "mx_deep375862e1039600f80dc8f77a566a7b14",
+          "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e",
+          "mx_deepfd6b9bf161f1ba314986678b85a6692b",
+          "mx_deep3318052f8c0ff8420f7f5dfb3494c8d5"
+        ],
+        "scores": {
+          "claude": [
+            [
+              "BIF671",
+              "noCover"
+            ]
+          ],
+          "codex": [
+            [
+              "BIF671",
+              "noCover"
+            ]
+          ]
+        }
+      },
+      "lost": [],
+      "added": [
+        "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e"
+      ]
+    },
+    {
+      "pr": 9625,
+      "before": {
+        "cost": 1066,
+        "calls": 184,
+        "denials": 0,
+        "target": [],
+        "early": [
+          "mx_deepc453705bc6a7348ca8ad1ad43f58e1c6",
+          "mx_deep35ec8eb1e824e5b7efed5c577ba51ca0",
+          "mx_deep375862e1039600f80dc8f77a566a7b14",
+          "mx_deepfd6b9bf161f1ba314986678b85a6692b",
+          "mx_deep3318052f8c0ff8420f7f5dfb3494c8d5",
+          "mx_deepa5f6802c81156aa319130252b148436e",
+          "mx_deepf7c1532788f70989581864187e701535",
+          "mx_deep34984230264ce745665aa50f2a01001a"
+        ],
+        "scores": {
+          "claude": [
+            [
+              "BIF1043",
+              "noCover"
+            ]
+          ],
+          "codex": [
+            [
+              "BIF1043",
+              "noCover"
+            ]
+          ]
+        }
+      },
+      "after": {
+        "cost": 1109,
+        "calls": 184,
+        "denials": 0,
+        "target": [
+          "read docs/providers/supported-providers/overview.mdx"
+        ],
+        "early": [
+          "mx_deepc453705bc6a7348ca8ad1ad43f58e1c6",
+          "mx_deep35ec8eb1e824e5b7efed5c577ba51ca0",
+          "mx_deep375862e1039600f80dc8f77a566a7b14",
+          "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e",
+          "mx_deep3318052f8c0ff8420f7f5dfb3494c8d5",
+          "mx_deepfd6b9bf161f1ba314986678b85a6692b",
+          "mx_deepa5f6802c81156aa319130252b148436e",
+          "mx_deepf7c1532788f70989581864187e701535",
+          "mx_deep34984230264ce745665aa50f2a01001a"
+        ],
+        "scores": {
+          "claude": [
+            [
+              "BIF1043",
+              "noCover"
+            ]
+          ],
+          "codex": [
+            [
+              "BIF1043",
+              "noCover"
+            ]
+          ]
+        }
+      },
+      "lost": [],
+      "added": [
+        "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e"
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "pr": 4435,
+      "reason": "file absent at both endpoints",
+      "arm": "candidate"
+    },
+    {
+      "pr": 4435,
+      "reason": "file absent at both endpoints",
+      "arm": "int"
+    }
+  ]
+}

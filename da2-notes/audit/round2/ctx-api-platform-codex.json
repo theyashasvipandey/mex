@@ -1,0 +1,15 @@
+{
+  "fingerprint": "2429e0642e1ba749f653fb8885544f586f339fbf7d001bc5adcf5120764f0a7d",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 7581,
+  "usage": {
+    "input_tokens": 8244,
+    "cached_input_tokens": 4480,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 134,
+    "reasoning_output_tokens": 0
+  },
+  "response": "{\n  \"results\": [\n    {\n      \"id\": \"c445c21c2f631894c44e7ac5\",\n      \"grade\": \"supported\",\n      \"reason\": \"CONTRIBUTING.md explicitly requires named arguments for API Platform attributes and exempts them from ordinary constructor compatibility rules.\"\n    },\n    {\n      \"id\": \"ede1d66872b1a2851e012cf2\",\n      \"grade\": \"supported\",\n      \"reason\": \"CONTRIBUTING.md directs component unit tests to component-owned test directories and reserves the top-level test directory for functional tests.\"\n    }\n  ]\n}"
+}

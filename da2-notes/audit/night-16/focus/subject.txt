@@ -1,0 +1,42 @@
+
+func TestFolderAdviceOnAnExplicitAddition(t *testing.T) {
+	const rule = "Translate messages for users. Leave developer diagnostics in the original language."
+	e:=&entries.Entry{Kind:"rule", Status:"active", Scope:[]string{"src/invoice/**"}, OneLine:rule,
+		Source: entries.Source{Type:"review",Producer:"learn-deeper",Label:"Learned, trial. Learned from 1 PR"}}
+	item:=entries.Item{Entry:e,Level:"personal"}
+	for _,tc:=range []struct{
+		task string
+		deferRead bool
+	}{
+		{"Add a deprecation warning to the invoice module for obsolete customer records.",false},
+		{"We still accept obsolete data. Please implement a warning for invoice importers.",false},
+		{"Review invoice rounding logic. Leave all warning formatting alone.",true},
+		{"Only explain why adding an invoice sometimes duplicates the outstanding balance.",true},
+		{"Do not add an invoice subtotal to the weekly summary of payments.",true},
+		{"Add a deprecation warning to the payment module for obsolete customer records.",true},
+		{"Explain why invoice diagnostics mention the obsolete exchange rate.",false},
+	}{
+		f:=focusNotes(tc.task,[]entries.Item{item})
+		v:=toolView{name:contract.ToolRead,rel:"src/invoice/amount.go",output:&contract.ToolOutput{OK:true,Text:"func updateTotal(){}"}}
+		if got:=f.applies(0,&item,v,true,nil);got==tc.deferRead{t.Errorf("%q focus %v, read %v",tc.task,f,got)}
+		if len(f)>0 && f.applies(0,&item,v,false,nil){t.Errorf("%q promoted an otherwise unrelated read",tc.task)}
+	}
+}
+
+func TestFolderDeferralKeepsExactAndComplexScopes(t *testing.T){
+	e:=&entries.Entry{Kind:"rule", Status:"active", Scope:[]string{"lib/**","test/load.go"},
+		OneLine:"Keep network connections out of the initialization path.",
+		Source:entries.Source{Type:"review",Producer:"learn-deeper",Label:"Learned, trial. Learned from 1 PR"}}
+	item:=entries.Item{Entry:e,Level:"personal"}
+	const task="Only explain what the date formatting loop writes to out."
+	f:=focusNotes(task,[]entries.Item{item})
+	v:=toolView{name:contract.ToolRead,rel:"lib/dates.go",output:&contract.ToolOutput{OK:true,Text:"var out string"}}
+	if f.applies(0,&item,v,true,nil){t.Error("unrelated folder read consumed the advice")}
+	v.rel="test/load.go"
+	if !f.applies(0,&item,v,true,nil) || f.applies(0,&item,v,false,nil){t.Error("exact file eligibility changed")}
+	v.name=contract.ToolEdit
+	v.rel="lib/dates.go"
+	if !f.applies(0,&item,v,true,nil){t.Error("edit suppressed")}
+	e.Scope=[]string{"lib/**","test/*.go"}
+	if f:=focusNotes(task,[]entries.Item{item});len(f)>0{t.Errorf("unsupported glob was filtered: %v",f)}
+}

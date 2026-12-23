@@ -1,0 +1,15 @@
+{
+  "fingerprint": "f923c7770c146cbad06107cf068b1264e3bc45178b61f3b7aba2b1f55956d6cc",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 8001,
+  "usage": {
+    "input_tokens": 5815,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 181,
+    "reasoning_output_tokens": 27
+  },
+  "response": "{\n  \"coverage\": [\n    {\n      \"id\": \"API6\",\n      \"rules\": [],\n      \"contradicts\": [],\n      \"reason\": \"No rule requires an Elasticsearch ComparisonFilter with gt, gte, lt, and lte instead of RangeFilter.\"\n    },\n    {\n      \"id\": \"API62\",\n      \"rules\": [],\n      \"contradicts\": [],\n      \"reason\": \"No rule requires targeting main for Link URI variable schema inference.\"\n    },\n    {\n      \"id\": \"API66\",\n      \"rules\": [],\n      \"contradicts\": [],\n      \"reason\": \"No rule requires classifying the can* getter change as a feat and targeting main.\"\n    }\n  ]\n}"
+}

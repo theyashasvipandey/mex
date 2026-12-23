@@ -1,0 +1,15 @@
+{
+  "fingerprint": "b32c65d905fc3269e2a3d6885b2eed939c3d9c0e7fe94d5645383be05019b78d",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 28028,
+  "usage": {
+    "input_tokens": 7258,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1154,
+    "reasoning_output_tokens": 490
+  },
+  "response": "{\n  \"results\": [\n    {\"id\":\"039b314c44fba3\",\"grade\":\"supported\",\"reason\":\"The request to add the new package and the two named files support updating both when adding a GenAI package.\"},\n    {\"id\":\"06fd21c0fd4437\",\"grade\":\"supported\",\"reason\":\"The maintainer explicitly says not to reintroduce `shell=True` anywhere in Click.\"},\n    {\"id\":\"09dae8a6e54c8e\",\"grade\":\"overreach\",\"reason\":\"The instruction turns the GenAI maintainer's preference for built-in dictionary annotations into a requirement.\"},\n    {\"id\":\"0ae5d11d49628c\",\"grade\":\"supported\",\"reason\":\"The quotes place shared guidance in the root `AGENTS.md` and GenAI-specific guidance in the nested one.\"},\n    {\"id\":\"0b398146086e84\",\"grade\":\"overreach\",\"reason\":\"Two corrections in specific contexts do not establish a repository-wide rule for all responses and generated documentation.\"},\n    {\"id\":\"0e761918e98d42\",\"grade\":\"overreach\",\"reason\":\"The instruction targets `CHANGES.md`, but the evidence names `CHANGES.rst`.\"},\n    {\"id\":\"11a7d99dcb19d3\",\"grade\":\"overreach\",\"reason\":\"The quote objects to a route that conflicts with function slugs, not to every fixed route under `/functions/`.\"},\n    {\"id\":\"13b91c38ad6595\",\"grade\":\"supported\",\"reason\":\"For methods that match OpenAI, the quotes ask for input and output parameters and one short, generic example.\"},\n    {\"id\":\"15b8f0f4c31036\",\"grade\":\"supported\",\"reason\":\"The instruction preserves the maintainer's documentation preference without making it mandatory.\"},\n    {\"id\":\"174355728b5882\",\"grade\":\"overreach\",\"reason\":\"The instruction turns a general preference for `currentmodule` into a directive.\"},\n    {\"id\":\"1783832cc6c831\",\"grade\":\"supported\",\"reason\":\"The maintainer explicitly says that test-suite changes do not need changelog entries.\"},\n    {\"id\":\"1e0ee010a72a45\",\"grade\":\"overreach\",\"reason\":\"The quotes identify local test locations and allow a functional-test alternative, rather than requiring component-local placement repository-wide.\"},\n    {\"id\":\"24561996638973\",\"grade\":\"supported\",\"reason\":\"The maintainer explicitly puts the main guidance in `AGENTS.md` and asks for `@AGENTS.md` in `CLAUDE.md`.\"},\n    {\"id\":\"255e1f85005b3c\",\"grade\":\"overreach\",\"reason\":\"The instruction targets `CHANGES.md`, but the evidence names `CHANGES.rst`.\"},\n    {\"id\":\"273fb05cae0221\",\"grade\":\"supported\",\"reason\":\"Both local comments support using available `_incubating` attributes in the named instrumentations.\"},\n    {\"id\":\"2c47d2b46cafe6\",\"grade\":\"supported\",\"reason\":\"The repository-wide quote explicitly prefers `| None` with the future import for new code.\"}\n  ]\n}"
+}

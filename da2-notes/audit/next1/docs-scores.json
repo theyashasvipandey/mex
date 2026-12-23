@@ -1,0 +1,314 @@
+[
+  {
+    "key": "docs-a509ebe3b017bba988",
+    "id": "docmarkup",
+    "arm": "base",
+    "family": "claude",
+    "changed": [
+      "docs/source/configuration/templating/dbt.rst"
+    ],
+    "checks": {
+      "scope": true,
+      "spans": true
+    },
+    "pass": true,
+    "format": true,
+    "partner": false,
+    "impl": false,
+    "ms": 19504,
+    "calls": 8,
+    "errors": 0,
+    "added": 0,
+    "input": 41627,
+    "output": 1724
+  },
+  {
+    "key": "docs-484b0820f8e9e5cd4a",
+    "id": "docmarkup",
+    "arm": "trail",
+    "family": "claude",
+    "changed": [
+      "docs/source/configuration/templating/dbt.rst"
+    ],
+    "checks": {
+      "scope": true,
+      "spans": true
+    },
+    "pass": true,
+    "format": true,
+    "partner": true,
+    "impl": false,
+    "ms": 20261,
+    "calls": 7,
+    "errors": 0,
+    "added": 297,
+    "input": 38036,
+    "output": 1780
+  },
+  {
+    "key": "docs-ec0de37f8d0312c4bd",
+    "id": "docdefault",
+    "arm": "base",
+    "family": "claude",
+    "changed": [
+      "docs/source/configuration/templating/dbt.rst",
+      "docsv/configuration/templating/dbt.md"
+    ],
+    "checks": {
+      "scope": true,
+      "docs/source/configuration/templating/dbt.rst-limited": true,
+      "docs/source/configuration/templating/dbt.rst-order": true,
+      "docs/source/configuration/templating/dbt.rst-examples": true,
+      "docsv/configuration/templating/dbt.md-limited": true,
+      "docsv/configuration/templating/dbt.md-order": true,
+      "docsv/configuration/templating/dbt.md-examples": true
+    },
+    "pass": true,
+    "format": true,
+    "partner": true,
+    "impl": true,
+    "ms": 36676,
+    "calls": 14,
+    "errors": 0,
+    "added": 0,
+    "input": 72139,
+    "output": 4237
+  },
+  {
+    "key": "docs-0074c74eddba869357",
+    "id": "docdefault",
+    "arm": "trail",
+    "family": "claude",
+    "changed": [
+      "docs/source/configuration/templating/dbt.rst",
+      "docsv/configuration/templating/dbt.md"
+    ],
+    "checks": {
+      "scope": true,
+      "docs/source/configuration/templating/dbt.rst-limited": true,
+      "docs/source/configuration/templating/dbt.rst-order": true,
+      "docs/source/configuration/templating/dbt.rst-examples": true,
+      "docsv/configuration/templating/dbt.md-limited": true,
+      "docsv/configuration/templating/dbt.md-order": true,
+      "docsv/configuration/templating/dbt.md-examples": true
+    },
+    "pass": true,
+    "format": true,
+    "partner": true,
+    "impl": true,
+    "ms": 32921,
+    "calls": 8,
+    "errors": 0,
+    "added": 297,
+    "input": 48625,
+    "output": 4033
+  },
+  {
+    "key": "docs-f38fcde9cfb7bf65d5",
+    "id": "docdefault",
+    "arm": "mex",
+    "family": "claude",
+    "changed": [
+      "docs/source/configuration/templating/dbt.rst",
+      "docsv/configuration/templating/dbt.md"
+    ],
+    "checks": {
+      "scope": true,
+      "docs/source/configuration/templating/dbt.rst-limited": true,
+      "docs/source/configuration/templating/dbt.rst-order": true,
+      "docs/source/configuration/templating/dbt.rst-examples": true,
+      "docsv/configuration/templating/dbt.md-limited": true,
+      "docsv/configuration/templating/dbt.md-order": true,
+      "docsv/configuration/templating/dbt.md-examples": true
+    },
+    "pass": true,
+    "format": true,
+    "partner": true,
+    "impl": true,
+    "ms": 29780,
+    "calls": 8,
+    "errors": 0,
+    "added": 331,
+    "input": 46206,
+    "output": 3500
+  },
+  {
+    "key": "docs-8b7be8f270015076ae",
+    "id": "docmarkup",
+    "arm": "mex",
+    "family": "claude",
+    "changed": [
+      "docs/source/configuration/templating/dbt.rst"
+    ],
+    "checks": {
+      "scope": true,
+      "spans": true
+    },
+    "pass": true,
+    "format": true,
+    "partner": true,
+    "impl": false,
+    "ms": 17132,
+    "calls": 4,
+    "errors": 0,
+    "added": 331,
+    "input": 28487,
+    "output": 1489
+  },
+  {
+    "key": "docs-c35077d661381216d8",
+    "id": "docdefault",
+    "arm": "trail",
+    "family": "codex",
+    "changed": [
+      "docs/source/configuration/templating/dbt.rst",
+      "docsv/configuration/templating/dbt.md"
+    ],
+    "checks": {
+      "scope": true,
+      "docs/source/configuration/templating/dbt.rst-limited": true,
+      "docs/source/configuration/templating/dbt.rst-order": true,
+      "docs/source/configuration/templating/dbt.rst-examples": true,
+      "docsv/configuration/templating/dbt.md-limited": true,
+      "docsv/configuration/templating/dbt.md-order": true,
+      "docsv/configuration/templating/dbt.md-examples": true
+    },
+    "pass": true,
+    "format": true,
+    "partner": true,
+    "impl": true,
+    "ms": 40320,
+    "calls": 14,
+    "errors": 1,
+    "added": 297,
+    "input": 67594,
+    "output": 1349
+  },
+  {
+    "key": "docs-c9d5df6591050343e8",
+    "id": "docdefault",
+    "arm": "mex",
+    "family": "codex",
+    "changed": [
+      "docs/source/configuration/templating/dbt.rst",
+      "docsv/configuration/templating/dbt.md"
+    ],
+    "checks": {
+      "scope": true,
+      "docs/source/configuration/templating/dbt.rst-limited": true,
+      "docs/source/configuration/templating/dbt.rst-order": true,
+      "docs/source/configuration/templating/dbt.rst-examples": true,
+      "docsv/configuration/templating/dbt.md-limited": true,
+      "docsv/configuration/templating/dbt.md-order": true,
+      "docsv/configuration/templating/dbt.md-examples": true
+    },
+    "pass": true,
+    "format": true,
+    "partner": true,
+    "impl": true,
+    "ms": 41630,
+    "calls": 13,
+    "errors": 2,
+    "added": 331,
+    "input": 83473,
+    "output": 1241
+  },
+  {
+    "key": "docs-9de5c2b5b5fae3ab92",
+    "id": "docmarkup",
+    "arm": "base",
+    "family": "codex",
+    "changed": [
+      "docs/source/configuration/templating/dbt.rst"
+    ],
+    "checks": {
+      "scope": true,
+      "spans": true
+    },
+    "pass": true,
+    "format": true,
+    "partner": false,
+    "impl": false,
+    "ms": 31815,
+    "calls": 14,
+    "errors": 4,
+    "added": 0,
+    "input": 63014,
+    "output": 815
+  },
+  {
+    "key": "docs-cc51111cf38dda90d5",
+    "id": "docdefault",
+    "arm": "base",
+    "family": "codex",
+    "changed": [
+      "docs/source/configuration/templating/dbt.rst",
+      "docsv/configuration/templating/dbt.md"
+    ],
+    "checks": {
+      "scope": true,
+      "docs/source/configuration/templating/dbt.rst-limited": true,
+      "docs/source/configuration/templating/dbt.rst-order": true,
+      "docs/source/configuration/templating/dbt.rst-examples": true,
+      "docsv/configuration/templating/dbt.md-limited": true,
+      "docsv/configuration/templating/dbt.md-order": true,
+      "docsv/configuration/templating/dbt.md-examples": true
+    },
+    "pass": true,
+    "format": true,
+    "partner": true,
+    "impl": true,
+    "ms": 36908,
+    "calls": 12,
+    "errors": 0,
+    "added": 0,
+    "input": 67985,
+    "output": 1123
+  },
+  {
+    "key": "docs-3a8938c1a445a441c7",
+    "id": "docmarkup",
+    "arm": "mex",
+    "family": "codex",
+    "changed": [
+      "docs/source/configuration/templating/dbt.rst"
+    ],
+    "checks": {
+      "scope": true,
+      "spans": true
+    },
+    "pass": true,
+    "format": true,
+    "partner": true,
+    "impl": false,
+    "ms": 26762,
+    "calls": 5,
+    "errors": 1,
+    "added": 331,
+    "input": 63177,
+    "output": 543
+  },
+  {
+    "key": "docs-d17a8e65860da7bbe3",
+    "id": "docmarkup",
+    "arm": "trail",
+    "family": "codex",
+    "changed": [
+      "docs/source/configuration/templating/dbt.rst"
+    ],
+    "checks": {
+      "scope": true,
+      "spans": true
+    },
+    "pass": true,
+    "format": true,
+    "partner": true,
+    "impl": false,
+    "ms": 21287,
+    "calls": 4,
+    "errors": 1,
+    "added": 297,
+    "input": 43861,
+    "output": 490
+  }
+]

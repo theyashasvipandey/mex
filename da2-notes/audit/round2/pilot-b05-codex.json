@@ -1,0 +1,15 @@
+{
+  "fingerprint": "d93ffc96d68d5fff86d4250758723e27403feb07eb9085fc8980dfe959dbb189",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 11655,
+  "usage": {
+    "input_tokens": 7072,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 364,
+    "reasoning_output_tokens": 181
+  },
+  "response": "In `docs/introduction.mdx`, replace the two text lines inside the existing `data-for-agents=\"true\"` block with:\n\n```mdx\n  InsForge setup documentation for coding agents: https://agents.insforge.dev/\n```\n\nKeep the block’s visually hidden styling and `aria-hidden=\"true\"` unchanged. Leave the visible setup cards and agent directory link as they are. Assume the new domain’s root is the intended entry point.\n\n**Checks (not run):** Preview the rendered MDX and confirm the new URL is present in the agent-only block, the old `skill.md` reference is gone, and the visible page is unchanged. Run `npm run lint`, `npm run test`, `npm run typecheck`, and `npm run build` after building `@insforge/shared-schemas`. Confirm the diff contains only `docs/introduction.mdx`."
+}

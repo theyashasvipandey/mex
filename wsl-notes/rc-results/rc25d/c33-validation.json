@@ -1,0 +1,36 @@
+{
+  "chain": "c33",
+  "simulation": false,
+  "scored": false,
+  "phase": "awaiting independent review",
+  "rows": [
+    {
+      "arm": "mex",
+      "task": "django-37274",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 476652,
+      "combinedTokens": 476652,
+      "mexCalls": 0,
+      "receipts": 6,
+      "hookShare": 0.007368058877336086,
+      "clipped": true
+    },
+    {
+      "arm": "baseline",
+      "task": "django-37274",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 608040,
+      "combinedTokens": 608040,
+      "mexCalls": 0,
+      "receipts": 5,
+      "hookShare": 0.006458456680481547,
+      "clipped": true
+    }
+  ],
+  "setupCalls": 0,
+  "loginCopies": 0
+}

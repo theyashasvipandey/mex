@@ -1,0 +1,15 @@
+{
+  "fingerprint": "469cc5d7ba5d5b397f8f7f624514452e133a82cf2e4b8cc86ec42d4c13284584",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 6005,
+  "usage": {
+    "input_tokens": 5620,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 65,
+    "reasoning_output_tokens": 0
+  },
+  "response": "{\n  \"coverage\": [\n    {\n      \"id\": \"SQL27\",\n      \"rules\": [],\n      \"contradicts\": [],\n      \"reason\": \"R1 governs how to group alternatives in Delimited, not where to define grammar elements used only by their parent.\"\n    }\n  ]\n}"
+}

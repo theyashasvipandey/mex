@@ -1,0 +1,15 @@
+{
+  "fingerprint": "b6958b7aa6473bbc08575ebfbb617fe8fc31e06c6cd90ae8191a53f8d48dd29b",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 7089,
+  "usage": {
+    "input_tokens": 5622,
+    "cached_input_tokens": 4480,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 117,
+    "reasoning_output_tokens": 0
+  },
+  "response": "{\n  \"results\": [\n    {\n      \"id\": \"fb60f01ace9c5f\",\n      \"grade\": \"overreach\",\n      \"reason\": \"A JsonApi-specific request and a separate request that allows unit tests do not establish a functional-reproducer requirement for every API behavior change.\"\n    },\n    {\n      \"id\": \"feaea860cb41f2\",\n      \"grade\": \"supported\",\n      \"reason\": \"The repository-wide evidence explicitly says to omit changelog entries for test-suite changes.\"\n    }\n  ]\n}"
+}

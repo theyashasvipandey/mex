@@ -1,0 +1,84 @@
+{
+  "task": "node-server-417",
+  "arm": "mex",
+  "accepted": true,
+  "agentUsage": {
+    "input": 31094,
+    "cacheWrite": 0,
+    "cacheRead": 567692,
+    "output": 5535,
+    "reasoning": 1221,
+    "unpricedModels": [],
+    "dollars": 0.1743072
+  },
+  "mexCalls": [
+    {
+      "id": 1,
+      "agent": "codex",
+      "model": "unknown",
+      "purpose": "judge",
+      "input": 12320,
+      "cacheWrite": 0,
+      "cacheRead": 0,
+      "output": 158,
+      "estimated": 0,
+      "sessionId": "01a293dd-3e81-7be0-b1eb-350a1ad606c1",
+      "batchId": 1,
+      "requestedModel": "gpt-6-luna",
+      "requestAgent": "codex"
+    },
+    {
+      "id": 2,
+      "agent": "codex",
+      "model": "unknown",
+      "purpose": "judge",
+      "input": 7824,
+      "cacheWrite": 0,
+      "cacheRead": 2176,
+      "output": 190,
+      "estimated": 0,
+      "sessionId": "01a293dd-432b-7a02-87ce-75bf7f4eba29",
+      "batchId": 2,
+      "requestedModel": "gpt-6-luna",
+      "requestAgent": "codex"
+    }
+  ],
+  "firstAccepted": true,
+  "hooks": {
+    "session": "01a293dd-2fb2-7cd2-81b5-2599f2ddea09",
+    "receipts": [
+      {
+        "id": "4921ab18bbb87d8a0e25cc61",
+        "ts": "2026-12-20T14:31:18.559763328Z",
+        "agent_id": "",
+        "entry_id": "mex:start-brief",
+        "action": "given",
+        "form": "one-line",
+        "moment": "start-brief",
+        "content_hash": "sha256:8b4f13914837746202d715ef880c22048e35848648a1f71d72d3e4873acbcb1f",
+        "tokens": 75
+      }
+    ],
+    "context": {
+      "requests": 23,
+      "raw": 604321,
+      "carried": 2875,
+      "share": 0.004757405418643403,
+      "estimated": true
+    }
+  },
+  "turns": 2,
+  "wallMs": 221567,
+  "firstWallMs": 172823.012194,
+  "resources": {
+    "samples": 223,
+    "peakRss": 2332540928,
+    "minAvailableRam": 9342685184,
+    "minFreeDisk": 987092250624,
+    "peakAgentRss": 2332540928,
+    "peakBackgroundRss": 162545664,
+    "peakHookRss": 16539648,
+    "code": 0,
+    "error": "(node:19569) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+  }
+}

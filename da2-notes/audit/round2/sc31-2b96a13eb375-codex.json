@@ -1,0 +1,15 @@
+{
+  "fingerprint": "01a7caccef3d62ed21e5bcab3c3dbfd97dd4dd50afb00d326030a41e0d3083fb",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 7029,
+  "usage": {
+    "input_tokens": 16149,
+    "cached_input_tokens": 4480,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 91,
+    "reasoning_output_tokens": 39
+  },
+  "response": "{\"verdicts\":[{\"rule\":\"D1\",\"verdict\":\"keep\"},{\"rule\":\"D2\",\"verdict\":\"drop-duplicate\",\"duplicateOf\":\"src/sqlfluff/dialects/AGENTS.md:62\"}]}"
+}

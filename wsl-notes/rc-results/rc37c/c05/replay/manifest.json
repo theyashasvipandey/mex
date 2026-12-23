@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "subjects": [
+    {
+      "repo": "honojs/node-server",
+      "commit": "7da431bc779938a844dc89e480217c347753bf1b",
+      "files": {}
+    },
+    {
+      "repo": "honojs/node-server",
+      "commit": "653ec79f3ba17d1677b449bae41d820f14ad3a81",
+      "files": {}
+    },
+    {
+      "repo": "honojs/node-server",
+      "commit": "1fc1dfc6c5c6c40c49618f3e21d97554e74acddf",
+      "files": {}
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "claude-code",
+      "file": "sessions/claude-mex-node-server-417.jsonl",
+      "repo": "honojs/node-server",
+      "commit": "7da431bc779938a844dc89e480217c347753bf1b",
+      "arm": "mex",
+      "task": "node-server-417",
+      "entries": []
+    },
+    {
+      "agent": "claude-code",
+      "file": "sessions/claude-baseline-node-server-417.jsonl",
+      "repo": "honojs/node-server",
+      "commit": "7da431bc779938a844dc89e480217c347753bf1b",
+      "arm": "baseline",
+      "task": "node-server-417",
+      "entries": []
+    },
+    {
+      "agent": "claude-code",
+      "file": "sessions/claude-baseline-node-server-412.jsonl",
+      "repo": "honojs/node-server",
+      "commit": "653ec79f3ba17d1677b449bae41d820f14ad3a81",
+      "arm": "baseline",
+      "task": "node-server-412",
+      "entries": []
+    },
+    {
+      "agent": "claude-code",
+      "file": "sessions/claude-mex-node-server-412.jsonl",
+      "repo": "honojs/node-server",
+      "commit": "653ec79f3ba17d1677b449bae41d820f14ad3a81",
+      "arm": "mex",
+      "task": "node-server-412",
+      "entries": []
+    },
+    {
+      "agent": "claude-code",
+      "file": "sessions/claude-mex-node-server-428.jsonl",
+      "repo": "honojs/node-server",
+      "commit": "1fc1dfc6c5c6c40c49618f3e21d97554e74acddf",
+      "arm": "mex",
+      "task": "node-server-428",
+      "entries": []
+    },
+    {
+      "agent": "claude-code",
+      "file": "sessions/claude-baseline-node-server-428.jsonl",
+      "repo": "honojs/node-server",
+      "commit": "1fc1dfc6c5c6c40c49618f3e21d97554e74acddf",
+      "arm": "baseline",
+      "task": "node-server-428",
+      "entries": []
+    }
+  ],
+  "files": {
+    "sessions/claude-mex-node-server-417.jsonl": "ec4a1592489bb6ca55a3583d17b08e4d736732dc30d2f48c8ddaa4541d9efe2a",
+    "sessions/claude-baseline-node-server-417.jsonl": "ef0806136a951f9af0b0f4adb267232d16151cb8a8690751a0e7e93f83b2dfd9",
+    "sessions/claude-baseline-node-server-412.jsonl": "504cc9aaba24c8157381d31399d87c8e200ebce5418f7241b02ea65b16501289",
+    "sessions/claude-mex-node-server-412.jsonl": "aa5ebfcc218a851166adc65e9680b56ac8ec35e67dc10500bdaad61d7e71b03f",
+    "sessions/claude-mex-node-server-428.jsonl": "5bb28d32760db9918b2e280b8590663214c5d91c8b9fc1920121a7d0f93f2b86",
+    "sessions/claude-baseline-node-server-428.jsonl": "b13070bc5fc9d92349ec7f82ab2253997029dff31a5f5ea397ed960eb387a4cb"
+  }
+}

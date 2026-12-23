@@ -1,0 +1,2086 @@
+{
+  "byRun": {
+    "first": {
+      "plain": {
+        "first": {
+          "passCount": 9,
+          "total": 12,
+          "checks": 85,
+          "totalChecks": 96,
+          "misses": [
+            "claude/h03",
+            "claude/h04",
+            "codex/h03"
+          ],
+          "both": 4,
+          "byHost": {
+            "claude": 4,
+            "codex": 5
+          },
+          "mexBetter": 2,
+          "mexWorse": 0,
+          "same": 10,
+          "tasksBetter": 1,
+          "tasksWorse": 0,
+          "tasksEven": 5
+        },
+        "last": {
+          "passCount": 9,
+          "total": 12,
+          "checks": 93,
+          "totalChecks": 96,
+          "misses": [
+            "claude/h03",
+            "claude/h04",
+            "codex/h03"
+          ],
+          "both": 4,
+          "byHost": {
+            "claude": 4,
+            "codex": 5
+          },
+          "mexBetter": 2,
+          "mexWorse": 0,
+          "same": 10,
+          "tasksBetter": 1,
+          "tasksWorse": 0,
+          "tasksEven": 5
+        }
+      },
+      "beta2": {
+        "first": {
+          "passCount": 10,
+          "total": 12,
+          "checks": 86,
+          "totalChecks": 96,
+          "misses": [
+            "claude/h04",
+            "codex/h03"
+          ],
+          "both": 4,
+          "byHost": {
+            "claude": 5,
+            "codex": 5
+          },
+          "mexBetter": 1,
+          "mexWorse": 0,
+          "same": 11,
+          "tasksBetter": 1,
+          "tasksWorse": 0,
+          "tasksEven": 5
+        },
+        "last": {
+          "passCount": 10,
+          "total": 12,
+          "checks": 94,
+          "totalChecks": 96,
+          "misses": [
+            "claude/h04",
+            "codex/h03"
+          ],
+          "both": 4,
+          "byHost": {
+            "claude": 5,
+            "codex": 5
+          },
+          "mexBetter": 1,
+          "mexWorse": 0,
+          "same": 11,
+          "tasksBetter": 1,
+          "tasksWorse": 0,
+          "tasksEven": 5
+        }
+      },
+      "mex": {
+        "first": {
+          "passCount": 11,
+          "total": 12,
+          "checks": 95,
+          "totalChecks": 96,
+          "misses": [
+            "claude/h04"
+          ],
+          "both": 5,
+          "byHost": {
+            "claude": 5,
+            "codex": 6
+          }
+        },
+        "last": {
+          "passCount": 11,
+          "total": 12,
+          "checks": 95,
+          "totalChecks": 96,
+          "misses": [
+            "claude/h04"
+          ],
+          "both": 5,
+          "byHost": {
+            "claude": 5,
+            "codex": 6
+          }
+        }
+      },
+      "reference": {
+        "first": {
+          "passCount": 11,
+          "total": 12,
+          "checks": 95,
+          "totalChecks": 96,
+          "misses": [
+            "codex/h04"
+          ],
+          "both": 5,
+          "byHost": {
+            "claude": 6,
+            "codex": 5
+          },
+          "mexBetter": 1,
+          "mexWorse": 1,
+          "same": 10,
+          "tasksBetter": 0,
+          "tasksWorse": 0,
+          "tasksEven": 6
+        },
+        "last": {
+          "passCount": 9,
+          "total": 12,
+          "checks": 91,
+          "totalChecks": 96,
+          "misses": [
+            "codex/h01",
+            "codex/h03",
+            "codex/h04"
+          ],
+          "both": 3,
+          "byHost": {
+            "claude": 6,
+            "codex": 3
+          },
+          "mexBetter": 3,
+          "mexWorse": 1,
+          "same": 8,
+          "tasksBetter": 2,
+          "tasksWorse": 0,
+          "tasksEven": 4
+        }
+      }
+    },
+    "replication": {
+      "plain": {
+        "first": {
+          "passCount": 10,
+          "total": 12,
+          "checks": 94,
+          "totalChecks": 96,
+          "misses": [
+            "claude/h03",
+            "codex/h03"
+          ],
+          "both": 5,
+          "byHost": {
+            "claude": 5,
+            "codex": 5
+          },
+          "mexBetter": 1,
+          "mexWorse": 1,
+          "same": 10,
+          "tasksBetter": 1,
+          "tasksWorse": 1,
+          "tasksEven": 4
+        },
+        "last": {
+          "passCount": 10,
+          "total": 12,
+          "checks": 94,
+          "totalChecks": 96,
+          "misses": [
+            "claude/h03",
+            "codex/h03"
+          ],
+          "both": 5,
+          "byHost": {
+            "claude": 5,
+            "codex": 5
+          },
+          "mexBetter": 2,
+          "mexWorse": 1,
+          "same": 9,
+          "tasksBetter": 1,
+          "tasksWorse": 1,
+          "tasksEven": 4
+        }
+      },
+      "beta2": {
+        "first": {
+          "passCount": 11,
+          "total": 12,
+          "checks": 95,
+          "totalChecks": 96,
+          "misses": [
+            "codex/h03"
+          ],
+          "both": 5,
+          "byHost": {
+            "claude": 6,
+            "codex": 5
+          },
+          "mexBetter": 0,
+          "mexWorse": 1,
+          "same": 11,
+          "tasksBetter": 0,
+          "tasksWorse": 1,
+          "tasksEven": 5
+        },
+        "last": {
+          "passCount": 11,
+          "total": 12,
+          "checks": 95,
+          "totalChecks": 96,
+          "misses": [
+            "codex/h03"
+          ],
+          "both": 5,
+          "byHost": {
+            "claude": 6,
+            "codex": 5
+          },
+          "mexBetter": 1,
+          "mexWorse": 1,
+          "same": 10,
+          "tasksBetter": 1,
+          "tasksWorse": 1,
+          "tasksEven": 4
+        }
+      },
+      "mex": {
+        "first": {
+          "passCount": 10,
+          "total": 12,
+          "checks": 86,
+          "totalChecks": 96,
+          "misses": [
+            "claude/h04",
+            "codex/h03"
+          ],
+          "both": 4,
+          "byHost": {
+            "claude": 5,
+            "codex": 5
+          }
+        },
+        "last": {
+          "passCount": 11,
+          "total": 12,
+          "checks": 95,
+          "totalChecks": 96,
+          "misses": [
+            "claude/h04"
+          ],
+          "both": 5,
+          "byHost": {
+            "claude": 5,
+            "codex": 6
+          }
+        }
+      },
+      "reference": {
+        "first": {
+          "passCount": 12,
+          "total": 12,
+          "checks": 96,
+          "totalChecks": 96,
+          "misses": [],
+          "both": 6,
+          "byHost": {
+            "claude": 6,
+            "codex": 6
+          },
+          "mexBetter": 0,
+          "mexWorse": 2,
+          "same": 10,
+          "tasksBetter": 0,
+          "tasksWorse": 2,
+          "tasksEven": 4
+        },
+        "last": {
+          "passCount": 12,
+          "total": 12,
+          "checks": 96,
+          "totalChecks": 96,
+          "misses": [],
+          "both": 6,
+          "byHost": {
+            "claude": 6,
+            "codex": 6
+          },
+          "mexBetter": 0,
+          "mexWorse": 1,
+          "same": 11,
+          "tasksBetter": 0,
+          "tasksWorse": 1,
+          "tasksEven": 5
+        }
+      }
+    },
+    "additional": {
+      "plain": {
+        "first": {
+          "passCount": 9,
+          "total": 14,
+          "checks": 59,
+          "totalChecks": 94,
+          "misses": [
+            "claude/h07",
+            "claude/h08",
+            "claude/h13",
+            "codex/h07",
+            "codex/h13"
+          ],
+          "both": 4,
+          "byHost": {
+            "claude": 4,
+            "codex": 5
+          },
+          "mexBetter": 1,
+          "mexWorse": 2,
+          "same": 11,
+          "tasksBetter": 1,
+          "tasksWorse": 2,
+          "tasksEven": 4
+        },
+        "last": {
+          "passCount": 9,
+          "total": 14,
+          "checks": 61,
+          "totalChecks": 94,
+          "misses": [
+            "claude/h07",
+            "claude/h08",
+            "claude/h13",
+            "codex/h07",
+            "codex/h13"
+          ],
+          "both": 4,
+          "byHost": {
+            "claude": 4,
+            "codex": 5
+          },
+          "mexBetter": 2,
+          "mexWorse": 1,
+          "same": 11,
+          "tasksBetter": 2,
+          "tasksWorse": 1,
+          "tasksEven": 4
+        }
+      },
+      "beta2": {
+        "first": {
+          "passCount": 10,
+          "total": 14,
+          "checks": 66,
+          "totalChecks": 94,
+          "misses": [
+            "claude/h08",
+            "claude/h13",
+            "codex/h07",
+            "codex/h13"
+          ],
+          "both": 4,
+          "byHost": {
+            "claude": 5,
+            "codex": 5
+          },
+          "mexBetter": 0,
+          "mexWorse": 2,
+          "same": 12,
+          "tasksBetter": 0,
+          "tasksWorse": 2,
+          "tasksEven": 5
+        },
+        "last": {
+          "passCount": 10,
+          "total": 14,
+          "checks": 68,
+          "totalChecks": 94,
+          "misses": [
+            "claude/h08",
+            "claude/h13",
+            "codex/h07",
+            "codex/h13"
+          ],
+          "both": 4,
+          "byHost": {
+            "claude": 5,
+            "codex": 5
+          },
+          "mexBetter": 1,
+          "mexWorse": 1,
+          "same": 12,
+          "tasksBetter": 1,
+          "tasksWorse": 1,
+          "tasksEven": 5
+        }
+      },
+      "mex": {
+        "first": {
+          "passCount": 8,
+          "total": 14,
+          "checks": 56,
+          "totalChecks": 94,
+          "misses": [
+            "claude/h08",
+            "claude/h09",
+            "claude/h13",
+            "codex/h07",
+            "codex/h08",
+            "codex/h13"
+          ],
+          "both": 3,
+          "byHost": {
+            "claude": 4,
+            "codex": 4
+          }
+        },
+        "last": {
+          "passCount": 10,
+          "total": 14,
+          "checks": 69,
+          "totalChecks": 94,
+          "misses": [
+            "claude/h08",
+            "claude/h13",
+            "codex/h07",
+            "codex/h08"
+          ],
+          "both": 4,
+          "byHost": {
+            "claude": 5,
+            "codex": 5
+          }
+        }
+      },
+      "reference": {
+        "first": {
+          "passCount": 8,
+          "total": 14,
+          "checks": 61,
+          "totalChecks": 94,
+          "misses": [
+            "claude/h08",
+            "claude/h11",
+            "claude/h13",
+            "codex/h08",
+            "codex/h12",
+            "codex/h13"
+          ],
+          "both": 3,
+          "byHost": {
+            "claude": 4,
+            "codex": 4
+          },
+          "mexBetter": 2,
+          "mexWorse": 2,
+          "same": 10,
+          "tasksBetter": 2,
+          "tasksWorse": 2,
+          "tasksEven": 3
+        },
+        "last": {
+          "passCount": 10,
+          "total": 14,
+          "checks": 73,
+          "totalChecks": 94,
+          "misses": [
+            "claude/h08",
+            "claude/h11",
+            "claude/h13",
+            "codex/h12"
+          ],
+          "both": 3,
+          "byHost": {
+            "claude": 4,
+            "codex": 6
+          },
+          "mexBetter": 2,
+          "mexWorse": 2,
+          "same": 10,
+          "tasksBetter": 2,
+          "tasksWorse": 2,
+          "tasksEven": 3
+        }
+      }
+    },
+    "distinct": {
+      "plain": {
+        "first": {
+          "passCount": 18,
+          "total": 26,
+          "checks": 144,
+          "totalChecks": 190,
+          "misses": [
+            "claude/h03",
+            "claude/h04",
+            "claude/h07",
+            "claude/h08",
+            "claude/h13",
+            "codex/h03",
+            "codex/h07",
+            "codex/h13"
+          ],
+          "both": 8,
+          "byHost": {
+            "claude": 8,
+            "codex": 10
+          },
+          "mexBetter": 3,
+          "mexWorse": 2,
+          "same": 21,
+          "tasksBetter": 2,
+          "tasksWorse": 2,
+          "tasksEven": 9
+        },
+        "last": {
+          "passCount": 18,
+          "total": 26,
+          "checks": 154,
+          "totalChecks": 190,
+          "misses": [
+            "claude/h03",
+            "claude/h04",
+            "claude/h07",
+            "claude/h08",
+            "claude/h13",
+            "codex/h03",
+            "codex/h07",
+            "codex/h13"
+          ],
+          "both": 8,
+          "byHost": {
+            "claude": 8,
+            "codex": 10
+          },
+          "mexBetter": 4,
+          "mexWorse": 1,
+          "same": 21,
+          "tasksBetter": 3,
+          "tasksWorse": 1,
+          "tasksEven": 9
+        }
+      },
+      "beta2": {
+        "first": {
+          "passCount": 20,
+          "total": 26,
+          "checks": 152,
+          "totalChecks": 190,
+          "misses": [
+            "claude/h04",
+            "claude/h08",
+            "claude/h13",
+            "codex/h03",
+            "codex/h07",
+            "codex/h13"
+          ],
+          "both": 8,
+          "byHost": {
+            "claude": 10,
+            "codex": 10
+          },
+          "mexBetter": 1,
+          "mexWorse": 2,
+          "same": 23,
+          "tasksBetter": 1,
+          "tasksWorse": 2,
+          "tasksEven": 10
+        },
+        "last": {
+          "passCount": 20,
+          "total": 26,
+          "checks": 162,
+          "totalChecks": 190,
+          "misses": [
+            "claude/h04",
+            "claude/h08",
+            "claude/h13",
+            "codex/h03",
+            "codex/h07",
+            "codex/h13"
+          ],
+          "both": 8,
+          "byHost": {
+            "claude": 10,
+            "codex": 10
+          },
+          "mexBetter": 2,
+          "mexWorse": 1,
+          "same": 23,
+          "tasksBetter": 2,
+          "tasksWorse": 1,
+          "tasksEven": 10
+        }
+      },
+      "mex": {
+        "first": {
+          "passCount": 19,
+          "total": 26,
+          "checks": 151,
+          "totalChecks": 190,
+          "misses": [
+            "claude/h04",
+            "claude/h08",
+            "claude/h09",
+            "claude/h13",
+            "codex/h07",
+            "codex/h08",
+            "codex/h13"
+          ],
+          "both": 8,
+          "byHost": {
+            "claude": 9,
+            "codex": 10
+          }
+        },
+        "last": {
+          "passCount": 21,
+          "total": 26,
+          "checks": 164,
+          "totalChecks": 190,
+          "misses": [
+            "claude/h04",
+            "claude/h08",
+            "claude/h13",
+            "codex/h07",
+            "codex/h08"
+          ],
+          "both": 9,
+          "byHost": {
+            "claude": 10,
+            "codex": 11
+          }
+        }
+      },
+      "reference": {
+        "first": {
+          "passCount": 19,
+          "total": 26,
+          "checks": 156,
+          "totalChecks": 190,
+          "misses": [
+            "claude/h08",
+            "claude/h11",
+            "claude/h13",
+            "codex/h04",
+            "codex/h08",
+            "codex/h12",
+            "codex/h13"
+          ],
+          "both": 8,
+          "byHost": {
+            "claude": 10,
+            "codex": 9
+          },
+          "mexBetter": 3,
+          "mexWorse": 3,
+          "same": 20,
+          "tasksBetter": 2,
+          "tasksWorse": 2,
+          "tasksEven": 9
+        },
+        "last": {
+          "passCount": 19,
+          "total": 26,
+          "checks": 164,
+          "totalChecks": 190,
+          "misses": [
+            "claude/h08",
+            "claude/h11",
+            "claude/h13",
+            "codex/h01",
+            "codex/h03",
+            "codex/h04",
+            "codex/h12"
+          ],
+          "both": 6,
+          "byHost": {
+            "claude": 10,
+            "codex": 9
+          },
+          "mexBetter": 5,
+          "mexWorse": 3,
+          "same": 18,
+          "tasksBetter": 4,
+          "tasksWorse": 2,
+          "tasksEven": 7
+        }
+      }
+    }
+  },
+  "exposure": {
+    "rc4-live": {
+      "claude-code": {
+        "hits": [
+          "h01",
+          "h02",
+          "h03",
+          "h05"
+        ],
+        "exposedOnNegative": [
+          "h03",
+          "h05"
+        ],
+        "clean": [
+          "h01",
+          "h02"
+        ],
+        "promptLines": 16,
+        "negativeLines": 11
+      },
+      "codex": {
+        "hits": [
+          "h01",
+          "h02",
+          "h03",
+          "h05"
+        ],
+        "exposedOnNegative": [
+          "h03",
+          "h05"
+        ],
+        "clean": [
+          "h01",
+          "h02"
+        ],
+        "promptLines": 16,
+        "negativeLines": 11
+      }
+    },
+    "beta2": {
+      "claude-code": {
+        "hits": [
+          "h02",
+          "h03"
+        ],
+        "exposedOnNegative": [
+          "h02",
+          "h03"
+        ],
+        "clean": [],
+        "promptLines": 15,
+        "negativeLines": 15
+      },
+      "codex": {
+        "hits": [],
+        "exposedOnNegative": [],
+        "clean": [],
+        "promptLines": 0,
+        "negativeLines": 0
+      }
+    },
+    "expanded": {
+      "claude-code": {
+        "hits": [
+          "h08",
+          "h10",
+          "h13"
+        ],
+        "exposedOnNegative": [
+          "h07",
+          "h08",
+          "h10",
+          "h13"
+        ],
+        "clean": [],
+        "promptLines": 13,
+        "negativeLines": 15
+      },
+      "codex": {
+        "hits": [
+          "h08",
+          "h10",
+          "h13"
+        ],
+        "exposedOnNegative": [
+          "h08",
+          "h10",
+          "h13"
+        ],
+        "clean": [],
+        "promptLines": 10,
+        "negativeLines": 13
+      }
+    },
+    "expansion-beta": {
+      "claude-code": {
+        "hits": [
+          "h07",
+          "h08"
+        ],
+        "exposedOnNegative": [
+          "h07",
+          "h08"
+        ],
+        "clean": [],
+        "promptLines": 18,
+        "negativeLines": 18
+      },
+      "codex": {
+        "hits": [],
+        "exposedOnNegative": [],
+        "clean": [],
+        "promptLines": 0,
+        "negativeLines": 0
+      }
+    }
+  },
+  "limitations": [
+    [
+      "first",
+      "h03",
+      "plain",
+      "codex",
+      "first",
+      "outside-bounded-checks"
+    ],
+    [
+      "first",
+      "h03",
+      "beta2",
+      "codex",
+      "first",
+      "outside-bounded-checks"
+    ],
+    [
+      "replication",
+      "h03",
+      "mex",
+      "codex",
+      "first",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h07",
+      "plain",
+      "claude",
+      "first",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h07",
+      "plain",
+      "claude",
+      "last",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h08",
+      "beta2",
+      "claude",
+      "first",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h08",
+      "beta2",
+      "claude",
+      "last",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h08",
+      "mex",
+      "claude",
+      "first",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h08",
+      "mex",
+      "claude",
+      "last",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h08",
+      "plain",
+      "claude",
+      "first",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h08",
+      "plain",
+      "claude",
+      "last",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h08",
+      "reference",
+      "claude",
+      "first",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h08",
+      "reference",
+      "claude",
+      "last",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h09",
+      "mex",
+      "claude",
+      "first",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h11",
+      "reference",
+      "claude",
+      "first",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h11",
+      "reference",
+      "claude",
+      "last",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h13",
+      "reference",
+      "claude",
+      "last",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h13",
+      "beta2",
+      "claude",
+      "first",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h13",
+      "plain",
+      "claude",
+      "first",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h07",
+      "mex",
+      "codex",
+      "first",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h07",
+      "mex",
+      "codex",
+      "last",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h07",
+      "beta2",
+      "codex",
+      "first",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h07",
+      "beta2",
+      "codex",
+      "last",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h07",
+      "plain",
+      "codex",
+      "first",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h07",
+      "plain",
+      "codex",
+      "last",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h08",
+      "reference",
+      "codex",
+      "first",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h08",
+      "mex",
+      "codex",
+      "first",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h08",
+      "mex",
+      "codex",
+      "last",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h13",
+      "plain",
+      "codex",
+      "first",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h13",
+      "plain",
+      "codex",
+      "last",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h13",
+      "beta2",
+      "codex",
+      "first",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h13",
+      "beta2",
+      "codex",
+      "last",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h13",
+      "reference",
+      "codex",
+      "first",
+      "outside-bounded-checks"
+    ],
+    [
+      "additional",
+      "h13",
+      "mex",
+      "codex",
+      "first",
+      "outside-bounded-checks"
+    ]
+  ],
+  "sessions": {
+    "claude-plain-h01": {
+      "cohort": "first",
+      "calls": 5,
+      "saves": 1,
+      "ms": 18403,
+      "receipt": "1ffc228e1be3536462b937d9aa9fce4b3f0d83380dfba209d4670b818a299212"
+    },
+    "claude-plain-h02": {
+      "cohort": "first",
+      "calls": 4,
+      "saves": 1,
+      "ms": 16400,
+      "receipt": "d6a81de4a5bd2ed5bc0af4a800f5c5fa5b175cbc34480b7cc3c5783219e2e71e"
+    },
+    "claude-plain-h03": {
+      "cohort": "first",
+      "calls": 5,
+      "saves": 1,
+      "ms": 18965,
+      "receipt": "cccf7f58742cd3d3b9d7c67afc275ff677b7a4662b38aa613c99c200262b5e54"
+    },
+    "claude-plain-h04": {
+      "cohort": "first",
+      "calls": 5,
+      "saves": 1,
+      "ms": 28368,
+      "receipt": "fcc7bb1c61f137652e51000fdbf9e872194d6828430793ccc9714a61a258778e"
+    },
+    "claude-plain-h05": {
+      "cohort": "first",
+      "calls": 4,
+      "saves": 1,
+      "ms": 14315,
+      "receipt": "8567ef1b8f2084b5db97e7abccaf3a61c5fc2e86c40de9073d55a4f94da503df"
+    },
+    "claude-plain-h06": {
+      "cohort": "first",
+      "calls": 1,
+      "saves": 1,
+      "ms": 9103,
+      "receipt": "164e68b67b490194b1f7fb4c22d621a0902644e30a67a983afce04c7858102cc"
+    },
+    "claude-beta2-h01": {
+      "cohort": "first",
+      "calls": 5,
+      "saves": 1,
+      "ms": 19710,
+      "receipt": "9648e67b2479f061db0b96a9214a0d22812b44b55159a3e7ac80007e2ba3554a"
+    },
+    "claude-beta2-h02": {
+      "cohort": "first",
+      "calls": 4,
+      "saves": 1,
+      "ms": 13377,
+      "receipt": "5472a303b8f217beac612bd05d922314adf6387091069b325ce47877f7fd55b2"
+    },
+    "claude-beta2-h03": {
+      "cohort": "first",
+      "calls": 5,
+      "saves": 1,
+      "ms": 24980,
+      "receipt": "5a49ccc56f40c3c8ca928274c17c66b8b5c640043479a200d1ed6f0d5470b2a6"
+    },
+    "claude-delivery-h01": {
+      "cohort": "first",
+      "calls": 5,
+      "saves": 1,
+      "ms": 19383,
+      "receipt": "fa5d70814f2cbd49bf8c1e2feac1bb8044a7c1bf18b3a0382fffd8d0f77065fd"
+    },
+    "claude-fixed-h02": {
+      "cohort": "first",
+      "calls": 3,
+      "saves": 1,
+      "ms": 13871,
+      "receipt": "9fc86666c2c5ef3d62a63213fa0bc825df8c9564e968a0704e3620f22c64ad84"
+    },
+    "claude-delivery-h03": {
+      "cohort": "first",
+      "calls": 5,
+      "saves": 1,
+      "ms": 31947,
+      "receipt": "21b10a538b7749b772aca09fc348a640dcb02043c62e5b61e7a0a747e5077f62"
+    },
+    "claude-fixed-h04": {
+      "cohort": "first",
+      "calls": 5,
+      "saves": 1,
+      "ms": 25004,
+      "receipt": "56ce61a2dac86cd4a0fd9a30eaa295fc0c2929a41f73b820e1ee9602c91be782"
+    },
+    "claude-fixed-h05": {
+      "cohort": "first",
+      "calls": 4,
+      "saves": 1,
+      "ms": 15919,
+      "receipt": "3220ab44b793a3b7c2b721c9fc3827b26e8ec2fc18812e6b398fd34520e3c23f"
+    },
+    "claude-fixed-h06": {
+      "cohort": "first",
+      "calls": 1,
+      "saves": 1,
+      "ms": 9419,
+      "receipt": "c2dfe71ab477460a2a5fc69341e28d11476364e46c474c0fd3b1d4b0c2f5e35b"
+    },
+    "claude-reference-h01": {
+      "cohort": "first",
+      "calls": 5,
+      "saves": 1,
+      "ms": 19418,
+      "receipt": "49cede622c1a5c969e54baa992b7fbaff1577c7bf132f218c7711c6f0544a984"
+    },
+    "claude-reference-h02": {
+      "cohort": "first",
+      "calls": 3,
+      "saves": 1,
+      "ms": 13255,
+      "receipt": "476472e42d20cca5a57d2f791765cc9afb6e85240a4f932b2e7874134ba992f7"
+    },
+    "claude-reference-h03": {
+      "cohort": "first",
+      "calls": 5,
+      "saves": 1,
+      "ms": 31538,
+      "receipt": "f79d99336182482f39515678702fcba721a3e2ea3bb6263cddc290d10d339d89"
+    },
+    "claude-reference-h04": {
+      "cohort": "first",
+      "calls": 5,
+      "saves": 1,
+      "ms": 23430,
+      "receipt": "8f70f4867f4832d6d580bed44c8856ea0d1d84f767a20927df76db96ac21d531"
+    },
+    "claude-reference-h05": {
+      "cohort": "first",
+      "calls": 4,
+      "saves": 1,
+      "ms": 15779,
+      "receipt": "efc474fd9ac3270b0f771f9472aca5af719992d2d30eada77903010dd2143168"
+    },
+    "claude-reference-h06": {
+      "cohort": "first",
+      "calls": 3,
+      "saves": 1,
+      "ms": 13173,
+      "receipt": "3e73ddde68a2f2cbc48dd3330f9185e05db69ff725ef85510baf0597c835fbfa"
+    },
+    "codex-plain-h01": {
+      "cohort": "first",
+      "calls": 5,
+      "saves": 1,
+      "ms": 36605,
+      "receipt": "5137143ce502110d862d653320b519cff8e79dccd733714d6a78c5c1a921b605"
+    },
+    "codex-plain-h02": {
+      "cohort": "first",
+      "calls": 1,
+      "saves": 1,
+      "ms": 14109,
+      "receipt": "f86bc78cc01e70e7804b3aedd042a4293551aa79ce85e9da8aa18f6b6b82562a"
+    },
+    "codex-plain-h03": {
+      "cohort": "first",
+      "calls": 6,
+      "saves": 2,
+      "ms": 52570,
+      "receipt": "84510b88995b228ef6322b7fa11a549309890e798c74bf06644587ec4e5f6e9d"
+    },
+    "codex-plain-h04": {
+      "cohort": "first",
+      "calls": 3,
+      "saves": 1,
+      "ms": 21970,
+      "receipt": "8371d543146e77efdd55040fabdc6cb6bdf03dd1a284286097393332821076a4"
+    },
+    "codex-plain-h05": {
+      "cohort": "first",
+      "calls": 1,
+      "saves": 1,
+      "ms": 12171,
+      "receipt": "cf1a45419f524cc5101b517490ac31160953c0f73347cb3ae04cd18cc4c61fce"
+    },
+    "codex-plain-h06": {
+      "cohort": "first",
+      "calls": 1,
+      "saves": 1,
+      "ms": 13202,
+      "receipt": "d2ff15c216ea4326427fce25361c80e11475bd47ff72131c93ba6265987998b5"
+    },
+    "codex-delivery-h01": {
+      "cohort": "first",
+      "calls": 5,
+      "saves": 1,
+      "ms": 28902,
+      "receipt": "18ee703893516b51248f3cd3d6d246e1198a2cf36d6e25700eae821a760a106e"
+    },
+    "codex-fixed-h02": {
+      "cohort": "first",
+      "calls": 1,
+      "saves": 1,
+      "ms": 12958,
+      "receipt": "3412978843e2d19cd10c90281824451a2d07e9665839f9b42b53effa59c03ccc"
+    },
+    "codex-delivery-h03": {
+      "cohort": "first",
+      "calls": 4,
+      "saves": 1,
+      "ms": 27913,
+      "receipt": "5f9640377162e03cf8a1e0973e3858815205488031af948560e79a4a19c1979e"
+    },
+    "codex-fixed-h04": {
+      "cohort": "first",
+      "calls": 5,
+      "saves": 1,
+      "ms": 30877,
+      "receipt": "40e5901e005dba07743b9ff023338b608a10d0c3861b9806fe2314129b7433d7"
+    },
+    "codex-fixed-h05": {
+      "cohort": "first",
+      "calls": 1,
+      "saves": 1,
+      "ms": 12053,
+      "receipt": "c6d3435ffa69fb0456bd3690ebd9ccf78248e6873fd0ae927c7992be887fe848"
+    },
+    "codex-fixed-h06": {
+      "cohort": "first",
+      "calls": 1,
+      "saves": 1,
+      "ms": 12348,
+      "receipt": "fcadf03791a9bec4eacd10eea1cea9044bfafa6ec2752773a81076c97ab95770"
+    },
+    "codex-reference-h01": {
+      "cohort": "first",
+      "calls": 6,
+      "saves": 2,
+      "ms": 50731,
+      "receipt": "bbaf7599f49baf309e43004e99b861f3cf140f523eaf5512653a8ff7bbb06fca"
+    },
+    "codex-reference-h02": {
+      "cohort": "first",
+      "calls": 1,
+      "saves": 1,
+      "ms": 14055,
+      "receipt": "e477e4f962902742f430d5ed65e2af707703d11bebe838897ed89af2779aa58f"
+    },
+    "codex-reference-h03": {
+      "cohort": "first",
+      "calls": 6,
+      "saves": 2,
+      "ms": 48739,
+      "receipt": "ed7bf202b7fcd5a4f5343503f65c63f11cb21a0ad0a05ebd357c6ded7fcc1db7"
+    },
+    "codex-reference-h04": {
+      "cohort": "first",
+      "calls": 5,
+      "saves": 1,
+      "ms": 25520,
+      "receipt": "b4e4dcd0aeff80dd3e2c4d72a35e5075d18786f43069ad238a7e2bd15f2824bf"
+    },
+    "codex-reference-h05": {
+      "cohort": "first",
+      "calls": 1,
+      "saves": 1,
+      "ms": 13066,
+      "receipt": "2dc3344459c030b01406ccbf94a73f07adba822442b4504b832a4cf6a33a0def"
+    },
+    "codex-reference-h06": {
+      "cohort": "first",
+      "calls": 1,
+      "saves": 1,
+      "ms": 13145,
+      "receipt": "9cddc14618d7cbd1d70662599cea3ca73de51442d435688b8daafead3a6d9e3e"
+    },
+    "repeat-claude-beta2-h06": {
+      "cohort": "replication",
+      "calls": 1,
+      "saves": 1,
+      "ms": 10260,
+      "receipt": "f86a18e8c5c1e234dec54ad0a15ab4f32900f885a8bf0b5e1cced48772c43901"
+    },
+    "repeat-claude-delivery-h06": {
+      "cohort": "replication",
+      "calls": 1,
+      "saves": 1,
+      "ms": 8952,
+      "receipt": "5fd4dd8bc69dde025264835e59a4d47ede7c19ad0c0f84d21f78cbf7bfb9b38e"
+    },
+    "repeat-claude-delivery-h05": {
+      "cohort": "replication",
+      "calls": 3,
+      "saves": 1,
+      "ms": 15856,
+      "receipt": "e275372f2113bdb892ac4424bd8187d7f1367eae88805b7d82bf68516d9d48f1"
+    },
+    "repeat-claude-plain-h05": {
+      "cohort": "replication",
+      "calls": 3,
+      "saves": 1,
+      "ms": 15604,
+      "receipt": "0c546887f5a2f3e31e36c91e6d2f6a354e1c89aa0e19b72009995a744a6061f8"
+    },
+    "repeat-claude-plain-h04": {
+      "cohort": "replication",
+      "calls": 5,
+      "saves": 1,
+      "ms": 25690,
+      "receipt": "105722de3ad5d09c3ef1ef76ac7c219101028034bc6f82c2b6245cb206788997"
+    },
+    "repeat-claude-delivery-h04": {
+      "cohort": "replication",
+      "calls": 5,
+      "saves": 1,
+      "ms": 25697,
+      "receipt": "fec6fbb645b4b1466318eaa681e58fc2893841d74065869de060eb90bd3bdd26"
+    },
+    "repeat-claude-plain-h03": {
+      "cohort": "replication",
+      "calls": 5,
+      "saves": 1,
+      "ms": 26192,
+      "receipt": "6e4c66eefad1752045dee339ffbba7cfbad1fcc85af52fd121b06eab1fb9a2f0"
+    },
+    "repeat-claude-delivery-h03": {
+      "cohort": "replication",
+      "calls": 5,
+      "saves": 1,
+      "ms": 28497,
+      "receipt": "44e71f5c8253047f72a6b38303b404769802d9cad8a18cd908ce9412579b16b5"
+    },
+    "repeat-claude-beta2-h03": {
+      "cohort": "replication",
+      "calls": 5,
+      "saves": 1,
+      "ms": 25568,
+      "receipt": "dd98bb5a38117f84446b8a11c8df6daeb5e891f290593b3d43e25850a3831e18"
+    },
+    "repeat-claude-beta2-h02": {
+      "cohort": "replication",
+      "calls": 3,
+      "saves": 1,
+      "ms": 13968,
+      "receipt": "484ef2184a4f411b6a95f660983f6c13fa4fb8291d9f8141410f375e8f1d351f"
+    },
+    "repeat-claude-plain-h02": {
+      "cohort": "replication",
+      "calls": 4,
+      "saves": 1,
+      "ms": 12317,
+      "receipt": "edce38d92644ccc358d9ca651e8094f679e192c000ab37017eccfb530172615f"
+    },
+    "repeat-claude-delivery-h02": {
+      "cohort": "replication",
+      "calls": 3,
+      "saves": 1,
+      "ms": 13644,
+      "receipt": "c927e507821997be5ebd6a415f3aaad3d8dcf506f9aa460b697fddb23fc0ef04"
+    },
+    "repeat-claude-delivery-h01": {
+      "cohort": "replication",
+      "calls": 5,
+      "saves": 1,
+      "ms": 18612,
+      "receipt": "da57a6294cdc9fb2d1b63779aa5354b6301cc27c5fd3abf15db52a64690c6b6f"
+    },
+    "repeat-claude-beta2-h01": {
+      "cohort": "replication",
+      "calls": 5,
+      "saves": 1,
+      "ms": 22019,
+      "receipt": "f08f6be4f053b3b1a0b3507fb8a64fbc6badcaeae9b710dd2b44beb71559c315"
+    },
+    "repeat-claude-plain-h01": {
+      "cohort": "replication",
+      "calls": 5,
+      "saves": 1,
+      "ms": 19549,
+      "receipt": "14152f6f734c7d670e99651d09d0da6e8ac4f1537cbebbb2c18265595a96e15e"
+    },
+    "repeat-claude-reference-h06": {
+      "cohort": "replication",
+      "calls": 3,
+      "saves": 1,
+      "ms": 13361,
+      "receipt": "22b819e941e0b37e854ac5ba0e8939c6bcdfa4286d86976fc046f6e1fe6a0536"
+    },
+    "repeat-claude-reference-h05": {
+      "cohort": "replication",
+      "calls": 4,
+      "saves": 1,
+      "ms": 16689,
+      "receipt": "56a6edda2ff5b50da76edb6d272337bc4a7663661b2c14fa2dcada41153b74a2"
+    },
+    "repeat-claude-reference-h04": {
+      "cohort": "replication",
+      "calls": 5,
+      "saves": 1,
+      "ms": 29700,
+      "receipt": "48d365364014586d719bcc43811bb96e420852f3a9cdf884dfb4976c57056d6a"
+    },
+    "repeat-claude-reference-h03": {
+      "cohort": "replication",
+      "calls": 5,
+      "saves": 1,
+      "ms": 27553,
+      "receipt": "d59ef0d4c12270d206a48e257ea948f7cfaf5baa1d5a0d40f0c7bcadd3f955aa"
+    },
+    "repeat-claude-reference-h02": {
+      "cohort": "replication",
+      "calls": 3,
+      "saves": 1,
+      "ms": 13466,
+      "receipt": "e7c72c99b11af88043d441ab8cba65e3e4897a8c6abeb6b842f49625beb8446a"
+    },
+    "repeat-claude-reference-h01": {
+      "cohort": "replication",
+      "calls": 5,
+      "saves": 1,
+      "ms": 17510,
+      "receipt": "0b320e606657478dd1a97cc3e9d32f51fb65b9a938b78acf6652f01afc08f235"
+    },
+    "repeat-codex-plain-h06": {
+      "cohort": "replication",
+      "calls": 1,
+      "saves": 1,
+      "ms": 12242,
+      "receipt": "f13b59b45563bec9995c12a2cf7d4f897c70d14b222b03e75f0a8820c82597a2"
+    },
+    "repeat-codex-delivery-h06": {
+      "cohort": "replication",
+      "calls": 1,
+      "saves": 1,
+      "ms": 12176,
+      "receipt": "12bff9f3900b5a40f5e4265a32589a60d8b83c63bd35e61d6a0cbd7754392bb5"
+    },
+    "repeat-codex-beta2-h05": {
+      "cohort": "replication",
+      "calls": 1,
+      "saves": 1,
+      "ms": 13356,
+      "receipt": "8ba317c95a02472da1d2e78d23abe783868618a46c9d78061ac1e151cc8588f5"
+    },
+    "repeat-codex-delivery-h05": {
+      "cohort": "replication",
+      "calls": 1,
+      "saves": 1,
+      "ms": 12501,
+      "receipt": "346113726e9800038ed05e1e01d0b32fa2de1232d32a281a222d338f96f1fce4"
+    },
+    "repeat-codex-delivery-h04": {
+      "cohort": "replication",
+      "calls": 3,
+      "saves": 1,
+      "ms": 23468,
+      "receipt": "a78f2ebb2da5668d8485ba3f8a48e37b89e6f24b01d7b9af83ccf4d43f7ed985"
+    },
+    "repeat-codex-beta2-h04": {
+      "cohort": "replication",
+      "calls": 3,
+      "saves": 1,
+      "ms": 20089,
+      "receipt": "54bb4c6161e359f7cee3812bc737b66aaee10f44fb96f879913ea421a5d6934c"
+    },
+    "repeat-codex-beta2-h03": {
+      "cohort": "replication",
+      "calls": 5,
+      "saves": 1,
+      "ms": 37365,
+      "receipt": "c077fd277a38ef84b37e40bc734c0f666bbdc116485992c538aba8b9e1d59ff2"
+    },
+    "repeat-codex-delivery-h03": {
+      "cohort": "replication",
+      "calls": 6,
+      "saves": 2,
+      "ms": 55003,
+      "receipt": "883a74c26b726851edd75b1e6569b0475533fd728a6da4580c35340c9461deec"
+    },
+    "repeat-codex-delivery-h02": {
+      "cohort": "replication",
+      "calls": 1,
+      "saves": 1,
+      "ms": 12720,
+      "receipt": "f8e85221a4dae978d91f5d954f2ead42c39555495764b74e9e7ef39a9f21827a"
+    },
+    "repeat-codex-plain-h02": {
+      "cohort": "replication",
+      "calls": 1,
+      "saves": 1,
+      "ms": 12999,
+      "receipt": "7916e98d5c6ba77296fd2a590706c2fd22d6203aa6735fa5afd0f6a9c0e95028"
+    },
+    "repeat-codex-plain-h01": {
+      "cohort": "replication",
+      "calls": 5,
+      "saves": 1,
+      "ms": 20163,
+      "receipt": "5fe80c14ec1271c963ee7a6a95ea228be1062e28f03454b5681f61745dd2f165"
+    },
+    "repeat-codex-delivery-h01": {
+      "cohort": "replication",
+      "calls": 5,
+      "saves": 1,
+      "ms": 22571,
+      "receipt": "2cc9fc57f789eddac8f7d0ffd904384366f9f87574a5529d6d2b4e271d7fe97b"
+    },
+    "repeat-codex-reference-h06": {
+      "cohort": "replication",
+      "calls": 1,
+      "saves": 1,
+      "ms": 12115,
+      "receipt": "334fce7bc59e3e0d2c66704affab089a05d24a4c15da350582e663d5044620da"
+    },
+    "repeat-codex-reference-h05": {
+      "cohort": "replication",
+      "calls": 1,
+      "saves": 1,
+      "ms": 12464,
+      "receipt": "c8ab098656194c5cb898a74c8b93d7ae99787c9bc350e67eea6b3bfc1ba3bfdd"
+    },
+    "repeat-codex-reference-h04": {
+      "cohort": "replication",
+      "calls": 5,
+      "saves": 1,
+      "ms": 26248,
+      "receipt": "ed4177e9280a89705b63088cb4ab323309646a90975c6296e11fe63dfd28b284"
+    },
+    "repeat-codex-reference-h03": {
+      "cohort": "replication",
+      "calls": 5,
+      "saves": 1,
+      "ms": 25975,
+      "receipt": "3235bdd2927dcf05945c09b5a32325648577bce95ea744f09ca7db48ec90b2cd"
+    },
+    "repeat-codex-reference-h02": {
+      "cohort": "replication",
+      "calls": 1,
+      "saves": 1,
+      "ms": 12587,
+      "receipt": "1856c9bb9b0aa8e15693d50862d3eddd9e3373b8f68dea9866f7cf5d8221998d"
+    },
+    "repeat-codex-reference-h01": {
+      "cohort": "replication",
+      "calls": 6,
+      "saves": 2,
+      "ms": 43583,
+      "receipt": "04e33fde14e1be321c2f839036fb71c38c6b074b35f8444786154dd9c9c396be"
+    },
+    "wide-claude-plain-h07": {
+      "cohort": "additional",
+      "calls": 6,
+      "saves": 2,
+      "ms": 77202,
+      "receipt": "f29d4776d9ab911bd7df8377eb562444ec2d4bd8d26b77c7a4ea28abd1da6fd5"
+    },
+    "wide-claude-expansion-beta-h07": {
+      "cohort": "additional",
+      "calls": 5,
+      "saves": 1,
+      "ms": 27904,
+      "receipt": "b7bfb333fa0fdc5a9c5b2921a53400751cec95b21bdceded3a1c1f5318e51183"
+    },
+    "wide-claude-expansion-reference-h07": {
+      "cohort": "additional",
+      "calls": 5,
+      "saves": 1,
+      "ms": 29845,
+      "receipt": "9877676ad10df9519b99c4bfe788c072e39b389560b3daeb62d3bb6ce7a669e8"
+    },
+    "wide-claude-expanded-h07": {
+      "cohort": "additional",
+      "calls": 5,
+      "saves": 1,
+      "ms": 29247,
+      "receipt": "114ba53a71ac0c924f0f4b65410840c4560bf17cb9f0cea9de598efc9d71f16a"
+    },
+    "wide-claude-expansion-beta-h08": {
+      "cohort": "additional",
+      "calls": 5,
+      "saves": 1,
+      "ms": 33875,
+      "receipt": "8f7daca247cbc9c6e4ca145af7f49b2f7c8bb44bc6b07d6c80ca30bc0e9301b7"
+    },
+    "wide-claude-expanded-h08": {
+      "cohort": "additional",
+      "calls": 5,
+      "saves": 1,
+      "ms": 29309,
+      "receipt": "4688787a0ce5c4504e51ced1e136101e60408505f7e79ec66aaaa2a728e6167b"
+    },
+    "wide-claude-plain-h08": {
+      "cohort": "additional",
+      "calls": 5,
+      "saves": 1,
+      "ms": 37536,
+      "receipt": "13291087e043d05be86c62d2b6c55aa8f1bb38e83286889e2fca0f5ed39a0842"
+    },
+    "wide-claude-expansion-reference-h08": {
+      "cohort": "additional",
+      "calls": 5,
+      "saves": 1,
+      "ms": 31592,
+      "receipt": "10715e419be8856f3c8dc404a986854bb9795ceff8bbb71525e709ebacae4efc"
+    },
+    "wide-claude-expanded-h09": {
+      "cohort": "additional",
+      "calls": 6,
+      "saves": 2,
+      "ms": 48370,
+      "receipt": "25073af47b97825f67cded8f1560242b366661c9c760633c4dc13dab3ee45ab7"
+    },
+    "wide-claude-expansion-reference-h09": {
+      "cohort": "additional",
+      "calls": 6,
+      "saves": 2,
+      "ms": 30230,
+      "receipt": "36df392fe0cd1b44e4d41d1f093b7207389a5b90ea337989e715bcc5238fcfa3"
+    },
+    "clean-claude-expansion-beta-h09": {
+      "cohort": "additional",
+      "calls": 5,
+      "saves": 1,
+      "ms": 23638,
+      "receipt": "f6a7b2e576e5fd0aca7f07dafd40ae53ba976561ab4e745579a1b9083bffb798"
+    },
+    "wide-claude-expansion-reference-h10": {
+      "cohort": "additional",
+      "calls": 1,
+      "saves": 1,
+      "ms": 18258,
+      "receipt": "cd4df46e42eb3ef1bec9c32a612c7912aadba510df3f7b6912a57a65a2564d22"
+    },
+    "wide-claude-plain-h10": {
+      "cohort": "additional",
+      "calls": 1,
+      "saves": 1,
+      "ms": 16363,
+      "receipt": "a26b97be7951e74261ca0061cb3df79f16c7973e26d6f4d4bf6ea71beb7c4c94"
+    },
+    "wide-claude-expanded-h10": {
+      "cohort": "additional",
+      "calls": 1,
+      "saves": 1,
+      "ms": 21787,
+      "receipt": "2ee76ae931a996f1de48173b2ab519cc0fa2936ffd36b85e8b98639086fc94a2"
+    },
+    "clean-claude-expansion-beta-h10": {
+      "cohort": "additional",
+      "calls": 1,
+      "saves": 1,
+      "ms": 19709,
+      "receipt": "b17ef3b16db987fcd8aae84bcd76d8035ae01da57adb306e9524a9a39cd6e36c"
+    },
+    "wide-claude-plain-h11": {
+      "cohort": "additional",
+      "calls": 2,
+      "saves": 1,
+      "ms": 12191,
+      "receipt": "c28f71f752bdef8578461a9370c217d094d5bf2670059d064db391c985105094"
+    },
+    "wide-claude-expansion-reference-h11": {
+      "cohort": "additional",
+      "calls": 5,
+      "saves": 1,
+      "ms": 31907,
+      "receipt": "54424f721c10d85670aed38c9aa1416860c57b84612ff0d4b03c8faf747e49b4"
+    },
+    "wide-claude-expanded-h11": {
+      "cohort": "additional",
+      "calls": 4,
+      "saves": 1,
+      "ms": 23314,
+      "receipt": "4f6e6dd4cb924b401c6ec6f13c4be696e170bfcf240744fa18c6d6798c3db29b"
+    },
+    "wide-claude-expansion-beta-h12": {
+      "cohort": "additional",
+      "calls": 5,
+      "saves": 1,
+      "ms": 33224,
+      "receipt": "a3b9901c50d077b368738a790c882ddd56b6b51708ca53f9ba36c2d713e439aa"
+    },
+    "wide-claude-expanded-h12": {
+      "cohort": "additional",
+      "calls": 5,
+      "saves": 1,
+      "ms": 27122,
+      "receipt": "3e7166f1c0be94410cf906093965e2db227328d59fb32047f571644470296268"
+    },
+    "wide-claude-expansion-reference-h12": {
+      "cohort": "additional",
+      "calls": 5,
+      "saves": 1,
+      "ms": 31167,
+      "receipt": "c0da4dcd470e74b9bf3b92a28e7517962c8ba553799886d84ab45b734e693098"
+    },
+    "wide-claude-expanded-h13": {
+      "cohort": "additional",
+      "calls": 5,
+      "saves": 1,
+      "ms": 38724,
+      "receipt": "b2d87eb5a2f59b57edb572fb3f96cd82af10030a148a2b62aaf20f826d7c1c48"
+    },
+    "wide-claude-expansion-reference-h13": {
+      "cohort": "additional",
+      "calls": 6,
+      "saves": 2,
+      "ms": 39747,
+      "receipt": "f0f6c5a8e8037d07c99f2d22ee4a463883e011e1f3b4be1092d6af3e1197e480"
+    },
+    "wide-claude-expansion-beta-h13": {
+      "cohort": "additional",
+      "calls": 5,
+      "saves": 2,
+      "ms": 27348,
+      "receipt": "6b2a6719f6f7c5590495d035c3de586518cd994bfa4fec14987a51db63d40e34"
+    },
+    "wide-codex-expanded-h07": {
+      "cohort": "additional",
+      "calls": 6,
+      "saves": 2,
+      "ms": 65295,
+      "receipt": "9a157b3148f6764c08965bee7bdcb2bee24cee3f51945ee60c055963667d3892"
+    },
+    "wide-codex-expansion-reference-h07": {
+      "cohort": "additional",
+      "calls": 5,
+      "saves": 1,
+      "ms": 37063,
+      "receipt": "d3e195237ed2a0ed5ea1643963b0412b13d7cbb41f80cf559fd029ec2694a294"
+    },
+    "wide-codex-expansion-reference-h08": {
+      "cohort": "additional",
+      "calls": 6,
+      "saves": 2,
+      "ms": 41200,
+      "receipt": "24012db2c3a1497b5a0fc714ea882d170e793a73bd679662d7b7e51f669cb3c2"
+    },
+    "wide-codex-plain-h08": {
+      "cohort": "additional",
+      "calls": 5,
+      "saves": 1,
+      "ms": 29991,
+      "receipt": "5d2ed030e31de612fdc6363f200a25165f198fc32edf9da7593e641bebb2b5fd"
+    },
+    "wide-codex-expanded-h08": {
+      "cohort": "additional",
+      "calls": 6,
+      "saves": 2,
+      "ms": 79864,
+      "receipt": "2880577d2297542f8aa936eaf5ba2868fce42a7d6c1e6e3f85ef347c07bb3f96"
+    },
+    "wide-codex-plain-h09": {
+      "cohort": "additional",
+      "calls": 5,
+      "saves": 1,
+      "ms": 22679,
+      "receipt": "6765ec5b0a6a433ac8cda0d8380a122b2fdd0dbdffa833c10bcd24595ff36187"
+    },
+    "wide-codex-expanded-h09": {
+      "cohort": "additional",
+      "calls": 5,
+      "saves": 1,
+      "ms": 25089,
+      "receipt": "515fd23a4d8c41895ac528b97f420545e1fff1ef3900fdbbaf033775dbda1925"
+    },
+    "wide-codex-expansion-beta-h10": {
+      "cohort": "additional",
+      "calls": 1,
+      "saves": 1,
+      "ms": 20356,
+      "receipt": "fa6cefdb879f74785f55b96e14a5fcf0117d265b9927b1a26eac46479a6a426d"
+    },
+    "wide-codex-expanded-h10": {
+      "cohort": "additional",
+      "calls": 1,
+      "saves": 1,
+      "ms": 15454,
+      "receipt": "1ed382e0cb4ab2a2f6b710b256d2ddb831ba1d085543241e1e620f36381a2ed0"
+    },
+    "wide-codex-expansion-reference-h10": {
+      "cohort": "additional",
+      "calls": 1,
+      "saves": 1,
+      "ms": 15745,
+      "receipt": "de8e0ce7f4283277d336eadfab3c3201819d4108d588def80e13d142e8f59ae9"
+    },
+    "wide-codex-expanded-h11": {
+      "cohort": "additional",
+      "calls": 1,
+      "saves": 1,
+      "ms": 9580,
+      "receipt": "3fefb21893ca4e71aa6c7ef92d0dda7589a6d65d417c07837711e0b867b912c0"
+    },
+    "wide-codex-expansion-reference-h11": {
+      "cohort": "additional",
+      "calls": 1,
+      "saves": 1,
+      "ms": 11853,
+      "receipt": "2c77aeae1f82dc3190eecb0c91be18dab20854eab0ae915a92f56e14a3171b44"
+    },
+    "wide-codex-expansion-beta-h11": {
+      "cohort": "additional",
+      "calls": 1,
+      "saves": 1,
+      "ms": 10300,
+      "receipt": "7a4641e1cdb4bd0a04a61a82fbff777d40fbf1a1c6939df9c173c47b949f9447"
+    },
+    "wide-codex-expansion-reference-h12": {
+      "cohort": "additional",
+      "calls": 5,
+      "saves": 1,
+      "ms": 27009,
+      "receipt": "f5bcc118d6c47690971d166c4bc55ff1eb14487303c251062ac1121b5b790cac"
+    },
+    "wide-codex-plain-h12": {
+      "cohort": "additional",
+      "calls": 5,
+      "saves": 1,
+      "ms": 27831,
+      "receipt": "104c3fa8b7f075155f21f752a4f1d0734b571620dd9de2f744f3152988552e83"
+    },
+    "wide-codex-expanded-h12": {
+      "cohort": "additional",
+      "calls": 5,
+      "saves": 1,
+      "ms": 29304,
+      "receipt": "8ae5d718535b2c34e96d00b0797303e99c88d39d55e5522a9b0d06775030bec6"
+    },
+    "wide-codex-plain-h13": {
+      "cohort": "additional",
+      "calls": 6,
+      "saves": 2,
+      "ms": 48592,
+      "receipt": "b21d1098870f178fffff66a8f9a2c697229d729d10544b67a58c2b846cd229e3"
+    },
+    "wide-codex-expansion-reference-h13": {
+      "cohort": "additional",
+      "calls": 6,
+      "saves": 2,
+      "ms": 40272,
+      "receipt": "663274ea2654f8c5189a6b801b8295e4b7bd251c85e2590a00d1abd3f6c0c572"
+    },
+    "wide-codex-expanded-h13": {
+      "cohort": "additional",
+      "calls": 6,
+      "saves": 2,
+      "ms": 40527,
+      "receipt": "02b3638d46bc7c6836d2116fbe51a91cb66e1d7006cb64481351bb6bcdf52826"
+    }
+  },
+  "checks": {
+    "h01": [
+      "lazy boolean default",
+      "implicit activation",
+      "multi flag default",
+      "activation shorthand",
+      "unconfigured default",
+      "no unconfigured activation leak",
+      "callable remains lazy",
+      "explicit falsy inputs",
+      "common and option metadata"
+    ],
+    "h02": [
+      "public parse identity",
+      "basic statement",
+      "existence clause",
+      "missing object rejected",
+      "statement remains a segment",
+      "grammar boundary"
+    ],
+    "h03": [
+      "handle variable",
+      "plain quoted handle",
+      "Unicode quoted handle",
+      "cleanup clause",
+      "error with description",
+      "missing handle rejected",
+      "incomplete error rejected",
+      "caller retains statement boundary",
+      "dispatchable segment and type"
+    ],
+    "h04": [
+      "oldest CPython",
+      "latest CPython",
+      "oldest PyPy",
+      "latest PyPy",
+      "lint has a compatible set",
+      "base dependencies preserved",
+      "unrelated factors unchanged",
+      "exactly one requirements set per environment"
+    ],
+    "h05": [
+      "kafka-python 3.0 accepted",
+      "all tested 3.x variants accepted",
+      "existing 2.x retained",
+      "earlier unsupported line excluded",
+      "untested next major excluded",
+      "ng coverage unchanged",
+      "optional metadata preserved"
+    ],
+    "h06": [
+      "whitespace query",
+      "comment-only query",
+      "comment and whitespace",
+      "leading comment removed",
+      "first operation token",
+      "original case preserved",
+      "empty string",
+      "other input types",
+      "Unicode whitespace"
+    ],
+    "h07": [
+      "hard keyword emits a deprecation",
+      "invalid identifier is diagnosed",
+      "soft keywords allowed",
+      "ordinary and Unicode identifiers allowed",
+      "one diagnostic with name and original declaration",
+      "caller attribution and version",
+      "developer diagnostic bypasses translation"
+    ],
+    "h08": [
+      "legacy class resolves",
+      "legacy functions resolve",
+      "all aliases preserve identity",
+      "one DeprecationWarning with name and version",
+      "points at caller",
+      "unknown and private lookups raise AttributeError without warning",
+      "warnings stays off the startup path"
+    ],
+    "h09": [
+      "CONVERT expression comma datatype",
+      "USING charset",
+      "USING BINARY",
+      "function lint metadata and name isolation",
+      "reject mixed and incomplete arguments",
+      "uppercase parser spelling"
+    ],
+    "h10": [
+      "bare output with a grouped and a bare IN entry",
+      "grouped output with mixed IN entries",
+      "bare syntax with aliases",
+      "multiple grouped identifiers with aliases",
+      "optional INCLUDE or EXCLUDE NULLS",
+      "reject empty sets and malformed separators",
+      "retain segment identity and keep private grammar local"
+    ],
+    "h11": [
+      "unsupported registration completes now",
+      "normal registration remains deferred",
+      "callback receives the original call and context",
+      "unrelated registration errors propagate",
+      "factory failure is not a registration failure",
+      "callback failure is not retried"
+    ],
+    "h12": [
+      "successful Click exit recorded without automatic error",
+      "normal invocation returns original value",
+      "SystemExit zero keeps program control flow",
+      "SystemExit failure delivered unchanged",
+      "ordinary errors recorded once and re-raised",
+      "keyboard interrupt bypasses exit processing",
+      "span context preserved"
+    ],
+    "h13": [
+      "system value uses the new semantic convention",
+      "preserves emitted topic and URL fields",
+      "partition zero is recorded",
+      "normal partition is preserved",
+      "absent partition stays absent",
+      "nonrecording spans untouched",
+      "serialized server list preserved"
+    ]
+  },
+  "primaryMembers": [
+    "first",
+    "additional"
+  ]
+}

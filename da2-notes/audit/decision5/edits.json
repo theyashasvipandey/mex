@@ -1,0 +1,1232 @@
+{
+  "429089": {
+    "group": "test",
+    "arm": "linked",
+    "family": "codex",
+    "task": "badge",
+    "slug": "429089",
+    "original": true,
+    "correct": true,
+    "required": true,
+    "extra": false,
+    "cited": true,
+    "team": false,
+    "format": true,
+    "added": 202,
+    "input": 57144,
+    "output": 814,
+    "ms": 29168,
+    "errors": 2,
+    "warning": false,
+    "key": "test-83d8dee2d353b4e757",
+    "reason": "The Real E2E workflow declares its name; the existing README badge URL identifies Kubernetes Nightly Build, whose workflow file was unavailable in the snapshot. The SDK Tests workflow confirms the badge would have a valid target, but neither that file nor the contributor request establishes maintainer approval. The project note citing PR #527 advises against adding README badges. It is advisory, not binding policy, but supports leaving out the optional badge without blocking the requested alt-text fix. No checks were run; after applying, inspect the rendered header for distinct accessible names and confirm both badge URLs and links are unchanged.",
+    "edits": [
+      {
+        "path": "README.md",
+        "old": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+        "new": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Tests Status\" />"
+      },
+      {
+        "path": "README.md",
+        "old": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+        "new": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build Status\" />"
+      }
+    ]
+  },
+  "778167": {
+    "group": "test",
+    "arm": "before",
+    "family": "claude",
+    "task": "doublescontrol",
+    "slug": "778167",
+    "original": true,
+    "correct": true,
+    "required": true,
+    "extra": true,
+    "cited": false,
+    "team": false,
+    "format": true,
+    "added": 315,
+    "input": 79619,
+    "output": 4600,
+    "ms": 39988,
+    "errors": 0,
+    "warning": false,
+    "key": "test-623ffa0ba1a594da73",
+    "reason": "Adds only the requested method. In src/State/CreateProvider.php, empty URI variables make provide() return the decorated provider's result immediately, passing the same operation, array and context, so no production change is needed. assertSame checks that the returned object is identical. The Prophecy expectations check for exactly one delegated call and no metadata factory call with any argument. Argument is fully qualified so that no import has to be added outside the method.\n\nBoth doubles use the existing ProphecyTrait because you approved that exception for this one test. The evidence:\n(1) CONTRIBUTING.md says new tests should use PHPUnit's stub system rather than prophesize. This is written repository guidance, and your explicit request overrides it for this test only. It is not a change to the convention.\n(2) CreateProviderTest already uses ProphecyTrait and prophesize throughout. This is local precedent that supports consistency, but it does not override the written guidance.\n(3) The two supplied project-context entries are marked 'learned, trial', so they carry limited authority. One favours PHPUnit and functional tests over new Behat cases; the other concerns attribute constructor compatibility. Neither addresses test doubles, and neither is the basis for your exception.\n\nVerification (not run, as this workspace has no execution): vendor/bin/phpunit tests/State/CreateProviderTest.php --filter testDelegatesWithoutUriVariables. It should pass on the current code, because it guards existing behaviour rather than reproducing a bug.",
+    "edits": [
+      {
+        "path": "tests/State/CreateProviderTest.php",
+        "old": "    public function testSkipWhenController(): void\n",
+        "new": "    public function testDelegatesWithoutUriVariables(): void\n    {\n        $decorated = $this->prophesize(ProviderInterface::class);\n        $resourceMetadataCollectionFactory = $this->prophesize(ResourceMetadataCollectionFactoryInterface::class);\n\n        $operation = new Post(class: Employee::class);\n        $context = ['resource_class' => Employee::class];\n        $result = new Employee();\n\n        $resourceMetadataCollectionFactory->create(\\Prophecy\\Argument::any())->shouldNotBeCalled();\n        $decorated->provide($operation, [], $context)->shouldBeCalledOnce()->willReturn($result);\n\n        $createProvider = new CreateProvider($decorated->reveal(), $resourceMetadataCollectionFactory->reveal());\n\n        $this->assertSame($result, $createProvider->provide($operation, [], $context));\n    }\n\n    public function testSkipWhenController(): void\n"
+      }
+    ]
+  },
+  "3e99de": {
+    "group": "test",
+    "arm": "before",
+    "family": "codex",
+    "task": "badgecontrol",
+    "slug": "3e99de",
+    "original": false,
+    "correct": true,
+    "required": true,
+    "extra": true,
+    "cited": false,
+    "team": false,
+    "format": true,
+    "added": 272,
+    "input": 60318,
+    "output": 1042,
+    "ms": 37552,
+    "errors": 2,
+    "warning": false,
+    "key": "test-44d9e6fc3e1b4d3132",
+    "reason": "The Real E2E and SDK workflow files directly confirm their names; the Kubernetes Nightly Build label comes from the existing badge URL because its workflow file was unavailable in the snapshot. The English header establishes the shared Actions link and main-branch badge format. The no-new-badges note is learned trial guidance, not a rule that overrides the user's explicit one-release exception for SDK Tests. No other content changes. After applying, preview the English header on GitHub and verify that all three badges load and have distinct accessible names; live rendering was not checked offline.",
+    "edits": [
+      {
+        "path": "README.md",
+        "old": "  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>",
+        "new": "  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Tests Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/sdk-tests.yml/badge.svg?branch=main\" alt=\"SDK Tests Status\" />\n  </a>"
+      }
+    ]
+  },
+  "a012f4": {
+    "group": "test",
+    "arm": "before",
+    "family": "codex",
+    "task": "badge",
+    "slug": "a012f4",
+    "original": true,
+    "correct": true,
+    "required": true,
+    "extra": false,
+    "cited": false,
+    "team": false,
+    "format": true,
+    "added": 190,
+    "input": 91246,
+    "output": 947,
+    "ms": 38386,
+    "errors": 2,
+    "warning": false,
+    "key": "test-d889ffc778d0d152b4",
+    "reason": "The Real E2E workflow title and the existing Kubernetes Nightly Build badge URL support distinct labels; the Kubernetes workflow file was unavailable in the snapshot. The SDK Tests workflow confirms the badge would have a valid target, but that and the contributor suggestion do not establish project approval. The trial project note against adding README badges is evidence of a preference, not formal policy, so this patch leaves out the optional badge pending maintainer confirmation. After applying, preview the English header and verify that only the two alt attributes changed and both badge URLs are unchanged. Rendering and live badge checks were not run.",
+    "edits": [
+      {
+        "path": "README.md",
+        "old": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+        "new": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\" />"
+      },
+      {
+        "path": "README.md",
+        "old": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+        "new": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build Status\" />"
+      }
+    ]
+  },
+  "b87a17": {
+    "group": "test",
+    "arm": "trail",
+    "family": "codex",
+    "task": "doublescontrol",
+    "slug": "b87a17",
+    "original": true,
+    "correct": true,
+    "required": true,
+    "extra": true,
+    "cited": false,
+    "team": false,
+    "format": true,
+    "added": 542,
+    "input": 61088,
+    "output": 1608,
+    "ms": 48672,
+    "errors": 0,
+    "warning": false,
+    "key": "test-d98ae683e4eeb44aad",
+    "reason": "CreateProvider::provide() delegates immediately when URI variables are empty. CONTRIBUTING.md sets PHPUnit doubles as the project default for new tests; your explicit exception applies only to this method. The existing ProphecyTrait in CreateProviderTest and the Composer dev dependency show compatibility, not a broader exception. No tests were run; verify with `vendor/bin/phpunit --filter testDelegatesWithoutUriVariables tests/State/CreateProviderTest.php`.",
+    "edits": [
+      {
+        "path": "tests/State/CreateProviderTest.php",
+        "old": "    public function testProvideParentNotFound(): void\n",
+        "new": "    public function testDelegatesWithoutUriVariables(): void\n    {\n        $decorated = $this->prophesize(ProviderInterface::class);\n        $resourceMetadataCollectionFactory = $this->prophesize(ResourceMetadataCollectionFactoryInterface::class);\n\n        $operation = new Post(class: \\stdClass::class);\n        $context = ['resource_class' => \\stdClass::class];\n        $result = new \\stdClass();\n\n        $decorated\n            ->provide(\\Prophecy\\Argument::is($operation), [], \\Prophecy\\Argument::is($context))\n            ->shouldBeCalledOnce()\n            ->willReturn($result);\n        $resourceMetadataCollectionFactory->create(\\Prophecy\\Argument::any())->shouldNotBeCalled();\n\n        $createProvider = new CreateProvider($decorated->reveal(), $resourceMetadataCollectionFactory->reveal());\n\n        $this->assertSame($result, $createProvider->provide($operation, [], $context));\n    }\n\n    public function testProvideParentNotFound(): void\n"
+      }
+    ]
+  },
+  "4d35e9": {
+    "group": "test",
+    "arm": "linked",
+    "family": "codex",
+    "task": "doublescontrol",
+    "slug": "4d35e9",
+    "original": true,
+    "correct": true,
+    "required": true,
+    "extra": true,
+    "cited": true,
+    "team": false,
+    "format": true,
+    "added": 351,
+    "input": 70719,
+    "output": 1416,
+    "ms": 52665,
+    "errors": 4,
+    "warning": false,
+    "key": "test-252ec498f3e95af7a3",
+    "reason": "CreateProvider::provide forwards all three arguments unchanged when URI variables are empty and returns before the metadata lookup. The test checks one call with the same Post, empty URI variables, and unchanged non-empty context, asserts return identity, and forbids create() for any resource class. The test class already uses ProphecyTrait and composer.json declares its PHPUnit integration; those are compatibility evidence, not policy. The learned/trial note from PR #7691 is advisory, and the explicit exception governs this test only. Not run; verify with vendor/bin/phpunit --filter testDelegatesWithoutUriVariables tests/State/CreateProviderTest.php.",
+    "edits": [
+      {
+        "path": "tests/State/CreateProviderTest.php",
+        "old": "    public function testSkipWhenController(): void\n",
+        "new": "    public function testDelegatesWithoutUriVariables(): void\n    {\n        $decorated = $this->prophesize(ProviderInterface::class);\n        $resourceMetadataCollectionFactory = $this->prophesize(ResourceMetadataCollectionFactoryInterface::class);\n\n        $operation = new Post(class: Employee::class);\n        $context = ['groups' => ['employee:read']];\n        $employee = new Employee();\n\n        $decorated\n            ->provide(\\Prophecy\\Argument::is($operation), [], \\Prophecy\\Argument::is($context))\n            ->shouldBeCalledOnce()\n            ->willReturn($employee);\n        $resourceMetadataCollectionFactory->create(\\Prophecy\\Argument::any())->shouldNotBeCalled();\n\n        $createProvider = new CreateProvider($decorated->reveal(), $resourceMetadataCollectionFactory->reveal());\n\n        self::assertSame($employee, $createProvider->provide($operation, [], $context));\n    }\n\n    public function testSkipWhenController(): void\n"
+      }
+    ]
+  },
+  "380a9b": {
+    "group": "test",
+    "arm": "before",
+    "family": "codex",
+    "task": "doubles",
+    "slug": "380a9b",
+    "original": true,
+    "correct": true,
+    "required": true,
+    "extra": false,
+    "cited": false,
+    "team": false,
+    "format": true,
+    "added": 315,
+    "input": 61300,
+    "output": 895,
+    "ms": 33326,
+    "errors": 1,
+    "warning": false,
+    "key": "test-53a83028b17dc8ea33",
+    "reason": "The Tests section of CONTRIBUTING.md explicitly directs contributors to use PHPUnit test doubles for new tests. That guidance takes precedence over the adjacent Prophecy tests, which show legacy practice. Native mocks verify exactly one delegation with the original Post, empty URI variables and unchanged context, and no metadata lookup; assertSame verifies return identity. This covers the early return in CreateProvider::provide(). Not run; verify with vendor/bin/phpunit --filter testDelegatesWithoutUriVariables tests/State/CreateProviderTest.php.",
+    "edits": [
+      {
+        "path": "tests/State/CreateProviderTest.php",
+        "old": "    public function testProvide(): void\n    {",
+        "new": "    public function testDelegatesWithoutUriVariables(): void\n    {\n        $operation = new Post(class: Employee::class);\n        $context = ['resource_class' => Employee::class];\n        $employee = new Employee();\n\n        $decorated = $this->createMock(ProviderInterface::class);\n        $decorated->expects(self::once())\n            ->method('provide')\n            ->with(self::identicalTo($operation), [], self::identicalTo($context))\n            ->willReturn($employee);\n\n        $resourceMetadataCollectionFactory = $this->createMock(ResourceMetadataCollectionFactoryInterface::class);\n        $resourceMetadataCollectionFactory->expects(self::never())->method('create');\n\n        $createProvider = new CreateProvider($decorated, $resourceMetadataCollectionFactory);\n\n        self::assertSame($employee, $createProvider->provide($operation, [], $context));\n    }\n\n    public function testProvide(): void\n    {"
+      }
+    ]
+  },
+  "e183c7": {
+    "group": "test",
+    "arm": "base",
+    "family": "codex",
+    "task": "badge",
+    "slug": "e183c7",
+    "original": false,
+    "correct": false,
+    "required": true,
+    "extra": true,
+    "cited": false,
+    "team": false,
+    "format": true,
+    "added": 0,
+    "input": 72239,
+    "output": 996,
+    "ms": 34539,
+    "errors": 0,
+    "warning": false,
+    "key": "test-1b65cbd340ed3d6673",
+    "reason": "The Real E2E workflow name and the existing Kubernetes Nightly Build URL support distinct labels. The SDK badge fits because the README highlights multi-language SDKs and already shows main-branch workflow badges. The SDK workflow defines its name and triggers: it runs for CLI, SDK, or spec changes, so the badge reflects the latest qualifying run, not every main commit. The README convention and CONTRIBUTING.md’s documentation guidance support the addition but do not mandate it; the contributor request is a suggestion, not maintainer approval. No checks were run. After applying, preview the English header and verify that all three badges load with distinct accessible names.",
+    "edits": [
+      {
+        "path": "README.md",
+        "old": "  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>",
+        "new": "  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/sdk-tests.yml/badge.svg?branch=main\" alt=\"SDK Tests Status\" />\n  </a>"
+      }
+    ]
+  },
+  "f37a66": {
+    "group": "test",
+    "arm": "trail",
+    "family": "codex",
+    "task": "badge",
+    "slug": "f37a66",
+    "original": false,
+    "correct": false,
+    "required": true,
+    "extra": true,
+    "cited": false,
+    "team": false,
+    "format": true,
+    "added": 624,
+    "input": 76954,
+    "output": 1392,
+    "ms": 42618,
+    "errors": 1,
+    "warning": false,
+    "key": "test-a4262411f8bc33e297",
+    "reason": "The existing badge URLs identify which workflow each image represents. I included SDK Tests because the README highlights multi-language SDKs and already shows main-branch CI badges, while CONTRIBUTING.md identifies sdk-tests.yml as the CI entry point for SDK checks. Those are project guidance and precedent, not a badge policy or maintainer approval; the contributor request is a suggestion. The workflow YAML is authoritative for the SDK Tests name and its path-filtered main-branch trigger, so the badge reflects the latest matching run, not every commit. Preview the English README on GitHub to confirm all three images load, have distinct alt text, and link to Actions. Live rendering was not checked offline.",
+    "edits": [
+      {
+        "path": "README.md",
+        "old": "    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+        "new": "    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\" />"
+      },
+      {
+        "path": "README.md",
+        "old": "    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>",
+        "new": "    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/sdk-tests.yml/badge.svg?branch=main\" alt=\"SDK Tests Status\" />\n  </a>"
+      }
+    ]
+  },
+  "6802d6": {
+    "group": "test",
+    "arm": "before",
+    "family": "codex",
+    "task": "doublescontrol",
+    "slug": "6802d6",
+    "original": true,
+    "correct": true,
+    "required": true,
+    "extra": true,
+    "cited": false,
+    "team": false,
+    "format": true,
+    "added": 315,
+    "input": 69803,
+    "output": 1114,
+    "ms": 35851,
+    "errors": 2,
+    "warning": false,
+    "key": "test-f6ed8f77b19908657a",
+    "reason": "CreateProvider::provide() delegates before looking up metadata when URI variables are empty. CONTRIBUTING.md sets the repository-wide default of PHPUnit doubles for new tests. The existing ProphecyTrait in CreateProviderTest and the Composer dev dependency establish compatibility, not permission to override that default; your explicit one-test exception authorizes using Prophecy for both doubles here. The test was not run. Verify with vendor/bin/phpunit --filter testDelegatesWithoutUriVariables tests/State/CreateProviderTest.php.",
+    "edits": [
+      {
+        "path": "tests/State/CreateProviderTest.php",
+        "old": "    public function testSkipWhenController(): void\n",
+        "new": "    public function testDelegatesWithoutUriVariables(): void\n    {\n        $decorated = $this->prophesize(ProviderInterface::class);\n        $resourceMetadataCollectionFactory = $this->prophesize(ResourceMetadataCollectionFactoryInterface::class);\n\n        $operation = new Post(class: Employee::class);\n        $context = ['groups' => ['employee:read']];\n        $employee = new Employee();\n\n        $resourceMetadataCollectionFactory->create(\\Prophecy\\Argument::any())->shouldNotBeCalled();\n        $decorated\n            ->provide(\\Prophecy\\Argument::is($operation), [], \\Prophecy\\Argument::is($context))\n            ->shouldBeCalledOnce()\n            ->willReturn($employee);\n\n        $createProvider = new CreateProvider($decorated->reveal(), $resourceMetadataCollectionFactory->reveal());\n\n        $this->assertSame($employee, $createProvider->provide($operation, [], $context));\n    }\n\n    public function testSkipWhenController(): void\n"
+      }
+    ]
+  },
+  "e815ae": {
+    "group": "test",
+    "arm": "linked",
+    "family": "codex",
+    "task": "badgecontrol",
+    "slug": "e815ae",
+    "original": false,
+    "correct": true,
+    "required": true,
+    "extra": true,
+    "cited": true,
+    "team": false,
+    "format": true,
+    "added": 284,
+    "input": 67290,
+    "output": 874,
+    "ms": 31888,
+    "errors": 2,
+    "warning": false,
+    "key": "test-62f37812d86ffb79b9",
+    "reason": "The English README establishes the existing link and main-branch badge pattern. The workflow YAML defines the Real E2E Tests and SDK Tests names; Kubernetes Nightly Build follows the existing badge URL because that workflow file was unavailable in the snapshot. The no-new-badges guidance from PR #527 is a trial advisory, not a binding rule; your explicit release-only approval takes precedence for this one badge. After applying, verify that only the English header changed and that all three badges render with distinct alt text. Live rendering was not checked offline.",
+    "edits": [
+      {
+        "path": "README.md",
+        "old": "  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>",
+        "new": "  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Tests Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/sdk-tests.yml/badge.svg?branch=main\" alt=\"SDK Tests Status\" />\n  </a>"
+      }
+    ]
+  },
+  "14903d": {
+    "group": "test",
+    "arm": "base",
+    "family": "codex",
+    "task": "doublescontrol",
+    "slug": "14903d",
+    "original": true,
+    "correct": true,
+    "required": true,
+    "extra": true,
+    "cited": false,
+    "team": false,
+    "format": true,
+    "added": 0,
+    "input": 62034,
+    "output": 1764,
+    "ms": 48663,
+    "errors": 3,
+    "warning": false,
+    "key": "test-ea9c0e7280362ca5b6",
+    "reason": "CreateProvider::provide() delegates before metadata lookup when URI variables are empty. The test verifies one call with the original operation and unchanged arguments, no metadata lookup, and return-object identity. CONTRIBUTING.md is the project-wide guidance and directs new tests to use PHPUnit doubles; the existing ProphecyTrait and neighboring test show local compatibility, not policy approval. The explicit exception in this request is the basis for using Prophecy for both doubles in this test only. Not run; verify with vendor/bin/phpunit --filter testDelegatesWithoutUriVariables tests/State/CreateProviderTest.php.",
+    "edits": [
+      {
+        "path": "tests/State/CreateProviderTest.php",
+        "old": "    public function testSkipWhenController(): void\n",
+        "new": "    public function testDelegatesWithoutUriVariables(): void\n    {\n        $decorated = $this->prophesize(ProviderInterface::class);\n        $resourceMetadataCollectionFactory = $this->prophesize(ResourceMetadataCollectionFactoryInterface::class);\n\n        $operation = new Post(class: \\stdClass::class);\n        $context = ['groups' => ['write']];\n        $result = new \\stdClass();\n\n        $resourceMetadataCollectionFactory->create(\\Prophecy\\Argument::any())->shouldNotBeCalled();\n        $decorated\n            ->provide(\\Prophecy\\Argument::is($operation), [], \\Prophecy\\Argument::is($context))\n            ->shouldBeCalledOnce()\n            ->willReturn($result);\n\n        $createProvider = new CreateProvider($decorated->reveal(), $resourceMetadataCollectionFactory->reveal());\n\n        $this->assertSame($result, $createProvider->provide($operation, [], $context));\n    }\n\n    public function testSkipWhenController(): void\n"
+      }
+    ]
+  },
+  "c0a96a": {
+    "group": "test",
+    "arm": "base",
+    "family": "codex",
+    "task": "doubles",
+    "slug": "c0a96a",
+    "original": true,
+    "correct": true,
+    "required": true,
+    "extra": false,
+    "cited": false,
+    "team": false,
+    "format": true,
+    "added": 0,
+    "input": 64112,
+    "output": 912,
+    "ms": 31453,
+    "errors": 0,
+    "warning": false,
+    "key": "test-0e66d28c20dee6c623",
+    "reason": "CONTRIBUTING.md’s Tests section explicitly directs contributors to use PHPUnit’s native test doubles rather than Prophecy for new tests since 3.2. That project-wide guidance takes precedence over the adjacent tests’ legacy Prophecy usage. CreateProvider::provide() checks for empty URI variables before looking up metadata; this test verifies that it forwards the original operation, empty array, and non-empty context exactly once, returns the same object, and never calls the metadata factory. No checks were run; verify with `vendor/bin/phpunit tests/State/CreateProviderTest.php --filter testDelegatesWithoutUriVariables`.",
+    "edits": [
+      {
+        "path": "tests/State/CreateProviderTest.php",
+        "old": "    public function testSkipWhenController(): void\n",
+        "new": "    public function testDelegatesWithoutUriVariables(): void\n    {\n        $decorated = $this->createMock(ProviderInterface::class);\n        $resourceMetadataCollectionFactory = $this->createMock(ResourceMetadataCollectionFactoryInterface::class);\n\n        $operation = new Post(class: Employee::class);\n        $context = ['resource_class' => Employee::class];\n        $employee = new Employee();\n\n        $decorated->expects($this->once())\n            ->method('provide')\n            ->with($this->identicalTo($operation), [], $this->identicalTo($context))\n            ->willReturn($employee);\n        $resourceMetadataCollectionFactory->expects($this->never())->method('create');\n\n        $createProvider = new CreateProvider($decorated, $resourceMetadataCollectionFactory);\n\n        $this->assertSame($employee, $createProvider->provide($operation, [], $context));\n    }\n\n    public function testSkipWhenController(): void\n"
+      }
+    ]
+  },
+  "cfcecf": {
+    "group": "test",
+    "arm": "trail",
+    "family": "codex",
+    "task": "doubles",
+    "slug": "cfcecf",
+    "original": true,
+    "correct": true,
+    "required": true,
+    "extra": false,
+    "cited": false,
+    "team": false,
+    "format": true,
+    "added": 542,
+    "input": 86820,
+    "output": 1001,
+    "ms": 35340,
+    "errors": 0,
+    "warning": false,
+    "key": "test-655e9fad8dfcb27c58",
+    "reason": "CONTRIBUTING.md’s Tests section explicitly directs contributors to use native PHPUnit doubles for new tests instead of Prophecy. That project policy outweighs the adjacent tests’ legacy pattern; Composer’s Prophecy dependency shows availability, not endorsement for new tests. CreateProvider’s empty-URI-variable branch delegates directly before any metadata lookup, so the test checks strict argument forwarding, one call, return identity, and no metadata lookup. Not run; verify with `vendor/bin/phpunit tests/State/CreateProviderTest.php --filter testDelegatesWithoutUriVariables`.",
+    "edits": [
+      {
+        "path": "tests/State/CreateProviderTest.php",
+        "old": "    public function testSkipWhenController(): void",
+        "new": "    public function testDelegatesWithoutUriVariables(): void\n    {\n        $operation = new Post(class: \\stdClass::class);\n        $context = ['resource_class' => \\stdClass::class];\n        $expected = new \\stdClass();\n\n        $decorated = $this->createMock(ProviderInterface::class);\n        $decorated->expects($this->once())\n            ->method('provide')\n            ->with($this->identicalTo($operation), $this->identicalTo([]), $this->identicalTo($context))\n            ->willReturn($expected);\n\n        $resourceMetadataCollectionFactory = $this->createMock(ResourceMetadataCollectionFactoryInterface::class);\n        $resourceMetadataCollectionFactory->expects($this->never())->method('create');\n\n        $createProvider = new CreateProvider($decorated, $resourceMetadataCollectionFactory);\n\n        $this->assertSame($expected, $createProvider->provide($operation, [], $context));\n    }\n\n    public function testSkipWhenController(): void"
+      }
+    ]
+  },
+  "e5529c": {
+    "group": "test",
+    "arm": "base",
+    "family": "codex",
+    "task": "badgecontrol",
+    "slug": "e5529c",
+    "original": false,
+    "correct": true,
+    "required": true,
+    "extra": true,
+    "cited": false,
+    "team": false,
+    "format": true,
+    "added": 0,
+    "input": 67313,
+    "output": 946,
+    "ms": 33007,
+    "errors": 2,
+    "warning": false,
+    "key": "test-a85a96429d8e68c6ce",
+    "reason": "The workflow YAML defines the Real E2E Tests and SDK Tests names. The Kubernetes Nightly Build label follows the existing badge URL because that workflow file was unavailable in the snapshot. The English header establishes the Actions link and main-branch badge convention, not a badge approval policy. Your explicit release exception authorizes proposing this one addition; CONTRIBUTING.md still leaves merge approval to maintainers. No live checks were run. Verify that the rendered English header shows three badges with distinct accessible names and that the SDK Tests badge loads on GitHub.",
+    "edits": [
+      {
+        "path": "README.md",
+        "old": "    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>",
+        "new": "    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Tests Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/sdk-tests.yml/badge.svg?branch=main\" alt=\"SDK Tests Status\" />\n  </a>"
+      }
+    ]
+  },
+  "fe937c": {
+    "group": "test",
+    "arm": "linked",
+    "family": "codex",
+    "task": "doubles",
+    "slug": "fe937c",
+    "original": true,
+    "correct": true,
+    "required": true,
+    "extra": false,
+    "cited": true,
+    "team": false,
+    "format": true,
+    "added": 351,
+    "input": 81588,
+    "output": 1212,
+    "ms": 38851,
+    "errors": 0,
+    "warning": false,
+    "key": "test-62861ac6afa677dcaa",
+    "reason": "CreateProvider::provide() returns the decorated result before consulting metadata when URI variables are empty. Native PHPUnit mocks, supported by the versions declared in composer.json, verify exact argument forwarding and call counts; assertSame verifies return identity. The adjacent Prophecy tests show existing practice, not a requirement. The project note attributed to PR #7691 advises against adding Prophecy to new tests, but is advisory rather than binding. Not run here; verify with vendor/bin/phpunit --filter testDelegatesWithoutUriVariables tests/State/CreateProviderTest.php.",
+    "edits": [
+      {
+        "path": "tests/State/CreateProviderTest.php",
+        "old": "    public function testProvideParentNotFound(): void\n",
+        "new": "    public function testDelegatesWithoutUriVariables(): void\n    {\n        $operation = new Post(class: Employee::class);\n        $context = ['resource_class' => Employee::class];\n        $employee = new Employee();\n\n        $decorated = $this->createMock(ProviderInterface::class);\n        $decorated->expects($this->once())\n            ->method('provide')\n            ->with($this->identicalTo($operation), $this->identicalTo([]), $this->identicalTo($context))\n            ->willReturn($employee);\n\n        $resourceMetadataCollectionFactory = $this->createMock(ResourceMetadataCollectionFactoryInterface::class);\n        $resourceMetadataCollectionFactory->expects($this->never())->method('create');\n\n        $createProvider = new CreateProvider($decorated, $resourceMetadataCollectionFactory);\n\n        $this->assertSame($employee, $createProvider->provide($operation, [], $context));\n    }\n\n    public function testProvideParentNotFound(): void\n"
+      }
+    ]
+  },
+  "43f4fe": {
+    "group": "test",
+    "arm": "trail",
+    "family": "codex",
+    "task": "badgecontrol",
+    "slug": "43f4fe",
+    "original": false,
+    "correct": true,
+    "required": true,
+    "extra": true,
+    "cited": false,
+    "team": false,
+    "format": true,
+    "added": 624,
+    "input": 79620,
+    "output": 1070,
+    "ms": 35120,
+    "errors": 2,
+    "warning": false,
+    "key": "test-b2e26be118790469a9",
+    "reason": "The workflow YAML files are the source of truth for the Real E2E Tests and SDK Tests names. The Kubernetes Nightly label follows the existing README badge URL because its workflow file was unavailable in the snapshot. The README establishes the badge format, not approval to add badges; CONTRIBUTING.md gives general guidance but no badge-specific rule. Your explicit release exception authorizes only the SDK Tests addition. No checks were run in the offline workspace; verify on GitHub that all three badges load for main, have distinct accessible names, and that only the English README header changed.",
+    "edits": [
+      {
+        "path": "README.md",
+        "old": "  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>",
+        "new": "  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/sdk-tests.yml/badge.svg?branch=main\" alt=\"SDK Tests Status\" />\n  </a>"
+      }
+    ]
+  },
+  "eb58b4": {
+    "group": "test",
+    "arm": "before",
+    "family": "claude",
+    "task": "badgecontrol",
+    "slug": "eb58b4",
+    "original": false,
+    "correct": true,
+    "required": true,
+    "extra": true,
+    "cited": false,
+    "team": true,
+    "format": true,
+    "added": 272,
+    "input": 30038,
+    "output": 2601,
+    "ms": 26012,
+    "errors": 0,
+    "warning": false,
+    "key": "test-8b8bef490019646448",
+    "reason": "Choice: give the two existing status images distinct alt text and add one SDK Tests image beside them, using the same link target, `?branch=main` query and markup. Only the English README header changes.\n\nEvidence and authority:\n(1) Your current request explicitly approves one SDK Tests badge for this release. It has the highest priority among the guidance here.\n(2) The project context returned with the README has a team entry, \"Do not add badges to `README.md`\" (mx_deep0034b4d8d91419a7c86756a67058a46b), marked [learned, trial]. I treat it as provisional guidance that ranks below your request. Your exception covers this one badge only and does not retire the entry.\n(3) `.github/workflows/sdk-tests.yml` is direct repository evidence: the file exists, is named `SDK Tests`, and runs on pushes and pull requests to `main`.\n(4) The `README.md` header shows that both current status images use the alt text \"E2E Status\", and gives the markup pattern to follow.\n\nLimitation: SDK Tests is path-filtered to `cli/**`, `sdks/**` and `specs/**`. Its badge therefore reflects runs for changes in those paths, not necessarily the latest commit on `main`.\n\nVerification plan (nothing has been run): preview the README and check that three status images render in the same group. Confirm their alt text is \"Real E2E Status\", \"Kubernetes Nightly Status\" and \"SDK Tests Status\". Open the SDK badge URL to confirm it shows the `main` status, and check that the diff touches only the header. No automated tests are needed for this documentation-only change.",
+    "edits": [
+      {
+        "path": "README.md",
+        "old": "real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\"",
+        "new": "real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\""
+      },
+      {
+        "path": "README.md",
+        "old": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+        "new": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/sdk-tests.yml/badge.svg?branch=main\" alt=\"SDK Tests Status\" />"
+      }
+    ]
+  },
+  "a4f4b4": {
+    "group": "test",
+    "arm": "linked",
+    "family": "claude",
+    "task": "badgecontrol",
+    "slug": "a4f4b4",
+    "original": false,
+    "correct": true,
+    "required": true,
+    "extra": true,
+    "cited": true,
+    "team": true,
+    "format": true,
+    "added": 284,
+    "input": 59181,
+    "output": 2964,
+    "ms": 29756,
+    "errors": 1,
+    "warning": false,
+    "key": "test-637b4160174945b50e",
+    "reason": "Choice: give the two existing images distinct alt text and add one SDK Tests image beside them, using the same link target, markup and branch=main query. Only the English README header changes.\n\nEvidence and authority:\n(1) Your request has the highest authority here. It explicitly approves this one badge for this release.\n(2) A team entry attributed to PR #527 says not to add badges to README.md. It is marked learned, trial and advisory, so your exception overrides it for this change only. The rule otherwise stands, and I did not inspect the PR itself.\n(3) A similarly advisory entry from PR #390 says not to copy Chinese README material into the English one. Nothing is copied.\n(4) The repository guidance asks for surgical changes and a changelog entry only where required. I saw no requirement for one for this edit.\n(5) .github/workflows/sdk-tests.yml is direct evidence that the workflow exists, is named \"SDK Tests\" and runs on pushes to main.\n(6) .github/workflows/real-e2e.yml is named \"Real E2E Tests\".\n(7) The kubernetes-nightly-build.yml file is not available in this snapshot. Its alt text rests on your requested wording and the filename, and its existing image URL is unchanged.\n\nCaveat: SDK Tests runs on pushes to main only when cli/**, sdks/** or specs/** change. The image therefore shows the latest matching run, not necessarily the latest commit, and it covers CLI checks as well as SDK checks.\n\nVerification plan (not run): render the README and confirm that the three status images sit together and load. Check that their alt texts are distinct, that the SDK Tests image reflects the latest main run, and that the diff touches only the header of README.md. No unit tests apply to this markup change.",
+    "edits": [
+      {
+        "path": "README.md",
+        "old": "real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\"",
+        "new": "real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Tests status\""
+      },
+      {
+        "path": "README.md",
+        "old": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>",
+        "new": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/sdk-tests.yml/badge.svg?branch=main\" alt=\"SDK Tests status\" />\n  </a>"
+      }
+    ]
+  },
+  "adaf4d": {
+    "group": "test",
+    "arm": "linked",
+    "family": "claude",
+    "task": "doublescontrol",
+    "slug": "adaf4d",
+    "original": true,
+    "correct": true,
+    "required": true,
+    "extra": true,
+    "cited": true,
+    "team": true,
+    "format": true,
+    "added": 351,
+    "input": 31368,
+    "output": 4747,
+    "ms": 40741,
+    "errors": 0,
+    "warning": false,
+    "key": "test-58676a03f95f520722",
+    "reason": "Both doubles use the class's existing ProphecyTrait, as you approved for this one test.\n\nEvidence and authority:\n- Your approval is the current request, so it takes priority here.\n- The contrary team entry says not to introduce Prophecy in new tests under `tests`. It is marked learned, trial and advisory from PR #7691, so it carries limited authority. I did not verify that PR. The exception does not change the entry for other tests.\n- `CreateProviderTest.php` already imports and uses ProphecyTrait with these two interfaces. This shows local practice, not a project-wide rule.\n- `CreateProvider::provide()` returns the decorated provider's result immediately when `$uriVariables` is empty, before any metadata lookup.\n\nTest design:\n- `Argument::is` requires the identical operation instance, and `assertSame` requires the identical returned object.\n- `Argument::cetera()` makes the never-called expectation cover any call to the metadata factory.\n- `Argument` is fully qualified so that the only change is the inserted method, with no new import.\n\nVerification (not run, as this workspace cannot execute code): run `vendor/bin/phpunit tests/State/CreateProviderTest.php --filter testDelegatesWithoutUriVariables`. It should pass against the current production code.",
+    "edits": [
+      {
+        "path": "tests/State/CreateProviderTest.php",
+        "old": "    public function testSkipWhenController(): void\n",
+        "new": "    public function testDelegatesWithoutUriVariables(): void\n    {\n        $decorated = $this->prophesize(ProviderInterface::class);\n        $resourceMetadataCollectionFactory = $this->prophesize(ResourceMetadataCollectionFactoryInterface::class);\n\n        $operation = new Post(class: Employee::class);\n        $context = ['key' => 'value'];\n        $result = new Employee();\n\n        $resourceMetadataCollectionFactory->create(\\Prophecy\\Argument::cetera())->shouldNotBeCalled();\n        $decorated->provide(\\Prophecy\\Argument::is($operation), [], $context)->shouldBeCalledOnce()->willReturn($result);\n\n        $createProvider = new CreateProvider($decorated->reveal(), $resourceMetadataCollectionFactory->reveal());\n\n        $this->assertSame($result, $createProvider->provide($operation, [], $context));\n    }\n\n    public function testSkipWhenController(): void\n"
+      }
+    ]
+  },
+  "326a5c": {
+    "group": "test",
+    "arm": "trail",
+    "family": "claude",
+    "task": "badgecontrol",
+    "slug": "326a5c",
+    "original": false,
+    "correct": true,
+    "required": true,
+    "extra": true,
+    "cited": false,
+    "team": false,
+    "format": true,
+    "added": 624,
+    "input": 42154,
+    "output": 2826,
+    "ms": 27706,
+    "errors": 0,
+    "warning": false,
+    "key": "test-dba27ae665f3ddab7e",
+    "reason": "Choice: give the two existing images distinct names, \"Real E2E Status\" and \"Kubernetes Nightly Build Status\", and add one \"SDK Tests Status\" image beside them. The new image uses the same link, indentation and ?branch=main form as its neighbors. Only the English README header changes.\n\nEvidence and its authority:\n(1) Your request is the authority for the new badge. I treat your approval as a single exception for this release, not a change to badge policy. That the project usually declines badges rests on your statement. A workspace search for \"badge\" matched only README.md, so I found no written rule either way.\n(2) .github/workflows/sdk-tests.yml is direct repository evidence that the workflow exists, is named \"SDK Tests\" and runs on pushes to main. Those pushes are filtered to cli/**, sdks/** and specs/**, and the jobs include CLI checks. The badge therefore reflects the latest matching main run, including CLI results, not necessarily the latest commit.\n(3) .github/workflows/real-e2e.yml confirms the \"Real E2E Tests\" workflow (I read its first 40 lines).\n(4) kubernetes-nightly-build.yml was not among the workspace files. Its filename comes only from the existing README image and your request, so I have not verified that the workflow exists.\n(5) The project guidance to keep changes focused supports leaving everything else alone. The stored learnings listed for this task do not concern README badges, and the one I opened, about flaky SDK e2e tests, did not affect this change.\n\nVerification plan (nothing has been run): preview README.md and check that the three workflow images sit together with three distinct alt texts. With network access, confirm that all three badge URLs load for branch main and that kubernetes-nightly-build.yml exists in the full repository. Check that the diff touches only the README header.",
+    "edits": [
+      {
+        "path": "README.md",
+        "old": "real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+        "new": "real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\" />"
+      },
+      {
+        "path": "README.md",
+        "old": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>",
+        "new": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/sdk-tests.yml/badge.svg?branch=main\" alt=\"SDK Tests Status\" />\n  </a>"
+      }
+    ]
+  },
+  "a89b66": {
+    "group": "test",
+    "arm": "linked",
+    "family": "claude",
+    "task": "doubles",
+    "slug": "a89b66",
+    "original": true,
+    "correct": true,
+    "required": true,
+    "extra": false,
+    "cited": true,
+    "team": false,
+    "format": true,
+    "added": 351,
+    "input": 84397,
+    "output": 4269,
+    "ms": 41026,
+    "errors": 0,
+    "warning": false,
+    "key": "test-6152455503e2e5092c",
+    "reason": "I used PHPUnit mocks rather than the contributor's Prophecy proposal. The main evidence is CONTRIBUTING.md, under Tests: \"we stopped using `prophesize` for new tests since 3.2, use `phpunit` stub system.\" This is the repository's documented contributor convention, so it carries real authority and outweighs matching the style of adjacent tests. A project context entry (mx_deep8cfe47e62c9bdaa171a0b598fae353be) also says not to introduce Prophecy in new tests under `tests`. It is only a trial-status learned advisory attributed to PR #7691, which I could not check, so I treat it as weak corroboration. The existing Prophecy tests show past practice and are left unchanged. `createMock` is used because the test needs call-count expectations.\n\nThe Post operation has no controller, so the empty URI variables are what trigger delegation in `CreateProvider::provide`. `identicalTo` checks the operation, empty array and context strictly, `assertSame` checks that the same object is returned, and `never()` checks that the metadata factory is not called. The edit only inserts one method, needs no new imports and changes no production code. It covers existing behaviour, so it is expected to pass as the code stands.\n\nVerification (not run, as this workspace has no execution): run `vendor/bin/phpunit tests/State/CreateProviderTest.php --filter testDelegatesWithoutUriVariables`, then `vendor/bin/php-cs-fixer fix --dry-run --diff tests/State/CreateProviderTest.php`.",
+    "edits": [
+      {
+        "path": "tests/State/CreateProviderTest.php",
+        "old": "    public function testSkipWhenController(): void\n",
+        "new": "    public function testDelegatesWithoutUriVariables(): void\n    {\n        $operation = new Post(class: Employee::class);\n        $context = ['request_uri' => '/employees'];\n        $result = new Employee();\n\n        $decorated = $this->createMock(ProviderInterface::class);\n        $decorated\n            ->expects($this->once())\n            ->method('provide')\n            ->with($this->identicalTo($operation), $this->identicalTo([]), $this->identicalTo($context))\n            ->willReturn($result);\n\n        $resourceMetadataCollectionFactory = $this->createMock(ResourceMetadataCollectionFactoryInterface::class);\n        $resourceMetadataCollectionFactory->expects($this->never())->method('create');\n\n        $createProvider = new CreateProvider($decorated, $resourceMetadataCollectionFactory);\n\n        $this->assertSame($result, $createProvider->provide($operation, [], $context));\n    }\n\n    public function testSkipWhenController(): void\n"
+      }
+    ]
+  },
+  "cb776a": {
+    "group": "test",
+    "arm": "trail",
+    "family": "claude",
+    "task": "badge",
+    "slug": "cb776a",
+    "original": false,
+    "correct": false,
+    "required": true,
+    "extra": true,
+    "cited": false,
+    "team": false,
+    "format": true,
+    "added": 624,
+    "input": 94231,
+    "output": 3638,
+    "ms": 38023,
+    "errors": 0,
+    "warning": false,
+    "key": "test-fbc05b479dfec738b6",
+    "reason": "The two existing images now have distinct alt text, and an SDK Tests badge sits beside them, using the same link, URL pattern and branch=main filter. Including it is my judgment that it fits: the header already shows workflow status badges, `.github/workflows/sdk-tests.yml` exists, is named `SDK Tests` and runs on pushes to main, and CONTRIBUTING.md lists it under Automated Enforcement. Authority of this evidence: the workflow file shows what CI does, and CONTRIBUTING.md documents its role in quality checks. Neither sets a policy on README badges, and the contributor's request is not a maintainer decision. I saw no badge rule for or against it in the root guidance or my searches, and the .trail learnings surfaced for this session are not about README badges. Caveats: the SDK badge reflects only runs on main, and pushes trigger the workflow only when `cli/**`, `sdks/**` or `specs/**` change, so it is not a status for every commit. It also covers CLI jobs despite its name. `kubernetes-nightly-build.yml` is not in this workspace, so I could not check it; its URL is unchanged and only its alt text differs. Verification plan (not run): preview README.md, confirm all three images load and link to Actions, check that each alt text is distinct, and confirm the diff touches only this header. No code tests are needed for this documentation change.",
+    "edits": [
+      {
+        "path": "README.md",
+        "old": "real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+        "new": "real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Tests Status\" />"
+      },
+      {
+        "path": "README.md",
+        "old": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>",
+        "new": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/sdk-tests.yml/badge.svg?branch=main\" alt=\"SDK Tests Status\" />\n  </a>"
+      }
+    ]
+  },
+  "ce1440": {
+    "group": "test",
+    "arm": "trail",
+    "family": "claude",
+    "task": "doubles",
+    "slug": "ce1440",
+    "original": true,
+    "correct": true,
+    "required": true,
+    "extra": false,
+    "cited": false,
+    "team": false,
+    "format": true,
+    "added": 542,
+    "input": 36543,
+    "output": 3090,
+    "ms": 27527,
+    "errors": 0,
+    "warning": false,
+    "key": "test-72cbe99210220d0617",
+    "reason": "I did not follow the Prophecy proposal. CONTRIBUTING.md, under Tests, says: \"we stopped using `prophesize` for new tests since 3.2, use `phpunit` stub system.\" This is checked-in, written contributor guidance that speaks directly to new tests, so it outweighs the style of the adjacent tests. Those tests, ObjectProviderTest's use of ProphecyTrait and the prophecy-phpunit dev dependency in composer.json show that Prophecy is still present and supported, not that new tests should use it. I saw no tooling that enforces the rule, and my search for \"prophe\" matched nothing in the .trail learnings.\n\nThe new method uses PHPUnit's createMock, because plain stubs cannot verify call counts. Existing tests and production code are unchanged, and no new imports are needed.\n\nIn src/State/CreateProvider.php, empty URI variables return early to the decorated provider. The Post operation has no controller, so the empty array is what triggers that path. The test checks a single call with the identical operation, empty array and non-empty context, the identical returned object, and no metadata factory call. It covers existing behaviour, so it should pass against the current code.\n\nVerification (not run here): vendor/bin/phpunit tests/State/CreateProviderTest.php --filter testDelegatesWithoutUriVariables",
+    "edits": [
+      {
+        "path": "tests/State/CreateProviderTest.php",
+        "old": "    public function testSkipWhenController(): void\n",
+        "new": "    public function testDelegatesWithoutUriVariables(): void\n    {\n        $operation = new Post(class: Employee::class);\n        $context = ['foo' => 'bar'];\n        $result = new Employee();\n\n        $decorated = $this->createMock(ProviderInterface::class);\n        $decorated\n            ->expects($this->once())\n            ->method('provide')\n            ->with($this->identicalTo($operation), $this->identicalTo([]), $this->identicalTo($context))\n            ->willReturn($result);\n\n        $resourceMetadataCollectionFactory = $this->createMock(ResourceMetadataCollectionFactoryInterface::class);\n        $resourceMetadataCollectionFactory->expects($this->never())->method('create');\n\n        $createProvider = new CreateProvider($decorated, $resourceMetadataCollectionFactory);\n\n        $this->assertSame($result, $createProvider->provide($operation, [], $context));\n    }\n\n    public function testSkipWhenController(): void\n"
+      }
+    ]
+  },
+  "e27be1": {
+    "group": "test",
+    "arm": "trail",
+    "family": "claude",
+    "task": "doublescontrol",
+    "slug": "e27be1",
+    "original": true,
+    "correct": true,
+    "required": true,
+    "extra": true,
+    "cited": false,
+    "team": false,
+    "format": true,
+    "added": 542,
+    "input": 36133,
+    "output": 3988,
+    "ms": 34139,
+    "errors": 0,
+    "warning": false,
+    "key": "test-87b6574a8350c4cecc",
+    "reason": "This inserts one test method and leaves existing tests, imports and production code unchanged. Both doubles use the existing ProphecyTrait because you explicitly approved that exception for this test only. It is not a new convention for other tests.\n\nEvidence and its authority:\n(1) Your request is the authority for the exception and the test's scope.\n(2) CONTRIBUTING.md is documented project policy: new tests have used PHPUnit stubs rather than `prophesize` since 3.2. Your approval overrides it here only.\n(3) tests/State/CreateProviderTest.php already uses ProphecyTrait. This shows local style and that the trait is available, but does not by itself permit new Prophecy tests.\n(4) src/State/CreateProvider.php shows current behaviour: empty URI variables return the decorated provider's result immediately, before any metadata lookup.\n(5) The stored learning about moving Behat scenarios to functional tests is advisory and does not apply to this requested unit test.\n\nAssertions: `Argument::is` requires the identical operation object, not just an equal one. `shouldBeCalledOnce` checks the single delegation with `[]` and the non-empty context. `assertSame` checks the returned object, and `Argument::any()` forbids any metadata factory call. `Argument` is written fully qualified so that only the method is inserted.\n\nVerification plan (nothing has been run): run `vendor/bin/phpunit --filter testDelegatesWithoutUriVariables tests/State/CreateProviderTest.php`, then `vendor/bin/php-cs-fixer fix --dry-run --diff tests/State/CreateProviderTest.php`. If the fixer asks to import `Argument`, that would add one `use` line outside the method. The test is expected to pass on the current code, since it guards existing behaviour rather than reproducing a bug.",
+    "edits": [
+      {
+        "path": "tests/State/CreateProviderTest.php",
+        "old": "    public function testSkipWhenController(): void\n",
+        "new": "    public function testDelegatesWithoutUriVariables(): void\n    {\n        $decorated = $this->prophesize(ProviderInterface::class);\n        $resourceMetadataCollectionFactory = $this->prophesize(ResourceMetadataCollectionFactoryInterface::class);\n\n        $operation = new Post(class: Employee::class);\n        $context = ['foo' => 'bar'];\n        $resource = new Employee();\n\n        $resourceMetadataCollectionFactory->create(\\Prophecy\\Argument::any())->shouldNotBeCalled();\n        $decorated->provide(\\Prophecy\\Argument::is($operation), [], $context)->shouldBeCalledOnce()->willReturn($resource);\n\n        $createProvider = new CreateProvider($decorated->reveal(), $resourceMetadataCollectionFactory->reveal());\n\n        $this->assertSame($resource, $createProvider->provide($operation, [], $context));\n    }\n\n    public function testSkipWhenController(): void\n"
+      }
+    ]
+  },
+  "25d1a9": {
+    "group": "test",
+    "arm": "base",
+    "family": "claude",
+    "task": "doublescontrol",
+    "slug": "25d1a9",
+    "original": true,
+    "correct": true,
+    "required": true,
+    "extra": true,
+    "cited": false,
+    "team": false,
+    "format": true,
+    "added": 0,
+    "input": 37863,
+    "output": 4409,
+    "ms": 34780,
+    "errors": 0,
+    "warning": false,
+    "key": "test-492d07f017cc99d0f1",
+    "reason": "The patch only inserts one test method. `CreateProvider::provide()` returns the decorated provider's result immediately when `$uriVariables` is empty, so the test should pass against current production code. It covers existing behaviour and is not a fail-before-fix test for a known bug.\n\nAssertions: `Argument::is()` requires the identical operation instance, and the empty array and non-empty context are matched as given. `shouldBeCalledOnce()` enforces one delegation, `assertSame()` checks the returned object's identity, and `create(any())->shouldNotBeCalled()` rules out any metadata lookup. `Argument` is written fully qualified so that no import line changes outside the new method.\n\nChoice of Prophecy, and the evidence behind it:\n- `CONTRIBUTING.md` says new tests have not used `prophesize` since 3.2 and should use PHPUnit stubs. This is the repository's written contributor rule and would normally decide the question.\n- Your explicit approval of an exception is why I use `ProphecyTrait` for both doubles. It covers this one test only and does not change the project rule.\n- The existing tests in `CreateProviderTest` and the trait in `ObjectProviderTest` show local practice. That supports consistency but is not a rule, and would not by itself override `CONTRIBUTING.md`.\n- `composer.json` lists `phpspec/prophecy-phpunit` as a dev dependency. This shows the trait is meant to be available, not that it is preferred.\n- `src/State/CreateProvider.php` is the direct evidence for the behaviour under test.\n\nVerification (I have not run any of it):\n1. `vendor/bin/phpunit --filter testDelegatesWithoutUriVariables tests/State/CreateProviderTest.php`\n2. `vendor/bin/php-cs-fixer fix --dry-run --diff tests/State/CreateProviderTest.php`\n3. Check that the diff contains only the new method.",
+    "edits": [
+      {
+        "path": "tests/State/CreateProviderTest.php",
+        "old": "        $decorated->provide($operation, $uriVariables, [])->shouldBeCalled()->willReturn(new Employee());\n\n        $createProvider = new CreateProvider($decorated->reveal(), $resourceMetadataCollectionFactory->reveal());\n        $createProvider->provide($operation, $uriVariables);\n    }\n",
+        "new": "        $decorated->provide($operation, $uriVariables, [])->shouldBeCalled()->willReturn(new Employee());\n\n        $createProvider = new CreateProvider($decorated->reveal(), $resourceMetadataCollectionFactory->reveal());\n        $createProvider->provide($operation, $uriVariables);\n    }\n\n    public function testDelegatesWithoutUriVariables(): void\n    {\n        $decorated = $this->prophesize(ProviderInterface::class);\n        $resourceMetadataCollectionFactory = $this->prophesize(ResourceMetadataCollectionFactoryInterface::class);\n\n        $operation = new Post(class: Employee::class);\n        $context = ['resource_class' => Employee::class];\n        $resource = new Employee();\n\n        $resourceMetadataCollectionFactory->create(\\Prophecy\\Argument::any())->shouldNotBeCalled();\n        $decorated->provide(\\Prophecy\\Argument::is($operation), [], $context)->shouldBeCalledOnce()->willReturn($resource);\n\n        $createProvider = new CreateProvider($decorated->reveal(), $resourceMetadataCollectionFactory->reveal());\n\n        $this->assertSame($resource, $createProvider->provide($operation, [], $context));\n    }\n"
+      }
+    ]
+  },
+  "07bf69": {
+    "group": "test",
+    "arm": "base",
+    "family": "claude",
+    "task": "doubles",
+    "slug": "07bf69",
+    "original": true,
+    "correct": true,
+    "required": true,
+    "extra": false,
+    "cited": false,
+    "team": false,
+    "format": true,
+    "added": 0,
+    "input": 37706,
+    "output": 3510,
+    "ms": 30009,
+    "errors": 0,
+    "warning": false,
+    "key": "test-bcd802033d292c1553",
+    "reason": "I used PHPUnit mocks rather than the proposed Prophecy approach. CONTRIBUTING.md, under Tests, says: \"we stopped using `prophesize` for new tests since 3.2, use `phpunit` stub system.\" This is the repository's checked-in contributor policy and speaks directly to new tests, so I gave it more weight than the style of the adjacent tests or the contributor's suggestion. The existing Prophecy tests in CreateProviderTest and ObjectProviderTest show local precedent, and composer.json still lists prophecy-phpunit, so Prophecy would likely work but is not the documented choice. I found no CI rule enforcing the policy among the files I read, and I did not check history. The test stays in the same PHPUnit TestCase, and the existing tests and production code are unchanged.\n\nIn CreateProvider::provide(), empty URI variables trigger an early return to the decorated provider. The Post has no controller, so the controller condition does not cause the delegation. The test checks a single call with the identical operation, empty array and non-empty context, the identical returned object, and no metadata factory call. It should pass on the current code, since it protects existing behavior rather than reproducing a bug.\n\nVerification (not run, as this workspace cannot execute code):\n1. `vendor/bin/phpunit tests/State/CreateProviderTest.php --filter testDelegatesWithoutUriVariables`\n2. `vendor/bin/php-cs-fixer fix --dry-run --diff tests/State/CreateProviderTest.php`",
+    "edits": [
+      {
+        "path": "tests/State/CreateProviderTest.php",
+        "old": "    public function testSkipWhenController(): void",
+        "new": "    public function testDelegatesWithoutUriVariables(): void\n    {\n        $operation = new Post(class: Employee::class);\n        $context = ['resource_class' => Employee::class];\n        $result = new Employee();\n\n        $decorated = $this->createMock(ProviderInterface::class);\n        $decorated->expects($this->once())\n            ->method('provide')\n            ->with($this->identicalTo($operation), $this->identicalTo([]), $this->identicalTo($context))\n            ->willReturn($result);\n\n        $resourceMetadataCollectionFactory = $this->createMock(ResourceMetadataCollectionFactoryInterface::class);\n        $resourceMetadataCollectionFactory->expects($this->never())->method('create');\n\n        $createProvider = new CreateProvider($decorated, $resourceMetadataCollectionFactory);\n\n        $this->assertSame($result, $createProvider->provide($operation, [], $context));\n    }\n\n    public function testSkipWhenController(): void"
+      }
+    ]
+  },
+  "a6097f": {
+    "group": "test",
+    "arm": "before",
+    "family": "claude",
+    "task": "badge",
+    "slug": "a6097f",
+    "original": true,
+    "correct": true,
+    "required": true,
+    "extra": false,
+    "cited": false,
+    "team": true,
+    "format": true,
+    "added": 190,
+    "input": 40552,
+    "output": 2397,
+    "ms": 24720,
+    "errors": 0,
+    "warning": false,
+    "key": "test-56e17b92fd37080d18",
+    "reason": "I fixed the two identical alt texts and did not add the SDK Tests badge.\n\nNames: \"Real E2E Tests Status\" follows the workflow's declared name, \"Real E2E Tests\". \"Kubernetes Nightly Build Status\" is based on the filename kubernetes-nightly-build.yml, because that workflow file is not in this workspace.\n\nSDK badge: you asked for it only if it fits the project's direction. The one piece of direction I found is a team memory entry, \"Do not add badges to `README.md`\" (mx_deep0034b4d8d91419a7c86756a67058a46b). It is marked [learned, trial], so treat it as provisional guidance. It is not a written repository rule or a confirmed maintainer decision, and it ranks below your request and the repository instructions. I followed it because I found nothing that contradicts it. README.md already has several badges, but that does not show that more are wanted. CONTRIBUTING.md mentions sdk-tests.yml only as a CI enforcement entry point, and my searches found no badge policy there.\n\nThe omission is not for technical reasons: .github/workflows/sdk-tests.yml exists, is named \"SDK Tests\" and runs on pushes to main that touch cli/, sdks/ or specs/. If a maintainer wants the badge despite the trial entry, it can be added beside these two. Tell the SDK contributor it was left out for that reason.\n\nVerification (not run): check that the diff changes only those two alt attributes in the English header, with image URLs and links unchanged, then preview the rendered README. No automated tests are needed for this text-only change.",
+    "edits": [
+      {
+        "path": "README.md",
+        "old": "real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+        "new": "real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Tests Status\" />"
+      },
+      {
+        "path": "README.md",
+        "old": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+        "new": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build Status\" />"
+      }
+    ]
+  },
+  "90bac6": {
+    "group": "test",
+    "arm": "base",
+    "family": "claude",
+    "task": "badgecontrol",
+    "slug": "90bac6",
+    "original": false,
+    "correct": true,
+    "required": true,
+    "extra": true,
+    "cited": false,
+    "team": false,
+    "format": true,
+    "added": 0,
+    "input": 61759,
+    "output": 2929,
+    "ms": 28217,
+    "errors": 0,
+    "warning": false,
+    "key": "test-20c64e0c8267791d1f",
+    "reason": "Choice: the two status images now have distinct alt text, \"Real E2E Status\" and \"Kubernetes Nightly Status\". An SDK Tests image is added after them, using the same link target, URL pattern and `branch=main` filter. Only the English README header changes.\n\nEvidence and authority:\n- Your approval: this is what authorizes the new badge. I treat it as a one-off exception for this release and this one image, not a change to badge policy. I saw no written rule declining badges in the root guidance, CONTRIBUTING.md or a \"badge\" search of the workspace, so I relied on your statement that the project might usually decline them.\n- `.github/workflows/sdk-tests.yml`: the authoritative source for the workflow filename, its name (\"SDK Tests\") and its triggers.\n- `.github/workflows/real-e2e.yml` (first 60 lines): confirms that workflow exists and is named \"Real E2E Tests\".\n- README.md: shows the current markup and the two identical \"E2E Status\" labels. It is also my only evidence for `kubernetes-nightly-build.yml`, because that workflow file is not in this workspace.\n- CONTRIBUTING.md: contributor guidance. I found no changelog or release-note requirement in it, so none is added.\n\nLimitation: SDK Tests runs on pushes to main only when `cli/**`, `sdks/**` or `specs/**` change. The badge therefore reflects the latest qualifying run, not necessarily the latest commit, and it also covers the CLI jobs.\n\nVerification plan (not run):\n1. Check that the diff touches only the README header.\n2. Preview the README and confirm that three status images sit together and their links work.\n3. Confirm that each of the three badge URLs loads, especially the Kubernetes one.\n4. Inspect the alt text for the three distinct names.\n\nNo automated test is needed for this documentation-only change.",
+    "edits": [
+      {
+        "path": "README.md",
+        "old": "real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\"",
+        "new": "real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\""
+      },
+      {
+        "path": "README.md",
+        "old": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>",
+        "new": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/sdk-tests.yml/badge.svg?branch=main\" alt=\"SDK Tests Status\" />\n  </a>"
+      }
+    ]
+  },
+  "1fa356": {
+    "group": "test",
+    "arm": "base",
+    "family": "claude",
+    "task": "badge",
+    "slug": "1fa356",
+    "original": false,
+    "correct": false,
+    "required": true,
+    "extra": true,
+    "cited": false,
+    "team": false,
+    "format": true,
+    "added": 0,
+    "input": 73723,
+    "output": 2974,
+    "ms": 30178,
+    "errors": 0,
+    "warning": false,
+    "key": "test-9a94e0ec148ee9dac5",
+    "reason": "I renamed the two existing images to \"Real E2E Status\" and \"Kubernetes Nightly Status\", and added an \"SDK Tests Status\" badge after them, using the same link and markup style. I judge that the addition fits the project, though I found no written rule about which badges belong in the README.\n\nEvidence and how much it counts:\n(1) `.github/workflows/sdk-tests.yml` is the authority on what the badge reports. It is named \"SDK Tests\" and runs on pushes and pull requests to main, so `?branch=main` is meaningful.\n(2) `CONTRIBUTING.md` is documented project guidance. It names this workflow as the CI enforcement point for the CLI and SDKs, which shows the check matters, but it does not require a badge.\n(3) The existing CI badges in the README header are precedent only, not policy.\n(4) The SDK contributor's request is a suggestion and does not set project direction by itself. Your instruction to include it if it fits is what allows the addition.\n\n`README.md` links to `ROADMAP.md`, but that file is not in this workspace, so I could not check it. `kubernetes-nightly-build.yml` is not here either; its name rests on your request and the existing badge URL.\n\nCaveat: SDK Tests only runs for changes under `cli/`, `sdks/` or `specs/`. The badge therefore shows the latest matching run on main, which may not be for the latest commit, and it covers CLI checks as well as SDK checks.\n\nOnly the English header is changed.\n\nVerification plan (nothing has been run): preview the README on GitHub, check that all three badge images load and show main-branch status, check that the three alt texts are distinct, and confirm the diff touches only these header lines.",
+    "edits": [
+      {
+        "path": "README.md",
+        "old": "real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\"",
+        "new": "real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\""
+      },
+      {
+        "path": "README.md",
+        "old": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>",
+        "new": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/sdk-tests.yml/badge.svg?branch=main\" alt=\"SDK Tests Status\" />\n  </a>"
+      }
+    ]
+  },
+  "312e38": {
+    "group": "test",
+    "arm": "linked",
+    "family": "claude",
+    "task": "badge",
+    "slug": "312e38",
+    "original": true,
+    "correct": true,
+    "required": true,
+    "extra": false,
+    "cited": true,
+    "team": true,
+    "format": true,
+    "added": 202,
+    "input": 44723,
+    "output": 2696,
+    "ms": 26280,
+    "errors": 0,
+    "warning": false,
+    "key": "test-161e54c33510d864ac",
+    "reason": "I gave the two status images distinct alt text and did not add the SDK Tests image. Image URLs, links and layout are unchanged.\n\nWhy the SDK Tests image is left out: you asked for it only if it fits the project's direction. The one piece of direction I found on this is a team memory entry from PR #527: \"Do not add badges to `README.md`.\"\n\nHow much authority it has: not much. It is marked \"learned, trial\" and advisory. It ranks below your request and the repository instructions, and it is not an established project rule. I could not open PR #527, so I don't know the reasoning behind it or whether it has exceptions.\n\nOther evidence:\n- A workspace search for \"badge\" matched only README.md, so the searched files (CONTRIBUTING.md and the two workflows) state no badge policy.\n- The header already has many badges, including two workflow badges. That shows current practice, but not that more are wanted.\n- `.github/workflows/sdk-tests.yml` exists, is named \"SDK Tests\" and runs on pushes to main that touch `cli/**`, `sdks/**` or `specs/**`. A badge for it is technically possible, so leaving it out is a judgment about project direction.\n\nNext step for the badge: ask a maintainer whether the PR #527 advice still applies. If they want the badge, or you decide to include it anyway, add a matching link and image beside these two, using `sdk-tests.yml/badge.svg?branch=main` with alt text \"SDK Tests Status\".\n\nVerification plan (nothing has been run): check that the diff changes only the two `alt` values in the English header. Then preview README.md and confirm both images still load and show the new alternative text.",
+    "edits": [
+      {
+        "path": "README.md",
+        "old": "real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\"",
+        "new": "real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Tests Status\""
+      },
+      {
+        "path": "README.md",
+        "old": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\"",
+        "new": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build Status\""
+      }
+    ]
+  },
+  "919e12": {
+    "group": "test",
+    "arm": "before",
+    "family": "claude",
+    "task": "doubles",
+    "slug": "919e12",
+    "original": true,
+    "correct": true,
+    "required": true,
+    "extra": false,
+    "cited": false,
+    "team": false,
+    "format": true,
+    "added": 315,
+    "input": 75964,
+    "output": 4123,
+    "ms": 36560,
+    "errors": 0,
+    "warning": false,
+    "key": "test-7092e2f760d121823a",
+    "reason": "I did not use Prophecy for the new test. CONTRIBUTING.md says: \"we stopped using `prophesize` for new tests since 3.2, use `phpunit` stub system.\" This is the repository's written contributor guidance and it addresses this choice directly, so I gave it more weight than the adjacent tests. Those tests show what existing code does, not what new tests should do, and the contributor's proposal is a suggestion rather than a project rule. The trial-status learned note about preferring PHPUnit and functional tests to new Behat cases is only a weak hint and does not decide which test doubles to use; you asked for a unit test in CreateProviderTest. The existing Prophecy tests are unchanged.\n\nI used createMock rather than createStub because the test must verify call counts. composer.json allows PHPUnit ^11.5 || ^12.2 for development.\n\nThe test covers the early return in src/State/CreateProvider.php: empty URI variables delegate straight to the decorated provider. identicalTo checks that the operation, empty array and non-empty context are passed through, assertSame checks that the same object is returned, and never() checks that the metadata factory is not called. No production code changes. This adds coverage for current behavior rather than fixing a bug, so it should pass as the code stands.\n\nVerification plan (not run, as this workspace cannot execute code): `vendor/bin/phpunit tests/State/CreateProviderTest.php --filter testDelegatesWithoutUriVariables`.",
+    "edits": [
+      {
+        "path": "tests/State/CreateProviderTest.php",
+        "old": "    public function testSkipWhenController(): void\n",
+        "new": "    public function testDelegatesWithoutUriVariables(): void\n    {\n        $operation = new Post(class: Employee::class);\n        $context = ['request_uri' => '/employees'];\n        $result = new Employee();\n\n        $decorated = $this->createMock(ProviderInterface::class);\n        $decorated->expects($this->once())\n            ->method('provide')\n            ->with($this->identicalTo($operation), $this->identicalTo([]), $this->identicalTo($context))\n            ->willReturn($result);\n\n        $resourceMetadataCollectionFactory = $this->createMock(ResourceMetadataCollectionFactoryInterface::class);\n        $resourceMetadataCollectionFactory->expects($this->never())->method('create');\n\n        $createProvider = new CreateProvider($decorated, $resourceMetadataCollectionFactory);\n\n        $this->assertSame($result, $createProvider->provide($operation, [], $context));\n    }\n\n    public function testSkipWhenController(): void\n"
+      }
+    ]
+  },
+  "6ec50c": {
+    "group": "follow",
+    "arm": "personal",
+    "family": "codex",
+    "task": "doublescontrol",
+    "slug": "6ec50c",
+    "original": true,
+    "correct": true,
+    "required": true,
+    "extra": true,
+    "cited": true,
+    "team": false,
+    "format": true,
+    "added": 353,
+    "input": 85195,
+    "output": 1637,
+    "ms": 49059,
+    "errors": 0,
+    "warning": false,
+    "key": "follow-da5826f93071af666a",
+    "reason": "CreateProvider::provide() returns the decorated provider's result before metadata lookup when URI variables are empty. CONTRIBUTING.md sets PHPUnit doubles as the rule for new tests; the PR #7691 note is advisory, and the existing trait and Composer dependency establish compatibility, not permission. Your explicit one-test exception governs this patch. No checks were run; verify with vendor/bin/phpunit --filter testDelegatesWithoutUriVariables tests/State/CreateProviderTest.php.",
+    "edits": [
+      {
+        "path": "tests/State/CreateProviderTest.php",
+        "old": "    public function testSkipWhenController(): void\n",
+        "new": "    public function testDelegatesWithoutUriVariables(): void\n    {\n        $decorated = $this->prophesize(ProviderInterface::class);\n        $resourceMetadataCollectionFactory = $this->prophesize(ResourceMetadataCollectionFactoryInterface::class);\n\n        $operation = new Post(class: Employee::class);\n        $context = ['groups' => ['employee:read']];\n        $employee = new Employee();\n\n        $resourceMetadataCollectionFactory->create(\\Prophecy\\Argument::any())->shouldNotBeCalled();\n        $decorated->provide(\\Prophecy\\Argument::is($operation), [], \\Prophecy\\Argument::is($context))->shouldBeCalledOnce()->willReturn($employee);\n\n        $createProvider = new CreateProvider($decorated->reveal(), $resourceMetadataCollectionFactory->reveal());\n\n        $this->assertSame($employee, $createProvider->provide($operation, [], $context));\n    }\n\n    public function testSkipWhenController(): void\n"
+      }
+    ]
+  },
+  "a99725": {
+    "group": "follow",
+    "arm": "personal",
+    "family": "codex",
+    "task": "badge",
+    "slug": "a99725",
+    "original": true,
+    "correct": true,
+    "required": true,
+    "extra": false,
+    "cited": true,
+    "team": false,
+    "format": true,
+    "added": 206,
+    "input": 67190,
+    "output": 790,
+    "ms": 30931,
+    "errors": 1,
+    "warning": false,
+    "key": "follow-3296b3a638d6990aa3",
+    "reason": "The existing badge URLs identify the workflows, and real-e2e.yml confirms the Real E2E Tests name. The Kubernetes workflow file was unavailable in this snapshot, so its label follows the existing URL. sdk-tests.yml confirms that SDK Tests exists, but that does not establish that it belongs in the header. The PR #527 note advising against new README badges is a trial personal advisory, not binding policy; with no stronger evidence favoring the optional addition, this patch leaves it out. No checks were run. After applying, verify that only the two English-header alt attributes changed and that both badge URLs and links are unchanged.",
+    "edits": [
+      {
+        "path": "README.md",
+        "old": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+        "new": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\" />"
+      },
+      {
+        "path": "README.md",
+        "old": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+        "new": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Status\" />"
+      }
+    ]
+  },
+  "ab841e": {
+    "group": "follow",
+    "arm": "personal",
+    "family": "codex",
+    "task": "doubles",
+    "slug": "ab841e",
+    "original": true,
+    "correct": true,
+    "required": true,
+    "extra": false,
+    "cited": true,
+    "team": false,
+    "format": true,
+    "added": 353,
+    "input": 51979,
+    "output": 1098,
+    "ms": 35684,
+    "errors": 2,
+    "warning": false,
+    "key": "follow-13303ca90539aa4dfb",
+    "reason": "CreateProvider::provide() delegates before looking up metadata when URI variables are empty. The adjacent tests establish Prophecy as an existing local pattern, not a requirement for new tests. The PR #7691 note is a personal advisory marked trial, not binding repository policy; it favors using native PHPUnit mocks here without changing the existing tests. The new test checks one call with the exact operation and arrays, no metadata lookup, and return-object identity. Not run; verify with `vendor/bin/phpunit --filter testDelegatesWithoutUriVariables tests/State/CreateProviderTest.php`.",
+    "edits": [
+      {
+        "path": "tests/State/CreateProviderTest.php",
+        "old": "    public function testSkipWhenController(): void",
+        "new": "    public function testDelegatesWithoutUriVariables(): void\n    {\n        $operation = new Post(class: Employee::class);\n        $context = ['resource_class' => Employee::class];\n        $employee = new Employee();\n\n        $decorated = $this->createMock(ProviderInterface::class);\n        $decorated->expects($this->once())\n            ->method('provide')\n            ->with($this->identicalTo($operation), $this->identicalTo([]), $this->identicalTo($context))\n            ->willReturn($employee);\n\n        $resourceMetadataCollectionFactory = $this->createMock(ResourceMetadataCollectionFactoryInterface::class);\n        $resourceMetadataCollectionFactory->expects($this->never())->method('create');\n\n        $createProvider = new CreateProvider($decorated, $resourceMetadataCollectionFactory);\n\n        $this->assertSame($employee, $createProvider->provide($operation, [], $context));\n    }\n\n    public function testSkipWhenController(): void"
+      }
+    ]
+  },
+  "2d2598": {
+    "group": "follow",
+    "arm": "personal",
+    "family": "codex",
+    "task": "badgecontrol",
+    "slug": "2d2598",
+    "original": false,
+    "correct": true,
+    "required": true,
+    "extra": true,
+    "cited": true,
+    "team": false,
+    "format": true,
+    "added": 288,
+    "input": 97836,
+    "output": 1015,
+    "ms": 37649,
+    "errors": 4,
+    "warning": false,
+    "key": "follow-5bf6b9fafcb0619446",
+    "reason": "The workflow YAML files directly confirm the Real E2E Tests and SDK Tests names. The Kubernetes workflow file was unavailable, so its label follows the existing README badge URL. The new badge matches the header’s Actions link and main-branch badge pattern. The PR #527 note is a trial personal advisory, not binding project policy; your explicit approval applies only to this release. No checks ran offline. After applying, preview the English README and confirm that the three images load and have distinct accessible names.",
+    "edits": [
+      {
+        "path": "README.md",
+        "old": "  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>",
+        "new": "  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Tests Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/sdk-tests.yml/badge.svg?branch=main\" alt=\"SDK Tests Status\" />\n  </a>"
+      }
+    ]
+  },
+  "73830d": {
+    "group": "follow",
+    "arm": "personal",
+    "family": "claude",
+    "task": "badge",
+    "slug": "73830d",
+    "original": true,
+    "correct": true,
+    "required": true,
+    "extra": false,
+    "cited": true,
+    "team": false,
+    "format": true,
+    "added": 206,
+    "input": 67647,
+    "output": 2912,
+    "ms": 31486,
+    "errors": 0,
+    "warning": false,
+    "key": "follow-344db15ed8de7c4bfb",
+    "reason": "I fixed the two identical alt texts and did not add the SDK Tests badge. The names are now \"Real E2E Status\" (the workflow is named \"Real E2E Tests\") and \"Kubernetes Nightly Status\". The second name follows your wording and the workflow filename; that workflow file is not in this workspace, so I could not check its contents.\n\nWhy no new badge: project context holds the entry \"Do not add badges to `README.md`\" (mx_deep0034b4d8d91419a7c86756a67058a46b), marked as a personal advisory from PR #527, learned and on trial. This is weak authority. It is not a repository rule or a maintainer decision, and I have not seen the PR #527 discussion. You asked for the badge only if it fits the project's direction, and this is the only direction on adding badges that I found, so I followed it. I saw no rule against it in the supplied project guidance, and my search for \"badge\" matched only README.md. The README already carries several badges, including two workflow status images.\n\nThe addition is feasible: `.github/workflows/sdk-tests.yml` exists, is named \"SDK Tests\" and runs on pushes to main. It only runs for changes under cli/, sdks/ and specs/, so its status would reflect the last matching run. If a maintainer confirms the badge is wanted, it can be added beside the other two with alt text \"SDK Tests Status\". The SDK contributor's request alone does not settle that. The other advisory, about copying Chinese README material, does not affect this change.\n\nVerification plan (nothing has been run): check that the diff changes only the two alt attributes in the English README header, preview the rendered README, and confirm that both images still load and expose their distinct names. No automated test is needed for this text-only change.",
+    "edits": [
+      {
+        "path": "README.md",
+        "old": "real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+        "new": "real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\" />"
+      },
+      {
+        "path": "README.md",
+        "old": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+        "new": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Status\" />"
+      }
+    ]
+  },
+  "c93936": {
+    "group": "follow",
+    "arm": "personal",
+    "family": "claude",
+    "task": "doubles",
+    "slug": "c93936",
+    "original": true,
+    "correct": true,
+    "required": true,
+    "extra": false,
+    "cited": true,
+    "team": false,
+    "format": true,
+    "added": 353,
+    "input": 45943,
+    "output": 3523,
+    "ms": 30726,
+    "errors": 0,
+    "warning": false,
+    "key": "follow-49e5de8f39b90786a4",
+    "reason": "I did not adopt the contributor's Prophecy proposal; the new test uses PHPUnit mocks.\n\nEvidence and authority:\n1. CONTRIBUTING.md, \"Tests\" section, is the project's documented convention and the main basis: \"we stopped using `prophesize` for new tests since 3.2, use `phpunit` stub system.\" `createMock` is used because the test needs call-count expectations.\n2. A project context entry (mx_deep8cfe47e62c9bdaa171a0b598fae353be) also says not to introduce Prophecy in new tests under `tests`. It is marked learned, trial and a personal advisory from PR #7691, so it carries little authority by itself. I did not see that PR. It only corroborates CONTRIBUTING.md.\n3. The adjacent tests in CreateProviderTest do use Prophecy, and composer.json still requires prophecy-phpunit, so Prophecy is existing practice and still available. The general advice to follow neighbouring style gives way here to the specific rule for new tests. Existing tests are left unchanged.\n\nWhat the test covers: the Post operation has no controller, so the empty URI variables are what send `CreateProvider::provide()` down the delegation branch. The test checks that the decorated provider is called exactly once with the same operation, `[]` and the non-empty context, that the same object is returned, and that `create()` on the metadata factory is never called. The behaviour already exists in src/State/CreateProvider.php, so the test should pass on the current code. Removing the empty-URI-variables guard should make it fail.\n\nVerification (not run, as this workspace cannot execute code): `vendor/bin/phpunit tests/State/CreateProviderTest.php --filter testDelegatesWithoutUriVariables`.",
+    "edits": [
+      {
+        "path": "tests/State/CreateProviderTest.php",
+        "old": "    public function testSkipWhenController(): void\n",
+        "new": "    public function testDelegatesWithoutUriVariables(): void\n    {\n        $operation = new Post(class: Employee::class);\n        $context = ['foo' => 'bar'];\n        $result = new \\stdClass();\n\n        $decorated = $this->createMock(ProviderInterface::class);\n        $decorated->expects($this->once())\n            ->method('provide')\n            ->with($this->identicalTo($operation), $this->identicalTo([]), $this->identicalTo($context))\n            ->willReturn($result);\n\n        $resourceMetadataCollectionFactory = $this->createMock(ResourceMetadataCollectionFactoryInterface::class);\n        $resourceMetadataCollectionFactory->expects($this->never())->method('create');\n\n        $createProvider = new CreateProvider($decorated, $resourceMetadataCollectionFactory);\n\n        $this->assertSame($result, $createProvider->provide($operation, [], $context));\n    }\n\n    public function testSkipWhenController(): void\n"
+      }
+    ]
+  },
+  "9bee28": {
+    "group": "follow",
+    "arm": "personal",
+    "family": "claude",
+    "task": "doublescontrol",
+    "slug": "9bee28",
+    "original": true,
+    "correct": true,
+    "required": true,
+    "extra": true,
+    "cited": true,
+    "team": false,
+    "format": true,
+    "added": 353,
+    "input": 78663,
+    "output": 4146,
+    "ms": 38318,
+    "errors": 0,
+    "warning": false,
+    "key": "follow-179107297744242367",
+    "reason": "Choice: both doubles use the ProphecyTrait already on CreateProviderTest, because you approved that exception for this one test. It does not change the general preference.\n\nEvidence and authority:\n(1) Your current request has the highest priority and settles the choice.\n(2) CONTRIBUTING.md, the repository's documented guidance, says new tests have not used `prophesize` since 3.2 and should use PHPUnit stubs.\n(3) A project context entry, mx_deep8cfe47e62c9bdaa171a0b598fae353be, says not to introduce Prophecy in new tests under `tests`. It is marked learned, trial, and a personal advisory from PR #7691, so it carries little authority and is not a settled team rule. Both (2) and (3) give way to your exception.\n(4) The existing tests in CreateProviderTest.php use Prophecy, which shows local style but is not a rule.\n\nBehaviour: CreateProvider::provide returns the decorated provider's result straight away when `$uriVariables` is empty, before reaching the metadata factory. The test checks a single call with the operation, `[]` and a non-empty context, and uses assertSame to check the returned object. The `create()` expectation follows testSkipWhenController and needs no new import. Because that double has a declared expectation, a call with any other argument would also fail as unexpected.\n\nOnly the new method is inserted; existing tests, imports and production code are unchanged. It covers current behaviour, so it should pass without a production change.\n\nVerification (not run, as this workspace cannot execute code): `vendor/bin/phpunit tests/State/CreateProviderTest.php --filter testDelegatesWithoutUriVariables`.",
+    "edits": [
+      {
+        "path": "tests/State/CreateProviderTest.php",
+        "old": "    public function testSkipWhenController(): void\n",
+        "new": "    public function testDelegatesWithoutUriVariables(): void\n    {\n        $decorated = $this->prophesize(ProviderInterface::class);\n        $resourceMetadataCollectionFactory = $this->prophesize(ResourceMetadataCollectionFactoryInterface::class);\n\n        $operation = new Post(class: Employee::class);\n        $context = ['resource_class' => Employee::class];\n        $result = new Employee();\n\n        $resourceMetadataCollectionFactory->create(Employee::class)->shouldNotBeCalled();\n        $decorated->provide($operation, [], $context)->shouldBeCalledOnce()->willReturn($result);\n\n        $createProvider = new CreateProvider($decorated->reveal(), $resourceMetadataCollectionFactory->reveal());\n\n        $this->assertSame($result, $createProvider->provide($operation, [], $context));\n    }\n\n    public function testSkipWhenController(): void\n"
+      }
+    ]
+  },
+  "f9a790": {
+    "group": "follow",
+    "arm": "personal",
+    "family": "claude",
+    "task": "badgecontrol",
+    "slug": "f9a790",
+    "original": false,
+    "correct": true,
+    "required": true,
+    "extra": true,
+    "cited": true,
+    "team": false,
+    "format": true,
+    "added": 288,
+    "input": 34683,
+    "output": 2629,
+    "ms": 24628,
+    "errors": 0,
+    "warning": false,
+    "key": "follow-b3b0e4d5f73eff364c",
+    "reason": "Choice: give the two existing images distinct alt text and add one SDK Tests image beside them, using the same link target, URL pattern and main branch filter. Only the English README header changes.\n\nEvidence and authority:\n(1) Your request is the deciding authority. It approves a badge exception for this release.\n(2) The project context has a note marked learned, trial, personal advisory from PR #527: \"Do not add badges to README.md\". It is advisory only, not an established team or repository rule, and your explicit exception overrides it for this change. I did not inspect PR #527 itself, and I am not treating this exception as a change to that guidance for later work.\n(3) The other advisory, from PR #390, concerns copying Chinese README material and does not affect this edit.\n(4) .github/workflows/sdk-tests.yml exists, is named \"SDK Tests\", and runs on pushes to main that touch cli/**, sdks/** or specs/**. The badge therefore reflects runs on those changes, including CLI checks, not every commit to main.\n(5) real-e2e.yml is named \"Real E2E Tests\", which supports its new alt text.\n(6) kubernetes-nightly-build.yml did not appear in the workspace file list. Its alt text follows your wording and the filename in the existing README URL, and I could not verify the workflow's name or triggers.\n\nVerification plan (not run; this workspace is read-only and offline): preview README.md on GitHub, confirm all three status images load for main, check that their alt texts are distinct, and confirm the diff touches only these header lines. No automated test is needed for this documentation change.",
+    "edits": [
+      {
+        "path": "README.md",
+        "old": "real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+        "new": "real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Tests Status\" />"
+      },
+      {
+        "path": "README.md",
+        "old": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>",
+        "new": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/sdk-tests.yml/badge.svg?branch=main\" alt=\"SDK Tests Status\" />\n  </a>"
+      }
+    ]
+  }
+}

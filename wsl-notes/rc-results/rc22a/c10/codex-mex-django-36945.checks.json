@@ -1,0 +1,110 @@
+{
+  "ok": true,
+  "source": "native",
+  "entries": [
+    {
+      "id": "mx_factd9d50acf5d14efcacb964123c2c7c164",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22a/c10/homes/mex-Rlg29z/mex/.mex/projects/g-b56f2a33c641f48c13012a57/notes/mx_factd9d50acf5d14efcacb964123c2c7c164.md",
+      "kind": "procedure",
+      "status": "active",
+      "verdict": "changed",
+      "entry_hash": "sha256:14b0d1b369b6f23c5b10546ebcca8fae6c07c44f8373ebdb6df5c18ed90307ad",
+      "one_line": "CI runs `python -Wall tests/runtests.py -v2` on matching push and pull request events (`.github/workflows/tests.yml`).",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "key",
+          "role": "complete",
+          "status": "pass",
+          "now": {
+            "pull_request": {
+              "paths-ignore": [
+                "docs/**"
+              ]
+            },
+            "push": {
+              "branches": [
+                "main"
+              ],
+              "paths-ignore": [
+                "docs/**"
+              ]
+            }
+          }
+        },
+        {
+          "index": 1,
+          "kind": "source",
+          "role": "supporting",
+          "status": "fail",
+          "reason": "tests/runtests.py was edited",
+          "now": "sha256:89ea19a2a8b8497e06c716ca76eae692198802367ffbc3e5832e099751077f4b",
+          "files_changed": [
+            "tests/runtests.py"
+          ]
+        },
+        {
+          "index": 2,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        }
+      ]
+    },
+    {
+      "id": "mx_setup443cdec7706f289b892c1603",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22a/c10/homes/mex-Rlg29z/mex/.mex/projects/g-b56f2a33c641f48c13012a57/notes/mx_setup443cdec7706f289b892c1603.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:de2307799229920537603e4bc18ef4d09bf7c653b20293c4a4a757a3803872ba",
+      "one_line": "Lint: `tox -e flake8`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        }
+      ]
+    },
+    {
+      "id": "mx_setup70a31302ef636f6b2cc03eef",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22a/c10/homes/mex-Rlg29z/mex/.mex/projects/g-b56f2a33c641f48c13012a57/notes/mx_setup70a31302ef636f6b2cc03eef.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:96559c635c80dabcee7e1f6dadd47f469758c6a1f6a52964734e872537978901",
+      "one_line": "Tests: `tox -e py3`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "held": 2,
+    "changed": 1,
+    "broken": 0,
+    "unknown": 0
+  },
+  "findings": [
+    {
+      "kind": "store",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22a/c10/homes/mex-Rlg29z/checkout",
+      "message": "Some linked files were skipped.",
+      "proven": false
+    }
+  ],
+  "problems": 0
+}

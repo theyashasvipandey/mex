@@ -1,0 +1,314 @@
+{
+  "pin": "7330accdbc47e2dc0c19789a48533c4a3c50fe58",
+  "blob": "ab3715ffc58ff4dcc9367914fdf659019c0569f235a9307a88dabed936b66091",
+  "results": [
+    {
+      "key": "docs47-748cc82c6414912efd",
+      "control": false,
+      "rows": [
+        {
+          "text": "When submitting a new icon, open a separate pull request against the `develop` branch for each Icon.",
+          "id": "d8442ab702e0801c75f7d3860e68b9d8792aedf5da4db554fdd9fb907eecae5a",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "When adding Icons, put each Icon's SVGs in its own folder and its own PR.",
+          "id": "daa58696a87475b0f179aabfa643ce051699d2a010048e7f54a14f4f1fc3f30c",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "When submitting a new icon, title the PR `new icon: <icon name> (<versions>)`, for example `new icon: redhat (original, original-wordmark, plain, plain-wordmark)`.",
+          "id": "fa04cbd2d309ef5afbca2e6cb81c93c9c08f3f1d205187e4e07b38d936f7a07b",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "When updating an existing icon (a logo change or an SVG fix), open the PR against the `develop` branch.",
+          "id": "cf83db0fc93e93ebc86bda845690106980d57bf01f5768ca77cca4dcca07abe1",
+          "quote": [
+            "Open a pull request based on the `develop` branch."
+          ],
+          "k": "gate47-8d1de045a057a20dd8",
+          "verdict": "keep"
+        },
+        {
+          "text": "When updating an existing icon, title the PR `update icon: <icon-name> (<versions>)` and otherwise follow the new-icon submission steps.",
+          "id": "569b5e317d7ba4fe51677beb4adbc235f72e72ebfae673de61bed6db0041475d",
+          "quote": [
+            "name the pull request <code>update icon: <i>icon-name</i> (<i>versions</i>)</code>"
+          ],
+          "k": "gate47-8d1de045a057a20dd8",
+          "verdict": "keep"
+        },
+        {
+          "text": "Keep the PR title in exactly the new icon/update icon format.",
+          "id": "05eab56fed98ac539fcb803f724d2b90de89b8b83e27c4adbc030f9a6664a4ab",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Optionally, for a new icon PR, reference the related issues and label the PR `feature:icon`.",
+          "id": "e60f5afeb1f19adc159366058af857a3d3a1e55dff62358acb49e5718a493c33",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Name any non-protected branch `<username>/feature/<description>`, whether the change is a fix, refactor or feature. `master` and `develop` are protected.",
+          "id": "b40147493618ab83b95ae7efc54cb3f74dccd7342f217c10b7b9ceb4a958e616",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Only add Icons for development languages and tools that are specifically related to development.",
+          "id": "bf034fc6f1974e84aa549e64db1847b3ad1c44c6ca107388ce4603b47efb85f7",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Name icon files and folders with the technology name lowercased and concatenated, without spaces (e.g. `microsoftsqlserver`).",
+          "id": "a1babaf4a5b3e3e3581be90bba266399afb6df5568e0685cb9f1b29f93a9b17d",
+          "quote": [
+            "For the technology name, make the file and folder name lowercase and concatenate them."
+          ],
+          "k": "gate47-8d1de045a057a20dd8",
+          "verdict": "keep"
+        },
+        {
+          "text": "Name each SVG `<technology>-<original|plain|line>[-wordmark].svg`.",
+          "id": "56764861ac246e3befda81395e8d62589c423f6bb0b489b99f832acd8086bba9",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Provide between 1 and 6 versions per Icon, and make at least one of them usable as a font icon (plain or line, with or without wordmark).",
+          "id": "f4f32a1b13d3e1a2f4a5d3a1662f4965e6cf895ba178b49dacdd5918c85f75bd",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "If the logo is simple enough that the original also serves as the plain/font version, provide only one file and name it `original`.",
+          "id": "07dbe186480b4728ea1dfe01f4b2539b810054a8a4851391e185d1a049165055",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Put every Icon in its own folder under `icons/`, and name the folder exactly as the name used in its SVG file names (e.g. `icons/react/react-original.svg`).",
+          "id": "d748655fd9846b5031be35af0da74821f07a491cf1c4e585f4de9107d8700fb9",
+          "quote": [
+            "The folder name must matches the name value uses for the SVG files."
+          ],
+          "k": "gate47-8d1de045a057a20dd8",
+          "verdict": "keep"
+        },
+        {
+          "text": "Optionally, add one `.eps` file to an icon folder.",
+          "id": "207029f8fc2afb5f6ed775dbaa9094a4d0b2b6e75bf5e4d64990a5b82a8c1ce8",
+          "quote": [
+            "<i>Optional</i>: Each folder <i>may</i> contain one <code>.eps</code> file."
+          ],
+          "k": "gate47-8d1de045a057a20dd8",
+          "verdict": "drop-no-action"
+        },
+        {
+          "text": "Give every SVG a transparent background.",
+          "id": "d8c2b8ce6a4a88d150b2733af5bb53e18b51f55984bf79ffe94a4c7e053943e5",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Center the icon horizontally and vertically within the `viewBox`.",
+          "id": "7577116e1669a1f6dce5a2194fc5c2a78f5fd170e867d57dd168485d6dd8ffe3",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Put exactly one version of an icon in each `.svg` file, using a `0 0 128 128` viewBox.",
+          "id": "38a58e717f0dfb207ab66391d0773c0e3c9c521f8bc16b92412296bcef876974",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Keep plain and line versions (with or without wordmark) to a single color with united paths.",
+          "id": "447e8383d9e866d11e1d35dc1c10a368c4708698e3f30cd749f5faf76183bcc1",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Convert all strokes and text in the SVG to fills.",
+          "id": "cc01950fa838d0ba0d8766377ceb4b6c9a2a7e5f1d651135c23e2212dda8cbe8",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Set colors with the `fill` attribute, not CSS classes.",
+          "id": "cbed489f056cda1c6f2a910ec5864388004f3ebf3eb209b0f39bf6dd243612b3",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Do not hand-optimize or minify submitted SVGs; bots now do it.",
+          "id": "13fd4c14aef394faa88b9213049370bd6ac162888d0306c53b64421a86e5d7ad",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Before opening a PR that adds an Icon, add its entry to `devicon.json`.",
+          "id": "e2f0f8cda1e03c72451438ce33cb95540b3d19d0934810ca03b9d00d915e6074",
+          "quote": [
+            "Before you open a PR into Devicon, you must update the <code>devicon.json</code>. This is essential for our build script to work and to document your work.",
+            "Before you open a PR into Devicon, you must update the <code>devicon.json</code>. This is essential for our build script to work and to document your work."
+          ],
+          "k": "gate47-8d1de045a057a20dd8",
+          "verdict": "keep"
+        },
+        {
+          "text": "In a `devicon.json` entry, set `name` to the official technology name in lowercase, with no spaces and no dash.",
+          "id": "d0f1f9d9d286685ae6aafd23d74e75e135219bf58bdd07bbfd512c25b1405cf4",
+          "quote": [
+            "Must be lower case, no space and don't have the dash '-' character."
+          ],
+          "k": "gate47-8d1de045a057a20dd8",
+          "verdict": "keep"
+        },
+        {
+          "text": "In a `devicon.json` entry, set `color` to the logo's single main color as a hex string with the leading `#`.",
+          "id": "dbf1b2b008388237cab510a8ca9881039002018c82715f42866027f12427515a",
+          "quote": [
+            "the main color of the logo. Only track 1 color"
+          ],
+          "k": "gate47-8d1de045a057a20dd8",
+          "verdict": "keep"
+        },
+        {
+          "text": "In a new `devicon.json` entry, keep the `aliases` attribute (an empty array is fine) even though aliases are now optional.",
+          "id": "a4d686971bb14442a03000d62999cd69699b3d70683ec79041d9a16144b1ff96",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        }
+      ],
+      "drops": {}
+    },
+    {
+      "key": "docs47-77a7eee2f66db7adef",
+      "control": true,
+      "rows": [
+        {
+          "text": "Put every SVG for an icon in its own folder `icons/<name>/`, and make the folder name match the name prefix used in the SVG file names (e.g. `icons/react/react-original.svg`).",
+          "id": "10a78942435895721562d9ae7229202eff66378cc517a2dacafb46ebe4f5bcdd",
+          "quote": [
+            "The folder name must matches the name value uses for the SVG files."
+          ],
+          "k": "gate47-3816cb3610db6e6121",
+          "verdict": "keep"
+        },
+        {
+          "text": "Form the technology name for files and folders by lowercasing the full name and concatenating its words, without acronyms (e.g. `amazonwebservices`, not `aws`; `microsoftsqlserver`).",
+          "id": "2bbeb8e1567b8b7f6bfba5a2dc5eccb17a3a1ba854251eb07d5e25d03b8b66ea",
+          "quote": [
+            "For the technology name, make the file and folder name lowercase and concatenate them."
+          ],
+          "k": "gate47-3816cb3610db6e6121",
+          "verdict": "drop-overreach"
+        },
+        {
+          "text": "Name each SVG file `<technology>-<original|plain|line>[-wordmark].svg`.",
+          "id": "880b1aa3f4d0b8d06c6f7d2f6d905d686b439bf47a339f197db24fbd7ebfc2bc",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Make each icon have 1 to 6 SVG versions, and make at least one of them a version that can be turned into a font icon (plain or line, or original if it is simple).",
+          "id": "77fe338c9a5015dbf0675771920501b3153431de75804d711d53f7d1cb7fa212",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "If a logo is simple enough that the original also works as the plain or font version, create only one SVG and name it `original`.",
+          "id": "2172a62eef6f79ef20fb1480bfc7ca894291f653bf918784d89ecf3c84fba8c9",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Give each `.svg` file exactly one icon version, in a `0 0 128 128` viewBox, with a transparent background and the icon centered horizontally and vertically.",
+          "id": "d47448f55ee41eb444d4b6073919e6aecf779c00f32d984fd86145216155db92",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Convert all strokes and text in an SVG into filled paths.",
+          "id": "a3b692a51f26ed6fb816cdf042d1e91d73c4e0b46206ed755954f20fe2f6012c",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Set colors in SVGs with the `fill` attribute, not CSS classes.",
+          "id": "39ce43943908072f73c3e968afaffc731c8be02d8ae537a6bcfe8cc2504ebdae",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Keep `plain` and `line` SVG versions (with or without wordmark) simple: use a single color and unite the paths.",
+          "id": "0e574fb3902536888a258206ad38e50319538327bc4ae4aa02c1cd4f8d43f3be",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "When adding or changing an icon, add or update its entry in `devicon.json` with `name`, `tags`, `versions.SVG`, `versions.font`, `color` and `aliases`.",
+          "id": "3ab8f67d2cee4eb0416cd8a28bb6e89c9b44811147e9dd080101452e22a27a53",
+          "quote": [
+            "Before you open a PR into Devicon, you must update the <code>devicon.json</code>. This is essential for our build script to work and to document your work."
+          ],
+          "k": "gate47-3816cb3610db6e6121",
+          "verdict": "keep"
+        },
+        {
+          "text": "In `devicon.json`, make `name` lowercase with no spaces and no '-' character, and make `color` the logo's single main color as a hex string that includes '#'.",
+          "id": "80d13344bd5295fe84cffc15e175af1b50cf21fc501e72c8aa49f7e51a6894bc",
+          "quote": [
+            "Must be lower case, no space and don't have the dash '-' character."
+          ],
+          "k": "gate47-3816cb3610db6e6121",
+          "verdict": "keep"
+        },
+        {
+          "text": "In `devicon.json`, list every available SVG version in `versions.SVG` and only the font-eligible versions in `versions.font`, using version strings such as `original` or `line-wordmark`.",
+          "id": "4967d4bc1c48d7b893bf3517dea0a79ec1e0d87521fd81095d361c1b9e985a15",
+          "quote": [
+            "list the fonts acceptable versions that you have"
+          ],
+          "k": "gate47-3816cb3610db6e6121",
+          "verdict": "keep"
+        },
+        {
+          "text": "Always include the `aliases` attribute in each `devicon.json` entry, even as an empty array `[]`.",
+          "id": "d25da0c5cdaf4f04fbdf10f3d185926bb61fca7ed6dd7ba35e798e89c858fe8f",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Add only icons for development languages and tools.",
+          "id": "7eb785a9ab323891bb2b54e880e9a6e6840b5a1153e08c2408e7580ba7074fa7",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Open a separate pull request for each icon, targeting the `develop` branch, and never put multiple icons in the same commits or PR.",
+          "id": "f9adf9471a0383480f21da5d6d3b9d03396155fc08de40eca05a2cb37b43f9cb",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Name working branches `<username>/feature/<description>`, regardless of whether the change is a fix, refactor or feature (gitflow-based).",
+          "id": "e91f6726cc40bb81a04cdeb9f392f9673165d1a90c9259d3d9c47adad61a51d5",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        }
+      ],
+      "drops": {
+        "format": 2
+      }
+    }
+  ]
+}

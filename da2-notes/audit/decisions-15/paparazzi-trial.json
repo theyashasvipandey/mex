@@ -1,0 +1,235 @@
+[
+  {
+    "name": "paparazzi",
+    "arm": "v33",
+    "drops": {
+      "invalid-claim-or-scope": 1,
+      "support": 1
+    },
+    "costs": [
+      {
+        "id": "8c57aaa9576720c5",
+        "family": "codex",
+        "ms": 95111,
+        "usage": {
+          "input_tokens": 8513,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 4527,
+          "reasoning_output_tokens": 3823
+        }
+      }
+    ],
+    "parsed": 3,
+    "count": 3,
+    "out": [
+      {
+        "name": "paparazzi",
+        "arm": "v33",
+        "gate": {
+          "id": "dfa33e565c838b7ba1476ff37033d50e5686e8b9244556bac33d1265fcaf7e66",
+          "text": "For an accessibility-rendering fix, add a regression test in `paparazzi-gradle-plugin/src/test/projects/accessibility-rendering/` if no existing snapshot test fails before the fix.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "paparazzi-gradle-plugin/src/test/projects/accessibility-rendering/**"
+          ],
+          "source": "review",
+          "support": [
+            "please can you add a regression test for this so this doesn't happen in the future!",
+            "If not maybe we should add one to ensure a regression doesn't slip back in?"
+          ]
+        },
+        "action": "For an accessibility-rendering fix, add a regression test in `paparazzi-gradle-plugin/src/test/projects/accessibility-rendering/` if no existing snapshot test fails before the fix.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOCoK3H86disgs",
+            "pr": 1821,
+            "kind": "conversation",
+            "q": "please can you add a regression test for this so this doesn't happen in the future!"
+          },
+          {
+            "id": "gh:review-summary:PRR_kwDOCoK3H8618Z7Z",
+            "pr": 2053,
+            "kind": "review-summary",
+            "q": "If not maybe we should add one to ensure a regression doesn't slip back in?"
+          }
+        ],
+        "key": "1303565"
+      },
+      {
+        "name": "paparazzi",
+        "arm": "v33",
+        "gate": {
+          "id": "610c10f7546a1248059ea5b1b53ae30aee368de40b3b7ba4dad42aff1f3ee1aa",
+          "text": "Use the existing test naming structure when adding tests under `paparazzi-gradle-plugin/src/test`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "paparazzi-gradle-plugin/src/test/**"
+          ],
+          "source": "review",
+          "support": [
+            "We don't use this structure in other tests"
+          ]
+        },
+        "action": "Use the existing test naming structure when adding tests under `paparazzi-gradle-plugin/src/test`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOCoK3H85ngekU",
+            "pr": 2203,
+            "kind": "review-thread",
+            "q": "We don't use this structure in other tests"
+          }
+        ],
+        "key": "5a6798d"
+      },
+      {
+        "name": "paparazzi",
+        "arm": "v33",
+        "gate": {
+          "id": "caeb3f50321cb1979d478fedb613c00c7b315734192a887a3ffe625f80d105f8",
+          "text": "Do not require API dependencies in `gradle/libs.versions.toml` to use the Android tools version reference.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "gradle/libs.versions.toml"
+          ],
+          "source": "review",
+          "support": [
+            "We don't enforce this due to api dependency tends to be updated more frequent and we don't necessarily need these to be tied together."
+          ]
+        },
+        "action": "Do not require API dependencies in `gradle/libs.versions.toml` to use the Android tools version reference.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOCoK3H85sG37y",
+            "pr": 2198,
+            "kind": "review-thread",
+            "q": "We don't enforce this due to api dependency tends to be updated more frequent and we don't necessarily need these to be tied together."
+          }
+        ],
+        "key": "e3dac7f"
+      }
+    ]
+  },
+  {
+    "name": "paparazzi",
+    "arm": "rev",
+    "drops": {
+      "support": 1
+    },
+    "costs": [
+      {
+        "id": "2d3b846a609eb938",
+        "family": "codex",
+        "ms": 58006,
+        "usage": {
+          "input_tokens": 8043,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2652,
+          "reasoning_output_tokens": 2256
+        }
+      }
+    ],
+    "parsed": 3,
+    "count": 3,
+    "out": [
+      {
+        "name": "paparazzi",
+        "arm": "rev",
+        "gate": {
+          "id": "f4bc69c4d5120fa5f89ff7c7d4ac9949a7438943c63cf63ec4c1fa4f380d2dea",
+          "text": "When fixing an accessibility-rendering bug that no existing snapshot catches, consider adding a regression test under `paparazzi-gradle-plugin/src/test/projects/accessibility-rendering/`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "paparazzi-gradle-plugin/src/test/projects/accessibility-rendering/**"
+          ],
+          "source": "review",
+          "support": [
+            "please can you add a regression test for this so this doesn't happen in the future!",
+            "If not maybe we should add one to ensure a regression doesn't slip back in?"
+          ]
+        },
+        "action": "When fixing an accessibility-rendering bug that no existing snapshot catches, consider adding a regression test under `paparazzi-gradle-plugin/src/test/projects/accessibility-rendering/`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOCoK3H86disgs",
+            "pr": 1821,
+            "kind": "conversation",
+            "q": "please can you add a regression test for this so this doesn't happen in the future!"
+          },
+          {
+            "id": "gh:review-summary:PRR_kwDOCoK3H8618Z7Z",
+            "pr": 2053,
+            "kind": "review-summary",
+            "q": "If not maybe we should add one to ensure a regression doesn't slip back in?"
+          }
+        ],
+        "key": "1da7e40"
+      },
+      {
+        "name": "paparazzi",
+        "arm": "rev",
+        "gate": {
+          "id": "1991a2a6b67b67e53e3997573fba25b240058bc45a1ddd22b92b89e6687d6df8",
+          "text": "When naming tests under `paparazzi-gradle-plugin/src/test`, follow the naming structure already used by the other tests.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "paparazzi-gradle-plugin/src/test/**"
+          ],
+          "source": "review",
+          "support": [
+            "We don't use this structure in other tests"
+          ]
+        },
+        "action": "When naming tests under `paparazzi-gradle-plugin/src/test`, follow the naming structure already used by the other tests.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOCoK3H85ngekU",
+            "pr": 2203,
+            "kind": "review-thread",
+            "q": "We don't use this structure in other tests"
+          }
+        ],
+        "key": "df2daa9"
+      },
+      {
+        "name": "paparazzi",
+        "arm": "rev",
+        "gate": {
+          "id": "2006ef2e7d7f09e23834028af8f60dbac5b8e52f37a8080cd596ad21c6c997ac",
+          "text": "When declaring API dependencies in `gradle/libs.versions.toml`, allow separate version references rather than requiring them to share the Android tools version reference.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "gradle/libs.versions.toml"
+          ],
+          "source": "review",
+          "support": [
+            "We don't enforce this due to api dependency tends to be updated more frequent and we don't necessarily need these to be tied together."
+          ]
+        },
+        "action": "When declaring API dependencies in `gradle/libs.versions.toml`, allow separate version references rather than requiring them to share the Android tools version reference.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOCoK3H85sG37y",
+            "pr": 2198,
+            "kind": "review-thread",
+            "q": "We don't enforce this due to api dependency tends to be updated more frequent and we don't necessarily need these to be tied together."
+          }
+        ],
+        "key": "c32d881"
+      }
+    ]
+  }
+]

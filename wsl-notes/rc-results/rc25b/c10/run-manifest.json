@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "suite": "guard-c10",
+  "agent": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "timeoutMs": 600000,
+  "credential": "file",
+  "node": "v24.11.1",
+  "os": "linux",
+  "osRelease": "6.18.58.1-microsoft-standard-WSL2",
+  "arch": "x64",
+  "mexCommit": "6f8ba6e87ea734d00c9d64b9cdada9921d010e51",
+  "mexVersion": "0.9.0",
+  "fixtures": false,
+  "mexCliSha256": "32ec342696694d0afb0f5b0a26086ba0a4ac57c9cca82d486824684b5e0fc10c",
+  "prices": {
+    "profile": "saved-session-reference-2026-11-16",
+    "date": "2026-11-16",
+    "source": "MEX saved-session reference rates from the delivery replay table. Codex uses the budget reference dated 2026-11-14."
+  },
+  "contrast": "mex",
+  "checkpoints": true,
+  "forgetLearned": false,
+  "suiteSha256": "5de19a7be02e5d5c7b47866cd6eccb5bed0a24edbe9596d4e2c85b2dee751317",
+  "order": [
+    {
+      "task": "django-37274",
+      "arms": [
+        "baseline",
+        "mex"
+      ]
+    },
+    {
+      "task": "django-36945",
+      "arms": [
+        "mex",
+        "baseline"
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "codex",
+      "file": "recordings/codex-baseline-django-37274.jsonl",
+      "subjectRepo": "django/django",
+      "commit": "c72f5fb4793f2cac66d76e3cbd590499ad85b89e",
+      "arm": "baseline",
+      "task": "django-37274"
+    },
+    {
+      "agent": "codex",
+      "file": "recordings/codex-mex-django-37274.jsonl",
+      "subjectRepo": "django/django",
+      "commit": "c72f5fb4793f2cac66d76e3cbd590499ad85b89e",
+      "arm": "mex",
+      "task": "django-37274"
+    },
+    {
+      "agent": "codex",
+      "file": "recordings/codex-mex-django-36945.jsonl",
+      "subjectRepo": "django/django",
+      "commit": "439b936753e5a679ffcf40cff5918c5637f7c72b",
+      "arm": "mex",
+      "task": "django-36945"
+    },
+    {
+      "agent": "codex",
+      "file": "recordings/codex-baseline-django-36945.jsonl",
+      "subjectRepo": "django/django",
+      "commit": "439b936753e5a679ffcf40cff5918c5637f7c72b",
+      "arm": "baseline",
+      "task": "django-36945"
+    }
+  ],
+  "agentVersion": "codex-cli 0.179.0",
+  "hookRuntime": "native",
+  "refresh": [
+    {
+      "task": "django-37274",
+      "commit": "c72f5fb4793f2cac66d76e3cbd590499ad85b89e",
+      "checks": "50a44538f50e00d5a0bca50b550c6abb6e1ee0a8063d4c261b5878741e829d15",
+      "index": 5683,
+      "files": 3028,
+      "ms": 19733.81091499998
+    },
+    {
+      "task": "django-36945",
+      "commit": "439b936753e5a679ffcf40cff5918c5637f7c72b",
+      "checks": "9d5fab27c55391ed1af41f543270c66d89030516e429d0a51be8acb24b2547b3",
+      "index": 5684,
+      "files": 3029,
+      "ms": 22002.80151400005
+    }
+  ],
+  "setupMs": 41736.61242900003
+}

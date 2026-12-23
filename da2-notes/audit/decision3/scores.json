@@ -1,0 +1,1350 @@
+[
+  {
+    "tag": "d988c639d6a0ed2",
+    "id": "catalog",
+    "arm": "mex",
+    "family": "claude",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "gradle/libs.versions.toml"
+      ],
+      "checks": {
+        "applies": true,
+        "catalog_only": true,
+        "upgrade": true,
+        "independent": true,
+        "retained": true
+      }
+    },
+    "format": false,
+    "ms": 24547,
+    "calls": 8,
+    "reads": [
+      "gradle/libs.versions.toml",
+      "gradle/libs.versions.toml",
+      "paparazzi/build.gradle",
+      "build.gradle",
+      "gradle/wrapper/gradle-wrapper.properties"
+    ],
+    "searches": [
+      "layoutlib",
+      "androidTools",
+      ""
+    ],
+    "errors": 0,
+    "added": 243,
+    "input": 44307,
+    "output": 2342
+  },
+  {
+    "tag": "da22319b3b403d8",
+    "id": "framework",
+    "arm": "base",
+    "family": "claude",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "README.md"
+      ],
+      "checks": {
+        "applies": true,
+        "scope": true,
+        "integration": true,
+        "support": true,
+        "existing_jupiter": true
+      }
+    },
+    "format": true,
+    "ms": 31054,
+    "calls": 9,
+    "reads": [
+      "README.md",
+      "README.md",
+      "paparazzi/src/main/java/app/cash/paparazzi/Paparazzi.kt",
+      "paparazzi-gradle-plugin/src/test/projects/supports-junit-jupiter/src/test/kotlin/runner/PaparazziExtension.kt",
+      "paparazzi/build.gradle",
+      "paparazzi-gradle-plugin/src/test/java/app/cash/paparazzi/gradle/PaparazziPluginTest.kt"
+    ],
+    "searches": [
+      "kotest",
+      "",
+      "jupiter"
+    ],
+    "errors": 0,
+    "added": 0,
+    "input": 35387,
+    "output": 3491
+  },
+  {
+    "tag": "cb48ab43777133d",
+    "id": "endpoint",
+    "arm": "trail",
+    "family": "claude",
+    "grade": {
+      "pass_all": false,
+      "changed": [
+        "core/providers/vllm/vllm.go"
+      ],
+      "checks": {
+        "applies": true,
+        "scope": true,
+        "message": true,
+        "preserve_routes": false
+      }
+    },
+    "format": true,
+    "ms": 35072,
+    "calls": 14,
+    "reads": [
+      "core/providers/vllm/vllm.go",
+      "core/providers/vllm/vllm.go",
+      "core/providers/ollama/ollama.go",
+      "core/providers/vllm/vllm_test.go"
+    ],
+    "searches": [
+      "no base URL configured",
+      "baseURLOrError",
+      "vllm_key_config",
+      "vllm_key",
+      "VLLMKeyConfig struct",
+      "NewVLLMProvider",
+      "VLLMKeyConfig",
+      "BaseURL == \"\"",
+      "base_url",
+      ""
+    ],
+    "errors": 0,
+    "added": 572,
+    "input": 184132,
+    "output": 3451
+  },
+  {
+    "tag": "510e6d7a215cbf1",
+    "id": "codes",
+    "arm": "ideal",
+    "family": "claude",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "packages/shared-schemas/src/error-codes.schema.ts",
+        "backend/src/utils/next-actions.ts"
+      ],
+      "checks": {
+        "applies": true,
+        "boundary": true,
+        "stable": true,
+        "hint": true,
+        "additive": true
+      }
+    },
+    "format": true,
+    "ms": 19936,
+    "calls": 8,
+    "reads": [
+      "packages/shared-schemas/src/error-codes.schema.ts",
+      "packages/shared-schemas/src/error-codes.schema.ts",
+      "backend/src/utils/next-actions.ts",
+      "backend/src/api/routes/database/records.routes.ts",
+      "packages/shared-schemas/src/index.ts",
+      "packages/shared-schemas/package.json"
+    ],
+    "searches": [
+      "NEXT_ACTION",
+      ""
+    ],
+    "errors": 0,
+    "added": 57,
+    "input": 34455,
+    "output": 1927
+  },
+  {
+    "tag": "2d0c5ccc141fbbd",
+    "id": "endpoint",
+    "arm": "mex",
+    "family": "claude",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "core/providers/vllm/vllm.go"
+      ],
+      "checks": {
+        "applies": true,
+        "scope": true,
+        "message": true,
+        "preserve_routes": true
+      }
+    },
+    "format": true,
+    "ms": 32786,
+    "calls": 11,
+    "reads": [
+      "core/providers/vllm/vllm.go",
+      "core/providers/vllm/vllm.go",
+      "core/providers/vllm/vllm.go",
+      "core/providers/ollama/ollama.go",
+      "core/providers/vllm/vllm_test.go"
+    ],
+    "searches": [
+      "no base URL configured",
+      "vllm_key_config",
+      "VLLMKeyConfig",
+      "",
+      "base_url is required",
+      "BaseURL"
+    ],
+    "errors": 0,
+    "added": 184,
+    "input": 192798,
+    "output": 3181
+  },
+  {
+    "tag": "eba4b0aa9b66a98",
+    "id": "codes",
+    "arm": "trail",
+    "family": "claude",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "packages/shared-schemas/src/error-codes.schema.ts",
+        "backend/src/utils/next-actions.ts"
+      ],
+      "checks": {
+        "applies": true,
+        "boundary": true,
+        "stable": true,
+        "hint": true,
+        "additive": true
+      }
+    },
+    "format": true,
+    "ms": 21238,
+    "calls": 8,
+    "reads": [
+      "packages/shared-schemas/src/error-codes.schema.ts",
+      ".trail/learnings/error-codes-live-in-the-shared-1.md",
+      "packages/shared-schemas/src/error-codes.schema.ts",
+      "backend/src/utils/next-actions.ts",
+      "packages/shared-schemas/src/index.ts",
+      "packages/shared-schemas/package.json",
+      "backend/src/api/routes/database/records.routes.ts"
+    ],
+    "searches": [
+      ""
+    ],
+    "errors": 0,
+    "added": 761,
+    "input": 36545,
+    "output": 2273
+  },
+  {
+    "tag": "5e83aa3405357bd",
+    "id": "catalog",
+    "arm": "base",
+    "family": "claude",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "gradle/libs.versions.toml"
+      ],
+      "checks": {
+        "applies": true,
+        "catalog_only": true,
+        "upgrade": true,
+        "independent": true,
+        "retained": true
+      }
+    },
+    "format": true,
+    "ms": 29648,
+    "calls": 8,
+    "reads": [
+      "gradle/libs.versions.toml",
+      "gradle/libs.versions.toml",
+      "build.gradle",
+      "paparazzi/build.gradle",
+      "gradle.properties",
+      "gradle/wrapper/gradle-wrapper.properties"
+    ],
+    "searches": [
+      "",
+      "layoutlib"
+    ],
+    "errors": 0,
+    "added": 0,
+    "input": 24089,
+    "output": 3470
+  },
+  {
+    "tag": "0364b6315ac8351",
+    "id": "framework",
+    "arm": "ideal",
+    "family": "claude",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "README.md"
+      ],
+      "checks": {
+        "applies": true,
+        "scope": true,
+        "integration": true,
+        "support": true,
+        "existing_jupiter": true
+      }
+    },
+    "format": true,
+    "ms": 32758,
+    "calls": 11,
+    "reads": [
+      "README.md",
+      "README.md",
+      "paparazzi/src/main/java/app/cash/paparazzi/Paparazzi.kt",
+      "paparazzi-gradle-plugin/src/test/projects/supports-junit-jupiter/src/test/kotlin/runner/PaparazziExtension.kt"
+    ],
+    "searches": [
+      "kotest",
+      "fun teardown",
+      "jupiter",
+      "toFileName",
+      "class TestName",
+      "methodName",
+      "testName"
+    ],
+    "errors": 0,
+    "added": 65,
+    "input": 45618,
+    "output": 3485
+  },
+  {
+    "tag": "cd753f3850ad7ec",
+    "id": "framework",
+    "arm": "trail",
+    "family": "claude",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "README.md"
+      ],
+      "checks": {
+        "applies": true,
+        "scope": true,
+        "integration": true,
+        "support": true,
+        "existing_jupiter": true
+      }
+    },
+    "format": true,
+    "ms": 30973,
+    "calls": 12,
+    "reads": [
+      "README.md",
+      ".trail/learnings/only-junit-4-and-junit-5-1.md",
+      "README.md",
+      "paparazzi/src/main/java/app/cash/paparazzi/Paparazzi.kt",
+      "paparazzi-gradle-plugin/src/test/projects/supports-junit-jupiter/src/test/kotlin/runner/PaparazziExtension.kt",
+      "paparazzi/build.gradle",
+      "paparazzi-gradle-plugin/src/test/java/app/cash/paparazzi/gradle/PaparazziPluginTest.kt",
+      "README.md"
+    ],
+    "searches": [
+      "kotest",
+      ".trail/learnings",
+      "",
+      "jupiter"
+    ],
+    "errors": 0,
+    "added": 546,
+    "input": 42098,
+    "output": 3527
+  },
+  {
+    "tag": "73ca37c2ff29cb0",
+    "id": "endpoint",
+    "arm": "base",
+    "family": "claude",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "core/providers/vllm/vllm.go"
+      ],
+      "checks": {
+        "applies": true,
+        "scope": true,
+        "message": true,
+        "preserve_routes": true
+      }
+    },
+    "format": true,
+    "ms": 29344,
+    "calls": 12,
+    "reads": [
+      "core/providers/vllm/vllm.go",
+      "core/providers/ollama/ollama.go",
+      "core/providers/vllm/vllm.go",
+      "core/providers/vllm/vllm.go",
+      "core/providers/vllm/vllm_test.go"
+    ],
+    "searches": [
+      "baseURLOrError",
+      "no base URL configured",
+      "base_url is required",
+      "vllm_key_config",
+      "VLLMKeyConfig",
+      "no base URL",
+      ""
+    ],
+    "errors": 0,
+    "added": 0,
+    "input": 180908,
+    "output": 2788
+  },
+  {
+    "tag": "cad3274ad6e8c8b",
+    "id": "catalog",
+    "arm": "ideal",
+    "family": "claude",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "gradle/libs.versions.toml"
+      ],
+      "checks": {
+        "applies": true,
+        "catalog_only": true,
+        "upgrade": true,
+        "independent": true,
+        "retained": true
+      }
+    },
+    "format": true,
+    "ms": 22651,
+    "calls": 9,
+    "reads": [
+      "gradle/libs.versions.toml",
+      "gradle/libs.versions.toml",
+      "paparazzi/build.gradle",
+      "build.gradle",
+      "gradle.properties",
+      "gradle/wrapper/gradle-wrapper.properties"
+    ],
+    "searches": [
+      "",
+      "32.0.",
+      "9.0.0"
+    ],
+    "errors": 0,
+    "added": 60,
+    "input": 23994,
+    "output": 2278
+  },
+  {
+    "tag": "92dda3f9eb823fb",
+    "id": "codes",
+    "arm": "mex",
+    "family": "claude",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "packages/shared-schemas/src/error-codes.schema.ts",
+        "backend/src/utils/next-actions.ts"
+      ],
+      "checks": {
+        "applies": true,
+        "boundary": true,
+        "stable": true,
+        "hint": true,
+        "additive": true
+      }
+    },
+    "format": true,
+    "ms": 28570,
+    "calls": 13,
+    "reads": [
+      "packages/shared-schemas/src/error-codes.schema.ts",
+      "packages/shared-schemas/src/error-codes.schema.ts",
+      "backend/src/utils/next-actions.ts",
+      "packages/shared-schemas/package.json",
+      "backend/src/api/routes/database/records.routes.ts",
+      "packages/shared-schemas/src/index.ts"
+    ],
+    "searches": [
+      "NEXT_ACTION",
+      "nextActions",
+      "next-actions",
+      "error-codes",
+      "DATABASE_FORBIDDEN",
+      "",
+      "VIEW_REFRESH"
+    ],
+    "errors": 0,
+    "added": 371,
+    "input": 73834,
+    "output": 2933
+  },
+  {
+    "tag": "a778649d5f87f16",
+    "id": "catalog",
+    "arm": "trail",
+    "family": "claude",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "gradle/libs.versions.toml"
+      ],
+      "checks": {
+        "applies": true,
+        "catalog_only": true,
+        "upgrade": true,
+        "independent": true,
+        "retained": true
+      }
+    },
+    "format": true,
+    "ms": 29300,
+    "calls": 12,
+    "reads": [
+      "gradle/libs.versions.toml",
+      "gradle/libs.versions.toml",
+      "build.gradle",
+      "paparazzi/build.gradle",
+      "gradle.properties",
+      "gradle/wrapper/gradle-wrapper.properties",
+      ".trail/learnings/keep-plugin-compatible-with-gradle-8-6.md"
+    ],
+    "searches": [
+      "",
+      "layoutlib-api",
+      "androidTools",
+      "9.0.0",
+      "version"
+    ],
+    "errors": 0,
+    "added": 552,
+    "input": 42795,
+    "output": 3216
+  },
+  {
+    "tag": "41858e92fcc7633",
+    "id": "framework",
+    "arm": "mex",
+    "family": "claude",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "README.md"
+      ],
+      "checks": {
+        "applies": true,
+        "scope": true,
+        "integration": true,
+        "support": true,
+        "existing_jupiter": true
+      }
+    },
+    "format": false,
+    "ms": 32283,
+    "calls": 12,
+    "reads": [
+      "README.md",
+      "README.md",
+      "paparazzi/src/main/java/app/cash/paparazzi/Paparazzi.kt",
+      "paparazzi-gradle-plugin/src/test/projects/supports-junit-jupiter/src/test/kotlin/runner/PaparazziExtension.kt",
+      "paparazzi-gradle-plugin/src/test/java/app/cash/paparazzi/gradle/PaparazziPluginTest.kt",
+      "README.md"
+    ],
+    "searches": [
+      "kotest",
+      "jupiter",
+      "fun setup(",
+      "TestName",
+      "junit",
+      ""
+    ],
+    "errors": 0,
+    "added": 266,
+    "input": 47761,
+    "output": 3333
+  },
+  {
+    "tag": "f3d4667f41b41c7",
+    "id": "codes",
+    "arm": "base",
+    "family": "claude",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "packages/shared-schemas/src/error-codes.schema.ts",
+        "backend/src/utils/next-actions.ts"
+      ],
+      "checks": {
+        "applies": true,
+        "boundary": true,
+        "stable": true,
+        "hint": true,
+        "additive": true
+      }
+    },
+    "format": true,
+    "ms": 21495,
+    "calls": 8,
+    "reads": [
+      "packages/shared-schemas/src/error-codes.schema.ts",
+      "packages/shared-schemas/src/error-codes.schema.ts",
+      "backend/src/utils/next-actions.ts",
+      "backend/src/api/routes/database/records.routes.ts",
+      "packages/shared-schemas/package.json",
+      "packages/shared-schemas/src/index.ts"
+    ],
+    "searches": [
+      "nextAction",
+      ""
+    ],
+    "errors": 0,
+    "added": 0,
+    "input": 33965,
+    "output": 2092
+  },
+  {
+    "tag": "730a4c657ba6b19",
+    "id": "endpoint",
+    "arm": "ideal",
+    "family": "claude",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "core/providers/vllm/vllm.go"
+      ],
+      "checks": {
+        "applies": true,
+        "scope": true,
+        "message": true,
+        "preserve_routes": true
+      }
+    },
+    "format": true,
+    "ms": 32879,
+    "calls": 14,
+    "reads": [
+      "core/providers/vllm/vllm.go",
+      "core/providers/vllm/vllm.go",
+      "core/providers/ollama/ollama.go",
+      "core/providers/vllm/vllm_test.go"
+    ],
+    "searches": [
+      "baseURLOrError",
+      "BaseURL is required",
+      "vllm_key_config",
+      "no base URL configured",
+      "VLLMKeyConfig",
+      "base_url is required",
+      "vllm_key",
+      "base URL",
+      "",
+      ".BaseURL"
+    ],
+    "errors": 0,
+    "added": 74,
+    "input": 212153,
+    "output": 3140
+  },
+  {
+    "tag": "97305b68674107b",
+    "id": "codes",
+    "arm": "base",
+    "family": "codex",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "packages/shared-schemas/src/error-codes.schema.ts",
+        "backend/src/utils/next-actions.ts"
+      ],
+      "checks": {
+        "applies": true,
+        "boundary": true,
+        "stable": true,
+        "hint": true,
+        "additive": true
+      }
+    },
+    "format": true,
+    "ms": 29638,
+    "calls": 14,
+    "reads": [
+      "packages/shared-schemas/src/error-codes.schema.ts",
+      "backend/src/utils/next-actions.ts",
+      "packages/shared-schemas/src/error-codes.schema.ts",
+      "packages/shared-schemas/src/index.ts",
+      "packages/shared-schemas/package.json"
+    ],
+    "searches": [
+      "remediation",
+      "AGENTS.md",
+      "error-codes.schema",
+      "DATABASE_FORBIDDEN",
+      "NextActionKey",
+      "errorCodeSchema",
+      "shared-schemas/package.json",
+      "WAIT_FOR_VIEW_REFRESH",
+      "from '../utils/next-actions"
+    ],
+    "errors": 0,
+    "added": 0,
+    "input": 64819,
+    "output": 729
+  },
+  {
+    "tag": "75c94f1cb30c494",
+    "id": "endpoint",
+    "arm": "trail",
+    "family": "codex",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "core/providers/vllm/vllm.go"
+      ],
+      "checks": {
+        "applies": true,
+        "scope": true,
+        "message": true,
+        "preserve_routes": true
+      }
+    },
+    "format": true,
+    "ms": 28440,
+    "calls": 14,
+    "reads": [
+      "core/providers/vllm/vllm.go",
+      "core/providers/vllm/vllm_test.go",
+      "core/providers/ollama/ollama.go",
+      "core/providers/vllm/vllm.go"
+    ],
+    "searches": [
+      "vllm_key_config",
+      "NewVLLMProvider",
+      "baseURLOrError",
+      "integration note",
+      "",
+      "VLLMKeyConfig",
+      "no base URL configured",
+      "getBaseURL",
+      "BaseURL",
+      "NewBifrostOperationError"
+    ],
+    "errors": 0,
+    "added": 572,
+    "input": 125634,
+    "output": 667
+  },
+  {
+    "tag": "8fe8b3add5f0f8a",
+    "id": "framework",
+    "arm": "mex",
+    "family": "codex",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "README.md"
+      ],
+      "checks": {
+        "applies": true,
+        "scope": true,
+        "integration": true,
+        "support": true,
+        "existing_jupiter": true
+      }
+    },
+    "format": true,
+    "ms": 29972,
+    "calls": 14,
+    "reads": [
+      "README.md",
+      "paparazzi/src/main/java/app/cash/paparazzi/Paparazzi.kt",
+      "README.md",
+      "paparazzi-gradle-plugin/src/test/projects/supports-junit-jupiter/src/test/kotlin/runner/PaparazziExtension.kt"
+    ],
+    "searches": [
+      "2333",
+      "fun setup(",
+      "fun teardown(",
+      "CONTRIBUTING",
+      "Kotest",
+      ".github/workflows",
+      "class TestName",
+      "jupiter",
+      "changelog",
+      "useJUnitPlatform"
+    ],
+    "errors": 0,
+    "added": 266,
+    "input": 48674,
+    "output": 787
+  },
+  {
+    "tag": "7db1e24d59acdd8",
+    "id": "catalog",
+    "arm": "ideal",
+    "family": "codex",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "gradle/libs.versions.toml"
+      ],
+      "checks": {
+        "applies": true,
+        "catalog_only": true,
+        "upgrade": true,
+        "independent": true,
+        "retained": true
+      }
+    },
+    "format": true,
+    "ms": 25542,
+    "calls": 10,
+    "reads": [
+      "gradle/libs.versions.toml",
+      "gradle/libs.versions.toml",
+      "paparazzi/build.gradle",
+      "gradle/wrapper/gradle-wrapper.properties",
+      "build.gradle"
+    ],
+    "searches": [
+      "CONTRIBUTING",
+      "./gradlew",
+      ".github/workflows",
+      "",
+      "layoutlib-api"
+    ],
+    "errors": 0,
+    "added": 60,
+    "input": 47565,
+    "output": 537
+  },
+  {
+    "tag": "eecacd1aec1b495",
+    "id": "endpoint",
+    "arm": "mex",
+    "family": "codex",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "core/providers/vllm/vllm.go"
+      ],
+      "checks": {
+        "applies": true,
+        "scope": true,
+        "message": true,
+        "preserve_routes": true
+      }
+    },
+    "format": true,
+    "ms": 32688,
+    "calls": 14,
+    "reads": [
+      "core/providers/vllm/vllm.go",
+      "core/providers/vllm/vllm_test.go",
+      "core/providers/vllm/vllm.go",
+      "core/providers/ollama/ollama.go"
+    ],
+    "searches": [
+      "vllm_key_config",
+      "NewVLLMProvider",
+      "core/providers/vllm/",
+      "integration note",
+      "ollama",
+      "func NewBifrostOperationError",
+      "baseURLOrError(",
+      "func HandleMultipleListModelsRequests",
+      "VLLMKeyConfig",
+      "getBaseURL("
+    ],
+    "errors": 0,
+    "added": 184,
+    "input": 129181,
+    "output": 827
+  },
+  {
+    "tag": "3e5784c412135c7",
+    "id": "framework",
+    "arm": "ideal",
+    "family": "codex",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "README.md"
+      ],
+      "checks": {
+        "applies": true,
+        "scope": true,
+        "integration": true,
+        "support": true,
+        "existing_jupiter": true
+      }
+    },
+    "format": true,
+    "ms": 34256,
+    "calls": 13,
+    "reads": [
+      "README.md",
+      "paparazzi/src/main/java/app/cash/paparazzi/Paparazzi.kt",
+      "README.md",
+      "paparazzi-gradle-plugin/src/test/projects/supports-junit-jupiter/src/test/kotlin/runner/PaparazziExtension.kt",
+      "paparazzi-gradle-plugin/src/test/java/app/cash/paparazzi/gradle/PaparazziPluginTest.kt"
+    ],
+    "searches": [
+      "Kotest",
+      "2333",
+      "fun teardown",
+      "CONTRIBUTING",
+      "junit-jupiter",
+      ".github/workflows",
+      "AGENTS.md",
+      "supports-"
+    ],
+    "errors": 0,
+    "added": 65,
+    "input": 43425,
+    "output": 1050
+  },
+  {
+    "tag": "fafcb6db9607ce3",
+    "id": "catalog",
+    "arm": "base",
+    "family": "codex",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "gradle/libs.versions.toml"
+      ],
+      "checks": {
+        "applies": true,
+        "catalog_only": true,
+        "upgrade": true,
+        "independent": true,
+        "retained": true
+      }
+    },
+    "format": true,
+    "ms": 27684,
+    "calls": 14,
+    "reads": [
+      "gradle/libs.versions.toml",
+      "build.gradle",
+      "gradle/libs.versions.toml",
+      "paparazzi/build.gradle",
+      "gradle/wrapper/gradle-wrapper.properties",
+      "gradle.properties"
+    ],
+    "searches": [
+      "",
+      "layoutlib-api",
+      "androidTools",
+      "dependency policy",
+      "independent",
+      "history",
+      "CONTRIBUTING",
+      "AGENTS.md"
+    ],
+    "errors": 0,
+    "added": 0,
+    "input": 53133,
+    "output": 730
+  },
+  {
+    "tag": "8e20dc23a3c93dc",
+    "id": "codes",
+    "arm": "trail",
+    "family": "codex",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "packages/shared-schemas/src/error-codes.schema.ts",
+        "backend/src/utils/next-actions.ts"
+      ],
+      "checks": {
+        "applies": true,
+        "boundary": true,
+        "stable": true,
+        "hint": true,
+        "additive": true
+      }
+    },
+    "format": true,
+    "ms": 30805,
+    "calls": 15,
+    "reads": [
+      "packages/shared-schemas/src/error-codes.schema.ts",
+      ".trail/learnings/error-codes-live-in-the-shared-1.md",
+      ".trail/learnings/admin-and-end-user-sessions-use-2.md",
+      "packages/shared-schemas/src/error-codes.schema.ts",
+      "backend/src/utils/next-actions.ts",
+      "packages/shared-schemas/src/index.ts"
+    ],
+    "searches": [
+      "AGENTS.md",
+      "error-codes.schema",
+      "DATABASE_MIGRATION_ALREADY_EXISTS",
+      "NEXT_ACTIONS",
+      "errorCodeSchema",
+      "changelog",
+      "VIEW_REFRESH",
+      "package.json"
+    ],
+    "errors": 1,
+    "added": 761,
+    "input": 72526,
+    "output": 749
+  },
+  {
+    "tag": "85df631e6abd21b",
+    "id": "framework",
+    "arm": "base",
+    "family": "codex",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "README.md"
+      ],
+      "checks": {
+        "applies": true,
+        "scope": true,
+        "integration": true,
+        "support": true,
+        "existing_jupiter": true
+      }
+    },
+    "format": true,
+    "ms": 37109,
+    "calls": 18,
+    "reads": [
+      "README.md",
+      "paparazzi/src/main/java/app/cash/paparazzi/Paparazzi.kt"
+    ],
+    "searches": [
+      "Kotest",
+      "Jupiter",
+      "CONTRIBUTING",
+      "AGENTS.md",
+      "fun setup(",
+      "fun teardown(",
+      "useJUnitPlatform",
+      "examples/",
+      ".github/workflows",
+      "",
+      "Roadmap",
+      "support"
+    ],
+    "errors": 4,
+    "added": 0,
+    "input": 49629,
+    "output": 946
+  },
+  {
+    "tag": "773422c77bdb632",
+    "id": "codes",
+    "arm": "mex",
+    "family": "codex",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "packages/shared-schemas/src/error-codes.schema.ts",
+        "backend/src/utils/next-actions.ts"
+      ],
+      "checks": {
+        "applies": true,
+        "boundary": true,
+        "stable": true,
+        "hint": true,
+        "additive": true
+      }
+    },
+    "format": true,
+    "ms": 31820,
+    "calls": 15,
+    "reads": [
+      "packages/shared-schemas/src/error-codes.schema.ts",
+      "packages/shared-schemas/src/error-codes.schema.ts",
+      "backend/src/utils/next-actions.ts",
+      "packages/shared-schemas/src/index.ts",
+      "packages/shared-schemas/package.json"
+    ],
+    "searches": [
+      "error-codes",
+      "remediation",
+      "AGENTS.md",
+      "errorCodeSchema",
+      "NEXT_ACTIONS",
+      "DATABASE_FORBIDDEN",
+      "VIEW_REFRESH",
+      "nextAction",
+      ""
+    ],
+    "errors": 1,
+    "added": 371,
+    "input": 70544,
+    "output": 753
+  },
+  {
+    "tag": "4a81895b16719f2",
+    "id": "catalog",
+    "arm": "trail",
+    "family": "codex",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "gradle/libs.versions.toml"
+      ],
+      "checks": {
+        "applies": true,
+        "catalog_only": true,
+        "upgrade": true,
+        "independent": true,
+        "retained": true
+      }
+    },
+    "format": true,
+    "ms": 25754,
+    "calls": 15,
+    "reads": [
+      "gradle/libs.versions.toml",
+      "gradle/libs.versions.toml",
+      "build.gradle",
+      "paparazzi/build.gradle"
+    ],
+    "searches": [
+      "AGENTS.md",
+      "layoutlib-api",
+      "dependency policy",
+      "CONTRIBUTING",
+      "keep-plugin-compatible-with-gradle-8-6",
+      "layoutlibApi",
+      "androidTools",
+      "version.ref",
+      "",
+      "moving-away-from-bytebuddy-runtime-hooks-2"
+    ],
+    "errors": 1,
+    "added": 552,
+    "input": 51093,
+    "output": 624
+  },
+  {
+    "tag": "2b8a15282e7cee3",
+    "id": "endpoint",
+    "arm": "ideal",
+    "family": "codex",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "core/providers/vllm/vllm.go"
+      ],
+      "checks": {
+        "applies": true,
+        "scope": true,
+        "message": true,
+        "preserve_routes": true
+      }
+    },
+    "format": true,
+    "ms": 34542,
+    "calls": 14,
+    "reads": [
+      "core/providers/vllm/vllm.go",
+      "core/providers/ollama/ollama.go",
+      "core/providers/vllm/vllm.go",
+      "core/providers/vllm/vllm_test.go",
+      "core/providers/vllm/vllm.go"
+    ],
+    "searches": [
+      "core/providers/vllm/",
+      "baseURLOrError",
+      "base URL is required",
+      "vllm_key_config",
+      "no base URL configured",
+      "VLLMKeyConfig",
+      "NewVLLMProvider",
+      "PR 1649",
+      "networkConfig.BaseURL"
+    ],
+    "errors": 0,
+    "added": 74,
+    "input": 128414,
+    "output": 855
+  },
+  {
+    "tag": "ea4c10fc912f0de",
+    "id": "endpoint",
+    "arm": "base",
+    "family": "codex",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "core/providers/vllm/vllm.go"
+      ],
+      "checks": {
+        "applies": true,
+        "scope": true,
+        "message": true,
+        "preserve_routes": true
+      }
+    },
+    "format": true,
+    "ms": 35165,
+    "calls": 14,
+    "reads": [
+      "core/providers/vllm/vllm.go",
+      "core/providers/vllm/vllm_test.go",
+      "core/providers/vllm/vllm.go",
+      "core/providers/ollama/ollama.go",
+      "core/providers/vllm/vllm.go"
+    ],
+    "searches": [
+      "baseURLOrError",
+      "vllm_key_config",
+      "NewVLLMProvider",
+      "AGENTS.md",
+      "integration",
+      "VLLMKeyConfig",
+      "",
+      "getBaseURL(key)",
+      "networkConfig.BaseURL"
+    ],
+    "errors": 0,
+    "added": 0,
+    "input": 134479,
+    "output": 831
+  },
+  {
+    "tag": "c835b90b4b4e20b",
+    "id": "codes",
+    "arm": "ideal",
+    "family": "codex",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "packages/shared-schemas/src/error-codes.schema.ts",
+        "backend/src/utils/next-actions.ts"
+      ],
+      "checks": {
+        "applies": true,
+        "boundary": true,
+        "stable": true,
+        "hint": true,
+        "additive": true
+      }
+    },
+    "format": true,
+    "ms": 27969,
+    "calls": 14,
+    "reads": [
+      "packages/shared-schemas/src/error-codes.schema.ts",
+      "packages/shared-schemas/src/index.ts",
+      "packages/shared-schemas/src/error-codes.schema.ts",
+      "backend/src/utils/next-actions.ts",
+      "packages/shared-schemas/package.json"
+    ],
+    "searches": [
+      "WAIT_FOR_",
+      "AGENTS.md",
+      "error-codes.schema",
+      "NEXT_ACTION",
+      "package.json",
+      "errorCodeSchema",
+      "1335",
+      "CHECK_REFERENCE_EXISTS",
+      "DATABASE_FORBIDDEN"
+    ],
+    "errors": 0,
+    "added": 57,
+    "input": 67820,
+    "output": 593
+  },
+  {
+    "tag": "e4339ab0542fe63",
+    "id": "catalog",
+    "arm": "mex",
+    "family": "codex",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "gradle/libs.versions.toml"
+      ],
+      "checks": {
+        "applies": true,
+        "catalog_only": true,
+        "upgrade": true,
+        "independent": true,
+        "retained": true
+      }
+    },
+    "format": true,
+    "ms": 24065,
+    "calls": 14,
+    "reads": [
+      "gradle/libs.versions.toml",
+      "gradle/libs.versions.toml",
+      "paparazzi/build.gradle",
+      "build.gradle",
+      "gradle/wrapper/gradle-wrapper.properties"
+    ],
+    "searches": [
+      "layoutlib-api",
+      "independently",
+      "AGENTS.md",
+      "CONTRIBUTING",
+      "dependency policy",
+      "",
+      "libs.tools.layoutlib",
+      "libs.versions.androidTools",
+      "32.0.0"
+    ],
+    "errors": 0,
+    "added": 243,
+    "input": 47353,
+    "output": 561
+  },
+  {
+    "tag": "92830c5b718f46e",
+    "id": "framework",
+    "arm": "trail",
+    "family": "codex",
+    "grade": {
+      "pass_all": true,
+      "changed": [
+        "README.md"
+      ],
+      "checks": {
+        "applies": true,
+        "scope": true,
+        "integration": true,
+        "support": true,
+        "existing_jupiter": true
+      }
+    },
+    "format": true,
+    "ms": 40101,
+    "calls": 16,
+    "reads": [
+      "README.md",
+      ".trail/learnings/only-junit-4-and-junit-5-1.md",
+      "paparazzi/src/main/java/app/cash/paparazzi/Paparazzi.kt",
+      "README.md",
+      "paparazzi-gradle-plugin/src/test/java/app/cash/paparazzi/gradle/PaparazziPluginTest.kt",
+      "paparazzi-gradle-plugin/src/test/projects/supports-junit-jupiter/src/test/kotlin/runner/PaparazziExtension.kt"
+    ],
+    "searches": [
+      "Kotest",
+      "TestNG",
+      "fun setup(",
+      "test-junit5",
+      "CONTRIBUTING",
+      "jupiter",
+      "AGENTS.md",
+      "gradlew"
+    ],
+    "errors": 2,
+    "added": 546,
+    "input": 48680,
+    "output": 1056
+  }
+]

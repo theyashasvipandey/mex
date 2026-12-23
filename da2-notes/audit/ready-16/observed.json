@@ -1,0 +1,810 @@
+{
+  "learning": {
+    "hono": {
+      "v40": {
+        "sources": 917,
+        "saved": {
+          "saved": 40,
+          "active": 39,
+          "both": 29,
+          "split": 4,
+          "neither": 6,
+          "share": 74.36,
+          "allAccepted": 29,
+          "noPrimaryQuote": 1
+        },
+        "calls": 25,
+        "metered": 553919,
+        "ledger": 553919,
+        "reserved": 0,
+        "estimate": 601641,
+        "ceiling": 871150,
+        "gapLines": 13,
+        "review": {
+          "calls": 0,
+          "tokens": 0,
+          "changed": 0
+        },
+        "beta2": {
+          "saved": 34,
+          "active": 34,
+          "both": 18,
+          "split": 6,
+          "neither": 10,
+          "share": 52.94,
+          "allAccepted": 18,
+          "noPrimaryQuote": 1
+        }
+      },
+      "v41": {
+        "sources": 917,
+        "saved": {
+          "saved": 47,
+          "active": 42,
+          "both": 30,
+          "split": 7,
+          "neither": 5,
+          "share": 71.43,
+          "allAccepted": 33,
+          "noPrimaryQuote": 0
+        },
+        "calls": 22,
+        "metered": 544855,
+        "ledger": 544855,
+        "reserved": 0,
+        "estimate": 601641,
+        "ceiling": 871150,
+        "gapLines": 14,
+        "review": {
+          "calls": 0,
+          "tokens": 0,
+          "changed": 0
+        }
+      },
+      "v42": {
+        "sources": 917,
+        "saved": {
+          "saved": 43,
+          "active": 41,
+          "both": 26,
+          "split": 6,
+          "neither": 9,
+          "share": 63.41,
+          "allAccepted": 28,
+          "noPrimaryQuote": 0
+        },
+        "calls": 29,
+        "metered": 579056,
+        "ledger": 579056,
+        "reserved": 0,
+        "estimate": 637641,
+        "ceiling": 925150,
+        "gapLines": 13,
+        "review": {
+          "calls": 5,
+          "tokens": 37117,
+          "changed": 19
+        }
+      },
+      "fixedOnly": {
+        "active": 39,
+        "before": 29,
+        "after": 33,
+        "gained": 4,
+        "lost": 0
+      }
+    },
+    "novu": {
+      "v40": {
+        "sources": 1178,
+        "saved": {
+          "saved": 138,
+          "active": 135,
+          "both": 104,
+          "split": 15,
+          "neither": 16,
+          "share": 77.04,
+          "allAccepted": 106,
+          "noPrimaryQuote": 3
+        },
+        "calls": 41,
+        "metered": 1036853,
+        "ledger": 1079788,
+        "reserved": 42935,
+        "estimate": 945141,
+        "ceiling": 1506355,
+        "gapLines": 18,
+        "review": {
+          "calls": 0,
+          "tokens": 0,
+          "changed": 0
+        },
+        "beta2": {
+          "saved": 56,
+          "active": 56,
+          "both": 23,
+          "split": 25,
+          "neither": 8,
+          "share": 41.07,
+          "allAccepted": 23,
+          "noPrimaryQuote": 2
+        }
+      },
+      "v41": {
+        "sources": 1178,
+        "saved": {
+          "saved": 134,
+          "active": 128,
+          "both": 101,
+          "split": 17,
+          "neither": 10,
+          "share": 78.91,
+          "allAccepted": 105,
+          "noPrimaryQuote": 1
+        },
+        "calls": 39,
+        "metered": 1062049,
+        "ledger": 1062049,
+        "reserved": 0,
+        "estimate": 945141,
+        "ceiling": 1506355,
+        "gapLines": 18,
+        "review": {
+          "calls": 0,
+          "tokens": 0,
+          "changed": 0
+        }
+      },
+      "v42": {
+        "sources": 1178,
+        "saved": {
+          "saved": 115,
+          "active": 109,
+          "both": 93,
+          "split": 11,
+          "neither": 5,
+          "share": 85.32,
+          "allAccepted": 96,
+          "noPrimaryQuote": 1
+        },
+        "calls": 50,
+        "metered": 1117708,
+        "ledger": 1140183,
+        "reserved": 22475,
+        "estimate": 990141,
+        "ceiling": 1573855,
+        "gapLines": 17,
+        "review": {
+          "calls": 11,
+          "tokens": 118755,
+          "changed": 67
+        }
+      },
+      "fixedOnly": {
+        "active": 135,
+        "before": 104,
+        "after": 123,
+        "gained": 21,
+        "lost": 2
+      }
+    },
+    "xls": {
+      "v42": {
+        "sources": 744,
+        "saved": {
+          "saved": 41,
+          "active": 40,
+          "both": 28,
+          "split": 9,
+          "neither": 3,
+          "share": 70.0,
+          "allAccepted": 29,
+          "noPrimaryQuote": 0
+        },
+        "calls": 26,
+        "metered": 477698,
+        "ledger": 477698,
+        "reserved": 0,
+        "estimate": 506644,
+        "ceiling": 822628,
+        "gapLines": 17,
+        "review": {
+          "calls": 5,
+          "tokens": 31152,
+          "changed": 10
+        }
+      }
+    },
+    "opensandbox": {
+      "v42": {
+        "sources": 778,
+        "saved": {
+          "saved": 69,
+          "active": 68,
+          "both": 50,
+          "split": 6,
+          "neither": 12,
+          "share": 73.53,
+          "allAccepted": 51,
+          "noPrimaryQuote": 4
+        },
+        "calls": 24,
+        "metered": 546258,
+        "ledger": 546258,
+        "reserved": 0,
+        "estimate": 486892,
+        "ceiling": 808683,
+        "gapLines": 14,
+        "review": {
+          "calls": 5,
+          "tokens": 38825,
+          "changed": 15
+        },
+        "prose": {
+          "saved": 67,
+          "active": 66,
+          "both": 50,
+          "split": 6,
+          "neither": 10,
+          "share": 75.76,
+          "allAccepted": 51,
+          "noPrimaryQuote": 2
+        }
+      }
+    }
+  },
+  "receiptLockRC7": {
+    "first": 30,
+    "eventual": 36,
+    "errors": 6,
+    "byDelay": {
+      "0": 12,
+      "85": 12,
+      "380": 6
+    }
+  },
+  "rc8": {
+    "codex": {
+      "prompt": {
+        "n": 13,
+        "empty": 1,
+        "items": 30,
+        "direct": 7,
+        "unrelated": 7,
+        "cleanDirect": 4,
+        "verdicts": {
+          "direct": 10,
+          "split": 6,
+          "unrelated": 7,
+          "adjacent": 7
+        }
+      },
+      "negative": {
+        "n": 13,
+        "empty": 9,
+        "items": 12,
+        "direct": 0,
+        "unrelated": 4,
+        "cleanDirect": 0,
+        "verdicts": {
+          "adjacent": 4,
+          "unrelated": 7,
+          "split": 1
+        }
+      }
+    },
+    "claude-code": {
+      "prompt": {
+        "n": 13,
+        "empty": 0,
+        "items": 31,
+        "direct": 7,
+        "unrelated": 7,
+        "cleanDirect": 4,
+        "verdicts": {
+          "direct": 10,
+          "split": 7,
+          "unrelated": 7,
+          "adjacent": 7
+        }
+      },
+      "negative": {
+        "n": 13,
+        "empty": 9,
+        "items": 12,
+        "direct": 0,
+        "unrelated": 4,
+        "cleanDirect": 0,
+        "verdicts": {
+          "split": 1,
+          "unrelated": 7,
+          "adjacent": 4
+        }
+      }
+    }
+  },
+  "first": {
+    "verdicts": 387,
+    "sessions": 52,
+    "starts": 52,
+    "events": 234,
+    "receipts": 233,
+    "oldReceipts": 245,
+    "learned": 85,
+    "positiveTargets": 16,
+    "negativeTargets": 2,
+    "positiveVisible": 25,
+    "negativeVisible": 8,
+    "changedAdvice": 9,
+    "changedEvents": 10,
+    "changedLedger": 9,
+    "deadlines": 7,
+    "notices": 1
+  },
+  "diagnostic": {
+    "verdicts": 112,
+    "sessions": 12,
+    "starts": 12,
+    "events": 54,
+    "receipts": 51,
+    "oldReceipts": 64,
+    "learned": 9,
+    "positiveTargets": 3,
+    "negativeTargets": 0,
+    "positiveVisible": 4,
+    "negativeVisible": 0,
+    "changedAdvice": 8,
+    "changedEvents": 9,
+    "changedLedger": 8,
+    "deadlines": 9,
+    "notices": 1
+  },
+  "earlierCoding": {
+    "final": {
+      "plain": [
+        18,
+        18
+      ],
+      "beta2": [
+        20,
+        20
+      ],
+      "mex": [
+        21,
+        23
+      ],
+      "reference": [
+        19,
+        19
+      ]
+    },
+    "finalRepeat": {
+      "plain": [
+        10,
+        10
+      ],
+      "beta2": [
+        11,
+        11
+      ],
+      "mex": [
+        10,
+        11
+      ],
+      "reference": [
+        12,
+        12
+      ]
+    }
+  },
+  "historical": {
+    "claude": {
+      "all": {
+        "n": 139,
+        "common": 29,
+        "trail": 33,
+        "reconsidered": 40,
+        "previous": 33,
+        "strict": 30,
+        "current": 30,
+        "fill": 30,
+        "noMirror": 30
+      },
+      "chronological": {
+        "n": 133,
+        "common": 29,
+        "trail": 33,
+        "reconsidered": 40,
+        "previous": 33,
+        "strict": 30,
+        "current": 30,
+        "fill": 30,
+        "noMirror": 30
+      },
+      "chronologicalDisjoint": {
+        "n": 122,
+        "common": 24,
+        "trail": 27,
+        "reconsidered": 34,
+        "previous": 28,
+        "strict": 25,
+        "current": 25,
+        "fill": 25,
+        "noMirror": 25
+      },
+      "chronologicalDisjointWithoutDispute": {
+        "n": 115,
+        "common": 24,
+        "trail": 27,
+        "reconsidered": 27,
+        "previous": 28,
+        "strict": 25,
+        "current": 25,
+        "fill": 25,
+        "noMirror": 25
+      },
+      "disjoint": {
+        "n": 128,
+        "common": 24,
+        "trail": 27,
+        "reconsidered": 34,
+        "previous": 28,
+        "strict": 25,
+        "current": 25,
+        "fill": 25,
+        "noMirror": 25
+      },
+      "withoutDispute": {
+        "n": 132,
+        "common": 29,
+        "trail": 33,
+        "reconsidered": 33,
+        "previous": 33,
+        "strict": 30,
+        "current": 30,
+        "fill": 30,
+        "noMirror": 30
+      },
+      "disjointWithoutDispute": {
+        "n": 121,
+        "common": 24,
+        "trail": 27,
+        "reconsidered": 27,
+        "previous": 28,
+        "strict": 25,
+        "current": 25,
+        "fill": 25,
+        "noMirror": 25
+      },
+      "exposures": {
+        "prior": {
+          "n": 117,
+          "unknown": 0,
+          "flagged": 4
+        },
+        "archived": {
+          "n": 144,
+          "unknown": 0,
+          "flagged": 14
+        },
+        "current": {
+          "n": 76,
+          "unknown": 1,
+          "flagged": 2
+        }
+      }
+    },
+    "codex": {
+      "all": {
+        "n": 139,
+        "common": 35,
+        "trail": 38,
+        "reconsidered": 45,
+        "previous": 37,
+        "strict": 37,
+        "current": 37,
+        "fill": 37,
+        "noMirror": 37
+      },
+      "chronological": {
+        "n": 133,
+        "common": 35,
+        "trail": 38,
+        "reconsidered": 45,
+        "previous": 37,
+        "strict": 37,
+        "current": 37,
+        "fill": 37,
+        "noMirror": 37
+      },
+      "chronologicalDisjoint": {
+        "n": 122,
+        "common": 30,
+        "trail": 32,
+        "reconsidered": 39,
+        "previous": 32,
+        "strict": 32,
+        "current": 32,
+        "fill": 32,
+        "noMirror": 32
+      },
+      "chronologicalDisjointWithoutDispute": {
+        "n": 115,
+        "common": 30,
+        "trail": 32,
+        "reconsidered": 32,
+        "previous": 32,
+        "strict": 32,
+        "current": 32,
+        "fill": 32,
+        "noMirror": 32
+      },
+      "disjoint": {
+        "n": 128,
+        "common": 30,
+        "trail": 32,
+        "reconsidered": 39,
+        "previous": 32,
+        "strict": 32,
+        "current": 32,
+        "fill": 32,
+        "noMirror": 32
+      },
+      "withoutDispute": {
+        "n": 132,
+        "common": 35,
+        "trail": 38,
+        "reconsidered": 38,
+        "previous": 37,
+        "strict": 37,
+        "current": 37,
+        "fill": 37,
+        "noMirror": 37
+      },
+      "disjointWithoutDispute": {
+        "n": 121,
+        "common": 30,
+        "trail": 32,
+        "reconsidered": 32,
+        "previous": 32,
+        "strict": 32,
+        "current": 32,
+        "fill": 32,
+        "noMirror": 32
+      },
+      "exposures": {
+        "prior": {
+          "n": 117,
+          "unknown": 0,
+          "flagged": 20
+        },
+        "archived": {
+          "n": 144,
+          "unknown": 0,
+          "flagged": 30
+        },
+        "current": {
+          "n": 76,
+          "unknown": 1,
+          "flagged": 8
+        }
+      }
+    }
+  },
+  "panel": {
+    "answers": {
+      "negative": {
+        "native RC7 / claude-code": {
+          "adjacent": 1,
+          "cases": 13,
+          "characters": 1963,
+          "claudeDirect": 0,
+          "codexDirect": 0,
+          "directAndNoUnrelated": 0,
+          "items": 17,
+          "missing": 4,
+          "split": 1,
+          "unrelated": 11,
+          "withDirect": 0,
+          "withDirectClaude": 0,
+          "withDirectCodex": 0,
+          "withNoItems": 5,
+          "withUnrelated": 7
+        },
+        "native RC7 / codex": {
+          "adjacent": 1,
+          "cases": 13,
+          "characters": 1963,
+          "claudeDirect": 0,
+          "codexDirect": 0,
+          "directAndNoUnrelated": 0,
+          "items": 17,
+          "missing": 4,
+          "split": 1,
+          "unrelated": 11,
+          "withDirect": 0,
+          "withDirectClaude": 0,
+          "withDirectCodex": 0,
+          "withNoItems": 5,
+          "withUnrelated": 7
+        },
+        "published functions / host-neutral fixture": {
+          "cases": 13,
+          "characters": 18109,
+          "claudeDirect": 0,
+          "codexDirect": 0,
+          "directAndNoUnrelated": 0,
+          "items": 114,
+          "missing": 9,
+          "split": 3,
+          "unrelated": 102,
+          "withDirect": 0,
+          "withDirectClaude": 0,
+          "withDirectCodex": 0,
+          "withNoItems": 0,
+          "withUnrelated": 12
+        }
+      },
+      "prompt": {
+        "native RC7 / claude-code": {
+          "adjacent": 7,
+          "cases": 13,
+          "characters": 3380,
+          "claudeDirect": 6,
+          "codexDirect": 11,
+          "direct": 6,
+          "directAndNoUnrelated": 3,
+          "items": 31,
+          "missing": 4,
+          "split": 7,
+          "unrelated": 7,
+          "withDirect": 6,
+          "withDirectClaude": 6,
+          "withDirectCodex": 8,
+          "withNoItems": 0,
+          "withUnrelated": 7
+        },
+        "native RC7 / codex": {
+          "adjacent": 7,
+          "cases": 13,
+          "characters": 3380,
+          "claudeDirect": 6,
+          "codexDirect": 11,
+          "direct": 6,
+          "directAndNoUnrelated": 3,
+          "items": 31,
+          "missing": 4,
+          "split": 7,
+          "unrelated": 7,
+          "withDirect": 6,
+          "withDirectClaude": 6,
+          "withDirectCodex": 8,
+          "withNoItems": 0,
+          "withUnrelated": 7
+        },
+        "published functions / host-neutral fixture": {
+          "adjacent": 5,
+          "cases": 13,
+          "characters": 19593,
+          "claudeDirect": 1,
+          "codexDirect": 0,
+          "directAndNoUnrelated": 0,
+          "items": 122,
+          "missing": 11,
+          "split": 9,
+          "unrelated": 97,
+          "withDirect": 0,
+          "withDirectClaude": 1,
+          "withDirectCodex": 0,
+          "withNoItems": 0,
+          "withUnrelated": 12
+        }
+      }
+    },
+    "supplemented": {
+      "negative": {
+        "native RC7 / claude-code": {
+          "adjacent": 4,
+          "cases": 13,
+          "characters": 1963,
+          "claudeDirect": 0,
+          "codexDirect": 0,
+          "directAndNoUnrelated": 0,
+          "items": 17,
+          "split": 1,
+          "unrelated": 12,
+          "withDirect": 0,
+          "withDirectClaude": 0,
+          "withDirectCodex": 0,
+          "withNoItems": 5,
+          "withUnrelated": 8
+        },
+        "native RC7 / codex": {
+          "adjacent": 4,
+          "cases": 13,
+          "characters": 1963,
+          "claudeDirect": 0,
+          "codexDirect": 0,
+          "directAndNoUnrelated": 0,
+          "items": 17,
+          "split": 1,
+          "unrelated": 12,
+          "withDirect": 0,
+          "withDirectClaude": 0,
+          "withDirectCodex": 0,
+          "withNoItems": 5,
+          "withUnrelated": 8
+        },
+        "published functions / host-neutral fixture": {
+          "adjacent": 1,
+          "cases": 13,
+          "characters": 18109,
+          "claudeDirect": 0,
+          "codexDirect": 0,
+          "directAndNoUnrelated": 0,
+          "items": 114,
+          "split": 3,
+          "unrelated": 110,
+          "withDirect": 0,
+          "withDirectClaude": 0,
+          "withDirectCodex": 0,
+          "withNoItems": 0,
+          "withUnrelated": 13
+        }
+      },
+      "prompt": {
+        "native RC7 / claude-code": {
+          "adjacent": 7,
+          "cases": 13,
+          "characters": 3380,
+          "claudeDirect": 10,
+          "codexDirect": 11,
+          "direct": 10,
+          "directAndNoUnrelated": 4,
+          "items": 31,
+          "split": 7,
+          "unrelated": 7,
+          "withDirect": 7,
+          "withDirectClaude": 7,
+          "withDirectCodex": 8,
+          "withNoItems": 0,
+          "withUnrelated": 7
+        },
+        "native RC7 / codex": {
+          "adjacent": 7,
+          "cases": 13,
+          "characters": 3380,
+          "claudeDirect": 10,
+          "codexDirect": 11,
+          "direct": 10,
+          "directAndNoUnrelated": 4,
+          "items": 31,
+          "split": 7,
+          "unrelated": 7,
+          "withDirect": 7,
+          "withDirectClaude": 7,
+          "withDirectCodex": 8,
+          "withNoItems": 0,
+          "withUnrelated": 7
+        },
+        "published functions / host-neutral fixture": {
+          "adjacent": 8,
+          "cases": 13,
+          "characters": 19593,
+          "claudeDirect": 1,
+          "codexDirect": 0,
+          "directAndNoUnrelated": 0,
+          "items": 122,
+          "missing": 1,
+          "split": 9,
+          "unrelated": 104,
+          "withDirect": 0,
+          "withDirectClaude": 1,
+          "withDirectCodex": 0,
+          "withNoItems": 0,
+          "withUnrelated": 13
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "commit": "d13c12fe2980aeb60870bc7c3fad9aaa730f9fc3",
+  "dirty": true,
+  "release": "final",
+  "platform": "win32",
+  "generated_at": "2026-12-16T07:38:03.983Z",
+  "gates": [
+    {
+      "id": "knowledge",
+      "required": true,
+      "status": "pass",
+      "reason": "checked",
+      "checks": {
+        "total": 283,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "id": "replay",
+      "required": true,
+      "status": "pass",
+      "reason": "checked",
+      "checks": {
+        "total": 15,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "id": "hook-timing",
+      "required": true,
+      "status": "fail",
+      "reason": "checks-failed"
+    },
+    {
+      "id": "upgrade",
+      "required": true,
+      "status": "pass",
+      "reason": "checked",
+      "checks": {
+        "total": 266,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "id": "call-graph",
+      "required": true,
+      "status": "pass",
+      "reason": "checked",
+      "checks": {
+        "total": 2,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "id": "overlay",
+      "required": true,
+      "status": "pass",
+      "reason": "checked",
+      "checks": {
+        "total": 94,
+        "failed": 0,
+        "skipped": 0
+      }
+    }
+  ]
+}

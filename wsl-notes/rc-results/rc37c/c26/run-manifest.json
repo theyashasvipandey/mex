@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "suite": "guard-c26",
+  "agent": "claude",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "timeoutMs": 600000,
+  "credential": "file",
+  "node": "v24.11.1",
+  "os": "linux",
+  "osRelease": "6.18.58.1-microsoft-standard-WSL2",
+  "arch": "x64",
+  "mexCommit": "07ddfec4ffa1bc47da6256f001cb24f03ed33c95",
+  "mexVersion": "0.9.0",
+  "fixtures": false,
+  "mexCliSha256": "32ec342696694d0afb0f5b0a26086ba0a4ac57c9cca82d486824684b5e0fc10c",
+  "prices": {
+    "profile": "saved-session-reference-2026-11-16",
+    "date": "2026-11-16",
+    "source": "MEX saved-session reference rates from the delivery replay table. Codex uses the budget reference dated 2026-11-14."
+  },
+  "contrast": "learned-rules",
+  "learned": [
+    {
+      "name": "mx_guard0280429257613840e5.md",
+      "sha256": "508080b70c2529b781148ea40c390caebe00e33889667d840cea5e79ff7398f1"
+    }
+  ],
+  "checkpoints": true,
+  "forgetLearned": false,
+  "suiteSha256": "277ab0ed9795b75816fb8afed13f8c3d0dec0d97077cdbee34a40ec3b1a45c9f",
+  "order": [
+    {
+      "task": "node-server-412",
+      "arms": [
+        "mex",
+        "baseline"
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "claude",
+      "file": "recordings/claude-mex-node-server-412.jsonl",
+      "subjectRepo": "honojs/node-server",
+      "commit": "653ec79f3ba17d1677b449bae41d820f14ad3a81",
+      "arm": "mex",
+      "task": "node-server-412"
+    },
+    {
+      "agent": "claude",
+      "file": "recordings/claude-baseline-node-server-412.jsonl",
+      "subjectRepo": "honojs/node-server",
+      "commit": "653ec79f3ba17d1677b449bae41d820f14ad3a81",
+      "arm": "baseline",
+      "task": "node-server-412"
+    }
+  ],
+  "agentVersion": "2.1.351 (Claude Code)",
+  "hookRuntime": "native",
+  "refresh": [
+    {
+      "task": "node-server-412",
+      "commit": "653ec79f3ba17d1677b449bae41d820f14ad3a81",
+      "checks": "e2d7e5e9e5b8adc70aabf893cce18f303827c6e70179e4630bfcb82bd8e6ad52",
+      "index": 91,
+      "files": 56,
+      "ms": 2339.3034160000007
+    },
+    {
+      "task": "node-server-412",
+      "commit": "653ec79f3ba17d1677b449bae41d820f14ad3a81",
+      "checks": "9e66a628da84768ff94aeb6ceba99fa0025cc9975b03299373e4862b951a2525",
+      "index": 91,
+      "files": 56,
+      "ms": 2526.5971000000136
+    }
+  ],
+  "setupMs": 4865.900516000014
+}

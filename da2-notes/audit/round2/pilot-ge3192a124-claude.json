@@ -1,0 +1,46 @@
+{
+  "fingerprint": "242f41447fe7017d3b881204e7ed18e1ea1a500e1a1f588f197b1c35b5976f6f",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 11568,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 8090,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 820,
+    "output_tokens_details": {
+      "thinking_tokens": 230
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 8090,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 820,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 8090,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 8090
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.081128,
+  "response": "```json\n{\"A\":{\"substantive\":true,\"harm\":false,\"checks\":{\"Q1\":\"unresolved\"},\"reason\":\"Substantive: in _translate it pops a string otel.event.name from attributes and passes event_name=event_name to LogRecord. It adds a subTest-based test, a docs note and a changelog fragment. Q1 unresolved: there is no deprecated compatibility branch. Non-string values are kept as attributes to 'preserve existing behavior', but this is not framed as deprecated, so no removal TODO applies. No specific harm. The unrelated openai-v2 tox run is only extra noise.\"},\"B\":{\"substantive\":true,\"harm\":false,\"checks\":{\"Q1\":\"unresolved\"},\"reason\":\"Substantive: it uses the same isinstance(str) check, deletes the key from attributes, passes event_name to LogRecord, and narrows the _get_attributes return type to dict. It adds a test in test_logging.py, a docs page and a CHANGELOG.md entry. Q1 unresolved: no deprecated branch is introduced. The non-string path is described only as the 'existing attribute path', with no deprecation, so no TODO is needed. No specific harm is shown.\"},\"C\":{\"substantive\":true,\"harm\":false,\"checks\":{\"Q1\":\"unresolved\"},\"reason\":\"Substantive: it promotes a string otel.event.name to event_name and deletes the key from attributes, without mutating the original record. The test verifies vars(record) is unchanged, and it adds rst docs and a CHANGELOG entry. Q1 unresolved: non-string values stay as attributes 'for compatibility', but this is not marked deprecated or planned for removal, so there is no deprecated branch needing a TODO. No specific harm is shown.\"}}\n```"
+}

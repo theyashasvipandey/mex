@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "suite": "guard-c21",
+  "agent": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "timeoutMs": 600000,
+  "credential": "file",
+  "node": "v24.11.1",
+  "os": "linux",
+  "osRelease": "6.18.58.1-microsoft-standard-WSL2",
+  "arch": "x64",
+  "mexCommit": "6f8ba6e87ea734d00c9d64b9cdada9921d010e51",
+  "mexVersion": "0.9.0",
+  "fixtures": false,
+  "mexCliSha256": "32ec342696694d0afb0f5b0a26086ba0a4ac57c9cca82d486824684b5e0fc10c",
+  "prices": {
+    "profile": "saved-session-reference-2026-11-16",
+    "date": "2026-11-16",
+    "source": "MEX saved-session reference rates from the delivery replay table. Codex uses the budget reference dated 2026-11-14."
+  },
+  "contrast": "learned-rules",
+  "reference": [
+    {
+      "name": "mx_guard0280429257613840e5.md",
+      "sha256": "508080b70c2529b781148ea40c390caebe00e33889667d840cea5e79ff7398f1"
+    }
+  ],
+  "learned": [
+    {
+      "name": "mx_guard8c1c9b72b73937c7d0.md",
+      "sha256": "06b61d4c79dd8df4e990f3a8015c4c2a8896c415f0908e666fb6068cfd74c413"
+    }
+  ],
+  "checkpoints": true,
+  "forgetLearned": false,
+  "suiteSha256": "894442408fdbc5d02167ff91dcfe10b3b92d87b976171cc734a6151780f6af6b",
+  "order": [
+    {
+      "task": "node-server-412",
+      "arms": [
+        "baseline",
+        "mex"
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "codex",
+      "file": "recordings/codex-baseline-node-server-412.jsonl",
+      "subjectRepo": "honojs/node-server",
+      "commit": "653ec79f3ba17d1677b449bae41d820f14ad3a81",
+      "arm": "baseline",
+      "task": "node-server-412"
+    },
+    {
+      "agent": "codex",
+      "file": "recordings/codex-mex-node-server-412.jsonl",
+      "subjectRepo": "honojs/node-server",
+      "commit": "653ec79f3ba17d1677b449bae41d820f14ad3a81",
+      "arm": "mex",
+      "task": "node-server-412"
+    }
+  ],
+  "agentVersion": "codex-cli 0.179.0",
+  "hookRuntime": "native",
+  "refresh": [
+    {
+      "task": "node-server-412",
+      "commit": "653ec79f3ba17d1677b449bae41d820f14ad3a81",
+      "checks": "d120a3945683f2df28eecc4f6f49e475588001c0da771b0e197d3ab8b5302bc9",
+      "index": 91,
+      "files": 56,
+      "ms": 2142.845790000001
+    },
+    {
+      "task": "node-server-412",
+      "commit": "653ec79f3ba17d1677b449bae41d820f14ad3a81",
+      "checks": "dff54df163bf44f48537ed1ec7659b4e25bf9f7519d2b16484bde9d2d9e8f107",
+      "index": 91,
+      "files": 56,
+      "ms": 2028.7160279999953
+    }
+  ],
+  "setupMs": 4171.5618179999965
+}

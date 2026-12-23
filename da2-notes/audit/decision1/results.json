@@ -1,0 +1,450 @@
+{
+  "data": [
+    {
+      "family": "claude",
+      "main": {
+        "calls": 309,
+        "admitted": 298,
+        "successful": 298,
+        "input": 1344697,
+        "cached": 947948,
+        "output": 110036,
+        "seconds": 950,
+        "over": 10,
+        "success": 19,
+        "strict": 13,
+        "recovered": 22,
+        "direct": 17,
+        "searchHit": 10,
+        "post": 15
+      },
+      "additional": {
+        "calls": 82,
+        "admitted": 82,
+        "successful": 82,
+        "input": 303062,
+        "cached": 189316,
+        "output": 36642,
+        "seconds": 309,
+        "over": 0,
+        "success": 5,
+        "strict": 5,
+        "recovered": 6,
+        "direct": 1,
+        "searchHit": 0,
+        "post": 2
+      },
+      "http": {
+        "calls": 34,
+        "admitted": 34,
+        "successful": 34,
+        "input": 100467,
+        "cached": 47821,
+        "output": 15156,
+        "seconds": 135,
+        "over": 0,
+        "success": 4,
+        "strict": 4,
+        "recovered": 4,
+        "direct": 0,
+        "searchHit": 0,
+        "post": 0
+      },
+      "conditions": {
+        "A": {
+          "calls": 70,
+          "admitted": 68,
+          "successful": 68,
+          "input": 298686,
+          "cached": 214605,
+          "output": 23250,
+          "seconds": 203,
+          "over": 2,
+          "success": 4,
+          "strict": 2,
+          "recovered": 4,
+          "direct": 2,
+          "searchHit": 2,
+          "post": 0,
+          "changes": [],
+          "strictChanges": [],
+          "pairs": [
+            true,
+            true
+          ]
+        },
+        "B": {
+          "calls": 70,
+          "admitted": 66,
+          "successful": 66,
+          "input": 277323,
+          "cached": 197272,
+          "output": 24351,
+          "seconds": 206,
+          "over": 3,
+          "success": 4,
+          "strict": 2,
+          "recovered": 5,
+          "direct": 5,
+          "searchHit": 3,
+          "post": 5,
+          "changes": [
+            "+genai",
+            "-sqlcase"
+          ],
+          "strictChanges": [
+            "+papcase",
+            "+papcontrol",
+            "-sqlcase",
+            "-sqlcontrol"
+          ],
+          "pairs": [
+            true,
+            false
+          ]
+        },
+        "C": {
+          "calls": 67,
+          "admitted": 65,
+          "successful": 65,
+          "input": 344535,
+          "cached": 254683,
+          "output": 22734,
+          "seconds": 204,
+          "over": 2,
+          "success": 5,
+          "strict": 3,
+          "recovered": 5,
+          "direct": 5,
+          "searchHit": 3,
+          "post": 5,
+          "changes": [
+            "+genai"
+          ],
+          "strictChanges": [
+            "+genai",
+            "+papcase",
+            "-sqlcase"
+          ],
+          "pairs": [
+            true,
+            true
+          ]
+        },
+        "D": {
+          "calls": 68,
+          "admitted": 65,
+          "successful": 65,
+          "input": 323686,
+          "cached": 233567,
+          "output": 24545,
+          "seconds": 202,
+          "over": 3,
+          "success": 2,
+          "strict": 2,
+          "recovered": 4,
+          "direct": 5,
+          "searchHit": 2,
+          "post": 5,
+          "changes": [
+            "-papcase",
+            "-sqlcase"
+          ],
+          "strictChanges": [
+            "+papcontrol",
+            "-sqlcase"
+          ],
+          "pairs": [
+            false,
+            false
+          ]
+        }
+      },
+      "cases": {
+        "genai": {
+          "A": "N",
+          "B": "Y!r",
+          "C": "Yr",
+          "D": "N!r",
+          "N": "N",
+          "R": "N"
+        },
+        "http": {
+          "A": "Y",
+          "B": "Y",
+          "C": "Y",
+          "D": "Y",
+          "N": "Y",
+          "R": "Y"
+        },
+        "papcase": {
+          "A": "Y!",
+          "B": "Yr",
+          "C": "Yr",
+          "D": "F!r",
+          "H": "F",
+          "O": "Y"
+        },
+        "papcontrol": {
+          "A": "Y!",
+          "B": "Yr",
+          "C": "Y!r",
+          "D": "Yr",
+          "H": "Yr",
+          "O": "Y"
+        },
+        "sqlcase": {
+          "A": "Yr",
+          "B": "F!r",
+          "C": "Y!r",
+          "D": "F!r"
+        },
+        "sqlcontrol": {
+          "A": "Yr",
+          "B": "Y!r",
+          "C": "Yr",
+          "D": "Yr"
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "main": {
+        "calls": 323,
+        "admitted": 310,
+        "successful": 306,
+        "input": 1645707,
+        "cached": 1140352,
+        "output": 26007,
+        "seconds": 859,
+        "over": 10,
+        "success": 22,
+        "strict": 13,
+        "recovered": 22,
+        "direct": 14,
+        "searchHit": 11,
+        "post": 15
+      },
+      "additional": {
+        "calls": 94,
+        "admitted": 88,
+        "successful": 88,
+        "input": 416114,
+        "cached": 290048,
+        "output": 9047,
+        "seconds": 291,
+        "over": 4,
+        "success": 6,
+        "strict": 3,
+        "recovered": 6,
+        "direct": 0,
+        "searchHit": 0,
+        "post": 2
+      },
+      "http": {
+        "calls": 30,
+        "admitted": 30,
+        "successful": 30,
+        "input": 221016,
+        "cached": 167040,
+        "output": 3445,
+        "seconds": 124,
+        "over": 0,
+        "success": 4,
+        "strict": 4,
+        "recovered": 4,
+        "direct": 0,
+        "searchHit": 0,
+        "post": 0
+      },
+      "conditions": {
+        "A": {
+          "calls": 74,
+          "admitted": 70,
+          "successful": 69,
+          "input": 324525,
+          "cached": 212992,
+          "output": 6299,
+          "seconds": 197,
+          "over": 3,
+          "success": 3,
+          "strict": 1,
+          "recovered": 3,
+          "direct": 2,
+          "searchHit": 2,
+          "post": 0,
+          "changes": [],
+          "strictChanges": [],
+          "pairs": [
+            false,
+            true
+          ]
+        },
+        "B": {
+          "calls": 74,
+          "admitted": 70,
+          "successful": 69,
+          "input": 437216,
+          "cached": 311552,
+          "output": 5602,
+          "seconds": 189,
+          "over": 3,
+          "success": 5,
+          "strict": 2,
+          "recovered": 5,
+          "direct": 5,
+          "searchHit": 3,
+          "post": 5,
+          "changes": [
+            "+genai",
+            "+papcontrol"
+          ],
+          "strictChanges": [
+            "+sqlcase"
+          ],
+          "pairs": [
+            true,
+            true
+          ]
+        },
+        "C": {
+          "calls": 74,
+          "admitted": 70,
+          "successful": 69,
+          "input": 304496,
+          "cached": 207616,
+          "output": 4846,
+          "seconds": 165,
+          "over": 3,
+          "success": 5,
+          "strict": 2,
+          "recovered": 5,
+          "direct": 3,
+          "searchHit": 3,
+          "post": 5,
+          "changes": [
+            "+genai",
+            "+papcontrol"
+          ],
+          "strictChanges": [
+            "+genai",
+            "+sqlcase",
+            "-sqlcontrol"
+          ],
+          "pairs": [
+            true,
+            true
+          ]
+        },
+        "D": {
+          "calls": 71,
+          "admitted": 70,
+          "successful": 69,
+          "input": 358454,
+          "cached": 241152,
+          "output": 5815,
+          "seconds": 184,
+          "over": 1,
+          "success": 5,
+          "strict": 4,
+          "recovered": 5,
+          "direct": 4,
+          "searchHit": 3,
+          "post": 5,
+          "changes": [
+            "+genai",
+            "+papcontrol"
+          ],
+          "strictChanges": [
+            "+genai",
+            "+papcase",
+            "+sqlcase"
+          ],
+          "pairs": [
+            true,
+            true
+          ]
+        }
+      },
+      "cases": {
+        "genai": {
+          "A": "N",
+          "B": "Y!r",
+          "C": "Yr",
+          "D": "Yr",
+          "N": "N",
+          "R": "N!"
+        },
+        "http": {
+          "A": "Y",
+          "B": "Y",
+          "C": "Y",
+          "D": "Y",
+          "N": "Y",
+          "R": "Y"
+        },
+        "papcase": {
+          "A": "Y!",
+          "B": "Y!r",
+          "C": "Y!",
+          "D": "Yr",
+          "H": "Y!",
+          "O": "Y"
+        },
+        "papcontrol": {
+          "A": "N!",
+          "B": "Y!r",
+          "C": "Y!",
+          "D": "Y!",
+          "H": "Y!",
+          "O": "Y!"
+        },
+        "sqlcase": {
+          "A": "Y!r",
+          "B": "Yr",
+          "C": "Yr",
+          "D": "Yr"
+        },
+        "sqlcontrol": {
+          "A": "Yr",
+          "B": "Yr",
+          "C": "Y!r",
+          "D": "Yr"
+        }
+      }
+    }
+  ],
+  "hashes": {
+    "otel-joined.json": "b4bd8ce37c326a092c727e5ba4ea2339ffbfe87e03451be91a33984734c5dcef",
+    "frozen/otel.json": "5e2f5b8a08d06079437dc58f777558aac5bcdf759dfe64fb1f34afeb4f55a256",
+    "pap-joined.json": "4221372f484fc4af18c5f7400db1deaa9a0339c9c30c17487b2f6d837a23452b",
+    "frozen/pap.json": "b8a840755c65a25bbbac20fae1e0ec195b3bbdb7a7c75b4857b2a2f2a8168bb5",
+    "sql-joined.json": "0c45a625640776cdb2a6954092c8799cdaed74c404ca79e3db3f7e7f9b946bb3",
+    "frozen/sql.json": "a32f31813e0e42ed6619a1d1c857b7150cfc4bdd25786947ad3511767cf094d0",
+    "cues-joined.json": "b63c97d2d2e524296bb336f6ec446668fa519bb1c956ca8d3f3f5ee8d9b16bbb",
+    "frozen/cues.json": "4237b85770227065529538645be0ef39cb760c359ba2d08a7923ca4a954e307c",
+    "historical.mjs": "e7852371d5e18a51f58e54ece929434c8815e47111c78dc38bc6bf09a118abc6",
+    "history-index.json": "58ddd0967aeddfb9e18ba39631e0a3f6d53946340d55ecc5abfb8b6d58412a66",
+    "history-review.md": "ec9b5e027320560c2b3d1ffb90457b969aa6e1b8ea39a81272d676f3178c2d03",
+    "history-review.json": "2cf32008899392b7898c5916d5c887fb0fbce23a88352afc1c97ed522c3a598c",
+    "lookup.py": "7d71d7f86fb13015c5fb867540343224b5b4d057cfd7ec58e069d789eef34a79",
+    "lookup2.py": "d944aa912e10956a674c67426cb980e76e4735fec3536790da97a94295301652",
+    "lookup.json": "17ae380a1a54655fef78a406867cf3e53a56e3cd6c60eb990a39b7a8b2192c22",
+    "lookup2.json": "367999e98aadc478bafd3dd52f655e3b8dcce4c28f5ae43460bda6f187d3b075",
+    "sizes.mjs": "142ee7e0d6d7b297620146968219a640ba613f11437579c3e49a11efbaadbf32",
+    "sizes.json": "69020c20294d045650d7ed6327f2d7bd557486544b154a5db22cad2b8cdf79d5",
+    "replay.mjs": "aaa14536fd2132e7cf8e18fe5746c89dbbe1586afd1d3809bde47e0c566d8214",
+    "summarize.mjs": "0cd89e63243869ace86df1a4707b171b089e46e37dd36acd8eaacc758fd21ab0",
+    "blind.mjs": "daa2b5e992f9818cc1a65d37f93457d7b48796dc823b744ab7f88ee9d09fffe7",
+    "sensitivity.mjs": "02787c711d2775043fb565dd8779b953c0cfcafcc8dfebc4d82825654b367a71",
+    "otel-review.md": "59bd8bb00177b56b47a11a8b0b3f566eca709b812c025328c16fbc1f6e69bb9a",
+    "pap-review.md": "83b02632b96ff5cb2b565f25200c36be327a12f41254374abfbf478ca2bc51c0",
+    "sql-review.md": "65c7c5a1c98d07352edbc38fa7f01b25741fdd80604c9a2426188c5c418151fb",
+    "PROTOCOL.md": "bc7adbac039e69d275907e07e0093f758a3be512ebc64b454fbf3b28e7ff9d90",
+    "CUES.md": "3bb5f1d606fdd468cb7d740cff50a36401d60fe937bb34eef17bba0cb4b6e53d",
+    "blind/37d8114e7fedf674b92770.secondary.json": "5f3d3bd71e22f73ac435226bc81e0fa273d8e985ccfa3cf04373821fec33e1d8",
+    "blind/6674614f744862ef23d2eb.secondary.json": "98c415d9821b83e12faeb35fea5387869ff4d8b3f343199f6b80d637ccf41573",
+    "blind/ca00c0af95bbd99f95fa77.secondary.json": "98c415d9821b83e12faeb35fea5387869ff4d8b3f343199f6b80d637ccf41573",
+    "blind/c6022cb38e572b62d88168.secondary.json": "5f3d3bd71e22f73ac435226bc81e0fa273d8e985ccfa3cf04373821fec33e1d8"
+  }
+}

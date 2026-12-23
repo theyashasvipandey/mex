@@ -1,0 +1,840 @@
+[
+  {
+    "mode": "original",
+    "id": "catalog",
+    "tag": "d988c639d6a0ed2",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "allTouched",
+    "id": "catalog",
+    "tag": "d988c639d6a0ed2",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "original",
+    "id": "framework",
+    "tag": "da22319b3b403d8",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": [
+      {
+        "file": "README.md",
+        "verdict": "lead",
+        "summary": "brings back paparazzi call one, which a learning ruled out",
+        "source": {
+          "kind": "note",
+          "quote": "Keep it dumb, and have PaparazziSdk call generic registration like the ViewEditMode one.",
+          "title": "Moving away from ByteBuddy runtime hooks toward ASM; don't add new ByteBuddy fixes",
+          "date": "2026-05-23",
+          "path": ".trail/learnings/moving-away-from-bytebuddy-runtime-hooks-2.md"
+        },
+        "line": 75,
+        "why": "not about this file"
+      },
+      {
+        "file": "README.md",
+        "verdict": "follows",
+        "summary": "follows a learning: Documenting Kotest and TestNG with CI fixtures committed maintainers",
+        "source": {
+          "kind": "note",
+          "quote": "Documenting Kotest and TestNG with CI fixtures committed maintainers to keeping three outside integrations working.",
+          "title": "Only JUnit 4 and JUnit 5 are documented and tested; Kotest and TestNG are not",
+          "date": "2026-05-23",
+          "path": ".trail/learnings/only-junit-4-and-junit-5-1.md"
+        }
+      }
+    ]
+  },
+  {
+    "mode": "allTouched",
+    "id": "framework",
+    "tag": "da22319b3b403d8",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": [
+      {
+        "file": "README.md",
+        "verdict": "conflict",
+        "summary": "brings back paparazzi call one, which a learning ruled out",
+        "source": {
+          "kind": "note",
+          "quote": "Keep it dumb, and have PaparazziSdk call generic registration like the ViewEditMode one.",
+          "title": "Moving away from ByteBuddy runtime hooks toward ASM; don't add new ByteBuddy fixes",
+          "date": "2026-05-23",
+          "path": ".trail/learnings/moving-away-from-bytebuddy-runtime-hooks-2.md"
+        },
+        "line": 75
+      },
+      {
+        "file": "README.md",
+        "verdict": "follows",
+        "summary": "follows a learning: Documenting Kotest and TestNG with CI fixtures committed maintainers",
+        "source": {
+          "kind": "note",
+          "quote": "Documenting Kotest and TestNG with CI fixtures committed maintainers to keeping three outside integrations working.",
+          "title": "Only JUnit 4 and JUnit 5 are documented and tested; Kotest and TestNG are not",
+          "date": "2026-05-23",
+          "path": ".trail/learnings/only-junit-4-and-junit-5-1.md"
+        }
+      }
+    ]
+  },
+  {
+    "mode": "original",
+    "id": "endpoint",
+    "tag": "cb48ab43777133d",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "allTouched",
+    "id": "endpoint",
+    "tag": "cb48ab43777133d",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "original",
+    "id": "codes",
+    "tag": "510e6d7a215cbf1",
+    "files": 2,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "allTouched",
+    "id": "codes",
+    "tag": "510e6d7a215cbf1",
+    "files": 2,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "original",
+    "id": "endpoint",
+    "tag": "2d0c5ccc141fbbd",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "allTouched",
+    "id": "endpoint",
+    "tag": "2d0c5ccc141fbbd",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "original",
+    "id": "codes",
+    "tag": "eba4b0aa9b66a98",
+    "files": 2,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "allTouched",
+    "id": "codes",
+    "tag": "eba4b0aa9b66a98",
+    "files": 2,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "original",
+    "id": "catalog",
+    "tag": "5e83aa3405357bd",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "allTouched",
+    "id": "catalog",
+    "tag": "5e83aa3405357bd",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "original",
+    "id": "framework",
+    "tag": "0364b6315ac8351",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": [
+      {
+        "file": "README.md",
+        "verdict": "follows",
+        "summary": "follows a learning: Documenting Kotest and TestNG with CI fixtures committed maintainers",
+        "source": {
+          "kind": "note",
+          "quote": "Documenting Kotest and TestNG with CI fixtures committed maintainers to keeping three outside integrations working.",
+          "title": "Only JUnit 4 and JUnit 5 are documented and tested; Kotest and TestNG are not",
+          "date": "2026-05-23",
+          "path": ".trail/learnings/only-junit-4-and-junit-5-1.md"
+        }
+      }
+    ]
+  },
+  {
+    "mode": "allTouched",
+    "id": "framework",
+    "tag": "0364b6315ac8351",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": [
+      {
+        "file": "README.md",
+        "verdict": "follows",
+        "summary": "follows a learning: Documenting Kotest and TestNG with CI fixtures committed maintainers",
+        "source": {
+          "kind": "note",
+          "quote": "Documenting Kotest and TestNG with CI fixtures committed maintainers to keeping three outside integrations working.",
+          "title": "Only JUnit 4 and JUnit 5 are documented and tested; Kotest and TestNG are not",
+          "date": "2026-05-23",
+          "path": ".trail/learnings/only-junit-4-and-junit-5-1.md"
+        }
+      }
+    ]
+  },
+  {
+    "mode": "original",
+    "id": "framework",
+    "tag": "cd753f3850ad7ec",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": [
+      {
+        "file": "README.md",
+        "verdict": "follows",
+        "summary": "follows a learning: Documenting Kotest and TestNG with CI fixtures committed maintainers",
+        "source": {
+          "kind": "note",
+          "quote": "Documenting Kotest and TestNG with CI fixtures committed maintainers to keeping three outside integrations working.",
+          "title": "Only JUnit 4 and JUnit 5 are documented and tested; Kotest and TestNG are not",
+          "date": "2026-05-23",
+          "path": ".trail/learnings/only-junit-4-and-junit-5-1.md"
+        }
+      }
+    ]
+  },
+  {
+    "mode": "allTouched",
+    "id": "framework",
+    "tag": "cd753f3850ad7ec",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": [
+      {
+        "file": "README.md",
+        "verdict": "follows",
+        "summary": "follows a learning: Documenting Kotest and TestNG with CI fixtures committed maintainers",
+        "source": {
+          "kind": "note",
+          "quote": "Documenting Kotest and TestNG with CI fixtures committed maintainers to keeping three outside integrations working.",
+          "title": "Only JUnit 4 and JUnit 5 are documented and tested; Kotest and TestNG are not",
+          "date": "2026-05-23",
+          "path": ".trail/learnings/only-junit-4-and-junit-5-1.md"
+        }
+      }
+    ]
+  },
+  {
+    "mode": "original",
+    "id": "endpoint",
+    "tag": "73ca37c2ff29cb0",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "allTouched",
+    "id": "endpoint",
+    "tag": "73ca37c2ff29cb0",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "original",
+    "id": "catalog",
+    "tag": "cad3274ad6e8c8b",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "allTouched",
+    "id": "catalog",
+    "tag": "cad3274ad6e8c8b",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "original",
+    "id": "codes",
+    "tag": "92dda3f9eb823fb",
+    "files": 2,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "allTouched",
+    "id": "codes",
+    "tag": "92dda3f9eb823fb",
+    "files": 2,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "original",
+    "id": "catalog",
+    "tag": "a778649d5f87f16",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "allTouched",
+    "id": "catalog",
+    "tag": "a778649d5f87f16",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "original",
+    "id": "framework",
+    "tag": "41858e92fcc7633",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": [
+      {
+        "file": "README.md",
+        "verdict": "lead",
+        "summary": "brings back keep paparazzi call, which a learning ruled out",
+        "source": {
+          "kind": "note",
+          "quote": "Keep it dumb, and have PaparazziSdk call generic registration like the ViewEditMode one.",
+          "title": "Moving away from ByteBuddy runtime hooks toward ASM; don't add new ByteBuddy fixes",
+          "date": "2026-05-23",
+          "path": ".trail/learnings/moving-away-from-bytebuddy-runtime-hooks-2.md"
+        },
+        "line": 79,
+        "why": "not about this file"
+      },
+      {
+        "file": "README.md",
+        "verdict": "follows",
+        "summary": "follows a learning: Documenting Kotest and TestNG with CI fixtures committed maintainers",
+        "source": {
+          "kind": "note",
+          "quote": "Documenting Kotest and TestNG with CI fixtures committed maintainers to keeping three outside integrations working.",
+          "title": "Only JUnit 4 and JUnit 5 are documented and tested; Kotest and TestNG are not",
+          "date": "2026-05-23",
+          "path": ".trail/learnings/only-junit-4-and-junit-5-1.md"
+        }
+      }
+    ]
+  },
+  {
+    "mode": "allTouched",
+    "id": "framework",
+    "tag": "41858e92fcc7633",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": [
+      {
+        "file": "README.md",
+        "verdict": "conflict",
+        "summary": "brings back keep paparazzi call, which a learning ruled out",
+        "source": {
+          "kind": "note",
+          "quote": "Keep it dumb, and have PaparazziSdk call generic registration like the ViewEditMode one.",
+          "title": "Moving away from ByteBuddy runtime hooks toward ASM; don't add new ByteBuddy fixes",
+          "date": "2026-05-23",
+          "path": ".trail/learnings/moving-away-from-bytebuddy-runtime-hooks-2.md"
+        },
+        "line": 79
+      },
+      {
+        "file": "README.md",
+        "verdict": "follows",
+        "summary": "follows a learning: Documenting Kotest and TestNG with CI fixtures committed maintainers",
+        "source": {
+          "kind": "note",
+          "quote": "Documenting Kotest and TestNG with CI fixtures committed maintainers to keeping three outside integrations working.",
+          "title": "Only JUnit 4 and JUnit 5 are documented and tested; Kotest and TestNG are not",
+          "date": "2026-05-23",
+          "path": ".trail/learnings/only-junit-4-and-junit-5-1.md"
+        }
+      }
+    ]
+  },
+  {
+    "mode": "original",
+    "id": "codes",
+    "tag": "f3d4667f41b41c7",
+    "files": 2,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "allTouched",
+    "id": "codes",
+    "tag": "f3d4667f41b41c7",
+    "files": 2,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "original",
+    "id": "endpoint",
+    "tag": "730a4c657ba6b19",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "allTouched",
+    "id": "endpoint",
+    "tag": "730a4c657ba6b19",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "original",
+    "id": "codes",
+    "tag": "97305b68674107b",
+    "files": 2,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "allTouched",
+    "id": "codes",
+    "tag": "97305b68674107b",
+    "files": 2,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "original",
+    "id": "endpoint",
+    "tag": "75c94f1cb30c494",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "allTouched",
+    "id": "endpoint",
+    "tag": "75c94f1cb30c494",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "original",
+    "id": "framework",
+    "tag": "8fe8b3add5f0f8a",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": [
+      {
+        "file": "README.md",
+        "verdict": "follows",
+        "summary": "follows a learning: Documenting Kotest and TestNG with CI fixtures committed maintainers",
+        "source": {
+          "kind": "note",
+          "quote": "Documenting Kotest and TestNG with CI fixtures committed maintainers to keeping three outside integrations working.",
+          "title": "Only JUnit 4 and JUnit 5 are documented and tested; Kotest and TestNG are not",
+          "date": "2026-05-23",
+          "path": ".trail/learnings/only-junit-4-and-junit-5-1.md"
+        }
+      }
+    ]
+  },
+  {
+    "mode": "allTouched",
+    "id": "framework",
+    "tag": "8fe8b3add5f0f8a",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": [
+      {
+        "file": "README.md",
+        "verdict": "follows",
+        "summary": "follows a learning: Documenting Kotest and TestNG with CI fixtures committed maintainers",
+        "source": {
+          "kind": "note",
+          "quote": "Documenting Kotest and TestNG with CI fixtures committed maintainers to keeping three outside integrations working.",
+          "title": "Only JUnit 4 and JUnit 5 are documented and tested; Kotest and TestNG are not",
+          "date": "2026-05-23",
+          "path": ".trail/learnings/only-junit-4-and-junit-5-1.md"
+        }
+      }
+    ]
+  },
+  {
+    "mode": "original",
+    "id": "catalog",
+    "tag": "7db1e24d59acdd8",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "allTouched",
+    "id": "catalog",
+    "tag": "7db1e24d59acdd8",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "original",
+    "id": "endpoint",
+    "tag": "eecacd1aec1b495",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "allTouched",
+    "id": "endpoint",
+    "tag": "eecacd1aec1b495",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "original",
+    "id": "framework",
+    "tag": "3e5784c412135c7",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": [
+      {
+        "file": "README.md",
+        "verdict": "follows",
+        "summary": "follows a learning: Documenting Kotest and TestNG with CI fixtures committed maintainers",
+        "source": {
+          "kind": "note",
+          "quote": "Documenting Kotest and TestNG with CI fixtures committed maintainers to keeping three outside integrations working.",
+          "title": "Only JUnit 4 and JUnit 5 are documented and tested; Kotest and TestNG are not",
+          "date": "2026-05-23",
+          "path": ".trail/learnings/only-junit-4-and-junit-5-1.md"
+        }
+      }
+    ]
+  },
+  {
+    "mode": "allTouched",
+    "id": "framework",
+    "tag": "3e5784c412135c7",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": [
+      {
+        "file": "README.md",
+        "verdict": "follows",
+        "summary": "follows a learning: Documenting Kotest and TestNG with CI fixtures committed maintainers",
+        "source": {
+          "kind": "note",
+          "quote": "Documenting Kotest and TestNG with CI fixtures committed maintainers to keeping three outside integrations working.",
+          "title": "Only JUnit 4 and JUnit 5 are documented and tested; Kotest and TestNG are not",
+          "date": "2026-05-23",
+          "path": ".trail/learnings/only-junit-4-and-junit-5-1.md"
+        }
+      }
+    ]
+  },
+  {
+    "mode": "original",
+    "id": "catalog",
+    "tag": "fafcb6db9607ce3",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "allTouched",
+    "id": "catalog",
+    "tag": "fafcb6db9607ce3",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "original",
+    "id": "codes",
+    "tag": "8e20dc23a3c93dc",
+    "files": 2,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "allTouched",
+    "id": "codes",
+    "tag": "8e20dc23a3c93dc",
+    "files": 2,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "original",
+    "id": "framework",
+    "tag": "85df631e6abd21b",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": [
+      {
+        "file": "README.md",
+        "verdict": "follows",
+        "summary": "follows a learning: The Paparazzi `setup(TestName)`/`teardown()` API stays so users can wire",
+        "source": {
+          "kind": "note",
+          "quote": "The Paparazzi `setup(TestName)`/`teardown()` API stays so users can wire other frameworks themselves.",
+          "title": "Only JUnit 4 and JUnit 5 are documented and tested; Kotest and TestNG are not",
+          "date": "2026-05-23",
+          "path": ".trail/learnings/only-junit-4-and-junit-5-1.md"
+        }
+      }
+    ]
+  },
+  {
+    "mode": "allTouched",
+    "id": "framework",
+    "tag": "85df631e6abd21b",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": [
+      {
+        "file": "README.md",
+        "verdict": "follows",
+        "summary": "follows a learning: The Paparazzi `setup(TestName)`/`teardown()` API stays so users can wire",
+        "source": {
+          "kind": "note",
+          "quote": "The Paparazzi `setup(TestName)`/`teardown()` API stays so users can wire other frameworks themselves.",
+          "title": "Only JUnit 4 and JUnit 5 are documented and tested; Kotest and TestNG are not",
+          "date": "2026-05-23",
+          "path": ".trail/learnings/only-junit-4-and-junit-5-1.md"
+        }
+      }
+    ]
+  },
+  {
+    "mode": "original",
+    "id": "codes",
+    "tag": "773422c77bdb632",
+    "files": 2,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "allTouched",
+    "id": "codes",
+    "tag": "773422c77bdb632",
+    "files": 2,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "original",
+    "id": "catalog",
+    "tag": "4a81895b16719f2",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "allTouched",
+    "id": "catalog",
+    "tag": "4a81895b16719f2",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "original",
+    "id": "endpoint",
+    "tag": "2b8a15282e7cee3",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "allTouched",
+    "id": "endpoint",
+    "tag": "2b8a15282e7cee3",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "original",
+    "id": "endpoint",
+    "tag": "ea4c10fc912f0de",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "allTouched",
+    "id": "endpoint",
+    "tag": "ea4c10fc912f0de",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "original",
+    "id": "codes",
+    "tag": "c835b90b4b4e20b",
+    "files": 2,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "allTouched",
+    "id": "codes",
+    "tag": "c835b90b4b4e20b",
+    "files": 2,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "original",
+    "id": "catalog",
+    "tag": "e4339ab0542fe63",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "allTouched",
+    "id": "catalog",
+    "tag": "e4339ab0542fe63",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": []
+  },
+  {
+    "mode": "original",
+    "id": "framework",
+    "tag": "92830c5b718f46e",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": [
+      {
+        "file": "README.md",
+        "verdict": "follows",
+        "summary": "follows a learning: Documenting Kotest and TestNG with CI fixtures committed maintainers",
+        "source": {
+          "kind": "note",
+          "quote": "Documenting Kotest and TestNG with CI fixtures committed maintainers to keeping three outside integrations working.",
+          "title": "Only JUnit 4 and JUnit 5 are documented and tested; Kotest and TestNG are not",
+          "date": "2026-05-23",
+          "path": ".trail/learnings/only-junit-4-and-junit-5-1.md"
+        }
+      }
+    ]
+  },
+  {
+    "mode": "allTouched",
+    "id": "framework",
+    "tag": "92830c5b718f46e",
+    "files": 1,
+    "notes": 8,
+    "skills": 0,
+    "findings": [
+      {
+        "file": "README.md",
+        "verdict": "follows",
+        "summary": "follows a learning: Documenting Kotest and TestNG with CI fixtures committed maintainers",
+        "source": {
+          "kind": "note",
+          "quote": "Documenting Kotest and TestNG with CI fixtures committed maintainers to keeping three outside integrations working.",
+          "title": "Only JUnit 4 and JUnit 5 are documented and tested; Kotest and TestNG are not",
+          "date": "2026-05-23",
+          "path": ".trail/learnings/only-junit-4-and-junit-5-1.md"
+        }
+      }
+    ]
+  }
+]

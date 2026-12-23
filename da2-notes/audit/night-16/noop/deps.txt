@@ -1,0 +1,210 @@
+internal/goarch 
+unsafe 
+internal/abi internal/goarch unsafe
+internal/unsafeheader unsafe
+internal/cpu unsafe
+internal/bytealg internal/cpu unsafe
+internal/byteorder 
+internal/chacha8rand internal/byteorder internal/cpu internal/goarch unsafe
+internal/coverage/rtcov unsafe
+internal/godebugs 
+internal/goexperiment 
+internal/goos 
+internal/profilerecord 
+internal/runtime/atomic internal/goarch unsafe
+internal/runtime/exithook internal/runtime/atomic unsafe
+internal/runtime/gc internal/goarch
+internal/runtime/sys internal/goarch internal/goos
+internal/runtime/gc/scan internal/cpu internal/goarch internal/runtime/gc internal/runtime/sys unsafe
+internal/asan unsafe
+internal/msan unsafe
+internal/race internal/abi unsafe
+internal/runtime/math internal/goarch
+math/bits unsafe
+internal/runtime/maps internal/abi internal/asan internal/byteorder internal/cpu internal/goarch internal/goexperiment internal/msan internal/race internal/runtime/math internal/runtime/sys math/bits unsafe
+internal/runtime/pprof/label 
+internal/runtime/syscall/windows internal/abi internal/goarch unsafe
+internal/strconv math/bits unsafe
+internal/stringslite internal/bytealg unsafe
+internal/trace/tracev2 
+runtime internal/abi internal/bytealg internal/byteorder internal/chacha8rand internal/coverage/rtcov internal/cpu internal/goarch internal/godebugs internal/goexperiment internal/goos internal/profilerecord internal/runtime/atomic internal/runtime/exithook internal/runtime/gc internal/runtime/gc/scan internal/runtime/maps internal/runtime/math internal/runtime/pprof/label internal/runtime/sys internal/runtime/syscall/windows internal/strconv internal/stringslite internal/trace/tracev2 math/bits unsafe
+internal/reflectlite internal/abi internal/goarch internal/unsafeheader runtime unsafe
+errors internal/reflectlite unsafe
+sync/atomic unsafe
+internal/sync internal/abi internal/goarch internal/race sync/atomic unsafe
+internal/synctest internal/abi unsafe
+sync internal/race internal/runtime/atomic internal/sync internal/synctest runtime sync/atomic unsafe
+io errors sync
+iter internal/race runtime unsafe
+unicode 
+unicode/utf8 
+bytes errors internal/bytealg io iter math/bits unicode unicode/utf8 unsafe
+strings errors internal/abi internal/bytealg internal/stringslite io iter math/bits sync unicode unicode/utf8 unsafe
+bufio bytes errors io strings unicode/utf8
+internal/syscall/windows/sysdll 
+internal/oserror errors
+cmp 
+slices cmp iter math/bits unsafe
+unicode/utf16 
+syscall errors internal/asan internal/bytealg internal/msan internal/oserror internal/race internal/strconv internal/syscall/windows/sysdll runtime slices sync sync/atomic unicode/utf16 unicode/utf8 unsafe
+internal/syscall/windows/registry errors internal/syscall/windows/sysdll runtime syscall unicode/utf16 unsafe
+time errors internal/bytealg internal/stringslite internal/syscall/windows/registry math/bits runtime sync syscall unsafe
+context errors internal/reflectlite sync sync/atomic time
+hash io
+strconv errors internal/bytealg internal/strconv internal/stringslite unicode/utf8
+crypto hash io strconv
+internal/bisect runtime sync sync/atomic
+internal/godebug internal/bisect internal/godebugs sync sync/atomic unsafe
+crypto/internal/fips140deps/godebug internal/godebug
+crypto/internal/fips140 crypto/internal/fips140deps/godebug errors runtime strings unsafe
+crypto/internal/fips140/alias unsafe
+crypto/internal/fips140deps/byteorder internal/byteorder
+crypto/internal/fips140deps/cpu internal/cpu internal/goarch
+crypto/internal/impl strings
+crypto/internal/fips140/sha256 bytes crypto/internal/fips140 crypto/internal/fips140deps/byteorder crypto/internal/fips140deps/cpu crypto/internal/impl errors hash math/bits
+crypto/internal/constanttime 
+crypto/internal/fips140/subtle crypto/internal/constanttime crypto/internal/fips140/alias crypto/internal/fips140deps/byteorder math/bits
+crypto/internal/fips140/sha3 bytes crypto/internal/fips140 crypto/internal/fips140/subtle crypto/internal/fips140deps/byteorder crypto/internal/fips140deps/cpu errors math/bits unsafe
+crypto/internal/fips140/sha512 bytes crypto/internal/fips140 crypto/internal/fips140deps/byteorder crypto/internal/fips140deps/cpu crypto/internal/impl errors hash math/bits
+crypto/internal/fips140/hmac bytes crypto/internal/fips140 crypto/internal/fips140/sha256 crypto/internal/fips140/sha3 crypto/internal/fips140/sha512 errors hash
+crypto/internal/fips140/check crypto/internal/fips140 crypto/internal/fips140/hmac crypto/internal/fips140/sha256 crypto/internal/fips140deps/byteorder crypto/internal/fips140deps/godebug io unsafe
+crypto/internal/fips140/aes bytes crypto/internal/fips140 crypto/internal/fips140/alias crypto/internal/fips140/check crypto/internal/fips140/subtle crypto/internal/fips140deps/byteorder crypto/internal/fips140deps/cpu crypto/internal/fips140deps/godebug crypto/internal/impl errors math/bits strconv
+structs 
+internal/syscall/windows errors internal/oserror internal/runtime/syscall/windows internal/syscall/windows/sysdll runtime structs sync syscall unsafe
+crypto/internal/fips140deps/time internal/syscall/windows
+crypto/internal/entropy/v1.0.0 crypto/internal/fips140deps/time errors math/bits sync/atomic unsafe
+path errors internal/bytealg unicode/utf8
+io/fs errors internal/bytealg internal/oserror io path slices time unicode/utf8
+internal/filepathlite errors internal/bytealg internal/stringslite internal/syscall/windows io/fs slices syscall
+internal/poll errors internal/race internal/syscall/windows io runtime sync sync/atomic syscall time unicode/utf16 unicode/utf8 unsafe
+internal/syscall/execenv internal/syscall/windows syscall unsafe
+internal/testlog sync sync/atomic unsafe
+os errors internal/bytealg internal/filepathlite internal/godebug internal/poll internal/strconv internal/stringslite internal/syscall/execenv internal/syscall/windows internal/testlog io io/fs runtime slices sync sync/atomic syscall time unsafe
+crypto/internal/sysrand internal/syscall/windows os sync sync/atomic time unsafe
+crypto/internal/fips140/drbg bytes crypto/internal/entropy/v1.0.0 crypto/internal/fips140 crypto/internal/fips140/aes crypto/internal/fips140/check crypto/internal/fips140/subtle crypto/internal/fips140deps/byteorder crypto/internal/sysrand errors io math/bits sync sync/atomic
+math internal/cpu math/bits unsafe
+crypto/internal/fips140/aes/gcm crypto/internal/fips140 crypto/internal/fips140/aes crypto/internal/fips140/alias crypto/internal/fips140/check crypto/internal/fips140/drbg crypto/internal/fips140/subtle crypto/internal/fips140deps/byteorder crypto/internal/fips140deps/cpu crypto/internal/impl errors math
+crypto/fips140 crypto/internal/fips140 crypto/internal/fips140/check internal/godebug unsafe
+crypto/internal/fips140only crypto/fips140 crypto/internal/fips140/drbg crypto/internal/fips140/sha256 crypto/internal/fips140/sha3 crypto/internal/fips140/sha512 hash io
+crypto/subtle crypto/internal/constanttime crypto/internal/fips140/subtle internal/runtime/sys unsafe
+crypto/cipher bytes crypto/internal/fips140/aes crypto/internal/fips140/aes/gcm crypto/internal/fips140/alias crypto/internal/fips140only crypto/subtle errors internal/byteorder io
+crypto/internal/boring/sig 
+crypto/internal/boring crypto crypto/cipher crypto/internal/boring/sig hash
+math/rand/v2 errors internal/byteorder internal/chacha8rand math math/bits unsafe
+crypto/internal/randutil io math/rand/v2
+crypto/internal/rand crypto/internal/boring crypto/internal/fips140/drbg crypto/internal/randutil internal/godebug io unsafe
+reflect errors internal/abi internal/bytealg internal/goarch internal/goexperiment internal/race internal/runtime/maps internal/runtime/sys internal/strconv internal/unsafeheader iter math runtime strconv sync unicode unicode/utf8 unsafe
+internal/fmtsort cmp reflect slices
+fmt errors internal/fmtsort internal/stringslite io math os reflect slices strconv sync unicode/utf8
+math/rand internal/godebug math sync sync/atomic unsafe
+math/big bytes errors fmt internal/byteorder internal/cpu io math math/bits math/rand slices strconv strings sync unsafe
+crypto/rand crypto/internal/boring crypto/internal/fips140/drbg crypto/internal/fips140only crypto/internal/rand errors io math/big unsafe
+crypto/sha256 crypto crypto/internal/boring crypto/internal/fips140/sha256 hash
+encoding/binary errors io math reflect slices sync
+encoding/hex errors fmt io slices strings
+encoding 
+encoding/json/internal errors
+encoding/json/internal/jsonflags encoding/json/internal
+encoding/json/internal/jsonopts encoding/json/internal encoding/json/internal/jsonflags
+encoding/json/internal/jsonwire cmp encoding/json/internal/jsonflags errors io math slices strconv strings unicode unicode/utf16 unicode/utf8
+encoding/json/jsontext bytes encoding/json/internal encoding/json/internal/jsonflags encoding/json/internal/jsonopts encoding/json/internal/jsonwire errors io iter math math/bits slices strconv strings sync unicode/utf8
+encoding/base32 io slices strconv
+encoding/base64 internal/byteorder io slices strconv
+encoding/json/v2 bytes cmp encoding encoding/base32 encoding/base64 encoding/binary encoding/hex encoding/json/internal encoding/json/internal/jsonflags encoding/json/internal/jsonopts encoding/json/internal/jsonwire encoding/json/jsontext errors fmt io math math/bits reflect slices strconv strings sync time unicode unicode/utf8
+encoding/json bytes cmp encoding encoding/json/internal encoding/json/internal/jsonflags encoding/json/internal/jsonopts encoding/json/internal/jsonwire encoding/json/jsontext encoding/json/v2 errors fmt io reflect strconv strings
+sort internal/reflectlite math/bits slices
+github.com/mex-memory/mex/native/internal/binenc encoding/binary errors sort
+path/filepath errors internal/bytealg internal/filepathlite io/fs os runtime slices strings syscall unicode/utf8
+github.com/mex-memory/mex/native/delivery/rank encoding/binary encoding/json errors github.com/mex-memory/mex/native/internal/binenc io iter math os path/filepath sort strings unicode
+database/sql/internal 
+uuid bytes cmp crypto/rand encoding/binary encoding/hex errors sync time
+database/sql/driver context database/sql/internal errors fmt reflect strconv time uuid
+maps iter unsafe
+database/sql bytes context database/sql/driver database/sql/internal errors fmt io maps math/rand/v2 reflect runtime slices strconv sync sync/atomic time unicode unicode/utf8 unsafe uuid
+regexp/syntax slices sort strconv strings sync unicode unicode/utf8
+regexp bytes io iter regexp/syntax slices strconv strings sync unicode unicode/utf8
+github.com/mex-memory/mex/native/record/place crypto/sha256 encoding/hex errors fmt io os path/filepath regexp runtime strings sync syscall unsafe
+github.com/mex-memory/mex/native/index/shift encoding/json fmt github.com/mex-memory/mex/native/record/place os path path/filepath regexp slices sort strconv strings sync sync/atomic
+github.com/mex-memory/mex/native/internal/scope regexp runtime strings
+weak internal/abi runtime unsafe
+unique internal/abi internal/goarch internal/stringslite internal/sync runtime sync sync/atomic unsafe weak
+net/netip cmp errors internal/bytealg internal/byteorder math math/bits strconv unique
+net/url bytes errors fmt internal/godebug net/netip path slices strconv strings unsafe
+github.com/mex-memory/mex/native/internal/sqliteuri net/url strings
+vendor/golang.org/x/net/dns/dnsmessage errors slices
+internal/nettrace 
+internal/singleflight sync
+net cmp context errors vendor/golang.org/x/net/dns/dnsmessage internal/bytealg internal/godebug internal/nettrace internal/poll internal/singleflight internal/strconv internal/stringslite internal/syscall/windows io io/fs net/netip os runtime slices sync sync/atomic syscall time unsafe
+golang.org/x/sys/windows bytes encoding/binary errors fmt net runtime strings sync sync/atomic syscall time unicode/utf16 unsafe
+github.com/dustin/go-humanize bytes errors fmt math math/big math/bits regexp sort strconv strings time unicode
+github.com/mattn/go-isatty errors strings syscall unicode/utf16 unsafe
+github.com/ncruces/go-strftime bytes strconv strings time unicode/utf8
+golang.org/x/sys/cpu os runtime strconv strings syscall unsafe
+modernc.org/libc/errno math reflect sync/atomic unsafe
+modernc.org/libc/fcntl math reflect sync/atomic unsafe
+modernc.org/libc/limits math reflect sync/atomic unsafe
+modernc.org/libc/pthread math reflect sync/atomic unsafe
+modernc.org/libc/signal math reflect sync/atomic unsafe
+modernc.org/libc/stdio math reflect sync/atomic unsafe
+modernc.org/libc/sys/stat math reflect sync/atomic unsafe
+modernc.org/libc/sys/types math reflect sync/atomic unsafe
+modernc.org/libc/time math reflect sync/atomic unsafe
+modernc.org/libc/unistd math reflect sync/atomic unsafe
+github.com/remyoudompheng/bigfft math/big unsafe
+modernc.org/mathutil fmt github.com/remyoudompheng/bigfft math math/big sort
+modernc.org/memory fmt golang.org/x/sys/windows math/bits os unsafe
+os/exec bytes context errors internal/godebug internal/syscall/execenv io io/fs os path/filepath runtime strconv strings sync/atomic syscall time
+os/user errors fmt internal/syscall/windows internal/syscall/windows/registry runtime strconv sync syscall unsafe
+runtime/debug fmt internal/poll os runtime slices strconv strings time unsafe
+modernc.org/libc bufio bytes crypto/rand errors fmt github.com/dustin/go-humanize github.com/mattn/go-isatty github.com/ncruces/go-strftime golang.org/x/sys/cpu golang.org/x/sys/windows io math math/bits math/rand modernc.org/libc/errno modernc.org/libc/fcntl modernc.org/libc/limits modernc.org/libc/pthread modernc.org/libc/signal modernc.org/libc/stdio modernc.org/libc/sys/stat modernc.org/libc/sys/types modernc.org/libc/time modernc.org/libc/unistd modernc.org/mathutil modernc.org/memory os os/exec os/user path/filepath reflect runtime runtime/debug sort strconv strings sync sync/atomic time unicode unicode/utf16 unsafe
+modernc.org/sqlite/lib fmt math/bits modernc.org/libc modernc.org/libc/sys/types reflect runtime/debug sync sync/atomic unsafe
+modernc.org/sqlite/vtab database/sql database/sql/driver errors
+modernc.org/sqlite context database/sql database/sql/driver errors fmt io math math/bits modernc.org/libc modernc.org/libc/sys/types modernc.org/sqlite/lib modernc.org/sqlite/vtab net/url reflect runtime sort strconv strings sync sync/atomic time unsafe
+github.com/mex-memory/mex/native/index context database/sql encoding/json errors github.com/mex-memory/mex/native/index/shift github.com/mex-memory/mex/native/internal/scope github.com/mex-memory/mex/native/internal/sqliteuri github.com/mex-memory/mex/native/record/place golang.org/x/sys/windows io modernc.org/sqlite os path path/filepath regexp runtime sort strconv strings sync sync/atomic syscall time unsafe
+github.com/mex-memory/mex/native/internal/noteguard errors io os path/filepath
+github.com/mex-memory/mex/native/internal/safefile os path/filepath strings syscall time
+github.com/mex-memory/mex/native/internal/tokens 
+github.com/mex-memory/mex/native/pattern errors fmt regexp sort strings
+embed errors internal/bytealg internal/stringslite io io/fs time
+github.com/mex-memory/mex/native/internal/filelock context errors golang.org/x/sys/windows os time
+github.com/mex-memory/mex/native/internal/proc os/exec syscall
+github.com/mex-memory/mex/native/internal/gitpath context encoding/binary errors fmt github.com/mex-memory/mex/native/internal/proc golang.org/x/sys/windows os os/exec path/filepath runtime strings time
+github.com/mex-memory/mex/native/internal/gitstate io os path/filepath regexp strings
+github.com/mex-memory/mex/native/record bufio bytes context crypto/rand crypto/sha256 database/sql embed encoding/hex encoding/json errors fmt github.com/mex-memory/mex/native/internal/filelock github.com/mex-memory/mex/native/internal/gitpath github.com/mex-memory/mex/native/internal/gitstate github.com/mex-memory/mex/native/internal/proc github.com/mex-memory/mex/native/internal/safefile github.com/mex-memory/mex/native/internal/scope github.com/mex-memory/mex/native/internal/sqliteuri github.com/mex-memory/mex/native/record/place io math modernc.org/sqlite net/url os os/exec path/filepath regexp sort strconv strings time unicode unicode/utf8
+go.yaml.in/yaml/v3 bytes encoding encoding/base64 errors fmt io math reflect regexp sort strconv strings sync time unicode unicode/utf8
+github.com/mex-memory/mex/native/delivery/entries bytes crypto/sha256 encoding/binary encoding/hex encoding/json errors fmt github.com/mex-memory/mex/native/delivery/rank github.com/mex-memory/mex/native/index github.com/mex-memory/mex/native/internal/binenc github.com/mex-memory/mex/native/internal/noteguard github.com/mex-memory/mex/native/internal/safefile github.com/mex-memory/mex/native/internal/scope github.com/mex-memory/mex/native/internal/tokens github.com/mex-memory/mex/native/pattern github.com/mex-memory/mex/native/record github.com/mex-memory/mex/native/record/place go.yaml.in/yaml/v3 io math net/url os path/filepath regexp runtime slices strconv strings sync time unicode unicode/utf16 unicode/utf8
+github.com/mex-memory/mex/native/internal/contract encoding/json regexp strings sync time
+github.com/mex-memory/mex/native/graph crypto/sha256 database/sql encoding/hex encoding/json errors fmt github.com/mex-memory/mex/native/delivery/entries github.com/mex-memory/mex/native/index github.com/mex-memory/mex/native/internal/contract github.com/mex-memory/mex/native/internal/sqliteuri github.com/mex-memory/mex/native/record/place modernc.org/sqlite os path path/filepath regexp sort strings sync
+compress/flate bufio errors fmt io math math/bits slices strconv sync
+hash/adler32 errors hash internal/byteorder
+compress/zlib bufio compress/flate encoding/binary errors fmt hash hash/adler32 io
+crypto/sha1 crypto crypto/internal/boring crypto/internal/fips140only crypto/internal/impl errors hash internal/byteorder internal/cpu math/bits
+github.com/mex-memory/mex/native/internal/crossing bytes compress/zlib context crypto/sha1 crypto/sha256 encoding/hex encoding/json errors fmt github.com/mex-memory/mex/native/internal/filelock github.com/mex-memory/mex/native/internal/gitpath github.com/mex-memory/mex/native/internal/proc github.com/mex-memory/mex/native/record/place hash io os os/exec path path/filepath strings time
+github.com/mex-memory/mex/native/internal/judgement crypto/sha256 encoding/hex encoding/json errors github.com/mex-memory/mex/native/internal/gitstate github.com/mex-memory/mex/native/internal/safefile github.com/mex-memory/mex/native/record github.com/mex-memory/mex/native/record/place io os path/filepath sort strconv strings time
+github.com/mex-memory/mex/native/internal/rulechange crypto/sha256 encoding/hex encoding/json errors github.com/mex-memory/mex/native/internal/gitstate github.com/mex-memory/mex/native/internal/safefile github.com/mex-memory/mex/native/record github.com/mex-memory/mex/native/record/place io os path/filepath sort strings
+github.com/pelletier/go-toml/v2/internal/parserbridge 
+github.com/pelletier/go-toml/v2/unstable bytes encoding/binary errors fmt github.com/pelletier/go-toml/v2/internal/parserbridge unicode/utf8
+github.com/pelletier/go-toml/v2/internal/tracker bytes fmt github.com/pelletier/go-toml/v2/unstable
+github.com/pelletier/go-toml/v2 bytes encoding encoding/json errors fmt github.com/pelletier/go-toml/v2/internal/parserbridge github.com/pelletier/go-toml/v2/internal/tracker github.com/pelletier/go-toml/v2/unstable io math reflect slices strconv strings sync time unicode/utf8
+github.com/mex-memory/mex/native/check bytes crypto/sha256 encoding/hex encoding/json errors fmt github.com/mex-memory/mex/native/delivery/entries github.com/mex-memory/mex/native/graph github.com/mex-memory/mex/native/index github.com/mex-memory/mex/native/internal/crossing github.com/mex-memory/mex/native/internal/gitstate github.com/mex-memory/mex/native/internal/judgement github.com/mex-memory/mex/native/internal/noteguard github.com/mex-memory/mex/native/internal/rulechange github.com/mex-memory/mex/native/internal/safefile github.com/mex-memory/mex/native/internal/scope github.com/mex-memory/mex/native/pattern github.com/mex-memory/mex/native/record github.com/mex-memory/mex/native/record/place github.com/pelletier/go-toml/v2 go.yaml.in/yaml/v3 io io/fs math os path path/filepath regexp sort strconv strings sync time unicode unicode/utf16 unicode/utf8
+github.com/mex-memory/mex/native/workset bufio encoding/binary encoding/json errors github.com/mex-memory/mex/native/index github.com/mex-memory/mex/native/internal/safefile github.com/mex-memory/mex/native/record/place io os path/filepath strings time
+github.com/mex-memory/mex/native/brief bytes crypto/sha256 encoding/hex encoding/json errors fmt github.com/mex-memory/mex/native/check github.com/mex-memory/mex/native/delivery/entries github.com/mex-memory/mex/native/index github.com/mex-memory/mex/native/internal/crossing github.com/mex-memory/mex/native/internal/rulechange github.com/mex-memory/mex/native/internal/safefile github.com/mex-memory/mex/native/internal/scope github.com/mex-memory/mex/native/internal/tokens github.com/mex-memory/mex/native/record github.com/mex-memory/mex/native/record/place github.com/mex-memory/mex/native/workset go.yaml.in/yaml/v3 io math os path path/filepath regexp slices sort strings time unicode unicode/utf8
+github.com/mex-memory/mex/native/internal/gitindex bytes encoding/binary errors os
+github.com/mex-memory/mex/native/internal/shellparse bufio github.com/mex-memory/mex/native/internal/gitindex io math os path path/filepath regexp strconv strings sync unicode/utf8
+github.com/mex-memory/mex/native/capture bufio bytes context crypto/rand crypto/sha256 encoding/base64 encoding/hex encoding/json errors github.com/mex-memory/mex/native/internal/contract github.com/mex-memory/mex/native/internal/gitindex github.com/mex-memory/mex/native/internal/gitpath github.com/mex-memory/mex/native/internal/proc github.com/mex-memory/mex/native/internal/safefile github.com/mex-memory/mex/native/internal/shellparse github.com/mex-memory/mex/native/internal/tokens github.com/mex-memory/mex/native/record github.com/mex-memory/mex/native/record/place io os os/exec path/filepath regexp runtime sort strconv strings sync sync/atomic time unicode unicode/utf8
+github.com/mex-memory/mex/native/delivery bufio bytes context crypto/rand crypto/sha256 encoding/binary encoding/hex encoding/json errors fmt github.com/mex-memory/mex/native/brief github.com/mex-memory/mex/native/capture github.com/mex-memory/mex/native/check github.com/mex-memory/mex/native/delivery/entries github.com/mex-memory/mex/native/delivery/rank github.com/mex-memory/mex/native/graph github.com/mex-memory/mex/native/index github.com/mex-memory/mex/native/index/shift github.com/mex-memory/mex/native/internal/binenc github.com/mex-memory/mex/native/internal/contract github.com/mex-memory/mex/native/internal/crossing github.com/mex-memory/mex/native/internal/filelock github.com/mex-memory/mex/native/internal/gitstate github.com/mex-memory/mex/native/internal/judgement github.com/mex-memory/mex/native/internal/rulechange github.com/mex-memory/mex/native/internal/safefile github.com/mex-memory/mex/native/internal/scope github.com/mex-memory/mex/native/internal/shellparse github.com/mex-memory/mex/native/internal/tokens github.com/mex-memory/mex/native/pattern github.com/mex-memory/mex/native/record github.com/mex-memory/mex/native/record/place github.com/mex-memory/mex/native/workset go.yaml.in/yaml/v3 io iter math os path path/filepath regexp runtime slices sort strconv strings sync time unicode unicode/utf8
+github.com/mex-memory/mex/native/internal/adapter encoding/json errors github.com/mex-memory/mex/native/internal/contract
+github.com/mex-memory/mex/native/internal/adapter/antigravity encoding/json github.com/mex-memory/mex/native/internal/adapter github.com/mex-memory/mex/native/internal/contract
+github.com/mex-memory/mex/native/internal/adapter/claude encoding/json github.com/mex-memory/mex/native/internal/adapter github.com/mex-memory/mex/native/internal/contract github.com/mex-memory/mex/native/internal/shellparse strconv strings time
+github.com/mex-memory/mex/native/output bytes encoding/base64 encoding/json errors fmt github.com/mex-memory/mex/native/internal/proc github.com/mex-memory/mex/native/internal/shellparse github.com/mex-memory/mex/native/internal/tokens io os os/exec path path/filepath regexp runtime sort strconv strings sync syscall time unicode/utf16
+github.com/mex-memory/mex/native/internal/adapter/codex encoding/json github.com/mex-memory/mex/native/internal/adapter github.com/mex-memory/mex/native/internal/contract github.com/mex-memory/mex/native/internal/shellparse github.com/mex-memory/mex/native/output strings time
+github.com/mex-memory/mex/native/internal/adapter/copilot encoding/json github.com/mex-memory/mex/native/internal/adapter github.com/mex-memory/mex/native/internal/contract github.com/mex-memory/mex/native/internal/shellparse
+github.com/mex-memory/mex/native/internal/adapter/cursor encoding/json github.com/mex-memory/mex/native/internal/adapter github.com/mex-memory/mex/native/internal/contract strings
+github.com/mex-memory/mex/native/internal/adapter/devin encoding/json github.com/mex-memory/mex/native/internal/adapter github.com/mex-memory/mex/native/internal/adapter/claude github.com/mex-memory/mex/native/internal/contract
+github.com/mex-memory/mex/native/internal/adapter/gemini encoding/json github.com/mex-memory/mex/native/internal/adapter github.com/mex-memory/mex/native/internal/contract
+github.com/mex-memory/mex/native/internal/adapter/kiro encoding/json github.com/mex-memory/mex/native/internal/adapter github.com/mex-memory/mex/native/internal/contract github.com/mex-memory/mex/native/internal/shellparse
+github.com/mex-memory/mex/native/internal/adapter/opencode encoding/json github.com/mex-memory/mex/native/internal/adapter github.com/mex-memory/mex/native/internal/contract github.com/mex-memory/mex/native/internal/shellparse
+hash/fnv errors hash internal/byteorder math/bits
+github.com/mex-memory/mex/native/outline fmt github.com/mex-memory/mex/native/index/shift github.com/mex-memory/mex/native/internal/tokens hash/fnv sort strings
+github.com/mex-memory/mex/native/internal/hook bufio bytes context crypto/rand crypto/sha256 encoding/binary encoding/hex encoding/json errors fmt github.com/mex-memory/mex/native/brief github.com/mex-memory/mex/native/capture github.com/mex-memory/mex/native/check github.com/mex-memory/mex/native/delivery github.com/mex-memory/mex/native/delivery/entries github.com/mex-memory/mex/native/delivery/rank github.com/mex-memory/mex/native/graph github.com/mex-memory/mex/native/index github.com/mex-memory/mex/native/index/shift github.com/mex-memory/mex/native/internal/adapter github.com/mex-memory/mex/native/internal/adapter/antigravity github.com/mex-memory/mex/native/internal/adapter/claude github.com/mex-memory/mex/native/internal/adapter/codex github.com/mex-memory/mex/native/internal/adapter/copilot github.com/mex-memory/mex/native/internal/adapter/cursor github.com/mex-memory/mex/native/internal/adapter/devin github.com/mex-memory/mex/native/internal/adapter/gemini github.com/mex-memory/mex/native/internal/adapter/kiro github.com/mex-memory/mex/native/internal/adapter/opencode github.com/mex-memory/mex/native/internal/contract github.com/mex-memory/mex/native/internal/filelock github.com/mex-memory/mex/native/internal/gitpath github.com/mex-memory/mex/native/internal/gitstate github.com/mex-memory/mex/native/internal/proc github.com/mex-memory/mex/native/internal/safefile github.com/mex-memory/mex/native/internal/shellparse github.com/mex-memory/mex/native/internal/tokens github.com/mex-memory/mex/native/outline github.com/mex-memory/mex/native/output github.com/mex-memory/mex/native/pattern github.com/mex-memory/mex/native/record github.com/mex-memory/mex/native/record/place github.com/mex-memory/mex/native/workset golang.org/x/sys/windows io math/big os os/exec path path/filepath regexp runtime slices sort strconv strings sync syscall time unicode unicode/utf8
+github.com/mex-memory/mex/native/cmd/mex-hook github.com/mex-memory/mex/native/internal/hook os

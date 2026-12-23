@@ -1,0 +1,15 @@
+{
+  "fingerprint": "e3dd6abbe4a148122a8591888caa146fe3421c90b88cdb7b0c70eb5d0f85bab4",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 25058,
+  "usage": {
+    "input_tokens": 7447,
+    "cached_input_tokens": 4480,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 894,
+    "reasoning_output_tokens": 627
+  },
+  "response": "{\n  \"policies\": [\n    {\n      \"policy\": \"Component-level tests live in the component's own test directory.\",\n      \"support\": [\"o4\", \"o7\", \"o9\"],\n      \"prs\": 3\n    },\n    {\n      \"policy\": \"Functional tests live under tests/Functional.\",\n      \"support\": [\"o4\", \"o10\"],\n      \"prs\": 2\n    }\n  ],\n  \"norms\": [\n    {\n      \"text\": \"Put component-level tests in the component's own test directory, such as `src/Doctrine/Common/Tests`, `src/Doctrine/Odm/Tests/Extension/`, or `src/JsonApi/Tests/`.\",\n      \"kind\": \"tests\",\n      \"scope\": \"repo\",\n      \"support\": [\"o4\", \"o7\", \"o9\"],\n      \"patternable\": false\n    },\n    {\n      \"text\": \"When adding a functional test, put it under `tests/Functional`; use `tests/Functional/JsonApi` for JsonApi functional reproducers.\",\n      \"kind\": \"tests\",\n      \"scope\": \"repo\",\n      \"support\": [\"o4\", \"o10\"],\n      \"patternable\": false\n    }\n  ]\n}"
+}

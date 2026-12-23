@@ -1,0 +1,47 @@
+[
+  {
+    "id": "65ea1351efac1ac33e5e4738",
+    "text": "Open Click PRs from a fork owned by your own account rather than by another organization.",
+    "objection": "### CLK139 (PR #3820, merged)\nPR title: Document calling a command as a regular function\n\nWe don't need to go that far, it's fine that it's accessible as \"the thing the command calls\", but we don't need to promote it as a thing to call directly.\n"
+  },
+  {
+    "id": "762eb3acab99a213f13dde00",
+    "text": "Open Click PRs from a fork owned by your own account rather than by another organization.",
+    "objection": "### CLK137 (PR #3820, merged)\nPR title: Document calling a command as a regular function\n\nI'm not sure I want to document calling callback directly. It feels like an internal implementation detail. I think the other strategies are sufficient.\n"
+  },
+  {
+    "id": "7a0673e704f3254e7a9f2fc8",
+    "text": "Before opening a new-icon PR, add the icon's object to `devicon.json` in alphabetical order as required by `.github/PULL_REQUEST_TEMPLATE/new_icon.md`.",
+    "objection": "### DEV24 (PR #2718, closed without merging)\nPR title: new icon: icinga (original, original-wordmark, plain, plain-wordmark)\nFile: devicon.json\n\nHey @KekMuzaffer , I noticed you are replacing the existing `hyprland` icon from `devicon.json` rather than adding a new object for `icinga` icon. Could you please add the new entry without removing the existing one? Thanks!\n"
+  },
+  {
+    "id": "7f84ffeee45cdf09303cb85c",
+    "text": "Open Click PRs from a fork owned by your own account rather than by another organization.",
+    "objection": "### CLK21 (PR #3627, merged)\nPR title: Optimize `split_arg_string` with `extend(...)` instead of a for loop system.\n\nJust a heads up: this will be part of Click 8.5.0 and not 8.4.2 as it was merged to `main` and not `stable`.\n"
+  },
+  {
+    "id": "9f9373c5943d257c636231df",
+    "text": "Optimize icon SVGs before submitting them.",
+    "objection": "### DEV31 (PR #2730, merged)\nPR title: new icon: lwc (original, plain, line)\nFile: icons/lwc/lwc-line.svg\n\nThe line version should match the original minus its light fill, which includes the small highlight stroke. It should also follow the SVG standards: no `width`/`height`, no inline `style` or `transform`, and a single path with a `fill` attribute. This suggestion is the original's dark outline and highlight, optimized with SVGO:\n\n```suggestion\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><path fill=\"#14305c\" d=\"M42.56 0h52.96c.49 0 .95.25 1.21.65.27.41.31.93.11 1.37L78.29 43.39h24.08a1.438 1.438 0 0 1 1.12 2.34l-67.38 81.75c-.43.51-1.15.67-1.75.37s-.92-.97-.76-1.62L48.31 64.9H25.63c-.45 0-.87-.21-1.15-.57-.27-.35-.36-.81-.24-1.25L41.17 1.06C41.34.43 41.91 0 42.56 0m1.11 2.87L27.51 62.03h22.62c.44 0 .86.2 1.13.54.27.35.37.8.27 1.22l-13.68 57.05 61.47-74.59H76.07c-.49 0-.94-.24-1.21-.65-.26-.41-.3-.92-.11-1.36L93.3 2.87Zm7.16 11.18c.5-.13 1.02.01 1.39.37.36.35.5.88.38 1.37l-8.64 32.27a1.45 1.45 0 0 1-2.4.63 1.43 1.43 0 0 1-.39-1.37l8.65-32.27c.13-.49.52-.87 1.01-1\"/></svg>\n```\n"
+  },
+  {
+    "id": "a0db555737bbdf259917646a",
+    "text": "Keep `allow_interspersed_args` disabled for groups.",
+    "objection": "### CLK21 (PR #3627, merged)\nPR title: Optimize `split_arg_string` with `extend(...)` instead of a for loop system.\n\nJust a heads up: this will be part of Click 8.5.0 and not 8.4.2 as it was merged to `main` and not `stable`.\n"
+  },
+  {
+    "id": "b1aec58d3ac26748299490f3",
+    "text": "Use only single-path, single-color SVG artwork for font versions in `devicon.json`.",
+    "objection": "### DEV33 (PR #2730, merged)\nPR title: new icon: lwc (original, plain, line)\nFile: devicon.json\n\nAdds the new `plain` version and drops `original` from `font`. `original` is two-coloured, so Icomoon would flatten it into a solid bolt:\n\n```suggestion\n                \"original\",\n                \"plain\",\n                \"line\"\n            ],\n            \"font\": [\n                \"plain\",\n                \"line\"\n```\n"
+  },
+  {
+    "id": "b436504527f12063387194ee",
+    "text": "If building a custom Flutter engine for GIF keyboard support, use the `BlueBubblesApp/engine` fork when syncing with `gclient sync`.",
+    "objection": "### BB9 (PR #3045, closed without merging)\nPR title: feat: cross-device clipboard sync via BB server\n\nwhy is this even needed? We aren't an iCloud replacement. We also probably do not want to be polling the clipboard every second, let alone every 500ms like you have on the server PR.\n\nThis functionality should not be in the BlueBubbles App IMO\n"
+  },
+  {
+    "id": "bb47e92727d99f3c5c47c29a",
+    "text": "Open Click PRs from a fork owned by your own account rather than by another organization.",
+    "objection": "### CLK138 (PR #3820, merged)\nPR title: Document calling a command as a regular function\n\nIf it's an implementation detail we should document as private and deprecate public api in the next feature release.\n"
+  }
+]

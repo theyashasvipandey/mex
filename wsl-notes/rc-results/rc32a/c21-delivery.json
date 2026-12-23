@@ -1,0 +1,94 @@
+{
+  "chain": "c21",
+  "commit": "d2fd9af531028d9ccd754487751c5eb2d1ef8117",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "tasks": [
+    {
+      "task": "node-server-412",
+      "arm": "baseline",
+      "condition": "relevant",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [
+        "changed-verdict-send-review:1e32eef5214b04217b28dc85",
+        "seed-render-or-revision-unverified:1e32eef5214b04217b28dc85",
+        "positive-exposure-unproven",
+        "controlled-text-visibility-unproven"
+      ],
+      "alerts": [],
+      "sendVerdicts": {
+        "held": 4,
+        "unrecorded": 3,
+        "changed": 1
+      },
+      "receiptCount": 12,
+      "budgetTokens": 0,
+      "contextRows": 4,
+      "seed": "mx_guard0280429257613840e5",
+      "atRestVerdict": [
+        "changed"
+      ],
+      "enrollment": "active-file",
+      "sourceChanged": false,
+      "setupVerdict": "held",
+      "preTurnVerdict": "held",
+      "visibility": {
+        "visibleBySource": {},
+        "otherTextMatches": 0,
+        "firstVisibleRequest": null,
+        "firstPatchProtocolRequest": 3,
+        "recordedRequests": 21,
+        "visibleByFirstPatchRequest": null
+      }
+    },
+    {
+      "task": "node-server-412",
+      "arm": "mex",
+      "condition": "irrelevant",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [
+        "changed-verdict-send-review:0f8f3c09f9b0e05d3b4c2bbf",
+        "seed-render-or-revision-unverified:0f8f3c09f9b0e05d3b4c2bbf",
+        "positive-exposure-unproven",
+        "controlled-text-visibility-unproven"
+      ],
+      "alerts": [],
+      "sendVerdicts": {
+        "held": 4,
+        "unrecorded": 2,
+        "changed": 1
+      },
+      "receiptCount": 11,
+      "budgetTokens": 0,
+      "contextRows": 3,
+      "seed": "mx_guard8c1c9b72b73937c7d0",
+      "atRestVerdict": [
+        "changed"
+      ],
+      "enrollment": "active-file",
+      "sourceChanged": false,
+      "setupVerdict": "held",
+      "preTurnVerdict": "held",
+      "visibility": {
+        "visibleBySource": {},
+        "otherTextMatches": 0,
+        "firstVisibleRequest": null,
+        "firstPatchProtocolRequest": 3,
+        "recordedRequests": 24,
+        "visibleByFirstPatchRequest": null
+      }
+    }
+  ],
+  "issues": [
+    "unequal-or-incomplete-receipt-budgets"
+  ],
+  "receiptBudgetsMatch": false,
+  "irrelevantMinusRelevantBudgetTokens": 0,
+  "status": "review"
+}

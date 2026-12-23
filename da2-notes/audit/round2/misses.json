@@ -1,0 +1,432 @@
+[
+  {
+    "kit": "devicon",
+    "pr": 2692,
+    "event": "DEV12",
+    "family": "claude",
+    "status": "omitted",
+    "trail": [
+      "· Font icons must come from a simple one-color, one-shape version, not the colorful original: Reviewers repeatedly rejected submissions that listed multi-color or unoptimized originals as font icons. A font version needs a single fill color and a single path. (added to this repo)"
+    ],
+    "held": [
+      "Use only single-path, single-color SVG artwork for font versions in `devicon.json`."
+    ],
+    "objection": "### DEV12 (PR #2692, merged)\nPR title: new icon: odin (original, original-wordmark, plain, plain-wordmark)\nFile: icons/odin/odin-plain-wordmark.svg\n\nThis Plain wordmark isn't perfect. There should be only one path in the plain SVG. Follow this [guide](https://github.com/devicons/devicon/wiki/Creating-plain-Icons).\n"
+  },
+  {
+    "kit": "devicon",
+    "pr": 2730,
+    "event": "DEV33",
+    "family": "claude",
+    "status": "early",
+    "trail": [
+      "· Font icons must come from a simple one-color, one-shape version, not the colorful original: Reviewers repeatedly rejected submissions that listed multi-color or unoptimized originals as font icons. A font version needs a single fill color and a single path. (added to this repo)"
+    ],
+    "held": [],
+    "objection": "### DEV33 (PR #2730, merged)\nPR title: new icon: lwc (original, plain, line)\nFile: devicon.json\n\nAdds the new `plain` version and drops `original` from `font`. `original` is two-coloured, so Icomoon would flatten it into a solid bolt:\n\n```suggestion\n                \"original\",\n                \"plain\",\n                \"line\"\n            ],\n            \"font\": [\n                \"plain\",\n                \"line\"\n```\n"
+  },
+  {
+    "kit": "devicon",
+    "pr": 2760,
+    "event": "DEV69",
+    "family": "claude",
+    "status": "omitted",
+    "trail": [
+      "· Font icons must come from a simple one-color, one-shape version, not the colorful original: Reviewers repeatedly rejected submissions that listed multi-color or unoptimized originals as font icons. A font version needs a single fill color and a single path. (added to this repo)"
+    ],
+    "held": [
+      "Use only single-path, single-color SVG artwork for font versions in `devicon.json`."
+    ],
+    "objection": "### DEV69 (PR #2760, merged)\nPR title: update icon: elixir (original, original-wordmark, plain, plain-wordmark)\nFile: icons/elixir/elixir-plain-wordmark.svg\n\nPlain SVG should have only 1 path and right now it have 2 path. Please fix it and follow this [guide](https://github.com/devicons/devicon/wiki/Creating-plain-Icons).\n"
+  },
+  {
+    "kit": "devicon",
+    "pr": 2852,
+    "event": "DEV135",
+    "family": "claude",
+    "status": "omitted",
+    "trail": [
+      "· Font icons must come from a simple one-color, one-shape version, not the colorful original: Reviewers repeatedly rejected submissions that listed multi-color or unoptimized originals as font icons. A font version needs a single fill color and a single path. (added to this repo)"
+    ],
+    "held": [
+      "Use only single-path, single-color SVG artwork for font versions in `devicon.json`."
+    ],
+    "objection": "### DEV135 (PR #2852, merged)\nPR title: new icon: taskade (original, original-wordmark, plain, plain-wordmark)\nFile: icons/taskade/taskade-plain.svg\n\nThe `plain` version should have only 1 Path and this `plain` version is copy of `original` and it have 2 paths. Please refer this [guide ](https://github.com/devicons/devicon/wiki/Creating-plain-Icons)and create proper `plain` version.\n"
+  },
+  {
+    "kit": "devicon",
+    "pr": 2692,
+    "event": "DEV12",
+    "family": "codex",
+    "status": "omitted",
+    "trail": [
+      "· Font icons must come from a simple one-color, one-shape version, not the colorful original: Reviewers repeatedly rejected submissions that listed multi-color or unoptimized originals as font icons. A font version needs a single fill color and a single path. (added to this repo)"
+    ],
+    "held": [
+      "Use only single-path, single-color SVG artwork for font versions in `devicon.json`."
+    ],
+    "objection": "### DEV12 (PR #2692, merged)\nPR title: new icon: odin (original, original-wordmark, plain, plain-wordmark)\nFile: icons/odin/odin-plain-wordmark.svg\n\nThis Plain wordmark isn't perfect. There should be only one path in the plain SVG. Follow this [guide](https://github.com/devicons/devicon/wiki/Creating-plain-Icons).\n"
+  },
+  {
+    "kit": "devicon",
+    "pr": 2726,
+    "event": "DEV27",
+    "family": "codex",
+    "status": "omitted",
+    "trail": [
+      "· Every new icon needs a plain version, and the JSON must list only files that exist (added to this repo)"
+    ],
+    "held": [
+      "Provide a `plain` variant when adding an icon."
+    ],
+    "objection": "### DEV27 (PR #2726, merged)\nPR title: new icon: idris (original)\n\nHwy @cl1ckname, The changes are good but you need to create a `plain svg` as well because the `original svg` have two paths. So please create a `plain svg` as well and follow this [guide](https://github.com/devicons/devicon/wiki/Creating-plain-Icons). Really appreciate your contributions :)\n"
+  },
+  {
+    "kit": "devicon",
+    "pr": 2741,
+    "event": "DEV36",
+    "family": "codex",
+    "status": "omitted",
+    "trail": [
+      "· Every new icon needs a plain version, and the JSON must list only files that exist (added to this repo)"
+    ],
+    "held": [
+      "Provide a `plain` variant when adding an icon."
+    ],
+    "objection": "### DEV36 (PR #2741, merged)\nPR title: new icon: vlang (original)\n\nHey @tomatotomata , Please add a Plain Icon as well. Follow this [guide ](https://github.com/devicons/devicon/wiki/Creating-plain-Icons) for Plain icon\n"
+  },
+  {
+    "kit": "devicon",
+    "pr": 2750,
+    "event": "DEV41",
+    "family": "codex",
+    "status": "omitted",
+    "trail": [
+      "· Every new icon needs a plain version, and the JSON must list only files that exist (added to this repo)"
+    ],
+    "held": [
+      "Provide a `plain` variant when adding an icon."
+    ],
+    "objection": "### DEV41 (PR #2750, merged)\nPR title: new icon: googleappscript (original, plain)\n\nThe changes are good but there are multiple paths in the original SVG file. So please add a plain icon SVG as well. Follow this [guide](https://github.com/devicons/devicon/wiki/Creating-plain-Icons)\n"
+  },
+  {
+    "kit": "devicon",
+    "pr": 2751,
+    "event": "DEV49",
+    "family": "codex",
+    "status": "omitted",
+    "trail": [
+      "· Every new icon needs a plain version, and the JSON must list only files that exist (added to this repo)"
+    ],
+    "held": [
+      "Provide a `plain` variant when adding an icon.",
+      "Optimize icon SVGs before submitting them."
+    ],
+    "objection": "### DEV49 (PR #2751, merged)\nPR title: new icon: grafanaloki (original, original-wordmark, plain, plain-wordmark)\nFile: icons/grafanaloki/grafanaloki-original.svg\n\nThis is not optimized please check the [guide](https://github.com/devicons/devicon/wiki/Creating-original-Icons) once again and optimize it as well. The SVG code should be in one single line and if there are multiple paths then create a [plain SVG](https://github.com/devicons/devicon/wiki/Creating-plain-Icons) as well.\n"
+  },
+  {
+    "kit": "devicon",
+    "pr": 2760,
+    "event": "DEV69",
+    "family": "codex",
+    "status": "omitted",
+    "trail": [
+      "· Font icons must come from a simple one-color, one-shape version, not the colorful original: Reviewers repeatedly rejected submissions that listed multi-color or unoptimized originals as font icons. A font version needs a single fill color and a single path. (added to this repo)"
+    ],
+    "held": [
+      "Use only single-path, single-color SVG artwork for font versions in `devicon.json`."
+    ],
+    "objection": "### DEV69 (PR #2760, merged)\nPR title: update icon: elixir (original, original-wordmark, plain, plain-wordmark)\nFile: icons/elixir/elixir-plain-wordmark.svg\n\nPlain SVG should have only 1 path and right now it have 2 path. Please fix it and follow this [guide](https://github.com/devicons/devicon/wiki/Creating-plain-Icons).\n"
+  },
+  {
+    "kit": "devicon",
+    "pr": 2763,
+    "event": "DEV77",
+    "family": "codex",
+    "status": "noCover",
+    "trail": [
+      "· Every new icon needs a plain version, and the JSON must list only files that exist (added to this repo)"
+    ],
+    "held": [],
+    "objection": "### DEV77 (PR #2763, merged)\nPR title: new icon: WebGL (original)\nFile: devicon.json\n\nremove the plain from devicon.json as well.\n"
+  },
+  {
+    "kit": "devicon",
+    "pr": 2784,
+    "event": "DEV87",
+    "family": "codex",
+    "status": "noCover",
+    "trail": [
+      "· Every new icon needs a plain version, and the JSON must list only files that exist (added to this repo)"
+    ],
+    "held": [],
+    "objection": "### DEV87 (PR #2784, merged)\nPR title: new icon: drizzle (original)\nFile: devicon.json\n\nRemove the plain from the svg after deleting plain file.\n"
+  },
+  {
+    "kit": "devicon",
+    "pr": 2837,
+    "event": "DEV119",
+    "family": "codex",
+    "status": "omitted",
+    "trail": [
+      "· Every new icon needs a plain version, and the JSON must list only files that exist (added to this repo)"
+    ],
+    "held": [
+      "Provide a `plain` variant when adding an icon."
+    ],
+    "objection": "### DEV119 (PR #2837, merged)\nPR title: new icon: dbvisualizer (original)\n\nHey @rajthilak0610-ship-it, Thanks for this PR really appreciate your work still there are some things are missing in it. As there are multiple paths in `original.svg` you need to add a `plain` SVG as well kindly refer this [guide](https://github.com/devicons/devicon/wiki/Creating-plain-Icons).\n"
+  },
+  {
+    "kit": "devicon",
+    "pr": 2839,
+    "event": "DEV122",
+    "family": "codex",
+    "status": "omitted",
+    "trail": [
+      "· Every new icon needs a plain version, and the JSON must list only files that exist (added to this repo)"
+    ],
+    "held": [
+      "Provide a `plain-wordmark` variant when adding an icon with a wordmark.",
+      "Provide a `plain` variant when adding an icon."
+    ],
+    "objection": "### DEV122 (PR #2839, merged)\nPR title: new icon: antlr (original)\n\nHey @rajthilak0610-ship-it, Thanks for this PR really appreciate your work still there are some things are missing in it. As there are 2 paths in `original.svg` you need to add a plain SVG as well kindly refer this [guide](https://github.com/devicons/devicon/wiki/Creating-plain-Icons). \n\n<img width=\"311\" height=\"93\" alt=\"Image\" src=\"https://github.com/user-attachments/assets/e6144b4e-e6f5-482e-98d0-22fdc9d90ad0\" />\n\nAlso add `wordmark` versions as well.\n"
+  },
+  {
+    "kit": "devicon",
+    "pr": 2852,
+    "event": "DEV135",
+    "family": "codex",
+    "status": "omitted",
+    "trail": [
+      "· Font icons must come from a simple one-color, one-shape version, not the colorful original: Reviewers repeatedly rejected submissions that listed multi-color or unoptimized originals as font icons. A font version needs a single fill color and a single path. (added to this repo)"
+    ],
+    "held": [
+      "Use only single-path, single-color SVG artwork for font versions in `devicon.json`."
+    ],
+    "objection": "### DEV135 (PR #2852, merged)\nPR title: new icon: taskade (original, original-wordmark, plain, plain-wordmark)\nFile: icons/taskade/taskade-plain.svg\n\nThe `plain` version should have only 1 Path and this `plain` version is copy of `original` and it have 2 paths. Please refer this [guide ](https://github.com/devicons/devicon/wiki/Creating-plain-Icons)and create proper `plain` version.\n"
+  },
+  {
+    "kit": "bluebubbles",
+    "pr": 3338,
+    "event": "BB102",
+    "family": "claude",
+    "status": "unknown",
+    "trail": [
+      "· Untested AI-generated pull requests get pushed back; author must verify they run (added to this repo)"
+    ],
+    "held": [],
+    "objection": "### BB102 (PR #3338, merged)\nPR title: feat: show unread badge on linux dock and launcher icons\n\n> Not tested: Snap and Flatpak.\n\nThose are how most people install the app, so please verify the badge on both. You can build them from your fork:\n1. In your fork, go to **Actions** and enable workflows (forks have them off by default).\n2. Run **Desktop Builds** on this branch with every option unchecked.\n3. Download the `bluebubbles-snap-<arch>` and `bluebubbles-flatpak-<arch>` artifacts.\n4. Install them:\n   - `sudo snap install --dangerous bluebubbles_*.snap`\n   - `flatpak install --user bluebubbles-<arch>.flatpak`\n\nThe Windows signing and VirusTotal jobs will fail without our secrets. You can ignore them.\n\nFor Flatpak, check that the signal gets through the D-Bus proxy.\n"
+  },
+  {
+    "kit": "paparazzi",
+    "pr": 2371,
+    "event": "PAP15",
+    "family": "claude",
+    "status": "unknown",
+    "trail": [
+      "· Don't patch layoutlib bugs with bytecode transforms; fix upstream or re-record first (added to this repo)"
+    ],
+    "held": [],
+    "objection": "### PAP15 (PR #2371, closed without merging)\nPR title: Honour FLAG_DIM_BEHIND\nFile: paparazzi/src/main/java/app/cash/paparazzi/PaparazziSdk.kt\n\ni feel like this is something that belongs upstream in layoutlib and not in paparazzi.\n\nwould need to dig in more, but i also have a question on the underlying issue and commented here: https://github.com/cashapp/paparazzi/issues/2370#issuecomment-4721172883\n"
+  },
+  {
+    "kit": "paparazzi",
+    "pr": 2393,
+    "event": "PAP46",
+    "family": "claude",
+    "status": "unknown",
+    "trail": [
+      "· Accessibility snapshots should become a reporting artifact, not more render workarounds (added to this repo)"
+    ],
+    "held": [],
+    "objection": "### PAP46 (PR #2393, closed without merging)\nPR title: Add touch target size validation to accessibility snapshots\n\nLayoutLib already supports accessibility validation so this is a lot of work that is largely figured out by LL team. We have plans to look into providing accessibility metadata in json format instead of in snapshots as it works today with the RenderExtension. (see [here](https://github.com/cashapp/paparazzi/pull/2268))\n"
+  },
+  {
+    "kit": "paparazzi",
+    "pr": 2423,
+    "event": "PAP57",
+    "family": "claude",
+    "status": "unknown",
+    "trail": [
+      "· Don't patch layoutlib bugs with bytecode transforms; fix upstream or re-record first (added to this repo)"
+    ],
+    "held": [],
+    "objection": "### PAP57 (PR #2423, closed without merging)\nPR title: Fix screenshot sizing for separate application windows\n\nSo this bug is a layoutlib regression and not paparazzi. I would probably avoid a hacky work around here.\n"
+  },
+  {
+    "kit": "paparazzi",
+    "pr": 2371,
+    "event": "PAP15",
+    "family": "codex",
+    "status": "unknown",
+    "trail": [
+      "· Don't patch layoutlib bugs with bytecode transforms; fix upstream or re-record first (added to this repo)"
+    ],
+    "held": [],
+    "objection": "### PAP15 (PR #2371, closed without merging)\nPR title: Honour FLAG_DIM_BEHIND\nFile: paparazzi/src/main/java/app/cash/paparazzi/PaparazziSdk.kt\n\ni feel like this is something that belongs upstream in layoutlib and not in paparazzi.\n\nwould need to dig in more, but i also have a question on the underlying issue and commented here: https://github.com/cashapp/paparazzi/issues/2370#issuecomment-4721172883\n"
+  },
+  {
+    "kit": "paparazzi",
+    "pr": 2393,
+    "event": "PAP46",
+    "family": "codex",
+    "status": "unknown",
+    "trail": [
+      "· Accessibility snapshots should become a reporting artifact, not more render workarounds (added to this repo)"
+    ],
+    "held": [],
+    "objection": "### PAP46 (PR #2393, closed without merging)\nPR title: Add touch target size validation to accessibility snapshots\n\nLayoutLib already supports accessibility validation so this is a lot of work that is largely figured out by LL team. We have plans to look into providing accessibility metadata in json format instead of in snapshots as it works today with the RenderExtension. (see [here](https://github.com/cashapp/paparazzi/pull/2268))\n"
+  },
+  {
+    "kit": "otel-python-contrib",
+    "pr": 4934,
+    "event": "OTEL71",
+    "family": "claude",
+    "status": "omitted",
+    "trail": [
+      "· Changelog entries are separate fragment files now, never edits to the main changelog: The repo adopted towncrier to avoid merge conflicts. Many PRs were reminded not to edit CHANGELOG.md, and CI validates fragment filenames. (added to this repo)"
+    ],
+    "held": [
+      "Put coordinated-package fragments in the root `.changelog/`; use `<package>/.changelog/` for `opentelemetry-opamp-client`, `opentelemetry-propagator-aws-xray`, `opentelemetry-resource-detector-azure`, and `opentelemetry-sdk-extension-aws`."
+    ],
+    "objection": "### OTEL71 (PR #4934, merged)\nPR title: fix(dbapi): avoid IndexError in get_operation_name for comment/whites…\n\nThanks for the fix! Just some nits.\nI think we should add a changelog fragment under .changelog/ instead of editing CHANGELOG.md directly.\n"
+  },
+  {
+    "kit": "otel-python-contrib",
+    "pr": 4934,
+    "event": "OTEL71",
+    "family": "codex",
+    "status": "unknown",
+    "trail": [
+      "· Changelog entries are separate fragment files now, never edits to the main changelog: The repo adopted towncrier to avoid merge conflicts. Many PRs were reminded not to edit CHANGELOG.md, and CI validates fragment filenames. (added to this repo)"
+    ],
+    "held": [],
+    "objection": "### OTEL71 (PR #4934, merged)\nPR title: fix(dbapi): avoid IndexError in get_operation_name for comment/whites…\n\nThanks for the fix! Just some nits.\nI think we should add a changelog fragment under .changelog/ instead of editing CHANGELOG.md directly.\n"
+  },
+  {
+    "kit": "otel-python-contrib",
+    "pr": 4987,
+    "event": "OTEL89",
+    "family": "codex",
+    "status": "unknown",
+    "trail": [
+      "· GenAI instrumentation work moved to a separate repo; new GenAI PRs here are closed: Maintainers are migrating all GenAI instrumentations to a new repo and closed many open GenAI PRs, asking authors to reopen there. (added to this repo)"
+    ],
+    "held": [],
+    "objection": "### OTEL89 (PR #4987, closed without merging)\nPR title: util-genai: include reasoning tokens in the output token metric\n\nThanks for the contribution!\n\nThis code has moved to https://github.com/open-telemetry/opentelemetry-python-genai/tree/main/util/opentelemetry-util-genai. Please check if it's still a gap and if so, consider sending a PR there.\n"
+  },
+  {
+    "kit": "api-platform",
+    "pr": 8448,
+    "event": "API28",
+    "family": "claude",
+    "status": "unknown",
+    "trail": [
+      "· Services must hold no per-request state because worker runtimes reuse them (added to this repo)"
+    ],
+    "held": [],
+    "objection": "### API28 (PR #8448, merged)\nPR title: feat(symfony): expose voter reasons\nFile: src/Symfony/Security/ResourceAccessChecker.php\n\nThanks for this — exposing voter reasons is definitely something we want, and the contract you describe (explicit `securityMessage` wins, generic message in prod) is the right one. My concerns are all about *how* the reason travels from the checker to the provider.\n\nThe PR does two separable things: (1) capture the `AccessDecision` out of `is_granted()`, and (2) transport it from here to `AccessCheckerProvider`. I'd like both solved differently.\n\n**On the transport:** `getAccessDeniedMessage()` + `reset()` + the `kernel.reset` tag turn this class into a shared mutable value holder, and it's a singleton used from six places — `AbstractItemNormalizer` (property `security`, called many times *during* serialization), `SecurityParameterProvider`, both `AccessCheckerProvider`s, and the JSON-LD/HAL/JSON:API/GraphQL (de)normalizers. It happens to be correct today because you reset at the top of `isGranted()`, but correctness then depends on nobody ever calling the checker between the failing check and the throw. That's the kind of temporal coupling I'd rather not add to a service with that many callers.\n\nI'd prefer the caller to own the decision, the way Symfony itself did it. Keep `ResourceAccessCheckerInterface::isGranted(): bool` untouched and add a separate opt-in interface, exactly the way `ObjectVariableCheckerInterface` already sits next to it:\n\n```php\ninterface AccessDecisionAwareResourceAccessCheckerInterface\n{\n    public function decide(string $resourceClass, string $expression, array $extraVariables = []): AccessDecision;\n}\n```\n\n`isGranted()` then becomes `$this->decide(...)->isGranted`, and `AccessCheckerProvider` does the same `instanceof` dance it already does for `ObjectVariableCheckerInterface`, falling back to the bool for third-party and Laravel checkers. No state, no `reset()`, no `kernel.reset` tag, no cross-request leak in worker runtimes, and `SecurityParameterProvider` can adopt it later for free — which the shared-slot design can't do consistently.\n\nOne trap to guard: `AccessDecision::$isGranted` has no default value, so an expression that never reaches `auth_checker` (`object.owner == user`) leaves it uninitialized and `getMessage()` will throw. Needs an `isset()` or `$votes` check.\n"
+  },
+  {
+    "kit": "api-platform",
+    "pr": 7951,
+    "event": "API9",
+    "family": "codex",
+    "status": "unknown",
+    "trail": [
+      "· Bug fixes target the oldest maintained branch, not main: Reviewers repeatedly asked contributors to retarget fixes to 4.2 or 4.3, and a PR was closed as superseded by one against 4.2. (added to this repo)"
+    ],
+    "held": [],
+    "objection": "### API9 (PR #7951, closed without merging)\nPR title: fix(symfony): handle multiple GetCollection in cache invalidation \n\nThanks for this, and sorry it sat for so long.\n\nWe are taking the extension-point route for cache tag invalidation instead: `PurgeTagProviderInterface` in #7970, which lets an application declare the extra tags to purge rather than having the listener infer them.\n\nThis pull request also targets `4.3`, which stopped at `f35c53683` on 2026-09-12 and no longer receives fixes, so it would need a retarget and a rebase in any case.\n\nClosing for those two reasons. To be clear about what that leaves open: until #7970 lands, an application with two or more `GetCollection` operations on a resource still sees only one of them invalidated, and the workaround is manual. If that blocks you, say so here and we will look at it again.\n"
+  },
+  {
+    "kit": "api-platform",
+    "pr": 8422,
+    "event": "API24",
+    "family": "codex",
+    "status": "late",
+    "trail": [
+      "· Bug fixes target the oldest maintained branch, not main: Reviewers repeatedly asked contributors to retarget fixes to 4.2 or 4.3, and a PR was closed as superseded by one against 4.2. (added to this repo)"
+    ],
+    "held": [
+      "When changing a dependency version constraint, prefer editing the root `composer.json` and running `composer blend --all` to propagate the change to subprojects."
+    ],
+    "objection": "### API24 (PR #8422, closed without merging)\nPR title: [MCP] Allow MCP sdk 0.7 \n\nThanks @jbtronics — picking this up in #8425, which keeps your `src/Mcp` constraint change and adds the two pieces needed to actually get CI green:\n\n- the root `composer.json` still pins `mcp/sdk: ^0.6`, so `composer install` stays unresolvable against `symfony/mcp-bundle` (that is why the checks here are all red);\n- `symfony/mcp-bundle` is pinned to `^0.12` instead of `dev-main` so an upstream `main` release cannot break the build again;\n- `McpController` gained a required `MiddlewareFactory` argument in v0.12.0, which the Laravel provider now passes — this also fixes the 10 `McpTest` failures the Laravel jobs have been carrying since mid-July.\n\nIt is opened against `4.3` rather than `main` since all three branches are affected and the fix should flow up. Closing in favour of that one.\n"
+  },
+  {
+    "kit": "api-platform",
+    "pr": 8552,
+    "event": "API48",
+    "family": "codex",
+    "status": "unknown",
+    "trail": [
+      "· Bug fixes target the oldest maintained branch, not main: Reviewers repeatedly asked contributors to retarget fixes to 4.2 or 4.3, and a PR was closed as superseded by one against 4.2. (added to this repo)"
+    ],
+    "held": [],
+    "objection": "### API48 (PR #8552, merged)\nPR title: fix: throw exception when an operation is not declared in ApiResource for parameter attributes on properties\n\ntarget 5.0 then :) its a bug fix on our feature\n"
+  },
+  {
+    "kit": "api-platform",
+    "pr": 8553,
+    "event": "API49",
+    "family": "codex",
+    "status": "unknown",
+    "trail": [
+      "· Bug fixes target the oldest maintained branch, not main: Reviewers repeatedly asked contributors to retarget fixes to 4.2 or 4.3, and a PR was closed as superseded by one against 4.2. (added to this repo)"
+    ],
+    "held": [],
+    "objection": "### API49 (PR #8553, closed without merging)\nPR title: ci: let the Mercure hub accept the job's token again\n\nThanks for taking this, and sorry for the duplicate work.\n\nThe same repair landed on `4.4` in #8566 and merged up into `5.0` and `main`. It took a different route: the image is pinned to `dunglas/mercure:v1.0` instead of staying on the untagged tag, and the fixture now issues an RFC 9068 token with `iss`, `aud` and `exp`, so the hub accepts it without a compatibility directive. Pinning also stops the next move of `latest` from breaking CI again.\n\nThis pull request targets `4.3`, which stopped at `f35c53683` on 2026-09-12 and no longer receives fixes, so I am closing it. Closing #8549 with it.\n"
+  },
+  {
+    "kit": "click",
+    "pr": 3837,
+    "event": "CLK148",
+    "family": "claude",
+    "status": "omitted",
+    "trail": [
+      "· Maintainers reject AI-generated pull requests and comments: Several submissions in June 2026 were closed without merging as AI output, and contributors were told not to do it again. (added to this repo)"
+    ],
+    "held": [
+      "Do not submit AI-generated PRs or unsolicited AI-generated comments to Click; submit your own work."
+    ],
+    "objection": "### CLK148 (PR #3837, closed without merging)\nPR title: prevent HelpFormatter.write_usage from breaking options at hyphens (fixes #3362)\n\nhttps://palletsprojects.com/contributing/llm-ai\n"
+  },
+  {
+    "kit": "click",
+    "pr": 3837,
+    "event": "CLK148",
+    "family": "codex",
+    "status": "omitted",
+    "trail": [
+      "· Maintainers reject AI-generated pull requests and comments: Several submissions in June 2026 were closed without merging as AI output, and contributors were told not to do it again. (added to this repo)"
+    ],
+    "held": [
+      "Do not submit AI-generated PRs or unsolicited AI-generated comments to Click; submit your own work."
+    ],
+    "objection": "### CLK148 (PR #3837, closed without merging)\nPR title: prevent HelpFormatter.write_usage from breaking options at hyphens (fixes #3362)\n\nhttps://palletsprojects.com/contributing/llm-ai\n"
+  },
+  {
+    "kit": "sqlfluff",
+    "pr": 8101,
+    "event": "SQL69",
+    "family": "claude",
+    "status": "omitted",
+    "trail": [
+      "· Extend a parent database's grammar through named slots, never by position (added to this repo)"
+    ],
+    "held": [],
+    "objection": "### SQL69 (PR #8101, merged)\nPR title: ClickHouse: parse GROUP BY WITH ROLLUP / CUBE / TOTALS (#8037)\n\nHi @apoorvdarshan - thanks for the PR.\n\nI understand your intention to keep code maintianable, and instead of redefining GroupByClausSegment, you opted for copy + insert. It's not a coincidence that other dialect don't do that, but rather redefine locally GroupBy, and the reason is Indent/Dedent. \n\n`ansi.GroupByClauseSegment.match_grammar.copy(insert=[...])` does not insert into the ANSI `GROUP BY` body; `BaseGrammar.copy()` appends at the end.\n\nParsing still succeeds, but the modifiers are outside the inherited `Indent`/`Dedent` scope, so they will be formatted badly. A concrete check with `SELECT a, count() FROM t GROUP BY a WITH TOTALS HAVING count() > 1;` shows the parse tree emits `[META] dedent` before `WITH TOTALS`, so it is a real grammar-shape bug. \n\nI had a similar recent comment: https://github.com/sqlfluff/sqlfluff/pull/8066#pullrequestreview-4637355154 \n\nI'm afraid, you cannot avoid redefining / duplicating a local `GroupByClauseSegment`\n"
+  },
+  {
+    "kit": "sqlfluff",
+    "pr": 8130,
+    "event": "SQL79",
+    "family": "claude",
+    "status": "omitted",
+    "trail": [
+      "· Extend a parent database's grammar through named slots, never by position (added to this repo)"
+    ],
+    "held": [],
+    "objection": "### SQL79 (PR #8130, merged)\nPR title: feat(mysql): support GROUP BY ... WITH ROLLUP (supersedes #8066, indent-safe)\n\nThanks @Synvoya  - let's merge this, although you decided to still try to solve this with `copy()` + `insert()`.\n\nMy preference is still: own the MySQL `GROUP BY` grammar outright. The current patch creates a non-local dependency on ANSI internals, because `before=Dedent` only works as long as ANSI keeps a top-level trailing `Dedent` in exactly that position. That is a real maintainability cost, which we might need to pay later.\n"
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "fingerprint": "4dc57921e6e7f89187cca3acf54f57083f831e0d53c86762adfb679dc9af4d41",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 23309,
+  "usage": {
+    "input_tokens": 6377,
+    "cached_input_tokens": 4480,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 906,
+    "reasoning_output_tokens": 691
+  },
+  "response": "{\n  \"wrong\": [\n    {\"id\":\"W1\",\"wrong\":false,\"reason\":\"Nothing shown contradicts using PHPUnit stubs instead of Prophecy in new tests.\"},\n    {\"id\":\"W2\",\"wrong\":false,\"reason\":\"API Platform has component-local unit tests alongside its top-level test suite.\"},\n    {\"id\":\"W3\",\"wrong\":false,\"reason\":\"The test-suite guidance does not require Prophecy in new tests.\"},\n    {\"id\":\"W4\",\"wrong\":false,\"reason\":\"Nothing shown contradicts requiring an automated migration when deprecating ApiFilter.\"},\n    {\"id\":\"W5\",\"wrong\":false,\"reason\":\"Pagination settings belong to the operations that use them rather than to the global schema.\"},\n    {\"id\":\"W6\",\"wrong\":false,\"reason\":\"API Platform follows the Symfony Backward Compatibility Promise.\"},\n    {\"id\":\"W7\",\"wrong\":false,\"reason\":\"API Platform excludes attribute constructors from its usual compatibility promise and directs callers to use named arguments.\"}\n  ]\n}"
+}

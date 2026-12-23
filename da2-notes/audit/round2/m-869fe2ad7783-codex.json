@@ -1,0 +1,15 @@
+{
+  "fingerprint": "825f33f47c08461354dd0af00d5a9a276fee0ef7e5f1aadcdb28769d16ab0a21",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 15580,
+  "usage": {
+    "input_tokens": 10145,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 554,
+    "reasoning_output_tokens": 385
+  },
+  "response": "{\n  \"verdicts\": [\n    {\"rule\": \"D1\", \"verdict\": \"keep\"},\n    {\"rule\": \"D2\", \"verdict\": \"keep\"},\n    {\"rule\": \"D3\", \"verdict\": \"keep\"},\n    {\"rule\": \"D4\", \"verdict\": \"keep\"},\n    {\"rule\": \"D5\", \"verdict\": \"keep\"},\n    {\"rule\": \"D6\", \"verdict\": \"keep\"},\n    {\"rule\": \"D7\", \"verdict\": \"keep\"},\n    {\"rule\": \"D8\", \"verdict\": \"drop-overreach\"},\n    {\"rule\": \"D9\", \"verdict\": \"keep\"},\n    {\"rule\": \"D10\", \"verdict\": \"keep\"}\n  ]\n}"
+}

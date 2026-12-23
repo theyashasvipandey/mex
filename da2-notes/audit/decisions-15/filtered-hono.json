@@ -1,0 +1,122 @@
+[
+  {
+    "id": "65f1da06fa0e034e",
+    "arm": "both",
+    "i": 0,
+    "ids": [
+      "2bcb93071c81f5ffad846b6dad6dcaa35c329858ab6e79c5ab14ae15ed3dfd7d",
+      "27e5d174987714e3fe9d2c07ca272db170e4a7873fb216f069224249266fa262",
+      "ff1c53484203ddb49456a748d4c5fd58e930d128e8749b218dc4e592e0eedc02",
+      "c1b16d9f878fc55cf0160d4dec5627f8668ddf7a1974638820e16fffe286be9f",
+      "01a9c987c2926549c6491f80108db16a459b1f56a53dde9c05e25ae3d585502b",
+      "b4b6847d00f357f0b124097a83da26b7e2ad71208921e0123e7159deb4b38e43",
+      "6de3eb91ef57ad5a7f2e0a8d52f5b838ea6d8c44cd1a20f8f11012f131f43c35",
+      "8b78885f746c66309ac01767d403ea658b33c0b3650fce7eabd2d20e18a2c950",
+      "972f0bda49c43e655b4e9ec6f34d65d0c514da2bcc67b43dbc1f7ebda65c7487",
+      "0e420eef7bc64abde483c97794c4046e8852b5779c32d73cf412a8140c76fa67",
+      "16d01c0c18ca6a985e19c013ed0e92a03a2a6afcf73e133be45d0290d1a2425e",
+      "3551439b0040dfd5f9c54c4c4151bf509a2b2c74697f148f1e1b00d7a8fa1734",
+      "44ae3dd001527cb56b1778761c260d47472eb505d266dfb420276ef1c206eeca",
+      "da5e8d36ce4f452b8d05bc9b4d46743f8866d9a46c6071148928770899dccf0a",
+      "ff14c904e9ed06a5b2b5d9607a9e4172aebc62f80b708d0ffeca09c80e7f673a",
+      "216ecf739c2e29cb4ee7c383471450f12d3aa91c788329a2ec4fa865c067b260",
+      "06e6a67c2084c8c0c24c2b3f410256f585c8b55121aebe7b2b83821e68dc2424",
+      "3bf553141887785b4f942ba537f76975eed677e11389625ad8d4ad5edda16555",
+      "da3e991ea9f0ba36caa580a48d011325cb9045c17df626b7c9f335a5d7143a0c",
+      "b0d7b1bb27d3d472114d5592d3be36e0dce5dea5956c841b7ce63f22e6266eab",
+      "85e42676a56a03b7254c51784a177ff4be5ca4ced9fad67852399cd6660df929",
+      "a002fe4567b7423f75fd53e4b483733de10ab0f3ed83899bcca2f42154745c0f",
+      "4cfaaab8835324ce65fe85f9b129df703c01b337a0bc153a5ee90bed9576c202",
+      "cf2f57271e3c3175839e485c578df028fb60b00177ae8c88da79d3bfb3b14622",
+      "61314ea292c163dd231d184206d6e53074a0021d55dd3250df4d12cb2540aad5",
+      "5c084965092f9dda70100afb5da344043684ee9e4ca6c7be7bb631df485821b2"
+    ],
+    "drafts": [
+      {
+        "id": "2bcb93071c81f5ffad846b6dad6dcaa35c329858ab6e79c5ab14ae15ed3dfd7d",
+        "claim": "For the cache middleware’s HTTP status-code types, consider using `StatusCode` from `src/utils/http-status.ts` instead of `number`.",
+        "scope": [
+          "src/utils/http-status.ts"
+        ]
+      },
+      {
+        "id": "27e5d174987714e3fe9d2c07ca272db170e4a7873fb216f069224249266fa262",
+        "claim": "A slight, backward-compatible change can go in the next patch rather than waiting for a minor release, even if it is a `feat`, adds one option, or makes a small type-only addition.",
+        "scope": [
+          "**"
+        ]
+      },
+      {
+        "id": "ff1c53484203ddb49456a748d4c5fd58e930d128e8749b218dc4e592e0eedc02",
+        "claim": "Keep utility types in `src/types.ts` unexported where possible because their definitions may change without notice.",
+        "scope": [
+          "src/types.ts"
+        ]
+      },
+      {
+        "id": "c1b16d9f878fc55cf0160d4dec5627f8668ddf7a1974638820e16fffe286be9f",
+        "claim": "Keep bundler-specific directives such as `@vite-ignore` out of the implementation in `src/utils/color.ts`.",
+        "scope": [
+          "src/utils/color.ts"
+        ]
+      },
+      {
+        "id": "01a9c987c2926549c6491f80108db16a459b1f56a53dde9c05e25ae3d585502b",
+        "claim": "When a fix changes observable behavior, add a regression test that exercises the reported failure and verifies the fix, such as CSS being appended when `<Style>` contains a multiline comment.",
+        "scope": [
+          "**"
+        ]
+      },
+      {
+        "id": "b4b6847d00f357f0b124097a83da26b7e2ad71208921e0123e7159deb4b38e43",
+        "claim": "For a JSX rendering report, provide a minimal reproduction with the input JSX and actual and expected output before submitting a fix; for a runtime-level report, a minimal reproduction or a test that fails on `main` is useful.",
+        "scope": [
+          "**"
+        ]
+      },
+      {
+        "id": "6de3eb91ef57ad5a7f2e0a8d52f5b838ea6d8c44cd1a20f8f11012f131f43c35",
+        "claim": "Keep coverage focused when a smaller test already proves the behavior: one failure without the custom JWK header and one success with it can suffice, a CSRF `OPTIONS` unit test need not use CORS middleware, and an existing trailing `::` expansion test need not",
+        "scope": [
+          "src/middleware/jwk/**",
+          "src/middleware/csrf/**",
+          "src/utils/ipaddr.test.ts"
+        ]
+      },
+      {
+        "id": "8b78885f746c66309ac01767d403ea658b33c0b3650fce7eabd2d20e18a2c950",
+        "claim": "When `ssg.test.tsx` grows too large, prefer splitting its tests into focused files over keeping them all in one file.",
+        "scope": [
+          "src/helper/ssg/ssg.test.tsx"
+        ]
+      },
+      {
+        "id": "972f0bda49c43e655b4e9ec6f34d65d0c514da2bcc67b43dbc1f7ebda65c7487",
+        "claim": "When an unrelated package-manager lockfile appears in a pull request, remove it rather than committing it, including `pnpm-lock.yaml` or `package-lock.json`.",
+        "scope": [
+          "pnpm-lock.yaml"
+        ]
+      },
+      {
+        "id": "0e420eef7bc64abde483c97794c4046e8852b5779c32d73cf412a8140c76fa67",
+        "claim": "Prefer moving `safeEncodeURI` into `src/utils/url.ts` rather than leaving the helper at its original location.",
+        "scope": [
+          "src/utils/url.ts"
+        ]
+      },
+      {
+        "id": "16d01c0c18ca6a985e19c013ed0e92a03a2a6afcf73e133be45d0290d1a2425e",
+        "claim": "Use braces around `if` bodies rather than leaving them bare, including a single-line `if` with a `return`.",
+        "scope": [
+          "**"
+        ]
+      }
+    ],
+    "earlier": [],
+    "instructions": []
+  },
+  {
+    "alias": "both",
+    "arm": "engine"
+  }
+]

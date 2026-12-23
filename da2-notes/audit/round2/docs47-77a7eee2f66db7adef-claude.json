@@ -1,0 +1,46 @@
+{
+  "fingerprint": "b286da7b574e797aad7d6f5b04771c19656353330b9383eff69bdb563e699d45",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 35757,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13454,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 4191,
+    "output_tokens_details": {
+      "thinking_tokens": 1639
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 13454,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 4191,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13454,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 13454
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.19146000000000002,
+  "response": "{\"rules\":[{\"text\":\"Put every SVG for an icon in its own folder `icons/<name>/`, and make the folder name match the name prefix used in the SVG file names (e.g. `icons/react/react-original.svg`).\",\"kind\":\"placement\",\"scope\":[\"icons/**\"],\"source\":\"CONTRIBUTING.md\",\"quote\":\"The folder name must matches the name value uses for the SVG files.\"},{\"text\":\"Form the technology name for files and folders by lowercasing the full name and concatenating its words, without acronyms (e.g. `amazonwebservices`, not `aws`; `microsoftsqlserver`).\",\"kind\":\"conventions\",\"scope\":[\"icons/**\",\"devicon.json\"],\"source\":\"CONTRIBUTING.md\",\"quote\":\"For the technology name, make the file and folder name lowercase and concatenate them.\"},{\"text\":\"Name each SVG file `<technology>-<original|plain|line>[-wordmark].svg`. Only these six version names are valid.\",\"kind\":\"conventions\",\"scope\":[\"icons/**\"],\"source\":\"CONTRIBUTING.md\",\"quote\":\"The SVG name follows this convention: <code>(Technology name)-(original|plain|line)(-wordmark?).</code>\"},{\"text\":\"Make each icon have 1 to 6 SVG versions, and make at least one of them a version that can be turned into a font icon (plain or line, or original if it is simple).\",\"kind\":\"conventions\",\"scope\":[\"icons/**\"],\"source\":\"CONTRIBUTING.md\",\"quote\":\"You must also have at least one version that can be make into an icon.\"},{\"text\":\"If a logo is simple enough that the original also works as the plain or font version, create only one SVG and name it `original`.\",\"kind\":\"conventions\",\"scope\":[\"icons/**\"],\"source\":\"CONTRIBUTING.md\",\"quote\":\"In this case, you'll only need to make one of the version (either <b>original</b> or <b>plain</b>) and name them <b>original</b>.\"},{\"text\":\"Give each `.svg` file exactly one icon version, in a `0 0 128 128` viewBox, with a transparent background and the icon centered horizontally and vertically.\",\"kind\":\"conventions\",\"scope\":[\"icons/**/*.svg\"],\"source\":\"CONTRIBUTING.md\",\"quote\":\"Each <code>.svg</code> file contains one version of an icon in a <code>0 0 128 128</code> viewbox.\"},{\"text\":\"Convert all strokes and text in an SVG into filled paths. The Icomoon font conversion requires this.\",\"kind\":\"conventions\",\"scope\":[\"icons/**/*.svg\"],\"source\":\"CONTRIBUTING.md\",\"quote\":\"The icon's strokes and texts must be fills. This is to satisfy our conversion website's\"},{\"text\":\"Set colors in SVGs with the `fill` attribute, not CSS classes. This prevents class name clashes when the SVGs are used inline.\",\"kind\":\"conventions\",\"scope\":[\"icons/**/*.svg\"],\"source\":\"CONTRIBUTING.md\",\"quote\":\"Each <code>.svg</code> must use the <code>fill</code> attribute instead of using <code>classes</code> for colors.\"},{\"text\":\"Keep `plain` and `line` SVG versions (with or without wordmark) simple: use a single color and unite the paths.\",\"kind\":\"conventions\",\"scope\":[\"icons/**/*-plain*.svg\",\"icons/**/*-line*.svg\"],\"source\":\"CONTRIBUTING.md\",\"quote\":\"They must have only one color and the paths are united.\"},{\"text\":\"When adding or changing an icon, add or update its entry in `devicon.json` with `name`, `tags`, `versions.SVG`, `versions.font`, `color` and `aliases`. The build script depends on this file.\",\"kind\":\"process\",\"scope\":\"repo\",\"source\":\"CONTRIBUTING.md\",\"quote\":\"Before you open a PR into Devicon, you must update the <code>devicon.json</code>. This is essential for our build script to work and to document your work.\"},{\"text\":\"In `devicon.json`, make `name` lowercase with no spaces and no '-' character, and make `color` the logo's single main color as a hex string that includes '#'.\",\"kind\":\"conventions\",\"scope\":[\"devicon.json\"],\"source\":\"CONTRIBUTING.md\",\"quote\":\"Must be lower case, no space and don't have the dash '-' character.\"},{\"text\":\"In `devicon.json`, list every available SVG version in `versions.SVG` and only the font-eligible versions in `versions.font`, using version strings such as `original` or `line-wordmark`.\",\"kind\":\"conventions\",\"scope\":[\"devicon.json\"],\"source\":\"CONTRIBUTING.md\",\"quote\":\"list the fonts acceptable versions that you have\"},{\"text\":\"Always include the `aliases` attribute in each `devicon.json` entry, even as an empty array `[]`. Aliases are optional, but the field is kept for backward compatibility.\",\"kind\":\"compatibility\",\"scope\":[\"devicon.json\"],\"source\":\"CONTRIBUTING.md\",\"quote\":\"note that this is now optional. You do not need to create aliases from now on. The attribute needs to stay though.\"},{\"text\":\"Add only icons for development languages and tools. Do not add icons for tech companies themselves or for general-purpose software (e.g. Amazon, Microsoft Word, Discord); services such as AWS are acceptable.\",\"kind\":\"scope\",\"scope\":[\"icons/**\",\"devicon.json\"],\"source\":\"CONTRIBUTING.md\",\"quote\":\"Devicon only accepts Icons of development languages and tools.\"},{\"text\":\"Open a separate pull request for each icon, targeting the `develop` branch, and never put multiple icons in the same commits or PR.\",\"kind\":\"process\",\"scope\":\"repo\",\"source\":\"CONTRIBUTING.md\",\"quote\":\"Create a separated pull request (PR) towards the <code>develop</code> branch for each Icon.\",\"check\":{\"type\":\"base-branch\",\"base\":{\"anyOf\":[\"develop\"]}}},{\"text\":\"Title a PR that adds an icon exactly `new icon: <name> (<versions>)`, e.g. `new icon: redhat (original, original-wordmark, plain, plain-wordmark)`. peek-bot parses the title to find the icon and fails if the format is wrong.\",\"kind\":\"process\",\"scope\":\"repo\",\"source\":\"CONTRIBUTING.md\",\"quote\":\"Include the name of the Icon in the pull request title in this format: <code>new icon: <i>Icon name</i> (<i>versions</i>)</code>\",\"check\":{\"type\":\"pr-title\",\"pattern\":\"^new icon: [a-z0-9]+ \\\\(.+\\\\)$\"},\"appliesWhen\":{\"title\":\"^new icon\"}},{\"text\":\"Title a PR that modifies an existing icon `update icon: <name> (<versions>)` and target `develop`. The peek bot relies on this title format.\",\"kind\":\"process\",\"scope\":\"repo\",\"source\":\"CONTRIBUTING.md\",\"quote\":\"name the pull request <code>update icon: <i>icon-name</i> (<i>versions</i>)</code>.\",\"check\":{\"type\":\"pr-title\",\"pattern\":\"^update icon: [a-z0-9]+ \\\\(.+\\\\)$\"},\"appliesWhen\":{\"title\":\"^update icon\"}},{\"text\":\"Name working branches `<username>/feature/<description>`, regardless of whether the change is a fix, refactor or feature (gitflow-based).\",\"kind\":\"process\",\"scope\":\"repo\",\"source\":\"CONTRIBUTING.md\",\"quote\":\"Additional branches <b>must</b> follow the pattern <code><i>username</i>/feature/<i>description</i></code>.\",\"check\":{\"type\":\"head-branch\",\"pattern\":\"^[^/]+/feature/.+\"}}]}"
+}

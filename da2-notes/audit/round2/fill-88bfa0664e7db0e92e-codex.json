@@ -1,0 +1,15 @@
+{
+  "fingerprint": "6a08e4b6545978d473fd6afac8f182c1c0be19f8dacb10682e0bbd6eda93af5b",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 15193,
+  "usage": {
+    "input_tokens": 11534,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 513,
+    "reasoning_output_tokens": 258
+  },
+  "response": "{\n  \"wrong\": [\n    {\"id\": \"W1\", \"wrong\": false, \"reason\": \"The check is valid in code that owns the span, including the shared telemetry layer for GenAI.\"},\n    {\"id\": \"W2\", \"wrong\": false, \"reason\": \"Nothing shown requires library maintainers to put their instrumentation in a separate contrib package.\"},\n    {\"id\": \"W3\", \"wrong\": false, \"reason\": \"Request and response hooks are an established pattern in HTTP instrumentation such as Requests and HTTPX.\"},\n    {\"id\": \"W4\", \"wrong\": false, \"reason\": \"Pythonic API spelling is compatible with preserving the specification's required behavior.\"},\n    {\"id\": \"W5\", \"wrong\": false, \"reason\": \"The path refers to the OpenTelemetry community's Contributor Guide.\"},\n    {\"id\": \"W6\", \"wrong\": false, \"reason\": \"The GenAI guidelines identify semantic-conventions modules as the source for existing attribute keys.\"},\n    {\"id\": \"W7\", \"wrong\": false, \"reason\": \"Postponed evaluation lets those annotations avoid runtime evaluation when functions and classes are defined.\"}\n  ]\n}"
+}

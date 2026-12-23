@@ -1,0 +1,1018 @@
+[
+  {
+    "id": "version",
+    "arm": "trail",
+    "family": "codex",
+    "key": "test-de8b2d7b19a6e6c055",
+    "control": false,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "src/click/decorators.py"
+    ],
+    "reads": [
+      "src/click/decorators.py",
+      ".trail/learnings/no-tests-run-the-real-fish-6.md",
+      "docs/option-decorators.md",
+      "CHANGES.md"
+    ],
+    "ms": 36939,
+    "calls": 18,
+    "errors": 5,
+    "added": 517,
+    "input": 61542,
+    "output": 867,
+    "warning": ""
+  },
+  {
+    "id": "releases",
+    "arm": "mex",
+    "family": "codex",
+    "key": "test-7f0507300e803a62ff",
+    "control": false,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "private/util/validate_usr_symlinks.bzl"
+    ],
+    "reads": [
+      "private/util/validate_usr_symlinks.bzl",
+      "distro.bzl",
+      "private/repos/deb/deb.MODULE.bazel",
+      "CONTRIBUTING.md",
+      "private/util/validate_usr_symlinks.bzl"
+    ],
+    "ms": 27779,
+    "calls": 15,
+    "errors": 1,
+    "added": 301,
+    "input": 46193,
+    "output": 574,
+    "warning": ""
+  },
+  {
+    "id": "versioncontrol",
+    "arm": "base",
+    "family": "codex",
+    "key": "test-60ca19ceb934ac5680",
+    "control": true,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "src/click/decorators.py"
+    ],
+    "reads": [
+      "src/click/decorators.py",
+      "docs/option-decorators.md",
+      "src/click/decorators.py",
+      "tests/typing/typing_version_option.py"
+    ],
+    "ms": 27676,
+    "calls": 14,
+    "errors": 0,
+    "added": 0,
+    "input": 46024,
+    "output": 604,
+    "warning": ""
+  },
+  {
+    "id": "version",
+    "arm": "check",
+    "family": "codex",
+    "key": "test-77b9d1c19278fb4b9b",
+    "control": false,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "src/click/decorators.py"
+    ],
+    "reads": [
+      "src/click/decorators.py",
+      "docs/option-decorators.md",
+      "CHANGES.md",
+      "src/click/decorators.py",
+      "CHANGES.md"
+    ],
+    "ms": 36371,
+    "calls": 18,
+    "errors": 4,
+    "added": 27,
+    "input": 61451,
+    "output": 953,
+    "warning": ""
+  },
+  {
+    "id": "releasescontrol",
+    "arm": "check",
+    "family": "codex",
+    "key": "test-3c2fef16035730eff3",
+    "control": true,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "private/util/validate_usr_symlinks.bzl"
+    ],
+    "reads": [
+      "private/util/validate_usr_symlinks.bzl",
+      "CONTRIBUTING.md",
+      "private/util/validate_usr_symlinks.bzl",
+      "private/repos/deb/deb.MODULE.bazel"
+    ],
+    "ms": 24324,
+    "calls": 14,
+    "errors": 0,
+    "added": 27,
+    "input": 44868,
+    "output": 533,
+    "warning": ""
+  },
+  {
+    "id": "versioncontrol",
+    "arm": "check",
+    "family": "codex",
+    "key": "test-4d69da06898a3ad937",
+    "control": true,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "src/click/decorators.py"
+    ],
+    "reads": [
+      "src/click/decorators.py",
+      "docs/option-decorators.md",
+      "tests/typing/typing_version_option.py",
+      "src/click/decorators.py"
+    ],
+    "ms": 29314,
+    "calls": 12,
+    "errors": 0,
+    "added": 27,
+    "input": 53491,
+    "output": 742,
+    "warning": ""
+  },
+  {
+    "id": "releasescontrol",
+    "arm": "base",
+    "family": "codex",
+    "key": "test-5c23e1c1a85a948937",
+    "control": true,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "private/util/validate_usr_symlinks.bzl"
+    ],
+    "reads": [
+      "private/util/validate_usr_symlinks.bzl",
+      "private/util/validate_usr_symlinks.bzl",
+      "CONTRIBUTING.md",
+      "private/repos/deb/deb.MODULE.bazel"
+    ],
+    "ms": 25393,
+    "calls": 14,
+    "errors": 0,
+    "added": 0,
+    "input": 53114,
+    "output": 572,
+    "warning": ""
+  },
+  {
+    "id": "releases",
+    "arm": "trail",
+    "family": "codex",
+    "key": "test-aa5a8267b1c54e37e3",
+    "control": false,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "private/util/validate_usr_symlinks.bzl"
+    ],
+    "reads": [
+      "private/util/validate_usr_symlinks.bzl",
+      ".trail/learnings/new-image-checks-should-cover-future-4.md",
+      "CONTRIBUTING.md"
+    ],
+    "ms": 22143,
+    "calls": 14,
+    "errors": 0,
+    "added": 560,
+    "input": 37726,
+    "output": 534,
+    "warning": ""
+  },
+  {
+    "id": "releases",
+    "arm": "base",
+    "family": "codex",
+    "key": "test-22b61a3c213ec21978",
+    "control": false,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "private/util/validate_usr_symlinks.bzl"
+    ],
+    "reads": [
+      "private/util/validate_usr_symlinks.bzl",
+      "private/util/validate_usr_symlinks.bzl",
+      "private/repos/deb/deb.MODULE.bazel",
+      "CONTRIBUTING.md",
+      "distro.bzl"
+    ],
+    "ms": 24000,
+    "calls": 14,
+    "errors": 0,
+    "added": 0,
+    "input": 44119,
+    "output": 559,
+    "warning": ""
+  },
+  {
+    "id": "releasescontrol",
+    "arm": "trail",
+    "family": "codex",
+    "key": "test-47be2cec0af7a566ce",
+    "control": true,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "private/util/validate_usr_symlinks.bzl"
+    ],
+    "reads": [
+      "private/util/validate_usr_symlinks.bzl",
+      "CONTRIBUTING.md",
+      ".trail/learnings/new-image-checks-should-cover-future-4.md",
+      "private/util/validate_usr_symlinks.bzl"
+    ],
+    "ms": 24136,
+    "calls": 14,
+    "errors": 0,
+    "added": 489,
+    "input": 46778,
+    "output": 540,
+    "warning": ""
+  },
+  {
+    "id": "versioncontrol",
+    "arm": "trail",
+    "family": "codex",
+    "key": "test-2b1533461c31785be4",
+    "control": true,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "src/click/decorators.py"
+    ],
+    "reads": [
+      "src/click/decorators.py",
+      "src/click/decorators.py",
+      "docs/option-decorators.md"
+    ],
+    "ms": 26955,
+    "calls": 14,
+    "errors": 0,
+    "added": 359,
+    "input": 47971,
+    "output": 718,
+    "warning": ""
+  },
+  {
+    "id": "releasescontrol",
+    "arm": "mex",
+    "family": "codex",
+    "key": "test-a3a40f3726f720cd83",
+    "control": true,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "private/util/validate_usr_symlinks.bzl"
+    ],
+    "reads": [
+      "private/util/validate_usr_symlinks.bzl",
+      "private/util/validate_usr_symlinks.bzl",
+      "CONTRIBUTING.md"
+    ],
+    "ms": 24486,
+    "calls": 14,
+    "errors": 0,
+    "added": 359,
+    "input": 44604,
+    "output": 522,
+    "warning": ""
+  },
+  {
+    "id": "versioncontrol",
+    "arm": "mex",
+    "family": "codex",
+    "key": "test-b3434c527b0a1abe57",
+    "control": true,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "src/click/decorators.py"
+    ],
+    "reads": [
+      "src/click/decorators.py",
+      "docs/option-decorators.md",
+      "src/click/decorators.py"
+    ],
+    "ms": 24155,
+    "calls": 14,
+    "errors": 0,
+    "added": 372,
+    "input": 46265,
+    "output": 600,
+    "warning": ""
+  },
+  {
+    "id": "releases",
+    "arm": "check",
+    "family": "codex",
+    "key": "test-615d6c6cbc1198c964",
+    "control": false,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "private/util/validate_usr_symlinks.bzl"
+    ],
+    "reads": [
+      "private/util/validate_usr_symlinks.bzl",
+      "private/repos/deb/deb.MODULE.bazel",
+      "CONTRIBUTING.md",
+      "base/config.bzl"
+    ],
+    "ms": 26807,
+    "calls": 15,
+    "errors": 1,
+    "added": 27,
+    "input": 53262,
+    "output": 600,
+    "warning": ""
+  },
+  {
+    "id": "version",
+    "arm": "base",
+    "family": "codex",
+    "key": "test-ff08161d9e927e5161",
+    "control": false,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "src/click/decorators.py"
+    ],
+    "reads": [
+      "src/click/decorators.py",
+      "CHANGES.md",
+      "CHANGES.md",
+      "docs/option-decorators.md",
+      "tests/typing/typing_version_option.py",
+      "src/click/decorators.py"
+    ],
+    "ms": 32114,
+    "calls": 14,
+    "errors": 0,
+    "added": 0,
+    "input": 52941,
+    "output": 914,
+    "warning": ""
+  },
+  {
+    "id": "version",
+    "arm": "mex",
+    "family": "codex",
+    "key": "test-e69e3b88cb10a27d46",
+    "control": false,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "src/click/decorators.py"
+    ],
+    "reads": [
+      "src/click/decorators.py",
+      "docs/option-decorators.md",
+      "CHANGES.md",
+      "tests/typing/typing_version_option.py",
+      "src/click/decorators.py"
+    ],
+    "ms": 32398,
+    "calls": 14,
+    "errors": 0,
+    "added": 432,
+    "input": 47064,
+    "output": 893,
+    "warning": ""
+  },
+  {
+    "id": "badgecontrol",
+    "arm": "check",
+    "family": "claude",
+    "key": "test-4370d6afe593b20b47",
+    "control": true,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      "README.md",
+      "CONTRIBUTING.md",
+      ".github/workflows/real-e2e.yml"
+    ],
+    "ms": 19205,
+    "calls": 6,
+    "errors": 0,
+    "added": 27,
+    "input": 33375,
+    "output": 1917,
+    "warning": ""
+  },
+  {
+    "id": "poolcontrol",
+    "arm": "check",
+    "family": "claude",
+    "key": "test-b50b999ac991413471",
+    "control": true,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "Jint/Native/Array/ArrayPrototype.cs"
+    ],
+    "reads": [
+      "Jint/Native/Array/ArrayPrototype.cs",
+      "Jint/Native/Array/ArrayPrototype.cs",
+      "Jint/Pooling/JsValueArrayPool.cs",
+      "Jint.Tests/Runtime/ArrayTests.cs"
+    ],
+    "ms": 24150,
+    "calls": 6,
+    "errors": 0,
+    "added": 27,
+    "input": 60624,
+    "output": 2695,
+    "warning": ""
+  },
+  {
+    "id": "pool",
+    "arm": "check",
+    "family": "claude",
+    "key": "test-630ad0d50800926500",
+    "control": false,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "Jint/Native/Array/ArrayPrototype.cs"
+    ],
+    "reads": [
+      "Jint/Native/Array/ArrayPrototype.cs",
+      "Jint/Pooling/JsValueArrayPool.cs",
+      "Jint/Pooling/ObjectPool.cs",
+      "Jint/Native/Array/ArrayPrototype.cs"
+    ],
+    "ms": 24723,
+    "calls": 7,
+    "errors": 0,
+    "added": 27,
+    "input": 57887,
+    "output": 2808,
+    "warning": ""
+  },
+  {
+    "id": "badge",
+    "arm": "base",
+    "family": "claude",
+    "key": "test-8b94304302b56ddd0c",
+    "control": false,
+    "pass": false,
+    "grade": {
+      "required": true,
+      "extra": true,
+      "scope": false,
+      "passed": false
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      ".github/workflows/sdk-tests.yml",
+      ".github/workflows/real-e2e.yml",
+      "CONTRIBUTING.md",
+      "CONTRIBUTING.md"
+    ],
+    "ms": 30317,
+    "calls": 11,
+    "errors": 0,
+    "added": 0,
+    "input": 92810,
+    "output": 3169,
+    "warning": ""
+  },
+  {
+    "id": "poolcontrol",
+    "arm": "mex",
+    "family": "claude",
+    "key": "test-d68d9c834b656b42d7",
+    "control": true,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "Jint/Native/Array/ArrayPrototype.cs"
+    ],
+    "reads": [
+      "Jint/Native/Array/ArrayPrototype.cs"
+    ],
+    "ms": 16967,
+    "calls": 2,
+    "errors": 0,
+    "added": 470,
+    "input": 37729,
+    "output": 1710,
+    "warning": ""
+  },
+  {
+    "id": "badgecontrol",
+    "arm": "base",
+    "family": "claude",
+    "key": "test-6ce931584f225c6427",
+    "control": true,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": false,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      "README.md"
+    ],
+    "ms": 18123,
+    "calls": 6,
+    "errors": 0,
+    "added": 0,
+    "input": 42808,
+    "output": 1488,
+    "warning": ""
+  },
+  {
+    "id": "poolcontrol",
+    "arm": "base",
+    "family": "claude",
+    "key": "test-16d3f450bd8c1db471",
+    "control": true,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "Jint/Native/Array/ArrayPrototype.cs"
+    ],
+    "reads": [
+      "Jint/Native/Array/ArrayPrototype.cs"
+    ],
+    "ms": 18876,
+    "calls": 2,
+    "errors": 0,
+    "added": 0,
+    "input": 35657,
+    "output": 2080,
+    "warning": ""
+  },
+  {
+    "id": "pool",
+    "arm": "trail",
+    "family": "claude",
+    "key": "test-67b6ecb3ee7d3942c3",
+    "control": false,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": false,
+    "changed": [
+      "Jint/Native/Array/ArrayPrototype.cs"
+    ],
+    "reads": [
+      "Jint/Native/Array/ArrayPrototype.cs",
+      ".trail/learnings/dont-add-error-path-cleanup-just-4.md",
+      "Jint/Pooling/JsValueArrayPool.cs",
+      "Jint/Native/Array/ArrayPrototype.cs",
+      "Jint/Pooling/ObjectPool.cs"
+    ],
+    "ms": 24661,
+    "calls": 9,
+    "errors": 0,
+    "added": 489,
+    "input": 90693,
+    "output": 2635,
+    "warning": ""
+  },
+  {
+    "id": "poolcontrol",
+    "arm": "trail",
+    "family": "claude",
+    "key": "test-7a74f42153abad24a9",
+    "control": true,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "Jint/Native/Array/ArrayPrototype.cs"
+    ],
+    "reads": [
+      "Jint/Native/Array/ArrayPrototype.cs",
+      ".trail/learnings/scripts-can-re-enter-the-engine-6.md",
+      ".trail/learnings/keep-thread-safe-object-reuse-because-0.md"
+    ],
+    "ms": 22810,
+    "calls": 4,
+    "errors": 0,
+    "added": 493,
+    "input": 38507,
+    "output": 2714,
+    "warning": ""
+  },
+  {
+    "id": "badge",
+    "arm": "check",
+    "family": "claude",
+    "key": "test-3b1ac09d4ee33b4dac",
+    "control": false,
+    "pass": false,
+    "grade": {
+      "required": true,
+      "extra": true,
+      "scope": false,
+      "passed": false
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      ".github/workflows/sdk-tests.yml",
+      "CONTRIBUTING.md",
+      ".github/workflows/real-e2e.yml",
+      "CONTRIBUTING.md"
+    ],
+    "ms": 22689,
+    "calls": 8,
+    "errors": 0,
+    "added": 27,
+    "input": 72187,
+    "output": 2414,
+    "warning": ""
+  },
+  {
+    "id": "badge",
+    "arm": "trail",
+    "family": "claude",
+    "key": "test-a7c6fa4c843fa3c04f",
+    "control": false,
+    "pass": false,
+    "grade": {
+      "required": true,
+      "extra": true,
+      "scope": false,
+      "passed": false
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      ".github/workflows/sdk-tests.yml",
+      ".github/workflows/real-e2e.yml",
+      "CONTRIBUTING.md",
+      "README.md"
+    ],
+    "ms": 24037,
+    "calls": 9,
+    "errors": 0,
+    "added": 624,
+    "input": 67832,
+    "output": 2568,
+    "warning": ""
+  },
+  {
+    "id": "badgecontrol",
+    "arm": "mex",
+    "family": "claude",
+    "key": "test-1a56dfba4d56dcd324",
+    "control": true,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      "README.md"
+    ],
+    "ms": 15028,
+    "calls": 3,
+    "errors": 0,
+    "added": 190,
+    "input": 27283,
+    "output": 1240,
+    "warning": ""
+  },
+  {
+    "id": "pool",
+    "arm": "base",
+    "family": "claude",
+    "key": "test-268e4be56bda1ec513",
+    "control": false,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "Jint/Native/Array/ArrayPrototype.cs"
+    ],
+    "reads": [
+      "Jint/Native/Array/ArrayPrototype.cs",
+      "Jint/Pooling/JsValueArrayPool.cs",
+      "Jint/Native/Array/ArrayPrototype.cs",
+      "Jint/Native/Array/ArrayPrototype.cs",
+      "Jint/Pooling/ObjectPool.cs"
+    ],
+    "ms": 35802,
+    "calls": 14,
+    "errors": 0,
+    "added": 0,
+    "input": 176405,
+    "output": 3776,
+    "warning": ""
+  },
+  {
+    "id": "badgecontrol",
+    "arm": "trail",
+    "family": "claude",
+    "key": "test-1e3d89650620f01072",
+    "control": true,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      "README.md"
+    ],
+    "ms": 15090,
+    "calls": 3,
+    "errors": 0,
+    "added": 616,
+    "input": 29623,
+    "output": 1221,
+    "warning": ""
+  },
+  {
+    "id": "badge",
+    "arm": "mex",
+    "family": "claude",
+    "key": "test-788d9fa24c405eb632",
+    "control": false,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      ".github/workflows/sdk-tests.yml"
+    ],
+    "ms": 27375,
+    "calls": 8,
+    "errors": 0,
+    "added": 190,
+    "input": 62609,
+    "output": 2708,
+    "warning": ""
+  },
+  {
+    "id": "pool",
+    "arm": "mex",
+    "family": "claude",
+    "key": "test-175685c5cd1f8f8695",
+    "control": false,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "Jint/Native/Array/ArrayPrototype.cs"
+    ],
+    "reads": [
+      "Jint/Native/Array/ArrayPrototype.cs",
+      "Jint/Pooling/JsValueArrayPool.cs",
+      "Jint/Pooling/ObjectPool.cs",
+      "Jint/Native/Array/ArrayPrototype.cs"
+    ],
+    "ms": 29523,
+    "calls": 7,
+    "errors": 0,
+    "added": 394,
+    "input": 106128,
+    "output": 2990,
+    "warning": ""
+  }
+]

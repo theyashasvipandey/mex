@@ -1,0 +1,99 @@
+import fs from "node:fs";
+import path from "node:path";
+import { createHash } from "node:crypto";
+import { parseArgs } from "node:util";
+import { DatabaseSync } from "node:sqlite";
+import { SETS, sessionDate, prRows, scoredPrs } from "../../nr/lib/sets.mjs";
+import { runDirs, installHome, setupCheckout, checkoutRow, refreshAtBase, setClock, DEFAULT_HOOK } from "../../nr/lib/state.mjs";
+import { privateEnv, localFiles, summary, fileIn, git } from "../practice-lib.mjs";
+import { session } from "../practice-driver.mjs";
+import { evidence, gradedEntries, scoreEvent } from "../evidence.mjs";
+
+
+import assert from 'node:assert/strict'
+import {decode} from '../practice-lib.mjs'
+import {spawnSync} from 'node:child_process'
+const root=path.resolve(import.meta.dirname,'../..')
+const product=path.join(root,'join')
+const hook=path.resolve(import.meta.dirname,process.argv[4])
+const read=f=>JSON.parse(fs.readFileSync(f,"utf8"))
+const sha=f=>createHash("sha256").update(fs.readFileSync(f)).digest("hex")
+const sets={otel:['dev','otel-python-contrib','genai','http'],pap:['dev','paparazzi','papcase','papcontrol'],sql:['v5','sqlfluff','sqlcase','sqlcontrol']}
+const [code,label]=process.argv.slice(2)
+assert.match(label,/^a[0-9]+$/)
+const [set,kit,...names]=sets[code],S=SETS[set]
+const base=path.join(root,set==='dev'?'dev':'k5','repos',kit)
+const entriesFile=code==='otel'?path.resolve(import.meta.dirname,'../decision2/mix.json'):path.join(S.entries.cur,kit,'entries.json')
+const recentExpires=read(path.join(S.entries.cur,kit,'run.json')).recentExpires??null
+const at=(code==='sql'?'2026-06-11':'2026-05-23')+'T05:00:00.000Z'
+const dir=path.join(import.meta.dirname,label+code)
+assert.ok(!fs.existsSync(path.join(dir,'package-'+process.argv[5]+'.json')))
+const d=runDirs(dir),ws=path.join(dir,'repo')
+const env=privateEnv(d,hook,path.resolve(DEFAULT_HOOK,'../../..'))
+const task=n=>read(path.join(root,'audit/decision1',code,n+'.json'))
+const pin=task(names[0]).pin,remote=git(base,env,['config','--get','remote.origin.url'])
+assert.ok(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/u.test(remote))
+assert.equal(git(base,env,['rev-parse','HEAD']),pin)
+assert.equal(git(ws,env,['rev-parse','HEAD']),pin)
+for(const p of ['.claude/settings.json','.claude/settings.local.json','.codex/config.toml'])assert.ok(!fs.existsSync(fileIn(ws,p)))
+function copySeed(dir, ws) {
+  // Only private copies of DB/WAL. Never open the original database or inherit launchers, paths or symlinks.
+  const seed = path.join(dir, "seed"), dest = path.join(seed, ".mex");
+  fs.mkdirSync(dest, { recursive: true });
+  for (const name of ["record.db", "record.db-wal"]) {
+    const src = path.join(S.homes, kit, ".mex", name);
+    if (name === "record.db" || fs.existsSync(src)) fs.copyFileSync(src, path.join(dest, name), fs.constants.COPYFILE_EXCL);
+  }
+  const db = new DatabaseSync(path.join(dest, "record.db"));
+  try {
+    const projects = db.prepare("select distinct project_id from checkouts").all();
+    if (projects.length !== 1 || !/^[gf]-[a-f0-9]{24}$/u.test(projects[0].project_id)) throw Error("bad seed identity");
+    db.exec("DELETE FROM installs; DELETE FROM checkouts; DELETE FROM usage_files;");
+    db.prepare("UPDATE projects SET root_path=?").run(ws);
+    db.prepare("INSERT INTO checkouts(project_id,path) VALUES (?,?)").run(projects[0].project_id, ws.toLowerCase());
+  } finally { db.close(); }
+  return seed;
+}
+const registered=checkoutRow(d.home,ws);assert.ok(registered.project_id)
+const actual=hook
+const clock='already set for '+at, refresh='already refreshed'
+function trial(hook,fixture){
+ const sid='ready-'+process.argv[5]+'-'+fixture.id
+ const transcriptDir=d.tmp
+ const logCall=c=>fs.appendFileSync(path.join(dir,fixture.id+'-'+process.argv[5]+'-trace.jsonl'),JSON.stringify(c)+'\n')
+  const transcript = path.join(transcriptDir, sid + ".jsonl");
+  fs.mkdirSync(transcriptDir, { recursive: true });
+  fs.writeFileSync(transcript, "");
+  const calls = [];
+  const call = (tag, ev, extra) => {
+    const t0 = Date.now();
+    const r = spawnSync(hook, ["claude-code", ev], { cwd: ws, env, encoding: "utf8", windowsHide: true, timeout: 60000, maxBuffer: 64 << 20,
+      input: JSON.stringify({ session_id: sid, cwd: ws, hook_event_name: ev, transcript_path: transcript, permission_mode: "default", ...extra }) });
+    const raw = r.stdout ?? "";
+    const record = { seq: calls.length, t0, tag, event: ev, target: tag.includes(" ") ? tag.slice(tag.indexOf(" ") + 1) : extra.tool_input?.command ?? null,
+      rc: r.status, ms: Date.now() - t0, raw, stderr: r.stderr ?? "", error: r.error?.message ?? null, ...decode(raw, ev) };
+    calls.push(record);
+    logCall(record);
+    // Replay is observational. Preserve a denied proposal and continue on fixed historical edits as a counterfactual.
+    return record;
+  };
+
+ const f=fixture.first,src=fixture.files[f],lines=src.split('\n')
+ const [start,end]=fixture.firstRange??[1,lines.length]
+ let text=''
+ for(let n=start;n<=end;n++){if(text.length+lines[n-1].length>14500)break;text+=lines[n-1]+'\n'}
+ assert.ok(text.length>0&&fs.existsSync(fileIn(ws,f)))
+ const input={file_path:fileIn(ws,f),offset:start,limit:text.split('\n').length-1}
+ const read={tool_name:'Read',tool_input:input,tool_use_id:'toolu_r1'}
+ call("start","SessionStart",{source:"startup",model:"claude-sonnet-5-5"})
+ call("prompt","UserPromptSubmit",{prompt:fixture.task})
+ call("preRead "+f,"PreToolUse",read)
+ call("postRead "+f,"PostToolUse",{...read,tool_response:{type:'text',file:{filePath:input.file_path,content:text}}})
+ call("read "+f,"PostToolBatch",{tool_calls:[{...read,tool_response:text}]})
+ for(const c of calls)assert.ok(c.rc===0&&!c.error&&!c.malformed&&!c.denied&&!c.blocked&&!c.stderr&&decode(c.raw,c.event).text===c.text)
+ return {id:fixture.id,f,exactFile:fs.readFileSync(input.file_path,'utf8')===src,content:createHash('sha256').update(text).digest('hex'),calls}
+}
+assert.equal(code,'sql');const results=['docdefault','docmarkup'].map(name=>trial(actual,read(path.join(import.meta.dirname,'docs-run/sql/'+name+'.json'))))
+const state={pin,at,cli:sha(path.join(product,'dist/cli.js')),entries:sha(entriesFile),hook:sha(actual),clock,refresh,results}
+fs.writeFileSync(path.join(dir,'package-'+process.argv[5]+'.json'),JSON.stringify(state,null,2),{flag:'wx'})
+for(const r of results)console.log(r.id,r.exactFile,r.calls.map(c=>c.text.length))

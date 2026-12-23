@@ -1,0 +1,46 @@
+{
+  "fingerprint": "d3d594bc2fff614b97e8b2fc19b14cc186822b2a3d797a82fdaae86d3e7713c4",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 21591,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 4860,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1968,
+    "output_tokens_details": {
+      "thinking_tokens": 1010
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 4860,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1968,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 4860,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4860
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.07824800000000001,
+  "response": "{\"results\":[{\"id\":\"32a80770699b81\",\"grade\":\"overreach\",\"reason\":\"The stated policy covers new code only, but the rule extends it to modified code and ignores a source that asked for typing.Optional for consistency.\"},{\"id\":\"38b9b41e34b488\",\"grade\":\"supported\",\"reason\":\"Reviewers repeatedly asked that dialect keywords go in the dialect's keywords file rather than elsewhere.\"},{\"id\":\"3a01f4cc229c8d\",\"grade\":\"supported\",\"reason\":\"It matches the stated rule that users never pass or receive UNSET, including hiding it in to_info_dict() and callbacks.\"},{\"id\":\"3abc23c1c6c5ab\",\"grade\":\"supported\",\"reason\":\"It directly restates the stated docs preference for a currentmodule directive.\"},{\"id\":\"46d9d99cf213a5\",\"grade\":\"overreach\",\"reason\":\"The ban on patching both branches and the merge-forward rationale are not in the evidence.\"},{\"id\":\"4938318717f992\",\"grade\":\"supported\",\"reason\":\"The quotes point functional tests to tests/Functional and JSON:API reproducers to tests/Functional/JsonApi.\"},{\"id\":\"4b80fcae4eea31\",\"grade\":\"supported\",\"reason\":\"It matches the file-scoped instruction to give only input/output parameters and one example when the SDK matches OpenAI.\"},{\"id\":\"5a229e6b2490c9\",\"grade\":\"supported\",\"reason\":\"Several quotes say a OneOf nested directly in Delimited is redundant and should be removed.\"},{\"id\":\"5e4f5dca7dfe85\",\"grade\":\"supported\",\"reason\":\"It faithfully restates that changelog naming changes require updating the CI logic.\"},{\"id\":\"66814380ebe614\",\"grade\":\"supported\",\"reason\":\"Maintainers said main content belongs in AGENTS.md rather than CLAUDE.md.\"},{\"id\":\"67b551840ed307\",\"grade\":\"supported\",\"reason\":\"Many quotes ask for entries to be moved to the Unreleased section of CHANGELOG.md.\"},{\"id\":\"6f864e97e51e16\",\"grade\":\"supported\",\"reason\":\"Multiple quotes ask for semconv constants to be imported instead of hardcoded strings.\"},{\"id\":\"7178afe271260f\",\"grade\":\"overreach\",\"reason\":\"Banning the root tests/ directory contradicts a source that offers tests/Functional as a valid option.\"},{\"id\":\"7933c3e1410c62\",\"grade\":\"supported\",\"reason\":\"The quotes say non-instrumentation-specific HTTP logic should go once into opentelemetry-util-http.\"},{\"id\":\"88821d081aa6b5\",\"grade\":\"supported\",\"reason\":\"It matches the stated rule of bug fixes on stable and features on main.\"},{\"id\":\"8c33d5864ac284\",\"grade\":\"supported\",\"reason\":\"It matches the stated fact that shell=True was eliminated and should not be reintroduced.\"}]}"
+}

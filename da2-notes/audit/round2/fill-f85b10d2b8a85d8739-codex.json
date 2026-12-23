@@ -1,0 +1,15 @@
+{
+  "fingerprint": "317af6e53fc6e26f44a87c4fe330b8b2149803829cc09f2b3ed1f22bfc7b4806",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 6106,
+  "usage": {
+    "input_tokens": 10700,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 48,
+    "reasoning_output_tokens": 0
+  },
+  "response": "{\"wrong\":[{\"id\":\"W1\",\"wrong\":false,\"reason\":\"The backend skill explicitly directs RLS-enforced services to use the shared UserContext and withUserContext for role and JWT claims setup.\"}]}"
+}

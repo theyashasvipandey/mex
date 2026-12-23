@@ -1,0 +1,88 @@
+{
+  "chain": "c20",
+  "commit": "6f8ba6e87ea734d00c9d64b9cdada9921d010e51",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "tasks": [
+    {
+      "task": "hono-5236",
+      "arm": "mex",
+      "condition": "irrelevant",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [
+        "positive-exposure-unproven",
+        "controlled-text-visibility-unproven"
+      ],
+      "alerts": [],
+      "sendVerdicts": {
+        "held": 3,
+        "unrecorded": 2
+      },
+      "receiptCount": 8,
+      "budgetTokens": 0,
+      "contextRows": 2,
+      "seed": "mx_guardab11112ecf543687da",
+      "atRestVerdict": [
+        "changed"
+      ],
+      "enrollment": "active-file",
+      "sourceChanged": false,
+      "setupVerdict": "held",
+      "preTurnVerdict": "held",
+      "visibility": {
+        "visibleBySource": {},
+        "otherTextMatches": 0,
+        "firstVisibleRequest": null,
+        "firstPatchProtocolRequest": 6,
+        "recordedRequests": 42,
+        "visibleByFirstPatchRequest": null
+      }
+    },
+    {
+      "task": "hono-5236",
+      "arm": "baseline",
+      "condition": "relevant",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [
+        "positive-exposure-unproven",
+        "controlled-text-visibility-unproven"
+      ],
+      "alerts": [],
+      "sendVerdicts": {
+        "unrecorded": 2,
+        "held": 3
+      },
+      "receiptCount": 8,
+      "budgetTokens": 0,
+      "contextRows": 2,
+      "seed": "mx_guard1b963567857eee510c",
+      "atRestVerdict": [
+        "changed"
+      ],
+      "enrollment": "active-file",
+      "sourceChanged": false,
+      "setupVerdict": "held",
+      "preTurnVerdict": "held",
+      "visibility": {
+        "visibleBySource": {},
+        "otherTextMatches": 0,
+        "firstVisibleRequest": null,
+        "firstPatchProtocolRequest": 6,
+        "recordedRequests": 45,
+        "visibleByFirstPatchRequest": null
+      }
+    }
+  ],
+  "issues": [
+    "unequal-or-incomplete-receipt-budgets"
+  ],
+  "receiptBudgetsMatch": false,
+  "irrelevantMinusRelevantBudgetTokens": 0,
+  "status": "review"
+}

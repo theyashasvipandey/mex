@@ -1,0 +1,88 @@
+{
+  "chain": "c05",
+  "simulation": false,
+  "scored": false,
+  "phase": "awaiting independent review",
+  "rows": [
+    {
+      "arm": "mex",
+      "task": "node-server-417",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 348496,
+      "combinedTokens": 348496,
+      "mexCalls": 0,
+      "receipts": 7,
+      "hookShare": 0.007518020292915844,
+      "clipped": true
+    },
+    {
+      "arm": "baseline",
+      "task": "node-server-417",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 219564,
+      "combinedTokens": 219564,
+      "mexCalls": 0,
+      "receipts": null,
+      "hookShare": null,
+      "clipped": true
+    },
+    {
+      "arm": "baseline",
+      "task": "node-server-412",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 297760,
+      "combinedTokens": 297760,
+      "mexCalls": 0,
+      "receipts": null,
+      "hookShare": null,
+      "clipped": true
+    },
+    {
+      "arm": "mex",
+      "task": "node-server-412",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 184566,
+      "combinedTokens": 184566,
+      "mexCalls": 0,
+      "receipts": 9,
+      "hookShare": 0.010619507384892125,
+      "clipped": true
+    },
+    {
+      "arm": "mex",
+      "task": "node-server-428",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 261341,
+      "combinedTokens": 261341,
+      "mexCalls": 0,
+      "receipts": 8,
+      "hookShare": 0.007178360838903961,
+      "clipped": true
+    },
+    {
+      "arm": "baseline",
+      "task": "node-server-428",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 303787,
+      "combinedTokens": 303787,
+      "mexCalls": 0,
+      "receipts": null,
+      "hookShare": null,
+      "clipped": true
+    }
+  ],
+  "setupCalls": 0,
+  "loginCopies": 0
+}

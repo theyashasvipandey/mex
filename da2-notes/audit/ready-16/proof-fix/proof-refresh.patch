@@ -1,0 +1,95 @@
+--- a/src/learn-deeper/coverage.ts
++++ b/src/learn-deeper/coverage.ts
+@@ -119,7 +119,7 @@
+   return [...unique.values()].slice(-8);
+ }
+ 
+-function readProof(value: string | undefined, raw: string): z.infer<typeof NoteProof> | undefined {
++export function readProof(value: string | undefined, raw: string): z.infer<typeof NoteProof> | undefined {
+   if (!value || Buffer.byteLength(value) > 20_000) return undefined;
+   try {
+     const proof = NoteProof.parse(JSON.parse(value));
+--- a/src/knowledge/gate.ts
++++ b/src/knowledge/gate.ts
+@@ -2,7 +2,7 @@
+ import { existsSync, opendirSync } from "node:fs";
+ import { join } from "node:path";
+ import { isDeepStrictEqual } from "node:util";
+-import { noteKey } from "../learn-deeper/coverage.js";
++import { noteKey, readProof } from "../learn-deeper/coverage.js";
+ import { openHooksReadOnly, openRecord, openRecordReadOnly, type RecordWriter } from "../record/index.js";
+ import { realPath } from "../record/project.js";
+ import { codexExitCodes } from "./codex-exits.js";
+@@ -83,11 +83,18 @@
+   } catch { return undefined; }
+ }
+ 
+-/** Carry producer ownership through a practice refresh of the exact owned revision. */
+-export function carryPracticePublication(writer: RecordWriter, project: string, id: string, before: string, after: string): void {
+-  writer.db.prepare(`UPDATE settings SET value=json_set(value,'$.hash',?)
+-    WHERE scope=? AND key=? AND CASE WHEN json_valid(value) THEN json_extract(value,'$.hash')=? ELSE 0 END`)
+-    .run(digest(after), project, publicationKey(id), digest(before));
++/** Carry only receipts that independently attest to the exact pre-refresh bytes. */
++export function carryPracticePublication(writer: RecordWriter, project: string, id: string, before: string, after: string,
++  onPublication?: GateContext["onPublication"]): void {
++  const gate = publicationKey(id), note = noteKey(id);
++  const receipts = [[gate, publication(writer, project, id)], [note, readProof(writer.setting(project, note), before)]] as const;
++  const previous = digest(before);
++  for (const [key, receipt] of receipts) {
++    if (receipt?.hash !== previous) continue;
++    const value = JSON.stringify({ ...receipt, hash: digest(after) });
++    onPublication?.(writer, key, value);
++    writer.db.prepare("UPDATE settings SET value=? WHERE scope=? AND key=?").run(value, project, key);
++  }
+ }
+ 
+ /**
+--- a/src/learn-deeper/practice-refresh.ts
++++ b/src/learn-deeper/practice-refresh.ts
+@@ -5,9 +5,8 @@
+  * the team stopped.
+  */
+ import { isDeepStrictEqual } from "node:util";
+-import { parseEntry, serializeEntry, type KnowledgeEntry } from "../knowledge/entry.js";
+-import { isMirrorRule } from "../knowledge/folder-mirror.js";
+-import { carryPracticePublication } from "../knowledge/gate.js";
++import { isLearnedEntry, parseEntry, serializeEntry, type KnowledgeEntry } from "../knowledge/entry.js";
++import { carryPracticePublication, type GateContext } from "../knowledge/gate.js";
+ import { isLearned } from "../knowledge/native-select.js";
+ import { publishNotes, snapshotNotes, type NoteSnapshot } from "../knowledge/personal-store.js";
+ import type { RecordWriter } from "../record/index.js";
+@@ -96,6 +95,8 @@
+ export async function refreshLearnedPractice(input: {
+   writer: RecordWriter; project: string; until: string; at: string; gaps: Set<string>;
+   tree?: Pick<PinnedTree, "read">;
++  onNote?: (id: string, before: string, after: string) => void;
++  onPublication?: GateContext["onPublication"];
+   client?: { anonymous: boolean; repo: { host: string; slug: string }; graphql: (query: string, variables: Record<string, unknown>) => Promise<unknown> };
+ }): Promise<void> {
+   let before: NoteSnapshot;
+@@ -122,8 +123,9 @@
+     if (changed) publishNotes(input.writer, input.project, before, scored.files, () => {
+       for (const [id, raw] of scored.files) {
+         const original = before.files.get(id);
+-        if (original !== undefined && raw !== original && isMirrorRule(parseEntry(raw))) {
+-          carryPracticePublication(input.writer, input.project, id, original, raw);
++        if (original !== undefined && raw !== original && isLearnedEntry(parseEntry(raw).mex)) {
++          input.onNote?.(id, original, raw);
++          carryPracticePublication(input.writer, input.project, id, original, raw, input.onPublication);
+         }
+       }
+     });
+--- a/src/learn-deeper/pipeline.ts
++++ b/src/learn-deeper/pipeline.ts
+@@ -1775,7 +1775,10 @@
+       // leave a new mirror's practice unchecked until the next learning window.
+       const mirrorReceipt = load<LocalReceipt>(context, "mirrors.done");
+       if (mirrorReceipt === undefined) await refreshLearnedPractice({ writer: context.writer, project, until: plan.until,
+-        at: new Date(deps.now()).toISOString(), gaps: input.gaps, client: deps.client, tree: deps.tree });
++        at: new Date(deps.now()).toISOString(), gaps: input.gaps, client: deps.client, tree: deps.tree,
++        onNote: (id, before, after) => rememberNote(context.writer, context.job, id, before, after),
++        onPublication: (writer, key, value) => rememberSetting(writer, context.job, key, value),
++      });
+       const procedures = plan.procedures && context.writer.setting(project, "learning.procedures") === "true";
+       let samples = procedures ? load<ProcedureSample[]>(context, "procedures") : undefined;
+       const mirrors = context.writer.setting(project, MIRROR_SETTING) !== "false";

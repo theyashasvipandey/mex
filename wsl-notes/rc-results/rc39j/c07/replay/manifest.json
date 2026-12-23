@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "subjects": [
+    {
+      "repo": "novuhq/novu",
+      "commit": "6dc338ac739ebc25c95b07177ce03dd779b5901b",
+      "files": {}
+    },
+    {
+      "repo": "novuhq/novu",
+      "commit": "cf875fce446410807aa4dc166d2891d4ba65d1e9",
+      "files": {}
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "claude-code",
+      "file": "sessions/claude-baseline-novu-chat-mutations.jsonl",
+      "repo": "novuhq/novu",
+      "commit": "6dc338ac739ebc25c95b07177ce03dd779b5901b",
+      "arm": "baseline",
+      "task": "novu-chat-mutations",
+      "entries": []
+    },
+    {
+      "agent": "claude-code",
+      "file": "sessions/claude-mex-novu-chat-mutations.jsonl",
+      "repo": "novuhq/novu",
+      "commit": "6dc338ac739ebc25c95b07177ce03dd779b5901b",
+      "arm": "mex",
+      "task": "novu-chat-mutations",
+      "entries": []
+    },
+    {
+      "agent": "claude-code",
+      "file": "sessions/claude-mex-novu-chat-reopen.jsonl",
+      "repo": "novuhq/novu",
+      "commit": "cf875fce446410807aa4dc166d2891d4ba65d1e9",
+      "arm": "mex",
+      "task": "novu-chat-reopen",
+      "entries": []
+    },
+    {
+      "agent": "claude-code",
+      "file": "sessions/claude-baseline-novu-chat-reopen.jsonl",
+      "repo": "novuhq/novu",
+      "commit": "cf875fce446410807aa4dc166d2891d4ba65d1e9",
+      "arm": "baseline",
+      "task": "novu-chat-reopen",
+      "entries": []
+    }
+  ],
+  "files": {
+    "sessions/claude-baseline-novu-chat-mutations.jsonl": "611fd169b0962d6c9a3f5e394017d9f020f7abb289c0f97f09a8d332f14338bc",
+    "sessions/claude-mex-novu-chat-mutations.jsonl": "650647ed821696547615559491a5d23618276a8e92d94614813978fc0a0d6101",
+    "sessions/claude-mex-novu-chat-reopen.jsonl": "fa52b653d171600f81de2880b971b5cfcd30679cb26197f02e6aa43c2636470e",
+    "sessions/claude-baseline-novu-chat-reopen.jsonl": "2abbd3479abc799e1e0742453b4136254f44eb066c4e5ccfafee9a1b9ce33b63"
+  }
+}

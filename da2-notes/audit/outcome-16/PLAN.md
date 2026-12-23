@@ -1,0 +1,21 @@
+# Historical repair evaluation
+
+Date of design 16 December 2026. Freeze the integration tree against the v38 manifest before work. First verify fixtures with the pinned executable at impact-15/current.exe. A development smoke test uses only the first Hono task. Source selection is deliberate. These examples include familiar subjects with previously observed misses. Keep the independent transfer set locked until a candidate is fixed. Do not edit the candidate in response to the transfer answers.
+
+## Unit of comparison
+
+One edit per later public change. Each starts with an exact span and a window from the first parent. Every counted case must fail a check on the old implementation and pass all on the merged implementation. The tests cover the selected behavior, not the entire PR. Add a separate nearby intent with the same read. Inspect the full rendered post-read text and require a matching delivery receipt. Count hosts separately and never double the number of questions.
+
+Use only approved active public review notes with verified note and gate hashes and all supporting PR numbers represented in the history of the parent. Require evidence dated before the parent's calendar day. Use the same rule on historical Beta 2 records. Reject mixed evidence and missing lineage. Derive the eligible subset from later archives. Native hooks run against the fixed file index with historical read bytes. No code or test from a future commit is allowed in a model input. The inventories, index and priors are retrospective. Do not call this a time-travel installation.
+
+## Engineering protocol
+
+Compare plain, filtered Beta 2 inventory through the pinned hook, the pinned current inventory, and the revised hook on that same current inventory. Use only public task text, code, project-relative filenames and the user-visible advice stripped of receipt metadata. Use a matching historical Trail Code arm only if an eligible reference inventory or working native system is available. Do not invent one. Record unsupported comparisons.
+
+Use signed-in Claude Sonnet 5.5 and GPT-6.2 Sol with tools disabled and identical high effort. Each solver gets an initial turn and one repair turn. During the initial turn request a patch and allow up to two bounded read or literal search requests per task through the local evaluator. Only tracked text at the task parent can be returned. The second turn includes requested context, the first answer, syntax and one predeclared smoke check (the first test), never the hidden checks. The solver may keep the first answer. Score the final choice, even if worse. Use deterministic opaque keys. Reuse identical inputs within each model and round, including silence. Separate distinct inputs for the same task into distinct calls. Record any variation in batch context. Never reroll a returned answer. Only retry a transport failure that produced no response. Preserve the earlier case sample and use a separate scored set.
+
+A pass requires correct syntax and all functional or data checks. TypeScript runs inside a memory and time limited QuickJS WebAssembly VM with no host interfaces. JSON and MDX checks parse the edited data. The harness does not execute package scripts. Disclose isolated methods, scaffolds and strict configuration assertions. Measure first and final pass by task and model, counts of newly passing and regressing cases, delivered and unrelated lines, fixed controls, provider tokens and startup errors. Do not turn partial check counts into a pass. A win in retrieval is separate from an actual correction. If a reminder is already obvious from the source, say so.
+
+## Decision
+
+A candidate must preserve prior successful repairs, reduce misses or false reminders on development examples without increasing opposite-intent target exposure, pass focused product tests and be checked on hidden transfer data. Inspect every regression. Treat a transfer regression as a reason to withhold a change. Track the wider frozen replay and startup independently. Keep any underlying reliability failure visible. No tuning to project/PR identifiers or wording in these cases. No claims about overall products, live client completion, inference prices or release clearance.

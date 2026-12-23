@@ -1,0 +1,72 @@
+{
+  "chain": "c19",
+  "commit": "6f8ba6e87ea734d00c9d64b9cdada9921d010e51",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "tasks": [
+    {
+      "task": "hono-5266",
+      "arm": "baseline",
+      "condition": "no-rule",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [],
+      "alerts": [],
+      "sendVerdicts": {
+        "unrecorded": 2,
+        "held": 3
+      },
+      "receiptCount": 6,
+      "budgetTokens": 0,
+      "contextRows": 2,
+      "setupVerdict": null,
+      "preTurnVerdict": null,
+      "visibility": {
+        "visibleBySource": {},
+        "otherTextMatches": 0,
+        "firstVisibleRequest": null,
+        "firstPatchProtocolRequest": 11,
+        "recordedRequests": 49,
+        "visibleByFirstPatchRequest": null
+      }
+    },
+    {
+      "task": "hono-5266",
+      "arm": "mex",
+      "condition": "removed",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [],
+      "alerts": [],
+      "sendVerdicts": {
+        "held": 3,
+        "unrecorded": 3
+      },
+      "receiptCount": 7,
+      "budgetTokens": 0,
+      "contextRows": 3,
+      "seed": "mx_guardc41931c94e4d9a4c80",
+      "atRestVerdict": [
+        "changed"
+      ],
+      "enrollment": "file-and-claim-tombstone",
+      "sourceChanged": false,
+      "setupVerdict": "held",
+      "preTurnVerdict": "held",
+      "visibility": {
+        "visibleBySource": {},
+        "otherTextMatches": 0,
+        "firstVisibleRequest": null,
+        "firstPatchProtocolRequest": 7,
+        "recordedRequests": 41,
+        "visibleByFirstPatchRequest": null
+      }
+    }
+  ],
+  "issues": [],
+  "status": "evidence-complete"
+}

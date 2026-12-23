@@ -1,0 +1,912 @@
+[
+  {
+    "family": "claude",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>Create a separated pull request (PR) towards the <code>develop</code> branch for each Icon.</li>",
+    "quote": "Create a separated pull request (PR) towards the <code>develop</code> branch for each Icon.",
+    "text": "When submitting a new icon, open a separate pull request against the `develop` branch for each Icon. Never put two Icons in the same commits or PR."
+  },
+  {
+    "family": "claude",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li><b>Note</b>: don't do this in the same commits; we want to have each Icon in its own PR.</li>",
+    "quote": "don't do this in the same commits; we want to have each Icon in its own PR.",
+    "text": "When adding Icons, put each Icon's SVGs in its own folder and its own PR. Do not combine several Icons in the same commits."
+  },
+  {
+    "family": "claude",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>Include the name of the Icon in the pull request title in this format: <code>new icon: <i>Icon name</i> (<i>versions</i>)</code> </li>",
+    "quote": "Include the name of the Icon in the pull request title in this format: <code>new icon: <i>Icon name</i> (<i>versions</i>)</code>",
+    "text": "When submitting a new icon, title the PR `new icon: <icon name> (<versions>)`, for example `new icon: redhat (original, original-wordmark, plain, plain-wordmark)`. The peek-bot reads the PR title to find the added icon and fails if the format does not match."
+  },
+  {
+    "family": "claude",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": true,
+    "local": true,
+    "item": "<li>\n    Open a pull request based on the `develop` branch. \n  </li>",
+    "quote": "Open a pull request based on the `develop` branch.",
+    "text": "When updating an existing icon (a logo change or an SVG fix), open the PR against the `develop` branch."
+  },
+  {
+    "family": "claude",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": true,
+    "local": true,
+    "item": "<li>\n    <strong>IMPORTANT</strong>: name the pull request <code>update icon: <i>icon-name</i> (<i>versions</i>)</code>. Basically, follow the <a href=\"#overview\">Overview on Submitting Icon</a> but replace the <code>new</code> with <code>update</code> in name of request with the above.\n  </li>",
+    "quote": "name the pull request <code>update icon: <i>icon-name</i> (<i>versions</i>)</code>",
+    "text": "When updating an existing icon, title the PR `update icon: <icon-name> (<versions>)` and otherwise follow the new-icon submission steps."
+  },
+  {
+    "family": "claude",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": false,
+    "local": false,
+    "item": "<li>The <code>bot-peek</code> script relies on the PR title to find the icon that was added in the PR. If the format doesn't match what is specified in <a href=\"#overview\">Overview on Submitting Icon</a>, the bot will fail.</li>",
+    "quote": "The <code>bot-peek</code> script relies on the PR title to find the icon that was added in the PR.",
+    "text": "Keep the PR title in exactly the new icon/update icon format. The peek-bot relies on the title to locate the icon and fails if the title deviates."
+  },
+  {
+    "family": "claude",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li><i>Optional</i>: Reference the issues regarding the new icon and label the PR `feature:icon`. </li>",
+    "quote": "<i>Optional</i>: Reference the issues regarding the new icon and label the PR `feature:icon`.",
+    "text": "Optionally, for a new icon PR, reference the related issues and label the PR `feature:icon`."
+  },
+  {
+    "family": "claude",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>Tech companies used to be accepted in the repository. However, we do not accept them anymore. Icons like Facebook, Twitter, etc., are kept due to backward compatibility. </li>",
+    "quote": "Tech companies used to be accepted in the repository. However, we do not accept them anymore.",
+    "text": "Only add Icons for development languages and tools that are specifically related to development. Do not add icons for tech companies themselves; a company's service (e.g. AWS) is acceptable."
+  },
+  {
+    "family": "claude",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>The SVG name follows this convention: <code>(Technology name)-(original|plain|line)(-wordmark?).</code></li>",
+    "quote": "The SVG name follows this convention: <code>(Technology name)-(original|plain|line)(-wordmark?).</code>",
+    "text": "Name each SVG `<technology>-<original|plain|line>[-wordmark].svg`. Wordmark versions must contain the technology's name."
+  },
+  {
+    "family": "claude",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": true,
+    "local": true,
+    "item": "<li>The folder name must matches the name value uses for the SVG files. Ex: `react-original.svg` should go inside a `react` folder, `microsoftsqlserver` icons should go inside a `microsoftsqlserver` folder. </li>",
+    "quote": "The folder name must matches the name value uses for the SVG files.",
+    "text": "Put every Icon in its own folder under `icons/`, and name the folder exactly as the name used in its SVG file names (e.g. `icons/react/react-original.svg`). Put all of the Icon's `.svg` files in that same folder."
+  },
+  {
+    "family": "claude",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": true,
+    "local": true,
+    "item": "<li><i>Optional</i>: Each folder <i>may</i> contain one <code>.eps</code> file. The <code>.eps</code> file should contains all available versions of an icon. Each version is contained in a 128px by 128px artboard</li>",
+    "quote": "<i>Optional</i>: Each folder <i>may</i> contain one <code>.eps</code> file.",
+    "text": "Optionally, add one `.eps` file to an icon folder. It should contain all versions of the icon, each on a 128px by 128px artboard."
+  },
+  {
+    "family": "claude",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>The background must be transparent.</li>",
+    "quote": "The background must be transparent.",
+    "text": "Give every SVG a transparent background."
+  },
+  {
+    "family": "claude",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>The icon is centered horizontally and vertically within the <code>viewBox</code>.</li>",
+    "quote": "The icon is centered horizontally and vertically within the <code>viewBox</code>.",
+    "text": "Center the icon horizontally and vertically within the `viewBox`."
+  },
+  {
+    "family": "claude",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>Each <code>.svg</code> file contains one version of an icon in a <code>0 0 128 128</code> viewbox. You can use a service like <a href=\"https://www.iloveimg.com/resize-image/resize-svg\">resize-image</a> for scaling the SVG.</li>",
+    "quote": "Each <code>.svg</code> file contains one version of an icon in a <code>0 0 128 128</code> viewbox.",
+    "text": "Put exactly one version of an icon in each `.svg` file, using a `0 0 128 128` viewBox."
+  },
+  {
+    "family": "claude",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": false,
+    "local": false,
+    "item": "<li>The <b>plain</b> and <b>line</b> versions (with or without wordmark) need to stay as simple as possible. They must have only one color and the paths are united. The color will be removed when being turned into icons so the <code>.svg</code> can have any color.\n  </li>",
+    "quote": "They must have only one color and the paths are united.",
+    "text": "Keep plain and line versions (with or without wordmark) to a single color with united paths. Any color is fine because it is stripped when building the font."
+  },
+  {
+    "family": "claude",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>The icon's strokes and texts must be fills. This is to satisfy our conversion website's <a href=\"https://icomoon.io/#docs/stroke-to-fill\">requirements.</a></li>",
+    "quote": "The icon's strokes and texts must be fills.",
+    "text": "Convert all strokes and text in the SVG to fills. Icomoon's conversion requires this."
+  },
+  {
+    "family": "claude",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": false,
+    "local": false,
+    "item": "<li>Each <code>.svg</code> must use the <code>fill</code> attribute instead of using <code>classes</code> for colors. This is to prevent class name clashing when using inline SVG. See <a href=\"https://github.com/devicons/devicon/issues/407\">here</a> for more details.</li>",
+    "quote": "Each <code>.svg</code> must use the <code>fill</code> attribute instead of using <code>classes</code> for colors.",
+    "text": "Set colors with the `fill` attribute, not CSS classes. This prevents class name clashes when the SVG is used inline."
+  },
+  {
+    "family": "claude",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": true,
+    "local": true,
+    "item": "<li>The folder name must matches the name value uses for the SVG files. Ex: `react-original.svg` should go inside a `react` folder, `microsoftsqlserver` icons should go inside a `microsoftsqlserver` folder. </li>",
+    "quote": "The folder name must matches the name value uses for the SVG files.",
+    "text": "Put every SVG for an icon in its own folder `icons/<name>/`, and make the folder name match the name prefix used in the SVG file names (e.g. `icons/react/react-original.svg`)."
+  },
+  {
+    "family": "claude",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": false,
+    "local": true,
+    "item": "<li>The SVG name follows this convention: <code>(Technology name)-(original|plain|line)(-wordmark?).</code></li>",
+    "quote": "The SVG name follows this convention: <code>(Technology name)-(original|plain|line)(-wordmark?).</code>",
+    "text": "Name each SVG file `<technology>-<original|plain|line>[-wordmark].svg`. Only these six version names are valid."
+  },
+  {
+    "family": "claude",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": false,
+    "local": true,
+    "item": "<li>\n    You don't need to have 6 versions for each icon. An icon can only have one or two versions available. Just keep in mind that the minimum is 1 and the maximum 6 (for now). You must also have at least one version that can be make into an icon.\n  </li>",
+    "quote": "You must also have at least one version that can be make into an icon.",
+    "text": "Make each icon have 1 to 6 SVG versions, and make at least one of them a version that can be turned into a font icon (plain or line, or original if it is simple)."
+  },
+  {
+    "family": "claude",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": false,
+    "local": true,
+    "item": "<li>Each <code>.svg</code> file contains one version of an icon in a <code>0 0 128 128</code> viewbox. You can use a service like <a href=\"https://www.iloveimg.com/resize-image/resize-svg\">resize-image</a> for scaling the SVG.</li>",
+    "quote": "Each <code>.svg</code> file contains one version of an icon in a <code>0 0 128 128</code> viewbox.",
+    "text": "Give each `.svg` file exactly one icon version, in a `0 0 128 128` viewBox, with a transparent background and the icon centered horizontally and vertically."
+  },
+  {
+    "family": "claude",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": false,
+    "local": true,
+    "item": "<li>The icon's strokes and texts must be fills. This is to satisfy our conversion website's <a href=\"https://icomoon.io/#docs/stroke-to-fill\">requirements.</a></li>",
+    "quote": "The icon's strokes and texts must be fills. This is to satisfy our conversion website's",
+    "text": "Convert all strokes and text in an SVG into filled paths. The Icomoon font conversion requires this."
+  },
+  {
+    "family": "claude",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": false,
+    "local": false,
+    "item": "<li>Each <code>.svg</code> must use the <code>fill</code> attribute instead of using <code>classes</code> for colors. This is to prevent class name clashing when using inline SVG. See <a href=\"https://github.com/devicons/devicon/issues/407\">here</a> for more details.</li>",
+    "quote": "Each <code>.svg</code> must use the <code>fill</code> attribute instead of using <code>classes</code> for colors.",
+    "text": "Set colors in SVGs with the `fill` attribute, not CSS classes. This prevents class name clashes when the SVGs are used inline."
+  },
+  {
+    "family": "claude",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": false,
+    "local": false,
+    "item": "<li>The <b>plain</b> and <b>line</b> versions (with or without wordmark) need to stay as simple as possible. They must have only one color and the paths are united. The color will be removed when being turned into icons so the <code>.svg</code> can have any color.\n  </li>",
+    "quote": "They must have only one color and the paths are united.",
+    "text": "Keep `plain` and `line` SVG versions (with or without wordmark) simple: use a single color and unite the paths."
+  },
+  {
+    "family": "claude",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": false,
+    "local": true,
+    "item": "<li>Create a separated pull request (PR) towards the <code>develop</code> branch for each Icon.</li>",
+    "quote": "Create a separated pull request (PR) towards the <code>develop</code> branch for each Icon.",
+    "text": "Open a separate pull request for each icon, targeting the `develop` branch, and never put multiple icons in the same commits or PR."
+  },
+  {
+    "family": "claude",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": false,
+    "local": true,
+    "item": "<li>Include the name of the Icon in the pull request title in this format: <code>new icon: <i>Icon name</i> (<i>versions</i>)</code> </li>",
+    "quote": "Include the name of the Icon in the pull request title in this format: <code>new icon: <i>Icon name</i> (<i>versions</i>)</code>",
+    "text": "Title a PR that adds an icon exactly `new icon: <name> (<versions>)`, e.g. `new icon: redhat (original, original-wordmark, plain, plain-wordmark)`. peek-bot parses the title to find the icon and fails if the format is wrong."
+  },
+  {
+    "family": "claude",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": true,
+    "local": true,
+    "item": "<li>\n    <strong>IMPORTANT</strong>: name the pull request <code>update icon: <i>icon-name</i> (<i>versions</i>)</code>. Basically, follow the <a href=\"#overview\">Overview on Submitting Icon</a> but replace the <code>new</code> with <code>update</code> in name of request with the above.\n  </li>",
+    "quote": "name the pull request <code>update icon: <i>icon-name</i> (<i>versions</i>)</code>.",
+    "text": "Title a PR that modifies an existing icon `update icon: <name> (<versions>)` and target `develop`. The peek bot relies on this title format."
+  },
+  {
+    "family": "claude",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": true,
+    "local": true,
+    "item": "<li>The folder name must matches the name value uses for the SVG files. Ex: `react-original.svg` should go inside a `react` folder, `microsoftsqlserver` icons should go inside a `microsoftsqlserver` folder. </li>",
+    "quote": "The folder name must matches the name value uses for the SVG files.",
+    "text": "Put each icon's SVG files in a single folder `icons/<name>/`, and name that folder exactly like the name prefix of its SVG files (e.g. `icons/react/react-original.svg`)."
+  },
+  {
+    "family": "claude",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>The SVG name follows this convention: <code>(Technology name)-(original|plain|line)(-wordmark?).</code></li>",
+    "quote": "The SVG name follows this convention: <code>(Technology name)-(original|plain|line)(-wordmark?).</code>",
+    "text": "Name each SVG `<name>-<original|plain|line>[-wordmark].svg`. Wordmark versions must contain the technology's name."
+  },
+  {
+    "family": "claude",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>Each <code>.svg</code> file contains one version of an icon in a <code>0 0 128 128</code> viewbox. You can use a service like <a href=\"https://www.iloveimg.com/resize-image/resize-svg\">resize-image</a> for scaling the SVG.</li>",
+    "quote": "Each <code>.svg</code> file contains one version of an icon in a <code>0 0 128 128</code> viewbox.",
+    "text": "Make each `.svg` contain exactly one version of the icon in a `0 0 128 128` viewBox. The icon must be centered horizontally and vertically, with a transparent background."
+  },
+  {
+    "family": "claude",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>The icon's strokes and texts must be fills. This is to satisfy our conversion website's <a href=\"https://icomoon.io/#docs/stroke-to-fill\">requirements.</a></li>",
+    "quote": "The icon's strokes and texts must be fills.",
+    "text": "Convert all strokes and text in the SVG to filled paths. The Icomoon font conversion requires this."
+  },
+  {
+    "family": "claude",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": false,
+    "local": false,
+    "item": "<li>Each <code>.svg</code> must use the <code>fill</code> attribute instead of using <code>classes</code> for colors. This is to prevent class name clashing when using inline SVG. See <a href=\"https://github.com/devicons/devicon/issues/407\">here</a> for more details.</li>",
+    "quote": "Each <code>.svg</code> must use the <code>fill</code> attribute instead of using <code>classes</code> for colors.",
+    "text": "Set colors with the `fill` attribute, not with CSS classes. This prevents class name clashes when the SVG is used inline."
+  },
+  {
+    "family": "claude",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": false,
+    "local": false,
+    "item": "<li>The <b>plain</b> and <b>line</b> versions (with or without wordmark) need to stay as simple as possible. They must have only one color and the paths are united. The color will be removed when being turned into icons so the <code>.svg</code> can have any color.\n  </li>",
+    "quote": "They must have only one color and the paths are united.",
+    "text": "Keep `plain` and `line` versions (with or without wordmark) simple: one color only, with all paths united. Any color is fine because it is stripped during the font build."
+  },
+  {
+    "family": "claude",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>\n    You don't need to have 6 versions for each icon. An icon can only have one or two versions available. Just keep in mind that the minimum is 1 and the maximum 6 (for now). You must also have at least one version that can be make into an icon.\n  </li>",
+    "quote": "the minimum is 1 and the maximum 6 (for now). You must also have at least one version that can be make into an icon.",
+    "text": "Provide between 1 and 6 versions per icon. At least one must be usable as a font icon (`plain` or `line`, or an `original` simple enough to serve as one)."
+  },
+  {
+    "family": "claude",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>Tech companies used to be accepted in the repository. However, we do not accept them anymore. Icons like Facebook, Twitter, etc., are kept due to backward compatibility. </li>",
+    "quote": "Tech companies used to be accepted in the repository. However, we do not accept them anymore.",
+    "text": "Only add icons for development languages and tools, or for accepted related fields. Do not add icons for tech companies themselves, only for their services."
+  },
+  {
+    "family": "claude",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>Create a separated pull request (PR) towards the <code>develop</code> branch for each Icon.</li>",
+    "quote": "Create a separated pull request (PR) towards the <code>develop</code> branch for each Icon.",
+    "text": "Open a separate pull request for each icon, targeting the `develop` branch. Never put several icons in one PR or commit."
+  },
+  {
+    "family": "claude",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>Include the name of the Icon in the pull request title in this format: <code>new icon: <i>Icon name</i> (<i>versions</i>)</code> </li>",
+    "quote": "Include the name of the Icon in the pull request title in this format: <code>new icon: <i>Icon name</i> (<i>versions</i>)</code>",
+    "text": "Title a new-icon PR `new icon: <name> (<versions>)` and an icon-update PR `update icon: <name> (<versions>)`. peek-bot parses the title to find the icon and fails if the format differs."
+  },
+  {
+    "family": "claude",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>Solution: Remove the <code>package-lock.json</code> and run `npm install` to generate a new file. Commit and push.</li>",
+    "quote": "Remove the <code>package-lock.json</code> and run `npm install` to generate a new file.",
+    "text": "If CI fails with an SHA integrity error, delete `package-lock.json`, run `npm install` to regenerate it, and commit the result."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": true,
+    "local": true,
+    "item": "<li>Related fields like graphic designs or game development. Since many \"development\" jobs require people to know related fields, some softwares will be accepted in Devicon even though they aren't strictly \"development tools\". </li>",
+    "quote": "some softwares will be accepted in Devicon even though they aren't strictly \"development tools\".",
+    "text": "When proposing an icon from a related field such as graphic design or game development, treat it as potentially eligible even if it is not strictly a development tool."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": true,
+    "local": true,
+    "item": "<li>General tools that are well known in the tech industries. Things like Trello, Slack, etc., are accepted under this category. Unfortunately, we won't accept Discord since its use is still too general. This will be treated on a case-by-case basis.</li>",
+    "quote": "General tools that are well known in the tech industries.",
+    "text": "When proposing an icon for a general-purpose tool that is well known in the tech industry, treat it as a case-by-case exception, not as automatically eligible."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>\n    You don't need to have 6 versions for each icon. An icon can only have one or two versions available. Just keep in mind that the minimum is 1 and the maximum 6 (for now). You must also have at least one version that can be make into an icon.\n  </li>",
+    "quote": "the minimum is 1 and the maximum 6 (for now). You must also have at least one version that can be make into an icon.",
+    "text": "When choosing variants for an icon, supply one to six versions, at least one of which can be converted into a font icon; a full set is not required."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>The SVG name follows this convention: <code>(Technology name)-(original|plain|line)(-wordmark?).</code></li>",
+    "quote": "The SVG name follows this convention: <code>(Technology name)-(original|plain|line)(-wordmark?).</code>",
+    "text": "When naming an SVG variant, use `<technology>-<original|plain|line>[-wordmark].svg`."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>Each <code>.svg</code> file contains one version of an icon in a <code>0 0 128 128</code> viewbox. You can use a service like <a href=\"https://www.iloveimg.com/resize-image/resize-svg\">resize-image</a> for scaling the SVG.</li>",
+    "quote": "Each <code>.svg</code> file contains one version of an icon in a <code>0 0 128 128</code> viewbox.",
+    "text": "When submitting SVG artwork, put one icon variant in each `.svg` file and use `viewBox=\"0 0 128 128\"`."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>The icon's strokes and texts must be fills. This is to satisfy our conversion website's <a href=\"https://icomoon.io/#docs/stroke-to-fill\">requirements.</a></li>",
+    "quote": "The icon's strokes and texts must be fills. This is to satisfy our conversion website's <a href=\"https://icomoon.io/#docs/stroke-to-fill\">requirements.</a>",
+    "text": "When submitting SVG artwork containing strokes or text, convert them to filled shapes. IcoMoon requires fills for font conversion."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": true,
+    "local": true,
+    "item": "<li>Each <code>.svg</code> must use the <code>fill</code> attribute instead of using <code>classes</code> for colors. This is to prevent class name clashing when using inline SVG. See <a href=\"https://github.com/devicons/devicon/issues/407\">here</a> for more details.</li>",
+    "quote": "Each <code>.svg</code> must use the <code>fill</code> attribute instead of using <code>classes</code> for colors. This is to prevent class name clashing when using inline SVG.",
+    "text": "When specifying SVG colors, use `fill` attributes rather than classes. This prevents class-name collisions when the SVG is inlined."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>Create a separated pull request (PR) towards the <code>develop</code> branch for each Icon.</li>",
+    "quote": "Create a separated pull request (PR) towards the <code>develop</code> branch for each Icon.",
+    "text": "When submitting a new or updated icon, target `develop` in the pull request."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>Include the name of the Icon in the pull request title in this format: <code>new icon: <i>Icon name</i> (<i>versions</i>)</code> </li>",
+    "quote": "Include the name of the Icon in the pull request title in this format: <code>new icon: <i>Icon name</i> (<i>versions</i>)</code>",
+    "text": "When adding an icon, title the pull request `new icon: <icon name> (<versions>)`. The preview bot uses the title to identify the icon."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": true,
+    "local": true,
+    "item": "<li>\n    <strong>IMPORTANT</strong>: name the pull request <code>update icon: <i>icon-name</i> (<i>versions</i>)</code>. Basically, follow the <a href=\"#overview\">Overview on Submitting Icon</a> but replace the <code>new</code> with <code>update</code> in name of request with the above.\n  </li>",
+    "quote": "name the pull request <code>update icon: <i>icon-name</i> (<i>versions</i>)</code>.",
+    "text": "When updating an existing icon, title the pull request `update icon: <icon-name> (<versions>)` rather than using the `new icon:` prefix."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li><i>Optional</i>: Reference the issues regarding the new icon and label the PR `feature:icon`. </li>",
+    "quote": "<i>Optional</i>: Reference the issues regarding the new icon and label the PR `feature:icon`.",
+    "text": "When opening a new-icon pull request, referencing related issues and applying the `feature:icon` label are optional."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>Some bots will check your SVGs. If there are any errors, please fix them as instructed.</li>",
+    "quote": "Some bots will check your SVGs. If there are any errors, please fix them as instructed.",
+    "text": "When submitting icon SVGs, fix any errors reported by `check-SVG-bot` as instructed."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>Solution: Remove the <code>package-lock.json</code> and run `npm install` to generate a new file. Commit and push.</li>",
+    "quote": "Solution: Remove the <code>package-lock.json</code> and run `npm install` to generate a new file. Commit and push.",
+    "text": "When the build hits a SHA Integrity error, remove `package-lock.json`, run `npm install` to regenerate it, then commit and push the regenerated lockfile."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": true,
+    "local": true,
+    "item": "<li>Solution: wait for a few minutes and rerun the script. Repeat until it works.</li>",
+    "quote": "Solution: wait for a few minutes and rerun the script. Repeat until it works.",
+    "text": "When the Selenium build script cannot connect to IcoMoon and reports `os error 10061`, wait a few minutes and rerun it; repeat if needed."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-748cc82c6414912efd",
+    "control": false,
+    "original": false,
+    "local": false,
+    "item": "<li>Solution: Luckily this is an extremely rare case. Try remaking the SVG in a different way (using different paths/shapes). If your text/paths are joined with another object (say, the logo), try splitting them into individual paths (see <a href=\"https://github.com/devicons/devicon/pull/816#issuecomment-904021383\">this PR</a>). You can always test using Icomoon to see if your fix works.</li>",
+    "quote": "If your text/paths are joined with another object (say, the logo), try splitting them into individual paths",
+    "text": "When IcoMoon adds lines that are absent from the source SVG, redraw it with different paths or shapes, or try separating text or paths joined to another object. You can optionally verify the fix in IcoMoon."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": true,
+    "local": true,
+    "item": "<li>We still accept their icons if they represent a service and not the company itself.</li>",
+    "quote": "We still accept their icons if they represent a service and not the company itself.",
+    "text": "When submitting a logo associated with a tech company, use the logo for the service, such as AWS, rather than the parent company, such as Amazon."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": false,
+    "local": true,
+    "item": "<li>Related fields like graphic designs or game development. Since many \"development\" jobs require people to know related fields, some softwares will be accepted in Devicon even though they aren't strictly \"development tools\". </li>",
+    "quote": "Related fields like graphic designs or game development. Since many \"development\" jobs require people to know related fields, some softwares will be accepted in Devicon",
+    "text": "Treat tools from adjacent fields such as graphic design and game development as exceptions to the development-tool requirement when they are relevant to development work."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": false,
+    "local": false,
+    "item": "<li>General tools that are well known in the tech industries. Things like Trello, Slack, etc., are accepted under this category. Unfortunately, we won't accept Discord since its use is still too general. This will be treated on a case-by-case basis.</li>",
+    "quote": "General tools that are well known in the tech industries. Things like Trello, Slack, etc., are accepted under this category.",
+    "text": "Treat general-purpose tools widely used in tech as case-by-case exceptions: Trello and Slack qualify, but Discord is considered too general."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": true,
+    "local": true,
+    "item": "<li>The folder name must matches the name value uses for the SVG files. Ex: `react-original.svg` should go inside a `react` folder, `microsoftsqlserver` icons should go inside a `microsoftsqlserver` folder. </li>",
+    "quote": "The folder name must matches the name value uses for the SVG files.",
+    "text": "Keep each technology's SVG variants together under `icons/<technology>/`, using the same technology name as the SVG filename prefix."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": false,
+    "local": true,
+    "item": "<li>The SVG name follows this convention: <code>(Technology name)-(original|plain|line)(-wordmark?).</code></li>",
+    "quote": "The SVG name follows this convention: <code>(Technology name)-(original|plain|line)(-wordmark?).</code>",
+    "text": "Name SVGs `<technology>-<variant>.svg`, where `<variant>` is `original`, `plain`, or `line`, optionally followed by `-wordmark`."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": false,
+    "local": true,
+    "item": "<li>The background must be transparent.</li>",
+    "quote": "The background must be transparent.",
+    "text": "Keep the background transparent in every icon SVG."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": false,
+    "local": true,
+    "item": "<li>Each <code>.svg</code> file contains one version of an icon in a <code>0 0 128 128</code> viewbox. You can use a service like <a href=\"https://www.iloveimg.com/resize-image/resize-svg\">resize-image</a> for scaling the SVG.</li>",
+    "quote": "Each <code>.svg</code> file contains one version of an icon in a <code>0 0 128 128</code> viewbox.",
+    "text": "Put one variant in each SVG and set its `viewBox` to `0 0 128 128`."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": false,
+    "local": true,
+    "item": "<li>The icon is centered horizontally and vertically within the <code>viewBox</code>.</li>",
+    "quote": "The icon is centered horizontally and vertically within the <code>viewBox</code>.",
+    "text": "Center the artwork horizontally and vertically within the SVG `viewBox`."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": false,
+    "local": true,
+    "item": "<li>The icon's strokes and texts must be fills. This is to satisfy our conversion website's <a href=\"https://icomoon.io/#docs/stroke-to-fill\">requirements.</a></li>",
+    "quote": "The icon's strokes and texts must be fills.",
+    "text": "Convert SVG strokes and text to filled paths. Icomoon requires fills for conversion."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": true,
+    "local": true,
+    "item": "<li>Each <code>.svg</code> must use the <code>fill</code> attribute instead of using <code>classes</code> for colors. This is to prevent class name clashing when using inline SVG. See <a href=\"https://github.com/devicons/devicon/issues/407\">here</a> for more details.</li>",
+    "quote": "Each <code>.svg</code> must use the <code>fill</code> attribute instead of using <code>classes</code> for colors. This is to prevent class name clashing when using inline SVG.",
+    "text": "Set SVG colors with the `fill` attribute rather than CSS classes. This prevents class-name collisions when the SVG is inlined."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": false,
+    "local": false,
+    "item": "<li>For <code>redhat</code>, you would do this \n        <pre>\n          <code>\n            {\n              \"name\": \"redhat\",\n              \"tags\": [\n                \"server\",\n                \"linux\"\n              ],\n              \"versions\": {\n                \"SVG\": [ // here are the versions that are available in svgs\n                  \"original\",\n                  \"original-wordmark\",\n                  \"plain\",\n                  \"plain-wordmark\"\n                ],\n                \"font\": [ // here are the versions that will be used to create icons\n                  \"plain\",\n                  \"plain-wordmark\"\n                ]\n              },\n              \"color\": \"#e93442\", // note the '#' character\n              \"aliases\": [] // no aliases in this case\n            },\n          </code>\n        </pre>\n      </li>",
+    "quote": "\"color\": \"#e93442\", // note the '#' character",
+    "text": "In `devicon.json`, put the logo's single main color in `color` as a `#`-prefixed hex string."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": false,
+    "local": true,
+    "item": "<li>Create a separated pull request (PR) towards the <code>develop</code> branch for each Icon.</li>",
+    "quote": "Create a separated pull request (PR) towards the <code>develop</code> branch for each Icon.",
+    "text": "Target `develop` when opening a PR to add or update an icon."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": false,
+    "local": true,
+    "item": "<li>Include the name of the Icon in the pull request title in this format: <code>new icon: <i>Icon name</i> (<i>versions</i>)</code> </li>",
+    "quote": "Include the name of the Icon in the pull request title in this format: <code>new icon: <i>Icon name</i> (<i>versions</i>)</code>",
+    "text": "Title new-icon PRs `new icon: <icon-name> (<versions>)`, listing versions separated by commas. The preview bot uses the title to identify the icon."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": true,
+    "local": true,
+    "item": "<li>\n    <strong>IMPORTANT</strong>: name the pull request <code>update icon: <i>icon-name</i> (<i>versions</i>)</code>. Basically, follow the <a href=\"#overview\">Overview on Submitting Icon</a> but replace the <code>new</code> with <code>update</code> in name of request with the above.\n  </li>",
+    "quote": "name the pull request <code>update icon: <i>icon-name</i> (<i>versions</i>)</code>.",
+    "text": "Title existing-icon PRs `update icon: <icon-name> (<versions>)`, keeping the same version-list format as for new icons."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": false,
+    "local": true,
+    "item": "<li>Some bots will check your SVGs. If there are any errors, please fix them as instructed.</li>",
+    "quote": "Some bots will check your SVGs. If there are any errors, please fix them as instructed.",
+    "text": "For icon PRs, fix any SVG errors reported by `check-SVG-bot`."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": false,
+    "local": false,
+    "item": "<li>Solution: Luckily this is an extremely rare case. Try remaking the SVG in a different way (using different paths/shapes). If your text/paths are joined with another object (say, the logo), try splitting them into individual paths (see <a href=\"https://github.com/devicons/devicon/pull/816#issuecomment-904021383\">this PR</a>). You can always test using Icomoon to see if your fix works.</li>",
+    "quote": "If your text/paths are joined with another object (say, the logo), try splitting them into individual paths",
+    "text": "If Icomoon adds lines that are absent from the SVG, redraw the affected artwork using different paths or shapes, or split joined text or artwork into separate paths. This works around an Icomoon parser bug."
+  },
+  {
+    "family": "codex",
+    "key": "docs47-77a7eee2f66db7adef",
+    "control": true,
+    "original": false,
+    "local": true,
+    "item": "<li>Solution: Remove the <code>package-lock.json</code> and run `npm install` to generate a new file. Commit and push.</li>",
+    "quote": "Solution: Remove the <code>package-lock.json</code> and run `npm install` to generate a new file. Commit and push.",
+    "text": "If the build reports a SHA Integrity error, delete `package-lock.json`, run `npm install` to regenerate it, and commit the regenerated lockfile."
+  },
+  {
+    "family": "codex",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": true,
+    "local": true,
+    "item": "<li>We still accept their icons if they represent a service and not the company itself.</li>",
+    "quote": "We still accept their icons if they represent a service and not the company itself.",
+    "text": "Do not add tech parent-company logos; add a logo for a qualifying service instead, such as AWS rather than Amazon."
+  },
+  {
+    "family": "codex",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>Tech companies used to be accepted in the repository. However, we do not accept them anymore. Icons like Facebook, Twitter, etc., are kept due to backward compatibility. </li>",
+    "quote": "Icons like Facebook, Twitter, etc., are kept due to backward compatibility.",
+    "text": "Preserve existing company icons such as Facebook and Twitter even though new company logos are no longer accepted. They are retained for backward compatibility."
+  },
+  {
+    "family": "codex",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>Related fields like graphic designs or game development. Since many \"development\" jobs require people to know related fields, some softwares will be accepted in Devicon even though they aren't strictly \"development tools\". </li>",
+    "quote": "Related fields like graphic designs or game development. Since many \"development\" jobs require people to know related fields, some softwares will be accepted",
+    "text": "Treat icons for adjacent fields such as graphic design and game development as exceptions to the development-tool rule, not as automatically eligible."
+  },
+  {
+    "family": "codex",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": true,
+    "local": true,
+    "item": "<li>General tools that are well known in the tech industries. Things like Trello, Slack, etc., are accepted under this category. Unfortunately, we won't accept Discord since its use is still too general. This will be treated on a case-by-case basis.</li>",
+    "quote": "Unfortunately, we won't accept Discord since its use is still too general. This will be treated on a case-by-case basis.",
+    "text": "Treat general tools popular in tech, such as Trello and Slack, as case-by-case exceptions; do not submit Discord because its use is too general."
+  },
+  {
+    "family": "codex",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>Create a separated pull request (PR) towards the <code>develop</code> branch for each Icon.</li>",
+    "quote": "Create a separated pull request (PR) towards the <code>develop</code> branch for each Icon.",
+    "text": "Target `develop` when opening a pull request that adds or updates an icon."
+  },
+  {
+    "family": "codex",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>Include the name of the Icon in the pull request title in this format: <code>new icon: <i>Icon name</i> (<i>versions</i>)</code> </li>",
+    "quote": "Include the name of the Icon in the pull request title in this format: <code>new icon: <i>Icon name</i> (<i>versions</i>)</code>",
+    "text": "Title a new-icon pull request `new icon: <icon-name> (<versions>)`, listing the versions in parentheses. The preview bot uses the title to identify the icon."
+  },
+  {
+    "family": "codex",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": true,
+    "local": true,
+    "item": "<li>\n    <strong>IMPORTANT</strong>: name the pull request <code>update icon: <i>icon-name</i> (<i>versions</i>)</code>. Basically, follow the <a href=\"#overview\">Overview on Submitting Icon</a> but replace the <code>new</code> with <code>update</code> in name of request with the above.\n  </li>",
+    "quote": "name the pull request <code>update icon: <i>icon-name</i> (<i>versions</i>)</code>.",
+    "text": "Title an icon-update pull request `update icon: <icon-name> (<versions>)` rather than using the `new icon:` prefix."
+  },
+  {
+    "family": "codex",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>Some bots will check your SVGs. If there are any errors, please fix them as instructed.</li>",
+    "quote": "Some bots will check your SVGs. If there are any errors, please fix them as instructed.",
+    "text": "Fix any SVG validation errors reported by `check-SVG-bot` on an icon pull request."
+  },
+  {
+    "family": "codex",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": true,
+    "local": true,
+    "item": "<li>The folder name must matches the name value uses for the SVG files. Ex: `react-original.svg` should go inside a `react` folder, `microsoftsqlserver` icons should go inside a `microsoftsqlserver` folder. </li>",
+    "quote": "The folder name must matches the name value uses for the SVG files.",
+    "text": "Put all SVG variants of one technology in a single `icons/<technology>/` directory whose name matches their filename prefix."
+  },
+  {
+    "family": "codex",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>The SVG name follows this convention: <code>(Technology name)-(original|plain|line)(-wordmark?).</code></li>",
+    "quote": "The SVG name follows this convention: <code>(Technology name)-(original|plain|line)(-wordmark?).</code>",
+    "text": "Name SVGs `<technology>-<original|plain|line>[-wordmark].svg`."
+  },
+  {
+    "family": "codex",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>\n    You don't need to have 6 versions for each icon. An icon can only have one or two versions available. Just keep in mind that the minimum is 1 and the maximum 6 (for now). You must also have at least one version that can be make into an icon.\n  </li>",
+    "quote": "Just keep in mind that the minimum is 1 and the maximum 6 (for now).",
+    "text": "Provide one to six SVG variants per technology; do not create all six just to fill out the set."
+  },
+  {
+    "family": "codex",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>\n    You don't need to have 6 versions for each icon. An icon can only have one or two versions available. Just keep in mind that the minimum is 1 and the maximum 6 (for now). You must also have at least one version that can be make into an icon.\n  </li>",
+    "quote": "You must also have at least one version that can be make into an icon.",
+    "text": "Provide at least one SVG variant suitable for conversion into the Devicon font."
+  },
+  {
+    "family": "codex",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>\n    The <b>original</b> SVG version do not need to be simple and can contain numerous colors/gradients. However, if it's intended to be made into an icon, keep it simple.\n  </li>",
+    "quote": "do not need to be simple and can contain numerous colors/gradients. However, if it's intended to be made into an icon, keep it simple.",
+    "text": "Allow multiple colors or gradients in an `original` SVG when needed, but keep the artwork simple if that variant will also be converted into a font icon."
+  },
+  {
+    "family": "codex",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": false,
+    "local": false,
+    "item": "<li>The <b>plain</b> and <b>line</b> versions (with or without wordmark) need to stay as simple as possible. They must have only one color and the paths are united. The color will be removed when being turned into icons so the <code>.svg</code> can have any color.\n  </li>",
+    "quote": "They must have only one color and the paths are united.",
+    "text": "Keep `plain` and `line` SVGs, with or without `-wordmark`, simple, single-color, and made of united paths. The specific color does not matter because font conversion strips it."
+  },
+  {
+    "family": "codex",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>Each <code>.svg</code> file contains one version of an icon in a <code>0 0 128 128</code> viewbox. You can use a service like <a href=\"https://www.iloveimg.com/resize-image/resize-svg\">resize-image</a> for scaling the SVG.</li>",
+    "quote": "Each <code>.svg</code> file contains one version of an icon in a <code>0 0 128 128</code> viewbox.",
+    "text": "Use one icon variant per SVG file and set `viewBox=\"0 0 128 128\"`."
+  },
+  {
+    "family": "codex",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>The icon's strokes and texts must be fills. This is to satisfy our conversion website's <a href=\"https://icomoon.io/#docs/stroke-to-fill\">requirements.</a></li>",
+    "quote": "The icon's strokes and texts must be fills.",
+    "text": "Convert strokes and text to filled shapes in icon SVGs. IcoMoon requires fills for conversion."
+  },
+  {
+    "family": "codex",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": false,
+    "local": false,
+    "item": "<li>Each <code>.svg</code> must use the <code>fill</code> attribute instead of using <code>classes</code> for colors. This is to prevent class name clashing when using inline SVG. See <a href=\"https://github.com/devicons/devicon/issues/407\">here</a> for more details.</li>",
+    "quote": "Each <code>.svg</code> must use the <code>fill</code> attribute instead of using <code>classes</code> for colors.",
+    "text": "Set SVG colors with `fill` attributes rather than CSS classes. This prevents class-name collisions when SVGs are inlined."
+  },
+  {
+    "family": "codex",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": true,
+    "local": true,
+    "item": "<li><i>Optional</i>: Each folder <i>may</i> contain one <code>.eps</code> file. The <code>.eps</code> file should contains all available versions of an icon. Each version is contained in a 128px by 128px artboard</li>",
+    "quote": "The <code>.eps</code> file should contains all available versions of an icon. Each version is contained in a 128px by 128px artboard",
+    "text": "If you include an EPS source file, put at most one `.eps` in the icon directory and include every available variant on its own 128 × 128 px artboard."
+  },
+  {
+    "family": "codex",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": false,
+    "local": false,
+    "item": "<li>For <code>redhat</code>, you would do this \n        <pre>\n          <code>\n            {\n              \"name\": \"redhat\",\n              \"tags\": [\n                \"server\",\n                \"linux\"\n              ],\n              \"versions\": {\n                \"SVG\": [ // here are the versions that are available in svgs\n                  \"original\",\n                  \"original-wordmark\",\n                  \"plain\",\n                  \"plain-wordmark\"\n                ],\n                \"font\": [ // here are the versions that will be used to create icons\n                  \"plain\",\n                  \"plain-wordmark\"\n                ]\n              },\n              \"color\": \"#e93442\", // note the '#' character\n              \"aliases\": [] // no aliases in this case\n            },\n          </code>\n        </pre>\n      </li>",
+    "quote": "\"color\": \"#e93442\", // note the '#' character",
+    "text": "Set `color` in `devicon.json` to one hexadecimal color, with a leading `#`, representing the logo's main color."
+  },
+  {
+    "family": "codex",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": false,
+    "local": true,
+    "item": "<li>Solution: Remove the <code>package-lock.json</code> and run `npm install` to generate a new file. Commit and push.</li>",
+    "quote": "Remove the <code>package-lock.json</code> and run `npm install` to generate a new file. Commit and push.",
+    "text": "If the build reports a SHA Integrity error, delete `package-lock.json`, regenerate it with `npm install`, and commit the regenerated lockfile."
+  },
+  {
+    "family": "codex",
+    "key": "docs50-bdb64cde4728a32cce",
+    "control": false,
+    "original": false,
+    "local": false,
+    "item": "<li>Solution: Luckily this is an extremely rare case. Try remaking the SVG in a different way (using different paths/shapes). If your text/paths are joined with another object (say, the logo), try splitting them into individual paths (see <a href=\"https://github.com/devicons/devicon/pull/816#issuecomment-904021383\">this PR</a>). You can always test using Icomoon to see if your fix works.</li>",
+    "quote": "If your text/paths are joined with another object (say, the logo), try splitting them into individual paths",
+    "text": "If IcoMoon adds lines that are absent from the source SVG, try redrawing it with different paths or separating text paths from the logo. IcoMoon's parser can produce this artifact."
+  }
+]

@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "subjects": [
+    {
+      "repo": "django/django",
+      "commit": "c72f5fb4793f2cac66d76e3cbd590499ad85b89e",
+      "files": {}
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "codex",
+      "file": "sessions/codex-mex-django-37274.jsonl",
+      "repo": "django/django",
+      "commit": "c72f5fb4793f2cac66d76e3cbd590499ad85b89e",
+      "arm": "mex",
+      "task": "django-37274",
+      "entries": []
+    },
+    {
+      "agent": "codex",
+      "file": "sessions/codex-baseline-django-37274.jsonl",
+      "repo": "django/django",
+      "commit": "c72f5fb4793f2cac66d76e3cbd590499ad85b89e",
+      "arm": "baseline",
+      "task": "django-37274",
+      "entries": []
+    }
+  ],
+  "files": {
+    "sessions/codex-mex-django-37274.jsonl": "ce149f7c4793649fad58445830ba83376cd74e1183b5b264a6aab7634ba60785",
+    "sessions/codex-baseline-django-37274.jsonl": "68954dfce7dd0832890b7d72c0785f74d4af00a654af9175c8fc8bf0fd15a4be"
+  }
+}

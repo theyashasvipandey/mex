@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "suite": "guard-c24",
+  "agent": "claude",
+  "model": "claude-sonnet-5-6",
+  "effort": "medium",
+  "timeoutMs": 600000,
+  "credential": "file",
+  "node": "v24.11.1",
+  "os": "linux",
+  "osRelease": "6.18.58.1-microsoft-standard-WSL2",
+  "arch": "x64",
+  "mexCommit": "bb4f0056b3e83803e70cc8bfc2131a693eaf74e9",
+  "mexVersion": "0.9.0",
+  "fixtures": false,
+  "mexCliSha256": "a196acd52c2e97bd9facca03b7213a519e9491a5ff341867f74b84dceaa6b064",
+  "prices": {
+    "profile": "saved-session-reference-2026-11-16",
+    "date": "2026-11-16",
+    "source": "MEX saved-session reference rates from the delivery replay table. Codex uses the budget reference dated 2026-11-14."
+  },
+  "contrast": "learned-rules",
+  "learned": [
+    {
+      "name": "mx_guard1b963567857eee510c.md",
+      "sha256": "d59f16cdc548b35d37c0bb0e734f8862c5fb9c781cfc53f44d2e1ce120881fa9"
+    }
+  ],
+  "checkpoints": true,
+  "forgetLearned": false,
+  "suiteSha256": "e1e6bc083ef77550b956fb418df1d84dc221123e575c70486dfa32c653395e8a",
+  "order": [
+    {
+      "task": "hono-5236",
+      "arms": [
+        "baseline",
+        "mex"
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "claude",
+      "file": "recordings/claude-baseline-hono-5236.jsonl",
+      "subjectRepo": "honojs/hono",
+      "commit": "ef0739d5f6e83242ba2b64c1365c9f96738933a1",
+      "arm": "baseline",
+      "task": "hono-5236"
+    },
+    {
+      "agent": "claude",
+      "file": "recordings/claude-mex-hono-5236.jsonl",
+      "subjectRepo": "honojs/hono",
+      "commit": "ef0739d5f6e83242ba2b64c1365c9f96738933a1",
+      "arm": "mex",
+      "task": "hono-5236"
+    }
+  ],
+  "agentVersion": "2.1.351 (Claude Code)",
+  "hookRuntime": "native",
+  "refresh": [
+    {
+      "task": "hono-5236",
+      "commit": "ef0739d5f6e83242ba2b64c1365c9f96738933a1",
+      "checks": "08c33c6f0d1ef87184a9b31a605d3c40eaf0e94ee0fccc8796dd31693e914cff",
+      "index": 474,
+      "files": 384,
+      "ms": 2140.054981999998
+    },
+    {
+      "task": "hono-5236",
+      "commit": "ef0739d5f6e83242ba2b64c1365c9f96738933a1",
+      "checks": "5053b45bb240700dbed79c8627db63f09ecb5950b4510cada1b881b5178f8acb",
+      "index": 474,
+      "files": 384,
+      "ms": 2635.202224000008
+    }
+  ],
+  "setupMs": 4775.257206000006
+}

@@ -1,0 +1,68 @@
+{
+  "state": "succeeded",
+  "startedAt": "2026-12-20T22:50:39.308Z",
+  "finishedAt": "2026-12-20T22:50:51.200Z",
+  "durationMs": 11892,
+  "diagnostics": [],
+  "status": {
+    "status": "fresh",
+    "inspected": true,
+    "observedAt": "2026-12-20T22:50:50.918Z",
+    "currentRepo": {
+      "branch": null,
+      "head": "192768fbaf9aa99a45404dc2f171541227c11d20",
+      "dirty": false,
+      "observedAt": "2026-12-20T22:50:39.526Z"
+    },
+    "lastSuccessfulIndexAt": "2026-12-20T22:50:39.521Z",
+    "indexedAt": "2026-12-20T22:50:39.521Z",
+    "indexedBranch": null,
+    "indexedHead": "192768fbaf9aa99a45404dc2f171541227c11d20",
+    "schemaVersion": 5,
+    "extractorVersion": "tree-sitter-v5+engine-csharp-javascript-python-rust-typescript-v3",
+    "grammarVersion": "e3024e9e581533232ee11d4ed0bf6ace91588959e0e609ebcf5d6e80b51b5f9c",
+    "engineRuntime": "native",
+    "parseHealth": {
+      "total": 383,
+      "ok": 383,
+      "partial": 0,
+      "failed": 0,
+      "failedPaths": [],
+      "failedPathsTruncated": false
+    },
+    "changes": {
+      "total": 0,
+      "added": [],
+      "modified": [],
+      "deleted": [],
+      "truncated": false,
+      "branchChanged": false,
+      "manifestChanged": false,
+      "configChanged": false,
+      "grammarChanged": false
+    },
+    "diagnostics": []
+  },
+  "filesIndexed": 383,
+  "nodesCreated": 13554,
+  "edgesCreated": 25450,
+  "engine": {
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "files": 383,
+    "fallbackFiles": 0,
+    "runtime": "native",
+    "wallMs": 1452,
+    "peakRssMb": 135,
+    "cpuMs": 3569
+  },
+  "refresh": {
+    "mode": "incremental",
+    "publication": "delta",
+    "filesChanged": 86,
+    "filesReextracted": 76,
+    "filesRewritten": 103
+  }
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "h07",
+    "code": "    @abstractmethod\n    def _parse_decls(\n        self, decls: cabc.Sequence[str], expose_value: bool\n    ) -> tuple[str, list[str], list[str]]: ...\n\n    def _check_name_is_usable(self, name: str, decls: cabc.Sequence[str]) -> None:\n        from keyword import iskeyword\n\n        if not name.isidentifier():\n            reason = \"it is not a valid Python identifier\"\n        elif iskeyword(name):\n            reason = \"it is a reserved Python keyword\"\n        elif name == \"__debug__\":\n            reason = \"it is reserved by Python\"\n        else:\n            return\n\n        import warnings\n\n        warnings.warn(\n            f\"The {self.param_type_name} declared as {tuple(decls)!r} resolves to\"\n            f\" {name!r}, which cannot be used as a Python callback parameter name\"\n            f\" because {reason}. This will be an error in Click 9.0.\",\n            DeprecationWarning,\n            stacklevel=_outside_click_stacklevel(),\n        )"
+  },
+  {
+    "id": "h08",
+    "code": "            out.extend(matches)\n\n    return out\n\n\ndef __getattr__(name: str) -> object:\n    if name in {\n        \"LazyFile\",\n        \"KeepOpenFile\",\n        \"make_default_short_help\",\n        \"PacifyFlushWrapper\",\n        \"safecall\",\n        \"get_text_stream\",\n        \"get_binary_stream\",\n    }:\n        import warnings\n\n        warnings.warn(\n            f\"'click.utils.{name}' is deprecated and will be removed in Click 9.0.\",\n            DeprecationWarning,\n            stacklevel=2,\n        )\n        return globals()[f\"_{name}\"]\n\n    raise AttributeError(name)\n"
+  },
+  {
+    "id": "h09",
+    "code": "class ConvertFunctionNameSegment(BaseSegment):\n    \"\"\"CONVERT function name segment.\"\"\"\n\n    type = \"function_name\"\n    match_grammar: Matchable = StringParser(\n        \"CONVERT\", KeywordSegment, type=\"function_name_identifier\"\n    )\n\n\nclass ConvertFunctionContentsSegment(BaseSegment):\n    \"\"\"CONVERT function contents: (expr, type) or (expr USING charset).\"\"\"\n\n    type = \"function_contents\"\n    match_grammar: Matchable = Bracketed(\n        Ref(\"ExpressionSegment\"),\n        OneOf(\n            Sequence(Ref(\"CommaSegment\"), Ref(\"DatatypeSegment\")),\n            Sequence(\"USING\", OneOf(Ref(\"NakedIdentifierSegment\"), \"BINARY\")),\n        ),\n    )\n\n\nclass DropProcedureStatementSegment(BaseSegment):"
+  },
+  {
+    "id": "h10",
+    "code": "class FromUnpivotExpressionSegment(BaseSegment):\n    \"\"\"An UNPIVOT expression.\n\n    https://cloud.google.com/bigquery/docs/reference/standard-sql/query-syntax#unpivot_operator\n    \"\"\"\n\n    type = \"from_unpivot_expression\"\n    match_grammar = Sequence(\n        \"UNPIVOT\",\n        Sequence(\n            OneOf(\"INCLUDE\", \"EXCLUDE\"),\n            \"NULLS\",\n            optional=True,\n        ),\n        Bracketed(\n            OneOf(\n                Ref(\"SingleIdentifierGrammar\"),\n                Bracketed(Delimited(Ref(\"SingleIdentifierGrammar\"))),\n            ),\n            \"FOR\",\n            Ref(\"SingleIdentifierGrammar\"),\n            \"IN\",\n            Bracketed(\n                Delimited(\n                    Sequence(\n                        OneOf(\n                            Ref(\"SingleIdentifierGrammar\"),\n                            Bracketed(Delimited(Ref(\"SingleIdentifierGrammar\"))),\n                        ),\n                        Ref(\"UnpivotAliasExpressionSegment\", optional=True),\n                    ),\n                ),\n            ),\n        ),\n    )"
+  },
+  {
+    "id": "h11",
+    "code": "            done_callback = _unary_done_callback(\n                span, code, details, self._call_response_hook\n            )\n            try:\n                call.add_done_callback(done_callback)\n            except NotImplementedError:\n                done_callback(call)"
+  },
+  {
+    "id": "h12",
+    "code": "    with tracer.start_as_current_span(\n        name=span_name,\n        kind=trace.SpanKind.INTERNAL,\n        attributes=span_attributes,\n        record_exception=False,\n        set_status_on_exception=False,\n    ) as span:\n        try:\n            return wrapped(*args, **kwargs)\n        except (Exception, SystemExit) as exc:\n            _record_exit(span, exc)\n            raise"
+  },
+  {
+    "id": "h13",
+    "code": "    from opentelemetry.semconv._incubating.attributes import (\n        messaging_attributes,\n    )\n\n    if span.is_recording():\n        span.set_attribute(messaging_attributes.MESSAGING_SYSTEM, \"kafka\")\n        span.set_attribute(SpanAttributes.MESSAGING_DESTINATION, topic)\n        if partition is not None:\n            span.set_attribute(SpanAttributes.MESSAGING_KAFKA_PARTITION, partition)\n        span.set_attribute(SpanAttributes.MESSAGING_URL, json.dumps(bootstrap_servers))"
+  },
+  {
+    "id": "h13",
+    "code": "    if span.is_recording():\n        span.set_attribute(messaging_attributes.MESSAGING_SYSTEM, \"kafka\")\n        span.set_attribute(SpanAttributes.MESSAGING_DESTINATION, topic)\n        if partition is not None:\n            span.set_attribute(SpanAttributes.MESSAGING_KAFKA_PARTITION, partition)\n        span.set_attribute(SpanAttributes.MESSAGING_URL, json.dumps(bootstrap_servers))"
+  },
+  {
+    "id": "h07",
+    "code": "    @abstractmethod\n    def _parse_decls(\n        self, decls: cabc.Sequence[str], expose_value: bool\n    ) -> tuple[str, list[str], list[str]]: ...\n\n    def _check_name_is_usable(self, name: str, decls: cabc.Sequence[str]) -> None:\n        \"\"\"Warn if ``name`` can't be declared as a Python callback parameter.\n\n        :param name: The resolved parameter name.\n        :param decls: The original declarations, to help locate the parameter.\n        \"\"\"\n        import keyword\n\n        if not name.isidentifier():\n            reason = \"is not a valid Python identifier\"\n        elif keyword.iskeyword(name):\n            reason = \"is a Python keyword\"\n        elif name == \"__debug__\":\n            reason = \"is reserved by Python\"\n        else:\n            return\n\n        if self.param_type_name == \"option\":\n            hint = \"Add an explicit, valid Python name to the declarations.\"\n        else:\n            hint = \"Rename the argument to a valid Python name.\"\n\n        import warnings\n\n        warnings.warn(\n            f\"The {self.param_type_name} declared as {list(decls)!r} has the name\"\n            f\" {name!r}, which {reason} and can't be declared as a callback\"\n            \" parameter. Support for such names is deprecated and will be removed\"\n            f\" in Click 9.0. {hint}\",\n            DeprecationWarning,\n            stacklevel=_outside_click_stacklevel(),\n        )"
+  },
+  {
+    "id": "h08",
+    "code": "            out.extend(matches)\n\n    return out\n\n\ndef __getattr__(name: str) -> object:\n    if name in {\n        \"LazyFile\",\n        \"KeepOpenFile\",\n        \"make_default_short_help\",\n        \"PacifyFlushWrapper\",\n        \"safecall\",\n        \"get_text_stream\",\n        \"get_binary_stream\",\n    }:\n        import warnings\n\n        warnings.warn(\n            f\"'click.utils.{name}' is deprecated and will be removed in Click 9.0.\",\n            DeprecationWarning,\n            stacklevel=2,\n        )\n        return globals()[f\"_{name}\"]\n\n    raise AttributeError(f\"module {__name__!r} has no attribute {name!r}\")"
+  },
+  {
+    "id": "h09",
+    "code": "class ConvertFunctionNameSegment(BaseSegment):\n    \"\"\"The name of the `CONVERT` function.\n\n    Matched separately so that other function names are left to the\n    normal function parser.\n    \"\"\"\n\n    type = \"function_name\"\n\n    match_grammar = Sequence(\n        StringParser(\"CONVERT\", KeywordSegment, type=\"function_name_identifier\"),\n    )\n\n\nclass ConvertFunctionContentsSegment(BaseSegment):\n    \"\"\"The bracketed contents of the `CONVERT` function.\n\n    CONVERT(expr, type) or CONVERT(expr USING transcoding_name)\n\n    https://dev.mysql.com/doc/refman/8.0/en/cast-functions.html#function_convert\n    \"\"\"\n\n    type = \"function_contents\"\n\n    match_grammar = Sequence(\n        Bracketed(\n            Ref(\"ExpressionSegment\"),\n            OneOf(\n                Sequence(Ref(\"CommaSegment\"), Ref(\"DatatypeSegment\")),\n                Sequence(\n                    \"USING\",\n                    OneOf(\"BINARY\", Ref(\"NakedIdentifierSegment\")),\n                ),\n            ),\n        ),\n    )\n\n\nclass DropProcedureStatementSegment(BaseSegment):"
+  },
+  {
+    "id": "h09",
+    "code": "class ConvertFunctionNameSegment(BaseSegment):\n    \"\"\"The name of the `CONVERT` function.\n\n    Typed as a function name so that linting rules treat it as one. Only\n    `CONVERT` matches, leaving other calls to the normal function parser.\n    \"\"\"\n\n    type = \"function_name\"\n\n    match_grammar: Matchable = StringParser(\n        \"CONVERT\", KeywordSegment, type=\"function_name_identifier\"\n    )\n\n\nclass ConvertFunctionContentsSegment(BaseSegment):\n    \"\"\"The bracketed contents of the `CONVERT` function.\n\n    CONVERT(expr, type) or CONVERT(expr USING transcoding_name)\n\n    https://dev.mysql.com/doc/refman/8.0/en/cast-functions.html#function_convert\n    \"\"\"\n\n    type = \"function_contents\"\n\n    match_grammar = Sequence(\n        Bracketed(\n            Ref(\"ExpressionSegment\"),\n            OneOf(\n                Sequence(Ref(\"CommaSegment\"), Ref(\"DatatypeSegment\")),\n                Sequence(\n                    \"USING\",\n                    OneOf(Ref(\"NakedIdentifierSegment\"), \"BINARY\"),\n                ),\n            ),\n        ),\n    )\n\n\nclass DropProcedureStatementSegment(BaseSegment):"
+  },
+  {
+    "id": "h10",
+    "code": "class FromUnpivotExpressionSegment(BaseSegment):\n    \"\"\"An UNPIVOT expression.\n\n    https://cloud.google.com/bigquery/docs/reference/standard-sql/query-syntax#unpivot_operator\n    \"\"\"\n\n    type = \"from_unpivot_expression\"\n    match_grammar = Sequence(\n        \"UNPIVOT\",\n        Sequence(\n            OneOf(\"INCLUDE\", \"EXCLUDE\"),\n            \"NULLS\",\n            optional=True,\n        ),\n        Bracketed(\n            # values column, or column set\n            OneOf(\n                Ref(\"SingleIdentifierGrammar\"),\n                Bracketed(Delimited(Ref(\"SingleIdentifierGrammar\"))),\n            ),\n            \"FOR\",\n            Ref(\"SingleIdentifierGrammar\"),\n            \"IN\",\n            Bracketed(\n                Delimited(\n                    Sequence(\n                        # Bare and parenthesized entries can be mixed.\n                        OneOf(\n                            Ref(\"SingleIdentifierGrammar\"),\n                            Bracketed(Delimited(Ref(\"SingleIdentifierGrammar\"))),\n                        ),\n                        Ref(\"UnpivotAliasExpressionSegment\", optional=True),\n                    ),\n                ),\n            ),\n        ),\n    )"
+  },
+  {
+    "id": "h11",
+    "code": "            callback = _unary_done_callback(\n                span, code, details, self._call_response_hook\n            )\n            try:\n                call.add_done_callback(callback)\n            except NotImplementedError:\n                # Some interceptors return a wrapped call that does not\n                # support done callbacks. The RPC has already completed\n                # (code and details were awaited), so finish the span now.\n                callback(call)"
+  },
+  {
+    "id": "h13",
+    "code": "    if span.is_recording():\n        span.set_attribute(messaging_attributes.MESSAGING_SYSTEM, \"kafka\")\n        # Emit the current keys alongside the legacy ones so that existing\n        # consumers of the legacy attributes keep working.\n        span.set_attribute(SpanAttributes.MESSAGING_DESTINATION, topic)\n        span.set_attribute(messaging_attributes.MESSAGING_DESTINATION_NAME, topic)\n        if partition is not None:\n            span.set_attribute(SpanAttributes.MESSAGING_KAFKA_PARTITION, partition)\n            span.set_attribute(messaging_attributes.MESSAGING_KAFKA_DESTINATION_PARTITION, partition)\n        span.set_attribute(SpanAttributes.MESSAGING_URL, json.dumps(bootstrap_servers))"
+  }
+]

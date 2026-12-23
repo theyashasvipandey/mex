@@ -1,0 +1,36 @@
+{
+  "chain": "c24",
+  "simulation": false,
+  "scored": false,
+  "phase": "awaiting independent review",
+  "rows": [
+    {
+      "arm": "baseline",
+      "task": "hono-5236",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 244771,
+      "combinedTokens": 244771,
+      "mexCalls": 0,
+      "receipts": 6,
+      "hookShare": 0.007059659845324814,
+      "clipped": true
+    },
+    {
+      "arm": "mex",
+      "task": "hono-5236",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 425759,
+      "combinedTokens": 425759,
+      "mexCalls": 0,
+      "receipts": 6,
+      "hookShare": 0.007837767375440096,
+      "clipped": true
+    }
+  ],
+  "setupCalls": 0,
+  "loginCopies": 0
+}

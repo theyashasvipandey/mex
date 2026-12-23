@@ -1,0 +1,15 @@
+{
+  "fingerprint": "b5ebae5aacfdb2ffe427356f7287c239b7aaa91cf61720ef0499b3448ef9d02a",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "xhigh",
+  "ms": 106308,
+  "usage": {
+    "input_tokens": 18525,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 5066,
+    "reasoning_output_tokens": 4477
+  },
+  "response": "{\n  \"results\": [\n    {\n      \"id\": \"a41402d49c9eb7\",\n      \"grade\": \"supported\",\n      \"reason\": \"CONTRIBUTING.md recommends component-local test directories and avoiding top-level tests/ except for functional tests, and the reviews confirm the example paths.\"\n    },\n    {\n      \"id\": \"1e0ee010a72a45\",\n      \"grade\": \"supported\",\n      \"reason\": \"CONTRIBUTING.md says each component has its own test directory, and the reviews identify the three listed locations.\"\n    },\n    {\n      \"id\": \"0e761918e98d42\",\n      \"grade\": \"supported\",\n      \"reason\": \"The maintainer explicitly assigns usage explanations to docstrings, and the PR template asks for a change summary in CHANGES.rst.\"\n    },\n    {\n      \"id\": \"11a7d99dcb19d3\",\n      \"grade\": \"overreach\",\n      \"reason\": \"The review identifies a slug collision for /functions/secrets, but neither it nor the guide bans every fixed route under /functions/.\"\n    },\n    {\n      \"id\": \"9274970a68c90d\",\n      \"grade\": \"overreach\",\n      \"reason\": \"The repo-wide remark expresses a preference for new code, not a requirement for all changed code, and the built-in generic advice is local.\"\n    },\n    {\n      \"id\": \"7933c3e1410c62\",\n      \"grade\": \"overreach\",\n      \"reason\": \"The reviews suggest centralizing particular helpers, but the guide does not require that placement for all shared HTTP logic.\"\n    },\n    {\n      \"id\": \"9f19557a5091d7\",\n      \"grade\": \"overreach\",\n      \"reason\": \"Two package-specific reviews request version updates, while the guide's Python-version checklist does not require mirroring every dependency test change.\"\n    },\n    {\n      \"id\": \"66814380ebe614\",\n      \"grade\": \"overreach\",\n      \"reason\": \"The review places the main content in AGENTS.md and links it from CLAUDE.md, but the guide does not prohibit all direct guidance in CLAUDE.md.\"\n    },\n    {\n      \"id\": \"fb48f5e3a606a2\",\n      \"grade\": \"overreach\",\n      \"reason\": \"The reviews recommend imports for particular semantic-convention keys, and the guide does not extend that requirement to every matching key.\"\n    },\n    {\n      \"id\": \"f74441382e8ae3\",\n      \"grade\": \"overreach\",\n      \"reason\": \"The reviews identify redundant wrappers that can be removed, but the dialect guide does not make that simplification an unconditional rule.\"\n    }\n  ]\n}"
+}

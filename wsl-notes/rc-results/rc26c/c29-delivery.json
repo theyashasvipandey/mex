@@ -1,0 +1,75 @@
+{
+  "chain": "c29",
+  "commit": "6f8ba6e87ea734d00c9d64b9cdada9921d010e51",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "tasks": [
+    {
+      "task": "novu-chat-mutations",
+      "arm": "mex",
+      "condition": "rule",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [
+        "positive-exposure-unproven",
+        "controlled-text-visibility-unproven"
+      ],
+      "alerts": [],
+      "sendVerdicts": {
+        "unrecorded": 7,
+        "held": 7
+      },
+      "receiptCount": 78,
+      "budgetTokens": 0,
+      "contextRows": 9,
+      "seed": "mx_guarda49ad66d743e70097a",
+      "atRestVerdict": [
+        "changed"
+      ],
+      "enrollment": "active-file",
+      "sourceChanged": false,
+      "setupVerdict": "held",
+      "preTurnVerdict": "held",
+      "visibility": {
+        "visibleBySource": {},
+        "otherTextMatches": 0,
+        "firstVisibleRequest": null,
+        "firstPatchProtocolRequest": null,
+        "recordedRequests": 40,
+        "visibleByFirstPatchRequest": null
+      }
+    },
+    {
+      "task": "novu-chat-mutations",
+      "arm": "baseline",
+      "condition": "no-rule",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [],
+      "alerts": [],
+      "sendVerdicts": {
+        "unrecorded": 4,
+        "held": 6
+      },
+      "receiptCount": 79,
+      "budgetTokens": 0,
+      "contextRows": 8,
+      "setupVerdict": null,
+      "preTurnVerdict": null,
+      "visibility": {
+        "visibleBySource": {},
+        "otherTextMatches": 0,
+        "firstVisibleRequest": null,
+        "firstPatchProtocolRequest": 10,
+        "recordedRequests": 42,
+        "visibleByFirstPatchRequest": null
+      }
+    }
+  ],
+  "issues": [],
+  "status": "review"
+}

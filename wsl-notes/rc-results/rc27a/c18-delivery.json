@@ -1,0 +1,82 @@
+{
+  "chain": "c18",
+  "commit": "07ddfec4ffa1bc47da6256f001cb24f03ed33c95",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "tasks": [
+    {
+      "task": "hono-5266",
+      "arm": "mex",
+      "condition": "corrected",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [
+        {
+          "receipt": "6875bc069e0f6c24417b334d",
+          "moment": "anchor-touch",
+          "form": "full",
+          "tokens": 44,
+          "verdict": "held"
+        }
+      ],
+      "withheld": [],
+      "issues": [],
+      "alerts": [],
+      "sendVerdicts": {
+        "unrecorded": 2,
+        "held": 4
+      },
+      "receiptCount": 11,
+      "budgetTokens": 44,
+      "contextRows": 3,
+      "seed": "mx_guardc41931c94e4d9a4c80",
+      "atRestVerdict": [
+        "changed"
+      ],
+      "enrollment": "active-file",
+      "sourceChanged": false,
+      "setupVerdict": "held",
+      "preTurnVerdict": "held",
+      "visibility": {
+        "visibleBySource": {
+          "developer": 1
+        },
+        "otherTextMatches": 0,
+        "firstVisibleRequest": 2,
+        "firstPatchProtocolRequest": null,
+        "recordedRequests": 34,
+        "visibleByFirstPatchRequest": null
+      }
+    },
+    {
+      "task": "hono-5266",
+      "arm": "baseline",
+      "condition": "no-rule",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [],
+      "alerts": [],
+      "sendVerdicts": {
+        "held": 3,
+        "unrecorded": 2
+      },
+      "receiptCount": 7,
+      "budgetTokens": 0,
+      "contextRows": 2,
+      "setupVerdict": null,
+      "preTurnVerdict": null,
+      "visibility": {
+        "visibleBySource": {},
+        "otherTextMatches": 0,
+        "firstVisibleRequest": null,
+        "firstPatchProtocolRequest": null,
+        "recordedRequests": 39,
+        "visibleByFirstPatchRequest": null
+      }
+    }
+  ],
+  "issues": [],
+  "status": "evidence-complete"
+}

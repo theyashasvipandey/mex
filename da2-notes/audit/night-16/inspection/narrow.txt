@@ -1,0 +1,17 @@
+// Preserve a separate first edit only when its whole substantive object
+// matches the condition. Extra context or a decision prompt still defers.
+var initialEdit = lazy(`(?i)^(?:please\s+)?(?:fix|update|add|change|implement|create|write|replace|refactor)\s+`)
+
+func directInitialRequest(work, topic string) bool {
+	first, second, ok := strings.Cut(strings.TrimSpace(work), ". ")
+	if !ok || !strings.HasSuffix(second, "?") || strings.Contains(second, ". ") || !initialEdit().MatchString(first) {
+		return false
+	}
+	terms, subject := subjectTerms(first), subjectTerms(topic)
+	for term := range terms {
+		if !subject[term] {
+			return false
+		}
+	}
+	return len(terms) >= 2
+}

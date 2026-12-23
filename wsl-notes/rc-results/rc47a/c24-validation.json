@@ -1,0 +1,47 @@
+{
+  "label": "new diagnostic only",
+  "priced": false,
+  "priceGate": "original price gate held",
+  "pricingClaim": false,
+  "chain": "c24",
+  "agent": "claude",
+  "model": "claude-sonnet-5-6",
+  "effort": "medium",
+  "fixtures": false,
+  "tasks": [
+    "hono-5236"
+  ],
+  "simulation": false,
+  "scored": false,
+  "phase": "new diagnostic only",
+  "rows": [
+    {
+      "arm": "baseline",
+      "task": "hono-5236",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 616734,
+      "combinedTokens": 616734,
+      "mexCalls": 0,
+      "receipts": 9,
+      "hookShare": 0.006586307873410579,
+      "clipped": true
+    },
+    {
+      "arm": "mex",
+      "task": "hono-5236",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 301314,
+      "combinedTokens": 309457,
+      "mexCalls": 2,
+      "receipts": 7,
+      "hookShare": 0.006538030094851218,
+      "clipped": true
+    }
+  ],
+  "setupCalls": 0,
+  "loginCopies": 0
+}

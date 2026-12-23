@@ -1,0 +1,1118 @@
+{
+  "groups": {
+    "docs47": {
+      "claude high": 2,
+      "codex high": 2
+    },
+    "edit4": {
+      "claude high": 2,
+      "codex high": 2
+    },
+    "fill": {
+      "claude medium": 21,
+      "codex medium": 21
+    },
+    "g37": {
+      "claude high": 4,
+      "codex high": 4
+    },
+    "gate47": {
+      "claude high": 2,
+      "codex high": 2
+    },
+    "o40": {
+      "claude high": 3,
+      "codex high": 3
+    },
+    "patch3": {
+      "claude high": 12,
+      "codex high": 12
+    },
+    "r40": {
+      "codex high": 3,
+      "claude high": 3
+    },
+    "ref46": {
+      "claude high": 4,
+      "codex high": 4
+    },
+    "rev45": {
+      "claude high": 14,
+      "codex high": 14
+    }
+  },
+  "rows": [
+    {
+      "file": "docs47-748cc82c6414912efd-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "720d3012170bb105184b7490c310b564886e2c1a80c1aafac725e8255500750d",
+      "fingerprint": "c9de849b82a3a59516c79e6be6909f46dc5907dddd33f3f058d6642b020b2ebd"
+    },
+    {
+      "file": "docs47-748cc82c6414912efd-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "e786d4b125d188a8ee6867a5c9b0a93f23349f459c4aac2790b6f0f92e894c63",
+      "fingerprint": "5be0679826a5dd306f827c10422a3373f2604aa061bd9b2bbbae1550bffb11f6"
+    },
+    {
+      "file": "docs47-77a7eee2f66db7adef-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "b8b5047649a9462aac33b2ec551325e94cc227b7eec5216038accc5e5c0fb6c4",
+      "fingerprint": "b286da7b574e797aad7d6f5b04771c19656353330b9383eff69bdb563e699d45"
+    },
+    {
+      "file": "docs47-77a7eee2f66db7adef-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "eda2427f8e76ddfcdbf03f09d55596e8f80a5e532c7ab5156954860d2a31690f",
+      "fingerprint": "7822ed4c8699004183bf6b6512458747ec50634cc6ae4d99d8727de77ae021b8"
+    },
+    {
+      "file": "edit4-3a8ae553aa9e570e-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "0e4936f7d43f3bbe2ea5026203ce1cdaed1dd7d3d1695e98c4a920685ce6d10f",
+      "fingerprint": "b6e1e89bfea920297cd78ff1c67e65f2500ad38e856eb53608de6662ebd28d75"
+    },
+    {
+      "file": "edit4-3a8ae553aa9e570e-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "e33f9921202417b314eba7fbd6e318323b7c67e095e58742427b674b19dd40d7",
+      "fingerprint": "b06bb7a21dc9e3ded1c4a47363ba18e50e8fe143b0a45199ee9014bc7b486969"
+    },
+    {
+      "file": "edit4-62f41d7cc3ba981b-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "ae2287846f618ea335f6986b95a3063ed5927b1a75d24f157466c8c60801b292",
+      "fingerprint": "319ed47751afb0de4cdce60c74676d80e8bdb4e9a6bd1d79177365b2032cee65"
+    },
+    {
+      "file": "edit4-62f41d7cc3ba981b-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "fa3aafdf636944ba46d17748075480cae481f72f529d779aea662f9c54a614d7",
+      "fingerprint": "b98bed5fcfaf92bef7f3538365a5a659e0371650653aaa50a5d91945a3550fac"
+    },
+    {
+      "file": "fill-15112316bfa46a9416-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "medium",
+      "sha": "1daf7fd3777f3d0a01b5cfe57c58a3f4fe262aaa3ce42e6c2866b4dd3b0d1165",
+      "fingerprint": "3ec406e53578e5fe69c614d297aa00660667a001659aa8322c88ddd585b86f9e"
+    },
+    {
+      "file": "fill-15112316bfa46a9416-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "medium",
+      "sha": "97d9e7f9ebbc5a3da93811f6d5578db40ce8fda583f5c8b71dd0b5d53d235bad",
+      "fingerprint": "4841176323989be1546dd37cb5a440a42bda18c486fc99cc3de65718df85bfb5"
+    },
+    {
+      "file": "fill-15b1547e16d3e90fd5-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "medium",
+      "sha": "74d7136af06d48b882459d9123a12b31a0c2b5f244296b73f8f3846458057907",
+      "fingerprint": "da41cd2912121abd2ed96fe132fb8f4eff99b13449960174d9d076a203f57ad6"
+    },
+    {
+      "file": "fill-15b1547e16d3e90fd5-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "medium",
+      "sha": "4c31101b21de54391c45ca2944cb9ebad4b6307c787e4250d116a85b08fc7c71",
+      "fingerprint": "098d8617c4d71313068fc09c36d1a0438512e93e437c94b991400f7004228b4b"
+    },
+    {
+      "file": "fill-2b4ffb83787b5f0edc-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "medium",
+      "sha": "2473402fcdfa3dfe03a90010c7a88319db277402da9bd01a798a1b34887ffb28",
+      "fingerprint": "5d4b3e68684251e00f88a90c4dc713b0df8348d43884f12736fe349d26c507f6"
+    },
+    {
+      "file": "fill-2b4ffb83787b5f0edc-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "medium",
+      "sha": "e23f552585f08644d5f9d0821153cc1785249c21dd9c0fdc4081f6bc8cf199a9",
+      "fingerprint": "e1d39b2073dae9c9b33b836ce604b2f19db8cbd6057646c1a43e22bd6ee55677"
+    },
+    {
+      "file": "fill-2c1c50b1d79829de2e-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "medium",
+      "sha": "71a1f04cb2c184142967dffa34614b6b333d2f170f174118aacf56ab17152bb0",
+      "fingerprint": "f2defb15d98ebbb06329106e079a9df58f1969ac652137bf6a06d758ae768c40"
+    },
+    {
+      "file": "fill-2c1c50b1d79829de2e-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "medium",
+      "sha": "f66d79309186cd9cd2c5acb3d31384151f77ee5b538f73846a94f4e1db15462d",
+      "fingerprint": "744f9815be33759d2cc172e545e07a44d31bd055bbee245c9e6231de5848a64f"
+    },
+    {
+      "file": "fill-2ecbac1e582397463d-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "medium",
+      "sha": "99d914d84a8bcd2e6fe450417c965b494642cdd5c0b629e40dd610ebb493c076",
+      "fingerprint": "0dc0d86a4988efee868d750ba002589a21667ee08f258ea2e4ae1c797c69fb07"
+    },
+    {
+      "file": "fill-2ecbac1e582397463d-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "medium",
+      "sha": "9fd3fdcfbd60cb9f0599b05e4faa9542f9a018f9234413d857924bfb09477191",
+      "fingerprint": "090560a42ed75b9554a19fb06191d92b79c1ed4b4f1d08b39dbc2b069725970a"
+    },
+    {
+      "file": "fill-3581a69d8b65c011e9-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "medium",
+      "sha": "952a85e564ab2a41477f7fe6b323352b3762e15b4438c017c3e484af46f94a9d",
+      "fingerprint": "63d6dd0c80b5fc94f871ea981b59aee8f074ca96a0aacab13efc540f1989b126"
+    },
+    {
+      "file": "fill-3581a69d8b65c011e9-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "medium",
+      "sha": "e0783a0d0f732282b2990d591c52cbb355fc9970bc88c460ac7b73d079738ceb",
+      "fingerprint": "469cc5d7ba5d5b397f8f7f624514452e133a82cf2e4b8cc86ec42d4c13284584"
+    },
+    {
+      "file": "fill-383531217c1078b4ad-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "medium",
+      "sha": "c6157a7f67b2b7ffba87493aca861a929716df2e86bf5161787216dfe8c237e9",
+      "fingerprint": "0ec46c8423788b32ab6cdc859b72361e64217e240ed3585b53abba95aa83fdee"
+    },
+    {
+      "file": "fill-383531217c1078b4ad-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "medium",
+      "sha": "fc3cbee916aad549f4e27763a1e3cf2f60f06bbdbbee3a240b178032d7bbbd03",
+      "fingerprint": "065c8aca323a267114a768fff676e9735613b17f890992d4db93691c91dbe85b"
+    },
+    {
+      "file": "fill-616560aa8cce255d6d-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "medium",
+      "sha": "484e7c0af526838908ddf5cafa2146af7f80da24e3b2485025445d23beba8ede",
+      "fingerprint": "f6ae4c52bdeb4ac255dc509c7e53e309f212954ecdad6dbbfd09ce990553fa9e"
+    },
+    {
+      "file": "fill-616560aa8cce255d6d-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "medium",
+      "sha": "365851b7841121a1407b2d6ac6fa5333f87cdfe281535df5de0693e40ad75f63",
+      "fingerprint": "b03bbe29f5a3cc993234c6195c0ee36e0daa9f0dc693f9fc8ab9a7d12385de84"
+    },
+    {
+      "file": "fill-732c93e74de0903020-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "medium",
+      "sha": "cbaac7b1ad733d2807522760fef9e920821533c17178b654c6e56a87ffa55e67",
+      "fingerprint": "5c9633a53f6dbf77f3f3f6ffe4c682324115febb36ceed7712c587f67db8dfbc"
+    },
+    {
+      "file": "fill-732c93e74de0903020-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "medium",
+      "sha": "bc0ed7b81272696ed097ef00067dcbb81cccf59b837038336ea59eaf8b6fe0e7",
+      "fingerprint": "dea5dd0787de49eba5a19cfb7aec831deb803c017e443b99fc124931976465fc"
+    },
+    {
+      "file": "fill-770200960b13f499b8-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "medium",
+      "sha": "902ef08446898aee2af27ac48d359cb4e728f136dd826a6a333dd2b7732f113c",
+      "fingerprint": "6f26564d249b9b9dd327e84daff1329302f0966672dd7facc30121f1f52f5fba"
+    },
+    {
+      "file": "fill-770200960b13f499b8-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "medium",
+      "sha": "85bcc95fd16d1d9445b98f6cf8d1a0753fb2a83a18d23399737a38285f3819b6",
+      "fingerprint": "5ee22589fcab09db5f53d0569e2aa1662d94bcb19fae7dba669ce8bf094c55ed"
+    },
+    {
+      "file": "fill-88bfa0664e7db0e92e-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "medium",
+      "sha": "bac088b1f8cb4aaf4b66b150c6cc3252c66ac6848156b6452c6ddd621031b1f3",
+      "fingerprint": "3392a570f823390c5f68269f0bdca8f23915633fa885f4b261f1960c41b32c4e"
+    },
+    {
+      "file": "fill-88bfa0664e7db0e92e-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "medium",
+      "sha": "d261bb6a9490a5c9f5d4c75e1ce76863008aeb0a1caeee4de45e11f28c56e109",
+      "fingerprint": "6a08e4b6545978d473fd6afac8f182c1c0be19f8dacb10682e0bbd6eda93af5b"
+    },
+    {
+      "file": "fill-8a07360f7bf5bfe59e-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "medium",
+      "sha": "d37191960aba7f5fb4a4a7c91a9195cdfd0adabeeda1bd7e3ce340908d053e27",
+      "fingerprint": "fae6cbd47f9e5cabc16f57500140d268f76f59253a936d37dd4590fda02b8040"
+    },
+    {
+      "file": "fill-8a07360f7bf5bfe59e-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "medium",
+      "sha": "73bd92259690a6a728bd080299a98d10183601fcd893543240f52ab9bd0ee601",
+      "fingerprint": "f923c7770c146cbad06107cf068b1264e3bc45178b61f3b7aba2b1f55956d6cc"
+    },
+    {
+      "file": "fill-8a6a5f83c2f8686f49-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "medium",
+      "sha": "7fd8bbef0ec522776015b928184194f4f486b6b1ffbe80544e6f30bcbc7f62bc",
+      "fingerprint": "2c356618d6f37ed1577308b1f1873bcc23f873b35e746c6ff74c3c9dc64dd2d9"
+    },
+    {
+      "file": "fill-8a6a5f83c2f8686f49-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "medium",
+      "sha": "effacd0864905e42efe89a00b8b2c8c3892fa7d3a21c15f399ee7b8bf2d8aa6d",
+      "fingerprint": "dd144146c3750cb994058337a6df9e0c72cc4a67a40b399a7bb2fa5736fe6372"
+    },
+    {
+      "file": "fill-8e80fb33cf02f3a528-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "medium",
+      "sha": "8a32a27ccb541368525d373a5b47385932b70093e4e62eebb911eac9020093f1",
+      "fingerprint": "338748c8bf19d8671193a792dd076ddaf69940f60809c2165386c089e883cd31"
+    },
+    {
+      "file": "fill-8e80fb33cf02f3a528-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "medium",
+      "sha": "20bf71695e2c2d95452cf85f37f9a2ef915a5b5f38bf8c9062ef8e5d549c6718",
+      "fingerprint": "41087ad75e22b5fae6a60626e5fe82916641805d7664498115747e542a177c36"
+    },
+    {
+      "file": "fill-8ea4f9deaeafc95077-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "medium",
+      "sha": "fde9e274ea9d28bd1108f372a8c8013e7576165e84e0ca937b1cc0d20664057a",
+      "fingerprint": "0677f9ab021c6e7ce0e422fc609486d03121750b095bd71c425e791536dd5027"
+    },
+    {
+      "file": "fill-8ea4f9deaeafc95077-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "medium",
+      "sha": "d954db3431acff5e4870f3df5180b1ae3bc350e67f9d4bf85d4f89dbf10e3f7f",
+      "fingerprint": "9eeed0ffec7da146c9bb7281f41781e3fa7fbd85096566a4f561913b15209b0c"
+    },
+    {
+      "file": "fill-95ea338e7e1048c9ba-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "medium",
+      "sha": "26a667fe235dd123372899be89816114fb323150f5076a125b8484f1e43bdae9",
+      "fingerprint": "e4c07880dfb98e44b1144b85cb6a1a2a78b43667d72bfcdaf3443a4057121b16"
+    },
+    {
+      "file": "fill-95ea338e7e1048c9ba-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "medium",
+      "sha": "d125d2e7048337bc94988d23e728da59183f793e4b97255355a4dfd1df6d1605",
+      "fingerprint": "8262245119957907570f477ee687733b21d82785cb6fd601f57eeb4fdd60fcad"
+    },
+    {
+      "file": "fill-d86fb3a572e29f57c5-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "medium",
+      "sha": "07037595cdc2062b0713d71f1fa64dde2e33c0bc582dc803f25670ac2b51a186",
+      "fingerprint": "2dfa646ce8852faf783485ed069bc8e10d069d8753331e2acea4ba1540380798"
+    },
+    {
+      "file": "fill-d86fb3a572e29f57c5-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "medium",
+      "sha": "7f550ee08c6a7366b29ae4c5781b7a140c0f4c776541f0752bddfe3874094499",
+      "fingerprint": "1e9831a4a1a9b3720fe1ee9ee6aed19dbbdd5883333418d4436a100fe1fc12d1"
+    },
+    {
+      "file": "fill-eedfa9ade99d88ca08-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "medium",
+      "sha": "e7995864e083d26c67b6849126ef7f10341c63ca0ee1b0d701c068853a127ba6",
+      "fingerprint": "f6fc77ece9151c73cbdfacfc542cfdfbaaf54570579c876b66b3b86760b09aef"
+    },
+    {
+      "file": "fill-eedfa9ade99d88ca08-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "medium",
+      "sha": "432375c122c34244e01d878e6fb7921c12f7070acd3a74656e90673841adc1e6",
+      "fingerprint": "fec500fbdfbbc958ea3780913381aef6e0561d8793553ac81b4d9df9c65484c0"
+    },
+    {
+      "file": "fill-f114530c081e96d8af-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "medium",
+      "sha": "d130a7cdd352fbd5dd130de4ab277ff54e895cf64b944eb7cdc83304f89204d5",
+      "fingerprint": "af35a786602862d13ed118632e1ebb7e4511a2be9fad01a8a7a0b30ea5d81ef2"
+    },
+    {
+      "file": "fill-f114530c081e96d8af-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "medium",
+      "sha": "bed735915c955037fb9ba9c96e0c378ddbb169167d1f09ce06bff7b5db1c8299",
+      "fingerprint": "cfc14c313bac87cc57a63ce202a8b354f086d4cfbc369b0fc0716a2e0250b86a"
+    },
+    {
+      "file": "fill-f574d100ada6555e10-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "medium",
+      "sha": "73d6deebc334719f31f6ca55073cfb4d6e48df96b1893bb4258a346b614a6c12",
+      "fingerprint": "dfd6daf04afdf210cc9ccd795dc1d443de441a8d070593f07d7c34e45495e1ee"
+    },
+    {
+      "file": "fill-f574d100ada6555e10-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "medium",
+      "sha": "a086d00d5cc9b160a7ab11c80e61d4cbf5cb3ad2231a0e46e07125ab746c410e",
+      "fingerprint": "4dc57921e6e7f89187cca3acf54f57083f831e0d53c86762adfb679dc9af4d41"
+    },
+    {
+      "file": "fill-f85b10d2b8a85d8739-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "medium",
+      "sha": "deb212d4a5fed487bcaa75fdff1633faa91762a6a7f9d3fbca9064950e5c28c0",
+      "fingerprint": "c1c4cf51d2e22364c6ef6236e21b93e5c7eec7a9d39e385341e1c100306b4abe"
+    },
+    {
+      "file": "fill-f85b10d2b8a85d8739-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "medium",
+      "sha": "45f1ea36f6dc4316310ebc5382db599f5126c3b6ff47dc6f753d18069ef7ee42",
+      "fingerprint": "317af6e53fc6e26f44a87c4fe330b8b2149803829cc09f2b3ed1f22bfc7b4806"
+    },
+    {
+      "file": "g37-80d03c0b685fe469-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "48adac99b2aa750b5526c86b2ff130cf6b3694103c4d25c65ae419e66171b622",
+      "fingerprint": "a15098b964ba406111945f2f88feff133c09bb371a338168c3a75916816eae51"
+    },
+    {
+      "file": "g37-80d03c0b685fe469-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "87a5514533d32c5501515513af2c6ca287a0e2155cc1abc4d6098e1882524a3d",
+      "fingerprint": "0733c2fbc0655c97e9b2896683a49d2b9007d62342eca7907b27eb7ee2ab55c9"
+    },
+    {
+      "file": "g37-869fe2ad7783cd52-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "a0ad0eb476f5583034dfa8ee0a448f27eb54219cc6f30d657084c91eedc7231d",
+      "fingerprint": "ed2ee825c692d66fc148c822c0b7834ae4defa17df524f83bf849b2f115d547a"
+    },
+    {
+      "file": "g37-869fe2ad7783cd52-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "56504bb97b0b24b5ab408e2f52254fdeda7b7c8911f5eee94b2f95d0305180c3",
+      "fingerprint": "09ee0a9ef470716d0083490a90c2947b87b166fc6536ac9da6c0f96f9bbf3854"
+    },
+    {
+      "file": "g37-b1c460c2c2e2741c-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "3854f5fbcf822fca393ad84d2ce0f6c45cc300655e3baf5ffa86765e4ae99afd",
+      "fingerprint": "c23067835166afa008fd290cd2f8fb280308f4f67f2034c69a843f24694dd801"
+    },
+    {
+      "file": "g37-b1c460c2c2e2741c-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "477b64d9e37c23477866c82773a04a52e4d1d56a5fa70f6c7783f4aec604d32f",
+      "fingerprint": "064a28c17b3af2e2815f5c2192b1d67a51ef7ff29152472bce5eec05e1423b7c"
+    },
+    {
+      "file": "g37-dd9287b691f13af0-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "69ab4c953ba4fd40df7990c44028a18aa703ab8e66eef141c4e789148bd08350",
+      "fingerprint": "402306e4be4dd1e0d92e472c64c1d223005e4f0bf80ff93f7c92416262c0e3d0"
+    },
+    {
+      "file": "g37-dd9287b691f13af0-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "443a7263f3e9c3a2fdfb6ac2d9ff279bef388f8b2a6415c201c5c968be741bb1",
+      "fingerprint": "d4da581e517245ad033e0198f2e3709c35484b89ea87c1116dc59580263fedbc"
+    },
+    {
+      "file": "gate47-3816cb3610db6e6121-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "93fa9931bffa70bdd67fe2ee64feb53ef7a5f229045acd0ab95c7a2b2c9ddc05",
+      "fingerprint": "9e944b088a635b47aaa31991c192b4a3fa7cb8009f630b18f781b041e70aa418"
+    },
+    {
+      "file": "gate47-8d1de045a057a20dd8-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "22e84a4e6d2f9952e9cc9f78052fe72551e91bb732b24885aab38193371ea0e3",
+      "fingerprint": "87bf6877b2fd2ff052a98e62b77ca5e468ca57d9404aaad2c86711e55c112157"
+    },
+    {
+      "file": "gate47-ded00c9875e9d51463-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "4596d01257a88113e98c412c2961c6261e3a20bd23ed5aa1ca6f9ffab326e6dc",
+      "fingerprint": "8dfbf22bb1bfd69c200b22678ed43aab7a4c5aace3fd071c4c6aee89a9942862"
+    },
+    {
+      "file": "gate47-eaf9d029d93eed60c8-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "4329073d9df07d2bb2ab907cb8fbb56d25fad5d163e419e41b2c381ac4ef1956",
+      "fingerprint": "73fdec53134566a91d4b45e63cfd3b9ad99a2e684a6429cb6e87b997343b2280"
+    },
+    {
+      "file": "o40-5875ebd6fc71420b-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "2880565e5dbba3c68c57bafc699bf6fae3e181df5a1709c8bc3d302539f8659b",
+      "fingerprint": "447b11d4931d3d34a4b9c03888f9257fdb4a2abe1820d9610fad1f332086bdb3"
+    },
+    {
+      "file": "o40-5875ebd6fc71420b-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "9b22dfe4b13efd21168666e4c9b685cebe990ecd1e733496faec88669d494d32",
+      "fingerprint": "dea3c0ecfa7898917b878da7efc943fc0c05e7fbf8001decdb0aff1362519659"
+    },
+    {
+      "file": "o40-656dd59d10501f23-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "fcd30f90eb3c96edd55dc89da3ba508ec628e2565dae8ce202a5facd946fcf26",
+      "fingerprint": "d4ad14ff6fcb342297ce60d4609c15cb03b218a80c5b9c5a57c07a17d629d4ff"
+    },
+    {
+      "file": "o40-656dd59d10501f23-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "c3d95211513b0e0aeed98f03d0048e8c3648562d57e26d9fbd5c94f24f8d112b",
+      "fingerprint": "79f235d1d8e4433ed843ac3e59f6185f5ec211ac1a219cad8968ad52332a0e38"
+    },
+    {
+      "file": "o40-79d04c14d4c6b7a9-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "3ecc970996a94f9c173edd57c0b5ae7dc495289ce46b4d206eb1a54b64670f16",
+      "fingerprint": "68db4a326f5fddb087f9399b856aa0de8f5805a9f3e167f28af4455828ba14da"
+    },
+    {
+      "file": "o40-79d04c14d4c6b7a9-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "25e7d80030b09e8f84217ab55918cb333d542c9e79a6cd90efe3202b5a156fff",
+      "fingerprint": "d0bacc76a7cf22651e66f29bba8bc241118c67ece28fd18240b5def3a64ead46"
+    },
+    {
+      "file": "patch3-49dd065879639-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "c3aa296bb0896d1094b974b3ee32b6ec7b20a011a75fa34b08b94172396dc4af",
+      "fingerprint": "ff358a8cf4ef09e7f33484c46fa6eb1d1469e8f356a6ff2a44b07b8f979deaca"
+    },
+    {
+      "file": "patch3-49dd065879639-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "b5be4363e9ed16e27732295e8eedc253fc555ec9bf0c6a86d3c9ea2be8de2a73",
+      "fingerprint": "98e24e88336fae7bd28161b0d47f161f313d49956a925e0608bdf802b5d59d57"
+    },
+    {
+      "file": "patch3-69c5d30c9522c-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "244cba8f1e54919430a0a0925a222b125ea7a8617ef9f6a530bd790f725bb47e",
+      "fingerprint": "5b344cdb243245723d88e1b18a5264b5a0d726edb3c5691ad96283ffe2e21868"
+    },
+    {
+      "file": "patch3-69c5d30c9522c-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "e29bacb296751395cdf0262b3dfd270f8e7b4451284c1aa1858c36185155a9bd",
+      "fingerprint": "4cbf1ec0683d32210532a3ee92931ccb89fea6c2a1681f59b37f98d22956a0fe"
+    },
+    {
+      "file": "patch3-6cec4185229bd-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "10aa13a52c96188c448acefc5e0492e3a1a5f69c06d01cbaaa3604efa8b04088",
+      "fingerprint": "8cf265bb3b380b93020242c41598fc093d3648173b692c1f89b4a708dd86fb20"
+    },
+    {
+      "file": "patch3-6cec4185229bd-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "d4a7b7e1f9621a5927206f4f42e2a78164ba2b7086b09e85909d32bf9e0f734e",
+      "fingerprint": "8bb5663e9aa4518a4d7f44d6ce45e0787177699ecfdcc2155dc7edbd8476afe9"
+    },
+    {
+      "file": "patch3-7d204e0fe5c65-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "878faf74a0ef8125c4cf6df23bd03e82760c285bde4406239cc01bdee46afcf8",
+      "fingerprint": "038caca1b674a9fa066301f4cba0f0f08b38f87b01d14964070a3ffe20753d5f"
+    },
+    {
+      "file": "patch3-7d204e0fe5c65-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "2ed8cc359cb0cf830c2a0854412d1b1d98190d3ad60628e726429b42d112c0f2",
+      "fingerprint": "bdb79d16ff4eccd0ef16a6c953e07b1a8e0c440957192d0c8b7addea9501cadf"
+    },
+    {
+      "file": "patch3-7e7584f562024-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "1a7ae6a06fc3ca0247411eb6e8e7f5cf24dbd816ca4c9d27285a6bc691cdd1b6",
+      "fingerprint": "72f1a191de53ed74185495428536665772c26545c31be6345acb596dcd7904c3"
+    },
+    {
+      "file": "patch3-7e7584f562024-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "857b0bea3796af0fd9f1b4b80dada5df5446ef8d2100cba69363cd2c99f66ac9",
+      "fingerprint": "1983465f223574a487dd0fb192c5799f7d300d43970da53128307eef1d089bf3"
+    },
+    {
+      "file": "patch3-7f07e5ee119e4-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "f844318a5b143bb850f4e31be0a41be0389fc72379dcb4782a45428f7c1c8253",
+      "fingerprint": "3178ca58bcbe553bd49cb97e61db31544a2612600375a5c4e5fd740b93b93208"
+    },
+    {
+      "file": "patch3-7f07e5ee119e4-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "049dcd8e1430991cf5b23ed0cbc530e0e86f4930fcc5f8e387c3d3e03f261939",
+      "fingerprint": "4e6774d3cb1c04042ccddb33830eea80381a5870aab6575c403d5f87e148c799"
+    },
+    {
+      "file": "patch3-846f18ce1deb8-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "521e50add1ede275102e73683d4a8f03d1de67ee4d788796bd021ef35c6b0fc7",
+      "fingerprint": "2d98961c1b877365a5050b89d4a5138e6bc1c6b833196fbecd17197cb5bd82b4"
+    },
+    {
+      "file": "patch3-846f18ce1deb8-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "116081efd9c1f898e89f7251ffafb183e72d52ad881c17b4a23818c6096c738a",
+      "fingerprint": "ceada5725f2f0c58d6e0837a9e626778970c9f80e05b11b629abd72ab5ff0e53"
+    },
+    {
+      "file": "patch3-9461742d78366-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "3e36289d06748fde2f9125edeca2eb4ed84d6f6ea66b7f1bcfea809fd494a837",
+      "fingerprint": "a02771dccf6062192e32c3ecdaea8ca0598d62c26f6a94329bb0f8ee66f29abf"
+    },
+    {
+      "file": "patch3-9461742d78366-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "4404efd027804ea129a6354b70fb3cef685bf545de82edb93a59496517a47679",
+      "fingerprint": "2e15f53635e4b7480010e561e6bbefd6ca684447083e27582528ac4aaf53d318"
+    },
+    {
+      "file": "patch3-c300a053d69b2-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "dc1be4b92c50cb4d55efcba86df605a7b27d9d0591e14b609813ea2e21f72380",
+      "fingerprint": "3aff3aeb132a788f27c19ca990d16b452549aaa780429d4a7117cacb0af96d79"
+    },
+    {
+      "file": "patch3-c300a053d69b2-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "37120fa00286351303377953ff470fb369711197882551f1aacb6a247a04bd50",
+      "fingerprint": "ee5535b8a0a0a8fd9c6469b6785848d279d5a93e78059ddfc8bd8163843ea1cc"
+    },
+    {
+      "file": "patch3-dd712198411c6-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "bd8ad23c6b2d5d5248d17e4317f4744e465598caf904662460e57945d5692f95",
+      "fingerprint": "b8ca0b902d05a9a13f5a4bc8c37d485fc2a80f95772a8c860ff702c89b596cb3"
+    },
+    {
+      "file": "patch3-dd712198411c6-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "10b317684eda6289e18d837641476487f4f25f20993f205ffecfa86410490299",
+      "fingerprint": "cf944603e992adf498dcb9481e7f590ac7102fd0e0b297e6bda58b499609e52f"
+    },
+    {
+      "file": "patch3-f6b1f389f1d48-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "db923c748eb26427db796116256f8ee549cda4ebd4dec33c1b67ae81336f0dc9",
+      "fingerprint": "78a9f705e7d7422798834a4d3c49632fc48a2875c23542a8ad1310dc2452df33"
+    },
+    {
+      "file": "patch3-f6b1f389f1d48-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "9ecb64f72d1c5d26f8afbf5f8107c3cd11ffc3f40e8f02dc4f3e2f4911595008",
+      "fingerprint": "c5983c7c9e3d6298cdd59b406310d2374a1bd82ab6bc0a3b21fc6428f7e38fab"
+    },
+    {
+      "file": "patch3-f893ade1ae291-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "723c4c7f978b98ec5d3d217dccf0c9618339d16d08865fb826699befbff73dac",
+      "fingerprint": "6e7ac2137cf298b997eed6dec544477cb6ddef795e85e354ee998a19d8c144af"
+    },
+    {
+      "file": "patch3-f893ade1ae291-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "c4803af172f3c0567eea9c19b05cb60917206f7882277794e7867a4b91e608dc",
+      "fingerprint": "d5ec2d7aa957fdeda5ec9a9b5a485716d02d5dd0e481ce3c0e205863ec9feee1"
+    },
+    {
+      "file": "r40-365841ec133068b7-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "b3b30fc0604e7cb98f38be6274a48f2a4653f3aa9249f23a1f289a97618289a7",
+      "fingerprint": "374bd820a3d5d06e7ae8cc582d5fd88190f0e48a2b1b1031e9f34c80ff910292"
+    },
+    {
+      "file": "r40-8e85f0e6fc7e8850-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "10f6416c009bbd32ac6d86e19e0df4d0e21d786493c25aa113a7666e2dcccf5a",
+      "fingerprint": "b4f6c5feeff63df37481fe5540278dabb3aaefe628a76f7af3678acf94743e24"
+    },
+    {
+      "file": "r40-c4f7510626b2d045-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "9ba9065e9b2dc2a94cdc887f3432d01f5cd63500ef1d6e0ece0cecd91ab1c92d",
+      "fingerprint": "7da3e87556edb3ff205091481fbe0dabba372b66880332b386166208dec5f9ab"
+    },
+    {
+      "file": "r40-e160acdb9f6f2b23-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "b2357ea62462f1562c853b89a0d81cfb63aab4f9582cbda4cd3c0956d8a6a874",
+      "fingerprint": "c7af88f808ad12cf14de045c0e9c12e418a0134ff37bc9c91adead584d7a83ad"
+    },
+    {
+      "file": "r40-e2239611cdf820e7-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "ef39f5cf0e27cb60505d14c44951b41acb59096880541177b276f8f7c7148e5d",
+      "fingerprint": "1fa9e93fa7f642a74d21d3507d2b52c8bcfb5019b1c48239a5bcefd95fc5c331"
+    },
+    {
+      "file": "r40-fd14fb38f1d86759-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "6095f523a111e70320c83811c0ded8ca4daba7278a82a1ab3431eacdafe64f9f",
+      "fingerprint": "b9f5fd3106f83536b264648f027b6c158d26c658a73d8e5be70bc8fdd7bbca55"
+    },
+    {
+      "file": "ref46-02f8e6166b1ecd-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "2b21afbe87650384ca16a02f6678e996ce37a5d76bd696249f2d503d0e96e221",
+      "fingerprint": "c9e77d4d89e19489bf19ff60a16676c3267def6ec2f6f347bfc14247b3024065"
+    },
+    {
+      "file": "ref46-02f8e6166b1ecd-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "8ddbc3d072bff82cb2b8a1a74480b9b3a5e358e13f8f02707fdd778da43b4ae4",
+      "fingerprint": "b48cdb16c61be493daa648421946547ed362bd62fdc076180db656725af4e49f"
+    },
+    {
+      "file": "ref46-2924d5b3ac295b-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "4574cb34589d8595c0919200912f75e0b598bddc656e5306a4f7f77e79c26940",
+      "fingerprint": "15034d3a7e99f765e26c38f542b535381f0e0b55fe30582da2da51299190c8bf"
+    },
+    {
+      "file": "ref46-2924d5b3ac295b-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "5440149c4a89256d0fbb6ac2c32ab3ec1365c07cac4865dcbe20035a4bb91b92",
+      "fingerprint": "a515b945f4b3d9ec2904e4e19aca1fec326a573c7131b464d96c76868c6f563b"
+    },
+    {
+      "file": "ref46-4a242f9c40d970-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "17e93ad2be0cbd0300f7e6e4304985ebe3beeaa8561b905c824a8e5d656e04de",
+      "fingerprint": "3e22795cd46c23bc49ea382e231af49fd45ca9de4bb6b5aeeb2e4752e117b061"
+    },
+    {
+      "file": "ref46-4a242f9c40d970-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "0a85df7ef539126478992647773feb02184e00126d67802728b9fba0eff42e16",
+      "fingerprint": "18f7a8698e75e16b9fe4248534a79bfc5688b238b274f24f4bc1eb7f84581a7b"
+    },
+    {
+      "file": "ref46-cfb88e4b15e424-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "566bc2131b320f40d0075707e7419b04e172b774eb88108bca3bf6d49baf8ac5",
+      "fingerprint": "894f99d8bbdaa25956ef4e96651c809659ac03291a871ed154810b14c39adb37"
+    },
+    {
+      "file": "ref46-cfb88e4b15e424-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "2acdc1eaadceceba0166fc6ed6f6baf1752d5ce232633794af11674e23302ec5",
+      "fingerprint": "5388d40e7d048bc44337fec04ef56729b1d330c9a4ae88efb94062ef00769635"
+    },
+    {
+      "file": "rev45-3327690b96b03b4776-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "97f9aecd8d1045f77d9427a62cf656dca2d3e80d950b4a24a92bfa10a98da0bd",
+      "fingerprint": "0afb5def1e3f4ca85d63813da7518c3d5e57c775f08a4f88e662199c7e143d77"
+    },
+    {
+      "file": "rev45-3327690b96b03b4776-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "11746aec8b6e0b9a927e4ef5b2abc0010dc1626537cde0ffcf18d6781e6b5365",
+      "fingerprint": "a3bd7deb21c2170795199c5ad7dc8879b7cdc950f39c7c55da7f900b1d5c491a"
+    },
+    {
+      "file": "rev45-3427e8a46b031bf695-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "23c7d1a8032a17406030c1f263186e95fc1525d11bc35f7c149cc14f48b9b324",
+      "fingerprint": "efc6973b8d86cf65294b9ba280922e2028b80447dd7558dee13ec98ebb5252c9"
+    },
+    {
+      "file": "rev45-3427e8a46b031bf695-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "c9f9a33c6bbb91b427a53460d7ca3e3e8b149952fe3c7861ba43af41a3d41769",
+      "fingerprint": "be5ef2f5e54c4bb34be1d46829a7bb4826f5e402ea42f4314eb6a7e3ff227fa7"
+    },
+    {
+      "file": "rev45-4d5fc3ab6026b23bae-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "27cb614a03f98f3cc6bcd2810f77c3920f62aedf950e15784a2bece849cdf0a4",
+      "fingerprint": "1a90817f5fd5bfdeceae3714c6e473b1d0f2d559f86e3a13b0ccf8cc5a8ab00b"
+    },
+    {
+      "file": "rev45-4d5fc3ab6026b23bae-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "a35e4d95bb06a700f9492bb98c0fcd66228661594c42f45d8f31e51c1dbfdb3c",
+      "fingerprint": "5fe9e5875643c7801de70cafcb6cedc4b410c76de8e40c8094f346d69e7b89c3"
+    },
+    {
+      "file": "rev45-50ec7f726b266754da-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "6a95b3b078f8b30c5bd8fe6005d54543093827e6e94e3ddf5553e3bb9ad7ad92",
+      "fingerprint": "a8399ca5fb80407abaeae7ecef12fafd01f8a367c6d2c8b4cc03f3acda870251"
+    },
+    {
+      "file": "rev45-50ec7f726b266754da-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "554f787f3b8e3b0efec9f810173358822f658d9414016d2233d6eb3ff218e586",
+      "fingerprint": "87515b34e92bff871755c9ab42023a895801b3d6896e19bf4a43985d4cd68581"
+    },
+    {
+      "file": "rev45-5133d91da3ddf12a0e-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "59a4e298abacdf9ad7e9fbbc4c629ff5c715e8b5969f5dfda3530d69a2e701d4",
+      "fingerprint": "9957b33cc52372083ffac15e30c0fddca8c1538536490c6a55e1834b5579dde6"
+    },
+    {
+      "file": "rev45-5133d91da3ddf12a0e-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "f2dbf6db15cdff486b6c4d42d88383ab34e19ddd20f9ef0c40b6382f6023dcd8",
+      "fingerprint": "39d9894fb8a749bdaf150add3f14ad790bd4782905f2a142ce0432bc9ff64296"
+    },
+    {
+      "file": "rev45-56543206d273fd1ddf-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "132db8082bbe64fed244da40bf7b4ab2ab83a53ca1c4b85986305e795dd11ed0",
+      "fingerprint": "e092597696ad5d5d684b4252be72a0988c284e38f3f87ab4f5a89fd539925329"
+    },
+    {
+      "file": "rev45-56543206d273fd1ddf-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "ce1a9a1bff59587a14067ac47246fde48759f404505c040dbbb63eb043c6cdd6",
+      "fingerprint": "75bfe76a22ee688e9325e576081b6bc13ed466906818081e375aa8eec4eb859d"
+    },
+    {
+      "file": "rev45-56e13b2d30067767c1-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "a4cf566e14fae491ee1e050d4e718a0c008434a1acd626faad4d139e24b068c8",
+      "fingerprint": "d1d9b1b037a921a2ad099698ea473555dd40ec8ebb64eedf6b685be3583c7d5b"
+    },
+    {
+      "file": "rev45-56e13b2d30067767c1-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "89be70a2b9b098a8ae8503f2d247146a9295d8d5a3beee590ff91bcb3052feeb",
+      "fingerprint": "17cda90013399d5b6b71ddf13ab484f204d008db200ee56b3fa0b0bf4b6f91ba"
+    },
+    {
+      "file": "rev45-70c7b26f6ed4c57b2c-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "b06de2aefae98e0ab2885db34e9779276cdee2b36c9468c3559b36029f87f35c",
+      "fingerprint": "f45fd4b2b8511f1ac10725adf5fa3ffc9522afa906c9bff10f47f9652693dda4"
+    },
+    {
+      "file": "rev45-70c7b26f6ed4c57b2c-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "f48a8938f78f52ea6f00fa3f0441b734def8e52d52428a55869136c104dd13e8",
+      "fingerprint": "f76bdd6b2a1d14f226f03d513278eb25003a64dfbb0d46aeaf5d2a699d421874"
+    },
+    {
+      "file": "rev45-751047f9a2f176dacd-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "f590d7c89b017eb3bc2f485a640ef042b5fb77262af0a0a73fde32a2c97b1ef9",
+      "fingerprint": "09efcdd0ccf94ba67ef2ca2bdadc7d3648688de4816089a5413b2c5245c52585"
+    },
+    {
+      "file": "rev45-751047f9a2f176dacd-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "8e5e9a5fa6be6128fec523d8f2fc2484a552e058c6f11ec466c27682c02cebc2",
+      "fingerprint": "99cc6f8c7a7ae398f7cd7145e5383426ab3f45d4ca8fac2cdef1316d40ee23c7"
+    },
+    {
+      "file": "rev45-7988e53a9456fe5413-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "0c4721d55331b4b2ce2c55308197b757e35dd94240c88466c8c1231a197956b7",
+      "fingerprint": "10fec069bd7cbd87f4d5bbda33a5a666534b3cabaa77052230849b25b91272c7"
+    },
+    {
+      "file": "rev45-7988e53a9456fe5413-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "5fd5e62832f5689464deee5250dfb21d02eccc738af667baf6574b7b9fe6e9c9",
+      "fingerprint": "3cc9ad4703997a85431e9118b54a01a7f531e302decbc5e42b3c2d46cd5c60b4"
+    },
+    {
+      "file": "rev45-8e7c1f7331fd6eba7a-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "f75084c35de11a0760c3535aa17bed94c16a473138473b7c4cbb60a106db455f",
+      "fingerprint": "ba48b0d48653d525b86a8edb7bdb9c59a0d2d70cbb4819f050b67327772e7b97"
+    },
+    {
+      "file": "rev45-8e7c1f7331fd6eba7a-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "a7292138bd2419bd8ac98ea23d42f45eee10c2c22d50e63d4c87745573da1f62",
+      "fingerprint": "ff9ab8a7aac6a69797733818768067f23e576afe9565c46d7a67d7879ed4b958"
+    },
+    {
+      "file": "rev45-c68d1586c464e7b209-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "db3ccedb9b98cbacb8e0f26305a1d800f7c0ae7e020aa79ed095af1fe3c0b7fb",
+      "fingerprint": "f2465be6fe79f91f12989c9aded65164452cb1c9aa76edfafcce8f63b027934c"
+    },
+    {
+      "file": "rev45-c68d1586c464e7b209-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "cfc04db9c8329497db62cc15cc7b45642a45181c410439e2c275036471a24d07",
+      "fingerprint": "028278071290aba6aa888947063af76a140851a438f2d99528e492d4074ef354"
+    },
+    {
+      "file": "rev45-d84b895490fa14dcbc-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "e76b050e077a942608ea3e58c022ba56fad1627814efe562125c37dd39557f9b",
+      "fingerprint": "69aa6176aca5514006015e8129a43a28aed9d316bb918b82f2053ac37b80e3b9"
+    },
+    {
+      "file": "rev45-d84b895490fa14dcbc-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "93439fded821edb3a94556394af3f83d540b52240497d6b2f7521a61a8c7818d",
+      "fingerprint": "b0ce0ddc029c114a10dfca037433da15f647adb65762ee53e7ea011817aa441c"
+    },
+    {
+      "file": "rev45-e82def9da3d7b63478-claude.json",
+      "model": "claude-opus-5-5",
+      "family": "claude",
+      "effort": "high",
+      "sha": "90afa86fc622292c19ad2764be8580fd13deebcbb2c05153b8d5a29b7084c9b2",
+      "fingerprint": "5dcefab62417a896fe8af03a9dfea29a89937805ee4da060cc6d870d3277589a"
+    },
+    {
+      "file": "rev45-e82def9da3d7b63478-codex.json",
+      "model": "gpt-6.2-sol",
+      "family": "codex",
+      "effort": "high",
+      "sha": "3bf723d6d4d030c7786217dc05b9aaa801a116e0beacb44040957eb9c87699ce",
+      "fingerprint": "b4bf8b1afe74b73480bc4c5c288175dd73dc9be8c4343f9258d5cd9a7c9586f7"
+    }
+  ]
+}

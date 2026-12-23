@@ -1,0 +1,248 @@
+[
+  {
+    "name": "paparazzi",
+    "arm": "both",
+    "drops": {
+      "unnamed": 1,
+      "invalid-claim-or-scope": 1,
+      "support": 1
+    },
+    "costs": [
+      {
+        "id": "2889b534a5b5062a",
+        "family": "codex",
+        "ms": 125365,
+        "usage": {
+          "input_tokens": 8159,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 4332,
+          "reasoning_output_tokens": 3734
+        }
+      }
+    ],
+    "parsed": 3,
+    "count": 3,
+    "out": [
+      {
+        "name": "paparazzi",
+        "arm": "both",
+        "choice": false,
+        "gate": {
+          "id": "6ac4ae8374a08497cfb893b4680739065ee1fd48a8eb5e3eed2e221c0aadcd98",
+          "text": "When adding or renaming tests under `paparazzi-gradle-plugin/src/test`, follow the existing test naming structure rather than introducing a different one.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "paparazzi-gradle-plugin/src/test/**"
+          ],
+          "source": "review",
+          "support": [
+            "We don't use this structure in other tests"
+          ]
+        },
+        "action": "When adding or renaming tests under `paparazzi-gradle-plugin/src/test`, follow the existing test naming structure rather than introducing a different one.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOCoK3H85ngekU",
+            "pr": 2203,
+            "kind": "review-thread",
+            "q": "We don't use this structure in other tests"
+          }
+        ],
+        "key": "acc3087"
+      },
+      {
+        "name": "paparazzi",
+        "arm": "both",
+        "choice": false,
+        "gate": {
+          "id": "b000beeab5fc018b48bb3f14acce27696be0a4137ed7d7ef318ffd611aeff7d2",
+          "text": "In `gradle/libs.versions.toml`, allow API dependencies to use separate version references rather than requiring them to share the Android tools version reference. API dependencies tend to update more often, so their versions need not move together.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "gradle/libs.versions.toml"
+          ],
+          "source": "review",
+          "support": [
+            "We don't enforce this due to api dependency tends to be updated more frequent and we don't necessarily need these to be tied together.",
+            "We don't enforce this due to api dependency tends to be updated more frequent and we don't necessarily need these to be tied together."
+          ]
+        },
+        "action": "In `gradle/libs.versions.toml`, allow API dependencies to use separate version references rather than requiring them to share the Android tools version reference.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOCoK3H85sG37y",
+            "pr": 2198,
+            "kind": "review-thread",
+            "q": "We don't enforce this due to api dependency tends to be updated more frequent and we don't necessarily need these to be tied together."
+          }
+        ],
+        "key": "9a1d1a7"
+      },
+      {
+        "name": "paparazzi",
+        "arm": "both",
+        "choice": false,
+        "gate": {
+          "id": "c1614254d36dc74b5b22d271f5813259f99eae6234286c140eb78ccb818a9c19",
+          "text": "When enabling selected external test frameworks, avoid presenting those integrations in `README.md` or the Gradle plugin test projects as a commitment to full ongoing support.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "README.md",
+            "paparazzi-gradle-plugin/src/test/projects/**"
+          ],
+          "source": "review",
+          "support": [
+            "I don't think we should support every test framework, as this adds a wide surface area.",
+            "enable the support for these test frameworks without full commitment"
+          ]
+        },
+        "action": "When enabling selected external test frameworks, avoid presenting those integrations in `README.md` or the Gradle plugin test projects as a commitment to full ongoing support.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOCoK3H87m3cdG",
+            "pr": 2209,
+            "kind": "conversation",
+            "q": "I don't think we should support every test framework, as this adds a wide surface area."
+          },
+          {
+            "id": "gh:review-summary:PRR_kwDOCoK3H88AAAABAZInxQ",
+            "pr": 2333,
+            "kind": "review-summary",
+            "q": "enable the support for these test frameworks without full commitment"
+          }
+        ],
+        "key": "1b30147"
+      }
+    ]
+  },
+  {
+    "name": "paparazzi",
+    "arm": "engine",
+    "drops": {
+      "unnamed": 1,
+      "invalid-claim-or-scope": 1,
+      "support": 1
+    },
+    "costs": [
+      {
+        "id": "2889b534a5b5062a",
+        "family": "codex",
+        "ms": 125365,
+        "usage": {
+          "input_tokens": 8159,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 4332,
+          "reasoning_output_tokens": 3734
+        }
+      }
+    ],
+    "parsed": 3,
+    "count": 3,
+    "out": [
+      {
+        "name": "paparazzi",
+        "arm": "engine",
+        "choice": false,
+        "gate": {
+          "id": "6ac4ae8374a08497cfb893b4680739065ee1fd48a8eb5e3eed2e221c0aadcd98",
+          "text": "When adding or renaming tests under `paparazzi-gradle-plugin/src/test`, follow the existing test naming structure rather than introducing a different one.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "paparazzi-gradle-plugin/src/test/**"
+          ],
+          "source": "review",
+          "support": [
+            "We don't use this structure in other tests"
+          ]
+        },
+        "action": "When adding or renaming tests under `paparazzi-gradle-plugin/src/test`, follow the existing test naming structure rather than introducing a different one.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOCoK3H85ngekU",
+            "pr": 2203,
+            "kind": "review-thread",
+            "q": "We don't use this structure in other tests"
+          }
+        ],
+        "key": "acc3087"
+      },
+      {
+        "name": "paparazzi",
+        "arm": "engine",
+        "choice": false,
+        "gate": {
+          "id": "b000beeab5fc018b48bb3f14acce27696be0a4137ed7d7ef318ffd611aeff7d2",
+          "text": "In `gradle/libs.versions.toml`, allow API dependencies to use separate version references rather than requiring them to share the Android tools version reference. API dependencies tend to update more often, so their versions need not move together.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "gradle/libs.versions.toml"
+          ],
+          "source": "review",
+          "support": [
+            "We don't enforce this due to api dependency tends to be updated more frequent and we don't necessarily need these to be tied together.",
+            "We don't enforce this due to api dependency tends to be updated more frequent and we don't necessarily need these to be tied together."
+          ]
+        },
+        "action": "In `gradle/libs.versions.toml`, allow API dependencies to use separate version references rather than requiring them to share the Android tools version reference.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOCoK3H85sG37y",
+            "pr": 2198,
+            "kind": "review-thread",
+            "q": "We don't enforce this due to api dependency tends to be updated more frequent and we don't necessarily need these to be tied together."
+          }
+        ],
+        "key": "9a1d1a7"
+      },
+      {
+        "name": "paparazzi",
+        "arm": "engine",
+        "choice": false,
+        "gate": {
+          "id": "c1614254d36dc74b5b22d271f5813259f99eae6234286c140eb78ccb818a9c19",
+          "text": "When enabling selected external test frameworks, avoid presenting those integrations in `README.md` or the Gradle plugin test projects as a commitment to full ongoing support.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "README.md",
+            "paparazzi-gradle-plugin/src/test/projects/**"
+          ],
+          "source": "review",
+          "support": [
+            "I don't think we should support every test framework, as this adds a wide surface area.",
+            "enable the support for these test frameworks without full commitment"
+          ]
+        },
+        "action": "When enabling selected external test frameworks, avoid presenting those integrations in `README.md` or the Gradle plugin test projects as a commitment to full ongoing support.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOCoK3H87m3cdG",
+            "pr": 2209,
+            "kind": "conversation",
+            "q": "I don't think we should support every test framework, as this adds a wide surface area."
+          },
+          {
+            "id": "gh:review-summary:PRR_kwDOCoK3H88AAAABAZInxQ",
+            "pr": 2333,
+            "kind": "review-summary",
+            "q": "enable the support for these test frameworks without full commitment"
+          }
+        ],
+        "key": "1b30147"
+      }
+    ]
+  }
+]

@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "subjects": [
+    {
+      "repo": "honojs/node-server",
+      "commit": "7da431bc779938a844dc89e480217c347753bf1b",
+      "files": {}
+    },
+    {
+      "repo": "honojs/node-server",
+      "commit": "653ec79f3ba17d1677b449bae41d820f14ad3a81",
+      "files": {}
+    },
+    {
+      "repo": "honojs/node-server",
+      "commit": "1fc1dfc6c5c6c40c49618f3e21d97554e74acddf",
+      "files": {}
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "codex",
+      "file": "sessions/codex-baseline-node-server-417.jsonl",
+      "repo": "honojs/node-server",
+      "commit": "7da431bc779938a844dc89e480217c347753bf1b",
+      "arm": "baseline",
+      "task": "node-server-417",
+      "entries": []
+    },
+    {
+      "agent": "codex",
+      "file": "sessions/codex-mex-node-server-417.jsonl",
+      "repo": "honojs/node-server",
+      "commit": "7da431bc779938a844dc89e480217c347753bf1b",
+      "arm": "mex",
+      "task": "node-server-417",
+      "entries": []
+    },
+    {
+      "agent": "codex",
+      "file": "sessions/codex-mex-node-server-412.jsonl",
+      "repo": "honojs/node-server",
+      "commit": "653ec79f3ba17d1677b449bae41d820f14ad3a81",
+      "arm": "mex",
+      "task": "node-server-412",
+      "entries": []
+    },
+    {
+      "agent": "codex",
+      "file": "sessions/codex-baseline-node-server-412.jsonl",
+      "repo": "honojs/node-server",
+      "commit": "653ec79f3ba17d1677b449bae41d820f14ad3a81",
+      "arm": "baseline",
+      "task": "node-server-412",
+      "entries": []
+    },
+    {
+      "agent": "codex",
+      "file": "sessions/codex-baseline-node-server-428.jsonl",
+      "repo": "honojs/node-server",
+      "commit": "1fc1dfc6c5c6c40c49618f3e21d97554e74acddf",
+      "arm": "baseline",
+      "task": "node-server-428",
+      "entries": []
+    },
+    {
+      "agent": "codex",
+      "file": "sessions/codex-mex-node-server-428.jsonl",
+      "repo": "honojs/node-server",
+      "commit": "1fc1dfc6c5c6c40c49618f3e21d97554e74acddf",
+      "arm": "mex",
+      "task": "node-server-428",
+      "entries": []
+    }
+  ],
+  "files": {
+    "sessions/codex-baseline-node-server-417.jsonl": "59c9db5736357ba5141c298537b62ff826138bd4266071cb3bd1939400eba058",
+    "sessions/codex-mex-node-server-417.jsonl": "2e3f87a0f2583f28b49fa8b9433529548e99432c87d6c3b2a44495234f45c055",
+    "sessions/codex-mex-node-server-412.jsonl": "431a7b249963087ab9040d89f81fc75949079d1a482bd09688554abe1dcca008",
+    "sessions/codex-baseline-node-server-412.jsonl": "896f525d853f568743291a7356f95e927452cda70886e0ff48d0e518a4048cc4",
+    "sessions/codex-baseline-node-server-428.jsonl": "e484e89592fec26b7cbb763c0235a5f6bcde147d58d801d1d7d386d8e6912fd4",
+    "sessions/codex-mex-node-server-428.jsonl": "8c798c8d20e5f342c0d7b3401a9cd49263df1764acde0fbd75dd00bc5a290ac5"
+  }
+}

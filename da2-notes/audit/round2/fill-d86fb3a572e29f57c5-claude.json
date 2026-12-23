@@ -1,0 +1,46 @@
+{
+  "fingerprint": "2dfa646ce8852faf783485ed069bc8e10d069d8753331e2acea4ba1540380798",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 13151,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1515,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 916,
+    "output_tokens_details": {
+      "thinking_tokens": 508
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1515,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 916,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1515,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1515
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.030448000000000003,
+  "response": "```json\n{\"wrong\":[{\"id\":\"W1\",\"wrong\":false,\"reason\":\"Nothing contradicts it; PostgREST-style record GET endpoints return arrays.\"},{\"id\":\"W2\",\"wrong\":false,\"reason\":\"Request bodies in the shared schemas use camelCase, and nothing shown contradicts this.\"},{\"id\":\"W3\",\"wrong\":false,\"reason\":\"Reusing a single definition for constants is consistent with the shared-schemas design.\"},{\"id\":\"W4\",\"wrong\":false,\"reason\":\"The shared-schemas package holds the frontend and backend contracts.\"},{\"id\":\"W5\",\"wrong\":false,\"reason\":\"The functions/ directory contains the Deno-based edge function code.\"},{\"id\":\"W6\",\"wrong\":false,\"reason\":\"The Deno server runs functions and workers, while the main logic lives in backend.\"},{\"id\":\"W7\",\"wrong\":false,\"reason\":\"The OAuth endpoints use redirect_uri, and nothing contradicts this.\"},{\"id\":\"W8\",\"wrong\":false,\"reason\":\"This is reasonable testing guidance with no contradiction.\"},{\"id\":\"W9\",\"wrong\":false,\"reason\":\"The repository has an openapi/ directory with API specifications.\"}]}\n```"
+}

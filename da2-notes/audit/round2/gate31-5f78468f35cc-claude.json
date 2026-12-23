@@ -1,0 +1,46 @@
+{
+  "fingerprint": "11796a1653e3e4f395f3f2b76374b37269f9e028cf27fc8b324b5e422de056af",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 8884,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 18843,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 265,
+    "output_tokens_details": {
+      "thinking_tokens": 196
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 18843,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 265,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 18843,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 18843
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.156052,
+  "response": "{\"verdicts\":[{\"rule\":\"D1\",\"verdict\":\"keep\"},{\"rule\":\"D2\",\"verdict\":\"keep\"},{\"rule\":\"D3\",\"verdict\":\"drop-vague\"}]}"
+}

@@ -1,0 +1,46 @@
+{
+  "fingerprint": "59ed04f4c6af64d74b4b6eb9405f3980768324d7c6c0861317d46019b396fbc0",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 39160,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13450,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 4536,
+    "output_tokens_details": {
+      "thinking_tokens": 2120
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 13450,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 4536,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13450,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 13450
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.198328,
+  "response": "{\"rules\":[\n{\"text\":\"Put each icon's SVG files in a single folder `icons/<name>/`, and name that folder exactly like the name prefix of its SVG files (e.g. `icons/react/react-original.svg`).\",\"kind\":\"placement\",\"scope\":[\"icons/**\"],\"source\":\"CONTRIBUTING.md\",\"quote\":\"The folder name must matches the name value uses for the SVG files.\"},\n{\"text\":\"Form the technology name by lowercasing it and concatenating the words, without acronyms (e.g. `amazonwebservices`, `microsoftsqlserver`). Use this name for both file and folder names.\",\"kind\":\"conventions\",\"scope\":[\"icons/**\",\"devicon.json\"],\"source\":\"CONTRIBUTING.md\",\"quote\":\"For the technology name, make the file and folder name lowercase and concatenate them.\"},\n{\"text\":\"Name each SVG `<name>-<original|plain|line>[-wordmark].svg`. Wordmark versions must contain the technology's name.\",\"kind\":\"conventions\",\"scope\":[\"icons/**\"],\"source\":\"CONTRIBUTING.md\",\"quote\":\"The SVG name follows this convention: <code>(Technology name)-(original|plain|line)(-wordmark?).</code>\"},\n{\"text\":\"Make each `.svg` contain exactly one version of the icon in a `0 0 128 128` viewBox. The icon must be centered horizontally and vertically, with a transparent background.\",\"kind\":\"conventions\",\"scope\":[\"icons/**/*.svg\"],\"source\":\"CONTRIBUTING.md\",\"quote\":\"Each <code>.svg</code> file contains one version of an icon in a <code>0 0 128 128</code> viewbox.\"},\n{\"text\":\"Convert all strokes and text in the SVG to filled paths. The Icomoon font conversion requires this.\",\"kind\":\"conventions\",\"scope\":[\"icons/**/*.svg\"],\"source\":\"CONTRIBUTING.md\",\"quote\":\"The icon's strokes and texts must be fills.\"},\n{\"text\":\"Set colors with the `fill` attribute, not with CSS classes. This prevents class name clashes when the SVG is used inline.\",\"kind\":\"conventions\",\"scope\":[\"icons/**/*.svg\"],\"source\":\"CONTRIBUTING.md\",\"quote\":\"Each <code>.svg</code> must use the <code>fill</code> attribute instead of using <code>classes</code> for colors.\"},\n{\"text\":\"Keep `plain` and `line` versions (with or without wordmark) simple: one color only, with all paths united. Any color is fine because it is stripped during the font build.\",\"kind\":\"conventions\",\"scope\":[\"icons/**/*-plain*.svg\",\"icons/**/*-line*.svg\"],\"source\":\"CONTRIBUTING.md\",\"quote\":\"They must have only one color and the paths are united.\"},\n{\"text\":\"Provide between 1 and 6 versions per icon. At least one must be usable as a font icon (`plain` or `line`, or an `original` simple enough to serve as one).\",\"kind\":\"conventions\",\"scope\":[\"icons/**\"],\"source\":\"CONTRIBUTING.md\",\"quote\":\"the minimum is 1 and the maximum 6 (for now). You must also have at least one version that can be make into an icon.\"},\n{\"text\":\"If a logo is simple enough that its original version also works as the plain/font version, provide only one file and name it `original`. Aliases are no longer needed.\",\"kind\":\"conventions\",\"scope\":[\"icons/**\"],\"source\":\"CONTRIBUTING.md\",\"quote\":\"you'll only need to make one of the version (either <b>original</b> or <b>plain</b>) and name them <b>original</b>.\"},\n{\"text\":\"Do not hand-optimize or minify SVGs or prefix their IDs. The optimize-bot does this automatically.\",\"kind\":\"pitfall\",\"scope\":[\"icons/**/*.svg\"],\"source\":\"CONTRIBUTING.md\",\"quote\":\"icon contributors don't have to optimize/minify their SVGs anymore!\"},\n{\"text\":\"When adding or changing an icon, add or update its entry in `devicon.json` with `name`, `tags`, `versions.SVG`, `versions.font`, `color` and `aliases`. The build script depends on this file.\",\"kind\":\"process\",\"scope\":\"repo\",\"source\":\"CONTRIBUTING.md\",\"quote\":\"Before you open a PR into Devicon, you must update the <code>devicon.json</code>.\",\"check\":{\"type\":\"co-change\",\"when\":[\"icons/**\"],\"also\":[\"devicon.json\"]},\"appliesWhen\":{\"paths\":[\"icons/**\"]}},\n{\"text\":\"In `devicon.json`, make `name` lowercase with no spaces or dashes, and make `color` a single hex color including `#`. Keep the `aliases` attribute (it may be `[]`) for backward compatibility, and never list alias versions in `versions.font`.\",\"kind\":\"conventions\",\"scope\":[\"devicon.json\"],\"source\":\"CONTRIBUTING.md\",\"quote\":\"Must be lower case, no space and don't have the dash '-' character.\"},\n{\"text\":\"Only add icons for development languages and tools, or for accepted related fields. Do not add icons for tech companies themselves, only for their services.\",\"kind\":\"scope\",\"scope\":[\"icons/**\",\"devicon.json\"],\"source\":\"CONTRIBUTING.md\",\"quote\":\"Tech companies used to be accepted in the repository. However, we do not accept them anymore.\"},\n{\"text\":\"Open a separate pull request for each icon, targeting the `develop` branch. Never put several icons in one PR or commit.\",\"kind\":\"process\",\"scope\":\"repo\",\"source\":\"CONTRIBUTING.md\",\"quote\":\"Create a separated pull request (PR) towards the <code>develop</code> branch for each Icon.\",\"check\":{\"type\":\"base-branch\",\"base\":{\"anyOf\":[\"develop\"]}}},\n{\"text\":\"Title a new-icon PR `new icon: <name> (<versions>)` and an icon-update PR `update icon: <name> (<versions>)`. peek-bot parses the title to find the icon and fails if the format differs.\",\"kind\":\"process\",\"scope\":\"repo\",\"source\":\"CONTRIBUTING.md\",\"quote\":\"Include the name of the Icon in the pull request title in this format: <code>new icon: <i>Icon name</i> (<i>versions</i>)</code>\",\"check\":{\"type\":\"pr-title\",\"pattern\":\"^(new|update) icon: \\\\S+ \\\\(.+\\\\)$\"},\"appliesWhen\":{\"paths\":[\"icons/**\"]}},\n{\"text\":\"Name non-protected branches `<username>/feature/<description>`, whether the change is a fix, refactor or feature.\",\"kind\":\"process\",\"scope\":\"repo\",\"source\":\"CONTRIBUTING.md\",\"quote\":\"Additional branches <b>must</b> follow the pattern <code><i>username</i>/feature/<i>description</i></code>.\",\"check\":{\"type\":\"head-branch\",\"pattern\":\"^[^/]+/feature/.+\"}},\n{\"text\":\"If CI fails with an SHA integrity error, delete `package-lock.json`, run `npm install` to regenerate it, and commit the result.\",\"kind\":\"pitfall\",\"scope\":[\"package-lock.json\"],\"source\":\"CONTRIBUTING.md\",\"quote\":\"Remove the <code>package-lock.json</code> and run `npm install` to generate a new file.\"}\n]}"
+}

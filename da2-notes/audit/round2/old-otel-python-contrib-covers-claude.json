@@ -1,0 +1,46 @@
+{
+  "fingerprint": "aa654cc00e238fa778fd8c2435832b7300fdd2e7091873493e690ca6e5f40d14",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 17532,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 7344,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1836,
+    "output_tokens_details": {
+      "thinking_tokens": 113
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 7344,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1836,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 7344,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 7344
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.09548000000000001,
+  "response": "{\"coverage\":[{\"id\":\"OTEL2\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers skipping changelog fragments for docs-only changes.\"},{\"id\":\"OTEL6\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers testing the oldest and latest dependency versions with tox factors.\"},{\"id\":\"OTEL8\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers pinning versions in test requirements files.\"},{\"id\":\"OTEL11\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers Pyright include entries in pyproject.toml.\"},{\"id\":\"OTEL24\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers the dict merge operator style.\"},{\"id\":\"OTEL26\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers oldest/latest naming for requirements files.\"},{\"id\":\"OTEL27\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers adding packages to the release workflows.\"},{\"id\":\"OTEL31\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers naming changelog fragments after the PR number.\"},{\"id\":\"OTEL36\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers where a host.id detector should live.\"},{\"id\":\"OTEL38\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers registering a package in eachdist.ini and similar places.\"},{\"id\":\"OTEL39\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers running the bootstrap generation script.\"},{\"id\":\"OTEL47\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers leaving TODOs for deprecated code paths.\"},{\"id\":\"OTEL53\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers keeping test sleeps short.\"},{\"id\":\"OTEL56\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers using assertAlmostEqual.\"},{\"id\":\"OTEL66\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers changelog fragment file naming.\"},{\"id\":\"OTEL69\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers using subTest in loops.\"},{\"id\":\"OTEL71\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers using changelog fragments instead of editing CHANGELOG.md.\"},{\"id\":\"OTEL72\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers issue-linking wording in PR descriptions.\"},{\"id\":\"OTEL74\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers cleaning up event listeners in tests.\"},{\"id\":\"OTEL83\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule requires running tox -e precommit before pushing.\"},{\"id\":\"OTEL85\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers adding a detector to the release workflows.\"},{\"id\":\"OTEL89\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers code that has moved to another repository.\"},{\"id\":\"OTEL90\",\"rules\":[],\"contradicts\":[],\"reason\":\"R1 asks for generate-workflows only when adding a Python release, not when bumping a dependency version.\"},{\"id\":\"OTEL91\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers generating oldest/latest requirements with uv.\"},{\"id\":\"OTEL100\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers avoiding deprecated semconv attributes.\"},{\"id\":\"OTEL103\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers Python 3.9-compatible type annotations.\"},{\"id\":\"OTEL123\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers the CI matrix for PRs versus the merge queue.\"},{\"id\":\"OTEL124\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers keeping pypy in PR CI.\"},{\"id\":\"OTEL137\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers bumping latest test requirements.\"},{\"id\":\"OTEL138\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers calling out breaking changes in the changelog.\"},{\"id\":\"OTEL140\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers recording the source hash of vendored code.\"},{\"id\":\"OTEL141\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers license headers on modified vendored code.\"},{\"id\":\"OTEL142\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers recording the source hash of vendored code.\"},{\"id\":\"OTEL146\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule covers using uv sync instead of lock exports in workflows.\"},{\"id\":\"OTEL152\",\"rules\":[],\"contradicts\":[],\"reason\":\"This is an approval comment and no rule covers passing span attributes at creation.\"}]}"
+}

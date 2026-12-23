@@ -1,0 +1,198 @@
+{
+  "ok": true,
+  "source": "native",
+  "entries": [
+    {
+      "id": "mx_fact8cde2d468d66b0142289bf604db82042",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22c/c11/homes/baseline-czZB3F/mex/.mex/projects/g-c1ff2f82efc919b2b4d6f080/notes/mx_fact8cde2d468d66b0142289bf604db82042.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:fd3ee8d96355f256e2cd30802d4cb82e3a61717bfbcbae095e53622f4f3962a2",
+      "one_line": "`src` never imports `benchmarks`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "relation",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_factb773d1d9721a99c5c868a82ce300fa12",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22c/c11/homes/baseline-czZB3F/mex/.mex/projects/g-c1ff2f82efc919b2b4d6f080/notes/mx_factb773d1d9721a99c5c868a82ce300fa12.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:95b4be58e296568b67797cb855d75ee0cab24bb7d8f39f7ad8c21450da312e82",
+      "one_line": "`src` never imports `runtime-tests`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "relation",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_factc02e0812ab8f9cbf731ca56b05294f32",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22c/c11/homes/baseline-czZB3F/mex/.mex/projects/g-c1ff2f82efc919b2b4d6f080/notes/mx_factc02e0812ab8f9cbf731ca56b05294f32.md",
+      "kind": "procedure",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:7be202b139ac5d7f8175eb1ec9de7c9a882e506a786b06c9f4d2ca30b7b3d118",
+      "one_line": "CI runs `bun run test` on matching push and pull request events (`.github/workflows/ci.yml`).",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "key",
+          "role": "complete",
+          "status": "pass",
+          "now": {
+            "pull_request": {
+              "branches": [
+                "*"
+              ],
+              "paths-ignore": [
+                "docs/**",
+                ".vscode/**",
+                "README.md",
+                ".gitignore",
+                "LICENSE"
+              ]
+            },
+            "push": {
+              "branches": [
+                "main",
+                "next"
+              ]
+            }
+          },
+          "files_changed": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "index": 1,
+          "kind": "command",
+          "role": "supporting",
+          "status": "pass",
+          "now": true,
+          "files_changed": [
+            "package.json"
+          ]
+        },
+        {
+          "index": 2,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true,
+          "files_changed": [
+            ".github/workflows/ci.yml"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mx_factd58f83e9c9fcdb02256cfec929d03b27",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22c/c11/homes/baseline-czZB3F/mex/.mex/projects/g-c1ff2f82efc919b2b4d6f080/notes/mx_factd58f83e9c9fcdb02256cfec929d03b27.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "unknown",
+      "entry_hash": "sha256:5644437d752762ee5a592598871e493e73993f25ce8549610384ccee5ed0f3fa",
+      "one_line": "`dist` never imports `benchmarks`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "relation",
+          "role": "complete",
+          "status": "floor",
+          "reason": "the file index has not verified the current source directory"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup443cdec7706f289b892c1603",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22c/c11/homes/baseline-czZB3F/mex/.mex/projects/g-c1ff2f82efc919b2b4d6f080/notes/mx_setup443cdec7706f289b892c1603.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:2520c3ec3750ef368ceb1e758f22ca707f0e6bf9868de19f9fcc2eb23ed5a8de",
+      "one_line": "Lint: `bun run lint`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true,
+          "files_changed": [
+            "package.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mx_setup70a31302ef636f6b2cc03eef",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22c/c11/homes/baseline-czZB3F/mex/.mex/projects/g-c1ff2f82efc919b2b4d6f080/notes/mx_setup70a31302ef636f6b2cc03eef.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:32cd36d120cdc4141a70f236bdf364beaf3e04f1577fdc5f2c046e4c87410098",
+      "one_line": "Tests: `bun run test`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true,
+          "files_changed": [
+            "package.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mx_setup83328e8d852704284d753208",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22c/c11/homes/baseline-czZB3F/mex/.mex/projects/g-c1ff2f82efc919b2b4d6f080/notes/mx_setup83328e8d852704284d753208.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:7ccaba136edf2fefca09d95a235350aa76f3721e45add1203313698ae9e7fbfa",
+      "one_line": "Build: `bun run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true,
+          "files_changed": [
+            "package.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "held": 6,
+    "changed": 0,
+    "broken": 0,
+    "unknown": 1
+  },
+  "findings": [],
+  "problems": 0
+}

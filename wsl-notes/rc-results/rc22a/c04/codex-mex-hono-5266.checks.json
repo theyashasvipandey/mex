@@ -1,0 +1,214 @@
+{
+  "ok": true,
+  "source": "native",
+  "entries": [
+    {
+      "id": "mx_2a1147642bfdb8f9ddaeee6a",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22a/c04/homes/mex-2GQBHI/mex/.mex/projects/g-c1ff2f82efc919b2b4d6f080/notes/mx_2a1147642bfdb8f9ddaeee6a.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "unknown",
+      "entry_hash": "sha256:6a0db80a88b974c1c1903cd28968c5e43661bc91ef5c63417a2d1d6f91656127",
+      "one_line": "The dev helper, logger, and color tests expect ANSI output by default and pass with `env -u NO_COLOR` when the shell exports NO_COLOR.",
+      "checks": []
+    },
+    {
+      "id": "mx_fact8cde2d468d66b0142289bf604db82042",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22a/c04/homes/mex-2GQBHI/mex/.mex/projects/g-c1ff2f82efc919b2b4d6f080/notes/mx_fact8cde2d468d66b0142289bf604db82042.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:88a33d4932d88cad7f5a34c70768bbb4848263989ec4479d4f9866f2959a51d0",
+      "one_line": "`src` never imports `benchmarks`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "relation",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_factb773d1d9721a99c5c868a82ce300fa12",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22a/c04/homes/mex-2GQBHI/mex/.mex/projects/g-c1ff2f82efc919b2b4d6f080/notes/mx_factb773d1d9721a99c5c868a82ce300fa12.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:95b4be58e296568b67797cb855d75ee0cab24bb7d8f39f7ad8c21450da312e82",
+      "one_line": "`src` never imports `runtime-tests`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "relation",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_factc02e0812ab8f9cbf731ca56b05294f32",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22a/c04/homes/mex-2GQBHI/mex/.mex/projects/g-c1ff2f82efc919b2b4d6f080/notes/mx_factc02e0812ab8f9cbf731ca56b05294f32.md",
+      "kind": "procedure",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:411815e256204813a3a4dc90b09f3ec9bb4c3aef6ca24735ae183d5045d51d63",
+      "one_line": "CI runs `bun run test` on matching push and pull request events (`.github/workflows/ci.yml`).",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "key",
+          "role": "complete",
+          "status": "pass",
+          "now": {
+            "pull_request": {
+              "branches": [
+                "*"
+              ],
+              "paths-ignore": [
+                "docs/**",
+                ".vscode/**",
+                "README.md",
+                ".gitignore",
+                "LICENSE"
+              ]
+            },
+            "push": {
+              "branches": [
+                "main",
+                "next"
+              ]
+            }
+          }
+        },
+        {
+          "index": 1,
+          "kind": "command",
+          "role": "supporting",
+          "status": "pass",
+          "now": true,
+          "files_changed": [
+            "package.json"
+          ]
+        },
+        {
+          "index": 2,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        }
+      ]
+    },
+    {
+      "id": "mx_factd58f83e9c9fcdb02256cfec929d03b27",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22a/c04/homes/mex-2GQBHI/mex/.mex/projects/g-c1ff2f82efc919b2b4d6f080/notes/mx_factd58f83e9c9fcdb02256cfec929d03b27.md",
+      "kind": "rule",
+      "status": "retired",
+      "verdict": "broken",
+      "entry_hash": "sha256:75ddcaa04c9b5c5a1e0ae1af27e3144ea5fde6c3b1772b7cbba5ab80e31772f2",
+      "one_line": "`dist` never imports `benchmarks`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "relation",
+          "role": "complete",
+          "status": "floor",
+          "reason": "the file index has not verified the current source directory"
+        }
+      ]
+    },
+    {
+      "id": "mx_fixae3390b5f20041f3aabc18788538595a",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22a/c04/homes/mex-2GQBHI/mex/.mex/projects/g-c1ff2f82efc919b2b4d6f080/notes/mx_fixae3390b5f20041f3aabc18788538595a.md",
+      "kind": "procedure",
+      "status": "active",
+      "verdict": "unknown",
+      "entry_hash": "sha256:36d077ad04fd2f5125afbd33d5a7ed3e76df287ae5a38593b3442500c83bce86",
+      "one_line": "After changes in `src`, run `bun run vitest --run --project main --coverage.enabled=false src/router/trie-router`; it caught a failure here.",
+      "checks": []
+    },
+    {
+      "id": "mx_setup443cdec7706f289b892c1603",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22a/c04/homes/mex-2GQBHI/mex/.mex/projects/g-c1ff2f82efc919b2b4d6f080/notes/mx_setup443cdec7706f289b892c1603.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:2520c3ec3750ef368ceb1e758f22ca707f0e6bf9868de19f9fcc2eb23ed5a8de",
+      "one_line": "Lint: `bun run lint`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true,
+          "files_changed": [
+            "package.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mx_setup70a31302ef636f6b2cc03eef",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22a/c04/homes/mex-2GQBHI/mex/.mex/projects/g-c1ff2f82efc919b2b4d6f080/notes/mx_setup70a31302ef636f6b2cc03eef.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:32cd36d120cdc4141a70f236bdf364beaf3e04f1577fdc5f2c046e4c87410098",
+      "one_line": "Tests: `bun run test`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true,
+          "files_changed": [
+            "package.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mx_setup83328e8d852704284d753208",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22a/c04/homes/mex-2GQBHI/mex/.mex/projects/g-c1ff2f82efc919b2b4d6f080/notes/mx_setup83328e8d852704284d753208.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:7ccaba136edf2fefca09d95a235350aa76f3721e45add1203313698ae9e7fbfa",
+      "one_line": "Build: `bun run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true,
+          "files_changed": [
+            "package.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "held": 6,
+    "changed": 0,
+    "broken": 1,
+    "unknown": 2
+  },
+  "findings": [],
+  "problems": 0
+}

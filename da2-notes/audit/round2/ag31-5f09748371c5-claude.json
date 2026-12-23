@@ -1,0 +1,46 @@
+{
+  "fingerprint": "d99fca00056e55c167ceeb8a8f1d2b52e88f72f6d4cef4675f2e0ab9c3144c32",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 19264,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 4390,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1643,
+    "output_tokens_details": {
+      "thinking_tokens": 675
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 4390,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1643,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 4390,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4390
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.06798799999999999,
+  "response": "{\"results\":[{\"id\":\"c6dfe5919d3fb9\",\"grade\":\"supported\",\"reason\":\"The maintainer says `shell=True` was removed from the Click code base and should not be reintroduced.\"},{\"id\":\"c7a27df9333876\",\"grade\":\"supported\",\"reason\":\"Both file-scoped quotes ask for short, generic examples with one example when the SDK matches OpenAI.\"},{\"id\":\"c965126c5197e9\",\"grade\":\"supported\",\"reason\":\"The maintainer states that `stable` is for bug-fix releases and `main` is for features.\"},{\"id\":\"d8b9e68a3abec6\",\"grade\":\"supported\",\"reason\":\"The maintainer says users should never pass or receive `UNSET` and asks to hide it in `to_info_dict()`.\"},{\"id\":\"d9a978546f05e0\",\"grade\":\"supported\",\"reason\":\"The maintainer prefers `| None` with `from __future__ import annotations` over `Optional[]` in new code.\"},{\"id\":\"dae094e05549ae\",\"grade\":\"supported\",\"reason\":\"A repo-level quote says to import existing semconv constants rather than hard-coding them.\"},{\"id\":\"dba852977a2680\",\"grade\":\"supported\",\"reason\":\"Both package-scoped quotes ask for `pyproject.toml` to be updated to match changed dependency versions.\"},{\"id\":\"dbdcd058fc2c94\",\"grade\":\"supported\",\"reason\":\"Several quotes say a `OneOf` nested directly inside `Delimited` is redundant and can be removed.\"},{\"id\":\"e0b41bb16cea20\",\"grade\":\"supported\",\"reason\":\"The maintainer states that `main` is for feature releases and `stable` is for bug fixes and docs.\"},{\"id\":\"e5b35df10e3921\",\"grade\":\"supported\",\"reason\":\"The docs quote prefers a `currentmodule` directive over prefixing references with `click.` or `click.sub.`.\"},{\"id\":\"ea814eb6686808\",\"grade\":\"supported\",\"reason\":\"The maintainer states that `main` is for feature releases.\"},{\"id\":\"ef12ed78bdbf4a\",\"grade\":\"overreach\",\"reason\":\"The quotes also allow functional tests in `tests/Functional`, so requiring component directories everywhere adds an obligation they do not state.\"},{\"id\":\"f15c7e2d0b0f18\",\"grade\":\"supported\",\"reason\":\"Both file-scoped quotes ask for short, generic examples with one example when the SDK matches OpenAI.\"},{\"id\":\"f4940d6edd41ef\",\"grade\":\"supported\",\"reason\":\"The maintainer states that `stable` is for bug-fix releases.\"},{\"id\":\"f74441382e8ae3\",\"grade\":\"supported\",\"reason\":\"Several quotes say a `OneOf` nested directly inside `Delimited` is redundant in dialect grammars.\"},{\"id\":\"fb48f5e3a606a2\",\"grade\":\"supported\",\"reason\":\"The quotes say to import existing semconv constants instead of writing the keys out locally.\"}]}"
+}

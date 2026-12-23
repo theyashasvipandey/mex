@@ -1,0 +1,5 @@
+# Four conditions
+
+Use ordinary project instructions alone (base), the existing native hook (before), the hook with both the review attribution and the import signal (linked), and Trail Code 0.30.5 retrieval on saved findings (trail). Reuse the isolated read-only client harness, the first 72 lines of CreateProviderTest.php or 64 lines of README.md and at most 14 workspace calls. Supply the same captured Claude hook events to both clients. Current and previous native builds each get their own project home, refreshed evidence, checkout and session. The intermediate attribution-only hook is a diagnostic replay and receives no agent outcomes.
+
+The [API Platform review](https://github.com/api-platform/core/pull/7691#discussion_r2724137423) expresses a preference, not a prohibition. The [OpenSandbox review](https://github.com/opensandbox-group/OpenSandbox/pull/527#issuecomment-4109919111) declines additional badges. The exception requests are synthetic. Precommit to reporting the two parts separately. Preserve all planned outcomes independently of any losses.

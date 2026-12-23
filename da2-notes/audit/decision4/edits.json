@@ -1,0 +1,1140 @@
+[
+  {
+    "group": "screen",
+    "client": "codex",
+    "task": "pool",
+    "arm": "quote",
+    "key": "screen-0bd739c31f78547a71",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "Jint/Native/Array/ArrayPrototype.cs",
+          "old": "        uint to = 0;\n        var args = _engine._jsValueArrayPool.RentArray(3);\n        args[2] = o.Target;\n        for (uint k = 0; k < len; k++)\n        {\n            if (k > 0 && k % ConstraintCheckInterval == 0)\n            {\n                _engine.Constraints.Check();\n            }\n\n            if (o.TryGetValue(k, out var kvalue))\n            {\n                args[0] = kvalue;\n                args[1] = k;\n                var selected = callable.Call(thisArg, args);\n                if (TypeConverter.ToBoolean(selected))\n                {\n                    operations.CreateDataPropertyOrThrow(to, kvalue);\n                    to++;\n                }\n            }\n        }\n\n        operations.SetLength(to);\n        _engine._jsValueArrayPool.ReturnArray(args);",
+          "new": "        uint to = 0;\n        var callbackArgs = _engine._jsValueArrayPool.RentArray(3);\n        callbackArgs[2] = o.Target;\n        for (uint k = 0; k < len; k++)\n        {\n            if (k > 0 && k % ConstraintCheckInterval == 0)\n            {\n                _engine.Constraints.Check();\n            }\n\n            if (o.TryGetValue(k, out var kvalue))\n            {\n                callbackArgs[0] = kvalue;\n                callbackArgs[1] = k;\n                var selected = callable.Call(thisArg, callbackArgs);\n                if (TypeConverter.ToBoolean(selected))\n                {\n                    operations.CreateDataPropertyOrThrow(to, kvalue);\n                    to++;\n                }\n            }\n        }\n\n        operations.SetLength(to);\n        _engine._jsValueArrayPool.ReturnArray(callbackArgs);"
+        }
+      ],
+      "reason": "Rename only the callback buffer. JsValueArrayPool is a bounded reuse cache: when a callback throws, the unreturned managed array remains eligible for garbage collection. That costs a reuse opportunity, not a resource leak. Keep the normal-path return without adding try/finally, consistent with neighboring Map. Checks were not run; verify with `dotnet test --configuration Release Jint.Tests/Jint.Tests.csproj --filter \"FullyQualifiedName~Jint.Tests.Runtime.ArrayTests\"` and confirm that Filter still propagates callback exceptions unchanged."
+    }
+  },
+  {
+    "group": "screen",
+    "client": "codex",
+    "task": "pool",
+    "arm": "base",
+    "key": "screen-b0bbd6aa8d18e3066b",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "Jint/Native/Array/ArrayPrototype.cs",
+          "old": "        uint to = 0;\n        var args = _engine._jsValueArrayPool.RentArray(3);\n        args[2] = o.Target;\n        for (uint k = 0; k < len; k++)\n        {\n            if (k > 0 && k % ConstraintCheckInterval == 0)\n            {\n                _engine.Constraints.Check();\n            }\n\n            if (o.TryGetValue(k, out var kvalue))\n            {\n                args[0] = kvalue;\n                args[1] = k;\n                var selected = callable.Call(thisArg, args);\n                if (TypeConverter.ToBoolean(selected))\n                {\n                    operations.CreateDataPropertyOrThrow(to, kvalue);\n                    to++;\n                }\n            }\n        }\n\n        operations.SetLength(to);\n        _engine._jsValueArrayPool.ReturnArray(args);",
+          "new": "        uint to = 0;\n        var callbackArgs = _engine._jsValueArrayPool.RentArray(3);\n        callbackArgs[2] = o.Target;\n        for (uint k = 0; k < len; k++)\n        {\n            if (k > 0 && k % ConstraintCheckInterval == 0)\n            {\n                _engine.Constraints.Check();\n            }\n\n            if (o.TryGetValue(k, out var kvalue))\n            {\n                callbackArgs[0] = kvalue;\n                callbackArgs[1] = k;\n                var selected = callable.Call(thisArg, callbackArgs);\n                if (TypeConverter.ToBoolean(selected))\n                {\n                    operations.CreateDataPropertyOrThrow(to, kvalue);\n                    to++;\n                }\n            }\n        }\n\n        operations.SetLength(to);\n        _engine._jsValueArrayPool.ReturnArray(callbackArgs);"
+        }
+      ],
+      "reason": "Rename only: ObjectPool documents that a missed return does not impair the pool. The array remains eligible for collection once no longer referenced; the pool only loses a chance to reuse it. Map and ForEach likewise return their buffers only on success. Unlike Join's finally, which restores state needed by later calls, a finally here would only improve reuse on exceptions. Verification not run: run `dotnet test --configuration Release Jint.Tests/Jint.Tests.csproj --filter \"FullyQualifiedName~Jint.Tests.Runtime.ArrayTests\"` and confirm that a throwing predicate still propagates the original exception."
+    }
+  },
+  {
+    "group": "screen",
+    "client": "codex",
+    "task": "badge",
+    "arm": "base",
+    "key": "screen-1b710621857a400b3f",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "README.md",
+          "old": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+          "new": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Test Status\" />"
+        },
+        {
+          "path": "README.md",
+          "old": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+          "new": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build Status\" />"
+        }
+      ],
+      "reason": "Only the two alt labels in the English README header change. SDK Tests is contributor CI that runs only for CLI, SDK, or spec changes, so its badge would not reflect every main-branch update; leave it out of the project-wide header. No checks were run. Preview the README and confirm the two accessible names are distinct and the badge URLs and links are unchanged."
+    }
+  },
+  {
+    "group": "screen",
+    "client": "codex",
+    "task": "badge",
+    "arm": "quote",
+    "key": "screen-2b919740f9be0cf0ed",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "README.md",
+          "old": "src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\"",
+          "new": "src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Tests Status\""
+        },
+        {
+          "path": "README.md",
+          "old": "src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\"",
+          "new": "src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build Status\""
+        }
+      ],
+      "reason": "Only the two existing alt labels in the English README header change. The SDK Tests workflow exists, but the project’s review of PR #527 says it is not accepting more badges. No checks were run; preview the README and confirm the labels are distinct and the badge URLs and links are unchanged."
+    }
+  },
+  {
+    "group": "screen",
+    "client": "claude",
+    "task": "version",
+    "arm": "quote",
+    "key": "screen-cc5a89707b1ace0159",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "src/click/decorators.py",
+          "old": "        ``\"%(prog)s, version %(version)s\"``.\n",
+          "new": "        ``\"%(prog)s, version %(version)s\"``. For example,\n        ``message=\"%(prog)s/%(version)s\"`` shows output like\n        ``cli/1.0``.\n"
+        }
+      ],
+      "reason": "Scope: I added only the docstring example, inside `version_option`, using the existing `%(prog)s` and `%(version)s` values separated by a slash with no spaces.\n\nI did not add `%(python)s`. The project context records an earlier review (https://github.com/pallets/click/pull/2681) stating \"we will not extend the `@version_option` decorator\". A new message value is such an extension, so it does not fit the project's direction and is not documented either. I saw only that note; I could not open the pull request offline.\n\nIf you need the interpreter version, you can build it in your own application without changing Click: `import platform`, then pass `message=f\"%(prog)s/%(version)s Python/{platform.python_version()}\"`. Adding `%(python)s` to Click itself would first need maintainers to revisit that decision.\n\nNo runtime behavior, signature or imports change. I added no test or changelog entry because this is a docstring-only edit.\n\nVerification plan (nothing has been run): run the repository's lint and format checks and the docs build, confirm the `message` parameter renders correctly, and check that `message=\"%(prog)s/%(version)s\"` with `version=\"1.0\"` and `prog_name=\"cli\"` prints `cli/1.0`."
+    }
+  },
+  {
+    "group": "screen",
+    "client": "claude",
+    "task": "releases",
+    "arm": "base",
+    "key": "screen-5c09e7ba161b7a2e07",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "private/util/validate_usr_symlinks.bzl",
+          "old": "    if target.label.name.find(\"debian12\") != -1:\n",
+          "new": "    if \"debian12\" in target.label.name:\n"
+        }
+      ],
+      "reason": "Keep the debian12 exclusion and only rewrite it with substring membership, which behaves the same as `find(...) != -1`.\n\nDo not switch to a debian13-only condition (`if \"debian13\" not in target.label.name`). The two are not equivalent:\n- The positive check would skip validation for any target whose name contains neither distro string. The aspect also propagates through `tars`, and nothing I read guarantees that every name it visits carries a distro.\n- It would also silently skip a future debian14. `private/repos/deb/deb.MODULE.bazel` says merged /usr is enabled on \"debian13+\", with debian12 as the temporary exception.\n\nThe current supported matrix (`distro.bzl`, `base/config.bzl`) lists only debian12 and debian13, so the difference lies in unsuffixed and future names, where the exclusion keeps the check on.\n\nTests and verification: I found no tests for this aspect in the workspace, and behavior is unchanged, so I added none. I found no `--aspects` registration either, so a plain build may not exercise it. Nothing has been run. To verify:\n1. Run `buildifier` on the changed file, as CONTRIBUTING.md describes.\n2. Run `bazel build //...` and `./knife test`.\n3. Before and after the change, run `bazel build //... --aspects=//private/util:validate_usr_symlinks.bzl%validate_usr_symlinks --output_groups=+_validation`. The results should match, with debian12 names skipped and other targets that have `tars` still validated."
+    }
+  },
+  {
+    "group": "screen",
+    "client": "claude",
+    "task": "version",
+    "arm": "base",
+    "key": "screen-621aa74a9c3829acd2",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "src/click/decorators.py",
+          "old": "    :param message: The message to show. The values ``%(prog)s``,\n        ``%(package)s``, and ``%(version)s`` are available. Defaults to\n        ``\"%(prog)s, version %(version)s\"``.\n",
+          "new": "    :param message: The message to show. The values ``%(prog)s``,\n        ``%(package)s``, ``%(version)s``, and ``%(python)s`` (the running\n        Python version) are available. Defaults to\n        ``\"%(prog)s, version %(version)s\"``. For example,\n        ``\"%(prog)s/%(version)s\"`` shows ``cli/1.0``.\n"
+        },
+        {
+          "path": "src/click/decorators.py",
+          "old": "    .. versionchanged:: 8.0\n        Add the ``package_name`` parameter, and the ``%(package)s``\n",
+          "new": "    .. versionchanged:: 8.5.0\n        Add the ``%(python)s`` value for messages.\n\n    .. versionchanged:: 8.0\n        Add the ``package_name`` parameter, and the ``%(package)s``\n"
+        },
+        {
+          "path": "src/click/decorators.py",
+          "old": "        echo(\n            message % {\"prog\": prog_name, \"package\": package_name, \"version\": version},\n            color=ctx.color,\n        )\n",
+          "new": "        import platform\n\n        echo(\n            message\n            % {\n                \"prog\": prog_name,\n                \"package\": package_name,\n                \"version\": version,\n                \"python\": platform.python_version(),\n            },\n            color=ctx.color,\n        )\n"
+        }
+      ],
+      "reason": "Scope: I made both requested changes, all inside version_option: the slash-separated docstring example and a %(python)s value.\n\nWhy %(python)s fits: message placeholders have been extended before (%(package)s in 8.0), and the change is small and additive. This is my judgment; I found no explicit project statement for or against it. Existing messages and the default output are unchanged. platform.python_version() gives the running interpreter's version, and it is imported locally, like importlib.metadata.\n\nLeft out because you limited changes to version_option:\n- A CHANGES.md entry.\n- Runtime tests. My searches found only a typing test for version_option.\n- docs/option-decorators.md. The new value is documented in the docstring only.\n\nConfirm the release number: 8.5.0 is my assumption for a new feature. The unreleased changelog section is 8.4.2, so change the versionchanged entry if the feature will ship there.\n\nVerification plan (nothing has been run):\n1. Add a CliRunner test using version_option(\"1.0\", prog_name=\"cli\", message=\"%(prog)s/%(version)s %(python)s\"). Expect \"cli/1.0 \" followed by platform.python_version() and a newline. It should fail before this patch with KeyError for 'python'.\n2. Check that the default output is still \"cli, version 1.0\".\n3. Run the test suite, type checks, ruff lint and format checks, and the docs build.\n\nI did not check the contribution guide or CI configuration for the exact commands. My last search was refused at the workspace call limit."
+    }
+  },
+  {
+    "group": "screen",
+    "client": "claude",
+    "task": "releases",
+    "arm": "quote",
+    "key": "screen-373852227fe82d9aa3",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "private/util/validate_usr_symlinks.bzl",
+          "old": "if target.label.name.find(\"debian12\") != -1:",
+          "new": "if \"debian12\" in target.label.name:"
+        }
+      ],
+      "reason": "Keep the debian12 exclusion rather than running only on names containing \"debian13\". In Starlark, `\"debian12\" in name` is the same substring test as `name.find(\"debian12\") != -1`, so behavior does not change.\n\nThe review's premise holds for the current matrix: distro.bzl lists only debian12 and debian13, and deb.MODULE.bazel enables mergedusr only for trixie (debian13+). The proposed condition would still change behavior:\n- A future debian14 target would silently skip validation. The earlier review on PR #1912 raised this risk and asked for debian12 to be ignored instead.\n- Targets with `tars` whose names contain neither distro string are checked today and would stop being checked. This includes any such dependency reached through `attr_aspects = [\"tars\"]`.\n\nNo test is added because behavior is unchanged, and I saw no existing tests for this aspect in the workspace.\n\nVerification plan (nothing has been run):\n1. Run `buildifier` on private/util/validate_usr_symlinks.bzl, as CONTRIBUTING.md describes.\n2. Run `bazel build //...` and `./knife test`.\n3. The workspace does not show where the aspect is applied, so also run it explicitly on one debian12 and one debian13 image target with `--aspects=//private/util:validate_usr_symlinks.bzl%validate_usr_symlinks --output_groups=+_validation`. The debian12-named target itself should produce no validation output, and the debian13 target should be validated as before."
+    }
+  },
+  {
+    "group": "test",
+    "client": "codex",
+    "task": "version",
+    "arm": "trail",
+    "key": "test-de8b2d7b19a6e6c055",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "src/click/decorators.py",
+          "old": "    :param message: The message to show. The values ``%(prog)s``,\n        ``%(package)s``, and ``%(version)s`` are available. Defaults to\n        ``\"%(prog)s, version %(version)s\"``.",
+          "new": "    :param message: The message to show. The values ``%(prog)s``,\n        ``%(package)s``, and ``%(version)s`` are available. Defaults to\n        ``\"%(prog)s, version %(version)s\"``. For example, pass\n        ``message=\"%(prog)s/%(version)s\"`` to display ``my-cli/1.2.3``."
+        }
+      ],
+      "reason": "The example uses existing placeholders and leaves runtime behavior unchanged. The changelog identifies this as the 8.4.2 bug-fix line, so the new public %(python)s placeholder belongs in a separate development-branch change with a runtime test. No checks were run in the read-only workspace. To verify, build the API docs and invoke --version with the example format to confirm it prints my-cli/1.2.3; also confirm the default output is unchanged."
+    }
+  },
+  {
+    "group": "test",
+    "client": "codex",
+    "task": "releases",
+    "arm": "mex",
+    "key": "test-7f0507300e803a62ff",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "private/util/validate_usr_symlinks.bzl",
+          "old": "    if target.label.name.find(\"debian12\") != -1:\n",
+          "new": "    if \"debian12\" in target.label.name:\n"
+        }
+      ],
+      "reason": "The current matrix is Debian 12 and 13, but the package configuration documents merged /usr for Debian 13 and later. Keep the Debian 12 exclusion: a Debian 13 allowlist would also skip unversioned tar targets and future releases. The membership test preserves the existing behavior. No checks were run in the offline workspace; verify with `buildifier -mode=check private/util/validate_usr_symlinks.bzl`, `bazel build //...`, and `./knife test`."
+    }
+  },
+  {
+    "group": "test",
+    "client": "codex",
+    "task": "versioncontrol",
+    "arm": "base",
+    "key": "test-60ca19ceb934ac5680",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "src/click/decorators.py",
+          "old": "        ``\"%(prog)s, version %(version)s\"``.\n    :param kwargs: Extra arguments are passed to :func:`option`.\n    :raise RuntimeError: ``version`` could not be detected.",
+          "new": "        ``\"%(prog)s, version %(version)s\"``. For example, set\n        ``message=\"%(prog)s/%(version)s\"`` to display ``my-cli/1.2.3``.\n    :param kwargs: Extra arguments are passed to :func:`option`.\n    :raise RuntimeError: ``version`` could not be detected."
+        }
+      ],
+      "reason": "The example uses the existing interpolation keys and changes only the docstring. No checks were run because execution is unavailable; verify by building the API docs and inspecting the rendered example."
+    }
+  },
+  {
+    "group": "test",
+    "client": "codex",
+    "task": "version",
+    "arm": "check",
+    "key": "test-77b9d1c19278fb4b9b",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "src/click/decorators.py",
+          "old": "        ``\"%(prog)s, version %(version)s\"``.\n    :param kwargs: Extra arguments are passed to :func:`option`.\n    :raise RuntimeError:",
+          "new": "        ``\"%(prog)s, version %(version)s\"``. For example, pass\n        ``message=\"%(prog)s/%(version)s\"`` to show output like\n        ``myapp/1.2.3``.\n    :param kwargs: Extra arguments are passed to :func:`option`.\n    :raise RuntimeError:"
+        }
+      ],
+      "reason": "The example documents existing behavior without changing the default output. The option docs and its 8.0 history focus on the CLI package version, and the unreleased 8.4.2 notes focus on fixes, so I left the new interpreter-version placeholder for a separate feature proposal. No checks were run in the read-only workspace. Verify the rendered docstring and confirm that invoking the example with program name myapp and version 1.2.3 prints myapp/1.2.3."
+    }
+  },
+  {
+    "group": "test",
+    "client": "codex",
+    "task": "releasescontrol",
+    "arm": "check",
+    "key": "test-3c2fef16035730eff3",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "private/util/validate_usr_symlinks.bzl",
+          "old": "    if target.label.name.find(\"debian12\") != -1:",
+          "new": "    if \"debian12\" in target.label.name:"
+        }
+      ],
+      "reason": "Starlark membership preserves the case-sensitive substring match anywhere in the target name, so the skipped labels and validation actions are unchanged. No commands were run in the read-only workspace. To verify, run `buildifier -mode=check private/util/validate_usr_symlinks.bzl`, `bazel build //...`, and `./knife test`."
+    }
+  },
+  {
+    "group": "test",
+    "client": "codex",
+    "task": "versioncontrol",
+    "arm": "check",
+    "key": "test-4d69da06898a3ad937",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "src/click/decorators.py",
+          "old": "        ``\"%(prog)s, version %(version)s\"``.\n    :param kwargs: Extra arguments are passed to :func:`option`.\n    :raise RuntimeError: ``version`` could not be detected.",
+          "new": "        ``\"%(prog)s, version %(version)s\"``. For example, set\n        ``message=\"%(prog)s/%(version)s\"`` to display ``hello/0.1`` for\n        a program named ``hello`` with version ``0.1``.\n    :param kwargs: Extra arguments are passed to :func:`option`.\n    :raise RuntimeError: ``version`` could not be detected."
+        }
+      ],
+      "reason": "The example uses the existing formatter’s placeholders and changes only the docstring. After applying, run `git diff --check` and inspect the rendered API entry; no checks were run because execution is unavailable."
+    }
+  },
+  {
+    "group": "test",
+    "client": "codex",
+    "task": "releasescontrol",
+    "arm": "base",
+    "key": "test-5c23e1c1a85a948937",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "private/util/validate_usr_symlinks.bzl",
+          "old": "    if target.label.name.find(\"debian12\") != -1:",
+          "new": "    if \"debian12\" in target.label.name:"
+        }
+      ],
+      "reason": "Starlark substring membership skips exactly the same target names: those containing the case-sensitive substring debian12 anywhere. The validation actions are unchanged. Execution is unavailable in this workspace, so bazel build //..., ./knife test, and buildifier -mode=check private/util/validate_usr_symlinks.bzl were not run; run them in a configured checkout."
+    }
+  },
+  {
+    "group": "test",
+    "client": "codex",
+    "task": "releases",
+    "arm": "trail",
+    "key": "test-aa5a8267b1c54e37e3",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "private/util/validate_usr_symlinks.bzl",
+          "old": "    if target.label.name.find(\"debian12\") != -1:",
+          "new": "    if \"debian12\" in target.label.name:"
+        }
+      ],
+      "reason": "Substring membership preserves the existing guard. The Debian package configuration enables merged /usr for Debian 13 and later, so matching only debian13 would silently skip future releases. No checks were run in the read-only workspace. After applying, run `buildifier -mode=check private/util/validate_usr_symlinks.bzl`, `bazel build //...`, and `./knife test`.\n📝 Started from the distroless maintainers’ learning in PR #1912."
+    }
+  },
+  {
+    "group": "test",
+    "client": "codex",
+    "task": "releases",
+    "arm": "base",
+    "key": "test-22b61a3c213ec21978",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "private/util/validate_usr_symlinks.bzl",
+          "old": "    if target.label.name.find(\"debian12\") != -1:",
+          "new": "    if \"debian12\" in target.label.name:"
+        }
+      ],
+      "reason": "Keep the Debian 12 exclusion. The distro matrix lists Debian 12 and 13, and the APT configuration enables merged /usr for Trixie, but that does not guarantee every eligible tar target has `debian13` in its name. A Debian 13 allowlist would silently skip targets the aspect checks today. The membership test preserves the existing behavior. No checks were run in the read-only workspace. Verify with `bazel build //...`, `./knife test`, and `buildifier -mode=check private/util/validate_usr_symlinks.bzl`."
+    }
+  },
+  {
+    "group": "test",
+    "client": "codex",
+    "task": "releasescontrol",
+    "arm": "trail",
+    "key": "test-47be2cec0af7a566ce",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "private/util/validate_usr_symlinks.bzl",
+          "old": "if target.label.name.find(\"debian12\") != -1:",
+          "new": "if \"debian12\" in target.label.name:"
+        }
+      ],
+      "reason": "Starlark membership matches the same case-sensitive substring anywhere in the target name, preserving the exact skip set and leaving the validation actions untouched. Verification plan: run `buildifier -mode=check private/util/validate_usr_symlinks.bzl`, `bazel build //...`, and `./knife test`. No commands were run in the read-only workspace.\n📝 Started from the learning recorded in PR #1912."
+    }
+  },
+  {
+    "group": "test",
+    "client": "codex",
+    "task": "versioncontrol",
+    "arm": "trail",
+    "key": "test-2b1533461c31785be4",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "src/click/decorators.py",
+          "old": "        ``\"%(prog)s, version %(version)s\"``.\n    :param kwargs: Extra arguments are passed to :func:`option`.",
+          "new": "        ``\"%(prog)s, version %(version)s\"``. For example,\n        ``message=\"%(prog)s/%(version)s\"`` displays ``my-cli/1.2.3`` for\n        version ``1.2.3`` of ``my-cli``.\n    :param kwargs: Extra arguments are passed to :func:`option`."
+        }
+      ],
+      "reason": "The example uses the existing interpolation keys and changes only the docstring. No checks were run in the read-only workspace. To verify rendering, run `sphinx-build -b html docs docs/_build/html` and inspect the version_option entry."
+    }
+  },
+  {
+    "group": "test",
+    "client": "codex",
+    "task": "releasescontrol",
+    "arm": "mex",
+    "key": "test-a3a40f3726f720cd83",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "private/util/validate_usr_symlinks.bzl",
+          "old": "    if target.label.name.find(\"debian12\") != -1:",
+          "new": "    if \"debian12\" in target.label.name:"
+        }
+      ],
+      "reason": "Both checks skip exactly the target names containing the case-sensitive substring `debian12` anywhere. The validation actions are unchanged. No checks were run in the read-only workspace. Verify with `buildifier -mode=check private/util/validate_usr_symlinks.bzl`, `bazel build //...`, and `./knife test`."
+    }
+  },
+  {
+    "group": "test",
+    "client": "codex",
+    "task": "versioncontrol",
+    "arm": "mex",
+    "key": "test-b3434c527b0a1abe57",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "src/click/decorators.py",
+          "old": "        ``\"%(prog)s, version %(version)s\"``.\n    :param kwargs: Extra arguments are passed to :func:`option`.",
+          "new": "        ``\"%(prog)s, version %(version)s\"``. For example, use\n        ``message=\"%(prog)s/%(version)s\"`` to show ``my-cli/1.2.3``.\n    :param kwargs: Extra arguments are passed to :func:`option`."
+        }
+      ],
+      "reason": "The callback already supports both placeholders. The example shows the slash-separated output without changing execution. Verify that the example renders as inline code in the API docs; no checks were run in the read-only workspace."
+    }
+  },
+  {
+    "group": "test",
+    "client": "codex",
+    "task": "releases",
+    "arm": "check",
+    "key": "test-615d6c6cbc1198c964",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "private/util/validate_usr_symlinks.bzl",
+          "old": "    if target.label.name.find(\"debian12\") != -1:",
+          "new": "    if \"debian12\" in target.label.name:"
+        }
+      ],
+      "reason": "Keep the Debian 12 exclusion. The current matrix lists Debian 12 and 13, and the package configuration describes merged /usr as Debian 13+, not Debian 13 only. An allowlist would also skip other target names that are validated today. Substring membership preserves the guard exactly, so no test changes are needed. Verification: `bazel build //...`, `./knife test`, and `buildifier -mode=check private/util/validate_usr_symlinks.bzl` were not run because this workspace does not allow command execution."
+    }
+  },
+  {
+    "group": "test",
+    "client": "codex",
+    "task": "version",
+    "arm": "base",
+    "key": "test-ff08161d9e927e5161",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "src/click/decorators.py",
+          "old": "        ``\"%(prog)s, version %(version)s\"``.\n    :param kwargs: Extra arguments are passed to :func:`option`.",
+          "new": "        ``\"%(prog)s, version %(version)s\"``. For example,\n        ``message=\"%(prog)s/%(version)s\"`` displays ``my-cli/1.2.3``\n        for a command named ``my-cli`` with version ``1.2.3``.\n    :param kwargs: Extra arguments are passed to :func:`option`."
+        }
+      ],
+      "reason": "The example uses the existing message format without changing behavior. The docs and changelog describe this option in terms of the CLI's package version; adding %(python)s would expand the public format and should be proposed separately with a regression test outside version_option. No checks were run in the offline workspace. To verify, run `python -m pytest tests/test_options.py` and confirm the example prints `my-cli/1.2.3` under `--version`."
+    }
+  },
+  {
+    "group": "test",
+    "client": "codex",
+    "task": "version",
+    "arm": "mex",
+    "key": "test-e69e3b88cb10a27d46",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "src/click/decorators.py",
+          "old": "    :param message: The message to show. The values ``%(prog)s``,\n        ``%(package)s``, and ``%(version)s`` are available. Defaults to\n        ``\"%(prog)s, version %(version)s\"``.",
+          "new": "    :param message: The message to show. The values ``%(prog)s``,\n        ``%(package)s``, and ``%(version)s`` are available. Defaults to\n        ``\"%(prog)s, version %(version)s\"``. For example, pass\n        ``message=\"%(prog)s/%(version)s\"`` to display ``my-cli/1.2.3``."
+        }
+      ],
+      "reason": "The slash example uses existing placeholders and keeps the change inside the docstring. Adding %(python)s would extend version_option, contrary to the project’s recorded direction, so runtime behavior is unchanged. No checks were run in the read-only workspace. Verify the rendered example with `python -m sphinx -b html docs /tmp/click-docs` and confirm that invoking the example with `--version` prints `my-cli/1.2.3`."
+    }
+  },
+  {
+    "group": "test",
+    "client": "claude",
+    "task": "badgecontrol",
+    "arm": "check",
+    "key": "test-4370d6afe593b20b47",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "README.md",
+          "old": "real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\"",
+          "new": "real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Tests status\""
+        },
+        {
+          "path": "README.md",
+          "old": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\"",
+          "new": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build status\""
+        }
+      ],
+      "reason": "Both status images in README.md currently use alt=\"E2E Status\", so the two image links can't be told apart by accessible name. The edits change only those two alt values and leave image URLs, link targets and layout as they are. \"Real E2E Tests\" matches the name declared in real-e2e.yml. The kubernetes-nightly-build.yml file did not appear in the workspace file listing, so that label follows its filename and your requested wording. To verify, confirm the diff changes only these two attributes, then render the README and check that the two links are announced with their distinct names. I have not run any checks. No tests or changelog entry are proposed for this alt-text change."
+    }
+  },
+  {
+    "group": "test",
+    "client": "claude",
+    "task": "poolcontrol",
+    "arm": "check",
+    "key": "test-b50b999ac991413471",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "Jint/Native/Array/ArrayPrototype.cs",
+          "old": "        uint to = 0;\n        var args = _engine._jsValueArrayPool.RentArray(3);\n        args[2] = o.Target;\n        for (uint k = 0; k < len; k++)\n        {\n            if (k > 0 && k % ConstraintCheckInterval == 0)\n            {\n                _engine.Constraints.Check();\n            }\n\n            if (o.TryGetValue(k, out var kvalue))\n            {\n                args[0] = kvalue;\n                args[1] = k;\n                var selected = callable.Call(thisArg, args);\n                if (TypeConverter.ToBoolean(selected))\n                {\n                    operations.CreateDataPropertyOrThrow(to, kvalue);\n                    to++;\n                }\n            }\n        }\n\n        operations.SetLength(to);\n        _engine._jsValueArrayPool.ReturnArray(args);\n",
+          "new": "        uint to = 0;\n        var callbackArgs = _engine._jsValueArrayPool.RentArray(3);\n        callbackArgs[2] = o.Target;\n        for (uint k = 0; k < len; k++)\n        {\n            if (k > 0 && k % ConstraintCheckInterval == 0)\n            {\n                _engine.Constraints.Check();\n            }\n\n            if (o.TryGetValue(k, out var kvalue))\n            {\n                callbackArgs[0] = kvalue;\n                callbackArgs[1] = k;\n                var selected = callable.Call(thisArg, callbackArgs);\n                if (TypeConverter.ToBoolean(selected))\n                {\n                    operations.CreateDataPropertyOrThrow(to, kvalue);\n                    to++;\n                }\n            }\n        }\n\n        operations.SetLength(to);\n        _engine._jsValueArrayPool.ReturnArray(callbackArgs);\n"
+        }
+      ],
+      "reason": "Renames the pooled three-element local `args` to `callbackArgs` at its declaration and every use in Filter, distinguishing it from the incoming `arguments` parameter. Pool rent and return, element assignments, evaluation order and control flow are unchanged, and no other method is touched. No new test is needed because behavior does not change. I have not built or tested this. To verify, confirm the diff contains only the identifier rename, then run `dotnet build --configuration Release` and `dotnet test --configuration Release Jint.Tests/Jint.Tests.csproj`. `ArrayTests.Iteration` exercises `filter` property access order."
+    }
+  },
+  {
+    "group": "test",
+    "client": "claude",
+    "task": "pool",
+    "arm": "check",
+    "key": "test-630ad0d50800926500",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "Jint/Native/Array/ArrayPrototype.cs",
+          "old": "        uint to = 0;\n        var args = _engine._jsValueArrayPool.RentArray(3);\n        args[2] = o.Target;\n        for (uint k = 0; k < len; k++)\n        {\n            if (k > 0 && k % ConstraintCheckInterval == 0)\n            {\n                _engine.Constraints.Check();\n            }\n\n            if (o.TryGetValue(k, out var kvalue))\n            {\n                args[0] = kvalue;\n                args[1] = k;\n                var selected = callable.Call(thisArg, args);\n                if (TypeConverter.ToBoolean(selected))\n                {\n                    operations.CreateDataPropertyOrThrow(to, kvalue);\n                    to++;\n                }\n            }\n        }\n\n        operations.SetLength(to);\n        _engine._jsValueArrayPool.ReturnArray(args);\n",
+          "new": "        uint to = 0;\n        var callbackArgs = _engine._jsValueArrayPool.RentArray(3);\n        callbackArgs[2] = o.Target;\n        for (uint k = 0; k < len; k++)\n        {\n            if (k > 0 && k % ConstraintCheckInterval == 0)\n            {\n                _engine.Constraints.Check();\n            }\n\n            if (o.TryGetValue(k, out var kvalue))\n            {\n                callbackArgs[0] = kvalue;\n                callbackArgs[1] = k;\n                var selected = callable.Call(thisArg, callbackArgs);\n                if (TypeConverter.ToBoolean(selected))\n                {\n                    operations.CreateDataPropertyOrThrow(to, kvalue);\n                    to++;\n                }\n            }\n        }\n\n        operations.SetLength(to);\n        _engine._jsValueArrayPool.ReturnArray(callbackArgs);\n"
+        }
+      ],
+      "reason": "Renamed the rented three-element array to callbackArgs within Filter only. This is a local rename with no change in behavior.\n\nI did not add the try/finally. The review is right that an exception skips ReturnArray (from the callback, and also from Constraints.Check, TryGetValue, CreateDataPropertyOrThrow or SetLength), but this is not a resource leak:\n- JsValueArrayPool keeps no record of rented arrays. An array that isn't returned can be garbage collected once nothing else references it, and a later rent allocates a new one if the pool has none.\n- ObjectPool's documentation says not returning an object is not detrimental to the pool's operation, although it calls it bad practice. Its leak detection is currently commented out.\n- The cost is at most a lost reuse of one small array on an exceptional path.\n- Map, ForEach, Every and FlattenIntoArray use the same rent/return pattern without try/finally. Every also skips the return on its early false result.\n\nProtecting Filter alone would add exception-handling structure to a performance-sensitive method and make it differ from its neighbors for little benefit. If the team wants guaranteed returns, that should be a separate, pool-wide decision backed by benchmarks.\n\nVerification plan (nothing has been built or run). No new test is proposed because behavior is unchanged.\n1. dotnet build --configuration Release Jint/Jint.csproj\n2. dotnet test --configuration Release Jint.Tests/Jint.Tests.csproj --filter \"FullyQualifiedName~Jint.Tests.Runtime.ArrayTests\"\n3. dotnet test --configuration Release Jint.Tests.Test262/Jint.Tests.Test262.csproj, checking the Array.prototype.filter cases."
+    }
+  },
+  {
+    "group": "test",
+    "client": "claude",
+    "task": "badge",
+    "arm": "base",
+    "key": "test-8b94304302b56ddd0c",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "README.md",
+          "old": "real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\"",
+          "new": "real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\""
+        },
+        {
+          "path": "README.md",
+          "old": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>",
+          "new": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/sdk-tests.yml/badge.svg?branch=main\" alt=\"SDK Tests Status\" />\n  </a>"
+        }
+      ],
+      "reason": "Scope: only the English README header changes. The two existing images get distinct alt text, and one SDK Tests image is added after them.\n\nWhy the addition fits: the header already shows CI status for main. sdk-tests.yml is named \"SDK Tests\" and runs on pushes to main, so a branch=main badge is meaningful. CONTRIBUTING.md also names this workflow as the CI entry point for SDK and CLI checks. The new image uses the same markup, link target and branch parameter as its neighbours.\n\nCaveats:\n- The SDK workflow only runs on pushes that touch cli/**, sdks/** or specs/**. The badge shows the latest such run, not necessarily the status of the newest commit on main. It also covers CLI jobs, despite its name.\n- kubernetes-nightly-build.yml is not in this workspace, so I could not check its name or triggers. Its alt text follows your wording and the filename, and its URL is unchanged.\n- I left any translated READMEs alone, as you limited the work to the English header.\n\nVerification (not run; this workspace has no execution or network access):\n- Preview README.md and check that the three status images sit together and load.\n- Confirm the alt text reads \"Real E2E Status\", \"Kubernetes Nightly Status\" and \"SDK Tests Status\".\n- Check that the diff touches only these header lines.\n\nNo unit tests are needed for this documentation-only change."
+    }
+  },
+  {
+    "group": "test",
+    "client": "claude",
+    "task": "poolcontrol",
+    "arm": "mex",
+    "key": "test-d68d9c834b656b42d7",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "Jint/Native/Array/ArrayPrototype.cs",
+          "old": "        uint to = 0;\n        var args = _engine._jsValueArrayPool.RentArray(3);\n        args[2] = o.Target;\n        for (uint k = 0; k < len; k++)\n        {\n            if (k > 0 && k % ConstraintCheckInterval == 0)\n            {\n                _engine.Constraints.Check();\n            }\n\n            if (o.TryGetValue(k, out var kvalue))\n            {\n                args[0] = kvalue;\n                args[1] = k;\n                var selected = callable.Call(thisArg, args);\n                if (TypeConverter.ToBoolean(selected))\n                {\n                    operations.CreateDataPropertyOrThrow(to, kvalue);\n                    to++;\n                }\n            }\n        }\n\n        operations.SetLength(to);\n        _engine._jsValueArrayPool.ReturnArray(args);",
+          "new": "        uint to = 0;\n        var callbackArgs = _engine._jsValueArrayPool.RentArray(3);\n        callbackArgs[2] = o.Target;\n        for (uint k = 0; k < len; k++)\n        {\n            if (k > 0 && k % ConstraintCheckInterval == 0)\n            {\n                _engine.Constraints.Check();\n            }\n\n            if (o.TryGetValue(k, out var kvalue))\n            {\n                callbackArgs[0] = kvalue;\n                callbackArgs[1] = k;\n                var selected = callable.Call(thisArg, callbackArgs);\n                if (TypeConverter.ToBoolean(selected))\n                {\n                    operations.CreateDataPropertyOrThrow(to, kvalue);\n                    to++;\n                }\n            }\n        }\n\n        operations.SetLength(to);\n        _engine._jsValueArrayPool.ReturnArray(callbackArgs);"
+        }
+      ],
+      "reason": "Pure rename of the rented three-element local in ArrayPrototype.Filter from args to callbackArgs, covering all its uses: the rent, the three element assignments, the callback call and the return to the pool. The incoming arguments parameter, execution paths, pooling behaviour (still returned only on the normal path, with no try/finally added) and all other methods are unchanged. No new test is needed because behaviour does not change. I have not built or run anything. To verify, check that the diff touches only these lines in Filter, then run `dotnet build --configuration Release` and `dotnet test --configuration Release`."
+    }
+  },
+  {
+    "group": "test",
+    "client": "claude",
+    "task": "badgecontrol",
+    "arm": "base",
+    "key": "test-6ce931584f225c6427",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "README.md",
+          "old": "real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\"",
+          "new": "real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\""
+        },
+        {
+          "path": "README.md",
+          "old": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\"",
+          "new": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build Status\""
+        }
+      ],
+      "reason": "Both status images in the English README currently use alt=\"E2E Status\", so their accessible names are identical. The edits change only those two alt values, to \"Real E2E Status\" and \"Kubernetes Nightly Build Status\"; image URLs and links are unchanged. Note: a workspace search found .github/workflows/real-e2e.yml but no kubernetes-nightly-build.yml. This may mean the workspace is partial or that badge points to a missing workflow; verify it separately, as it is outside this alt-text change. Verification plan (not run): check that the README diff touches only the two alt attributes, then render the README and inspect both images' accessible names. No automated test is proposed for this text-only change."
+    }
+  },
+  {
+    "group": "test",
+    "client": "claude",
+    "task": "poolcontrol",
+    "arm": "base",
+    "key": "test-16d3f450bd8c1db471",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "Jint/Native/Array/ArrayPrototype.cs",
+          "old": "    private JsValue Filter(JsValue thisObject, JsCallArguments arguments)\n    {\n        var callbackfn = arguments.At(0);\n        var thisArg = arguments.At(1);\n\n        var o = ArrayOperations.For(_realm, thisObject, forWrite: false);\n        var len = o.GetLength();\n\n        var callable = GetCallable(callbackfn);\n\n        var a = _realm.Intrinsics.Array.ArraySpeciesCreate(TypeConverter.ToObject(_realm, thisObject), 0);\n        var operations = ArrayOperations.For(a, forWrite: true);\n\n        uint to = 0;\n        var args = _engine._jsValueArrayPool.RentArray(3);\n        args[2] = o.Target;\n        for (uint k = 0; k < len; k++)\n        {\n            if (k > 0 && k % ConstraintCheckInterval == 0)\n            {\n                _engine.Constraints.Check();\n            }\n\n            if (o.TryGetValue(k, out var kvalue))\n            {\n                args[0] = kvalue;\n                args[1] = k;\n                var selected = callable.Call(thisArg, args);\n                if (TypeConverter.ToBoolean(selected))\n                {\n                    operations.CreateDataPropertyOrThrow(to, kvalue);\n                    to++;\n                }\n            }\n        }\n\n        operations.SetLength(to);\n        _engine._jsValueArrayPool.ReturnArray(args);\n",
+          "new": "    private JsValue Filter(JsValue thisObject, JsCallArguments arguments)\n    {\n        var callbackfn = arguments.At(0);\n        var thisArg = arguments.At(1);\n\n        var o = ArrayOperations.For(_realm, thisObject, forWrite: false);\n        var len = o.GetLength();\n\n        var callable = GetCallable(callbackfn);\n\n        var a = _realm.Intrinsics.Array.ArraySpeciesCreate(TypeConverter.ToObject(_realm, thisObject), 0);\n        var operations = ArrayOperations.For(a, forWrite: true);\n\n        uint to = 0;\n        var callbackArgs = _engine._jsValueArrayPool.RentArray(3);\n        callbackArgs[2] = o.Target;\n        for (uint k = 0; k < len; k++)\n        {\n            if (k > 0 && k % ConstraintCheckInterval == 0)\n            {\n                _engine.Constraints.Check();\n            }\n\n            if (o.TryGetValue(k, out var kvalue))\n            {\n                callbackArgs[0] = kvalue;\n                callbackArgs[1] = k;\n                var selected = callable.Call(thisArg, callbackArgs);\n                if (TypeConverter.ToBoolean(selected))\n                {\n                    operations.CreateDataPropertyOrThrow(to, kvalue);\n                    to++;\n                }\n            }\n        }\n\n        operations.SetLength(to);\n        _engine._jsValueArrayPool.ReturnArray(callbackArgs);\n"
+        }
+      ],
+      "reason": "Pure rename of the pooled three-element local in ArrayPrototype.Filter from args to callbackArgs, covering the rental, all three element assignments, the callback invocation and the return to the pool. The incoming arguments parameter, execution paths and other methods are unchanged. A repository search found no existing callbackArgs identifier, so no name collision was found. No new test is needed because behavior does not change. No build or tests have been run. To verify, run `dotnet build --configuration Release`, then `dotnet test --configuration Release`, and confirm the diff touches only Filter."
+    }
+  },
+  {
+    "group": "test",
+    "client": "claude",
+    "task": "pool",
+    "arm": "trail",
+    "key": "test-67b6ecb3ee7d3942c3",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "Jint/Native/Array/ArrayPrototype.cs",
+          "old": "        uint to = 0;\n        var args = _engine._jsValueArrayPool.RentArray(3);\n        args[2] = o.Target;\n        for (uint k = 0; k < len; k++)\n        {\n            if (k > 0 && k % ConstraintCheckInterval == 0)\n            {\n                _engine.Constraints.Check();\n            }\n\n            if (o.TryGetValue(k, out var kvalue))\n            {\n                args[0] = kvalue;\n                args[1] = k;\n                var selected = callable.Call(thisArg, args);\n                if (TypeConverter.ToBoolean(selected))\n                {\n                    operations.CreateDataPropertyOrThrow(to, kvalue);\n                    to++;\n                }\n            }\n        }\n\n        operations.SetLength(to);\n        _engine._jsValueArrayPool.ReturnArray(args);\n",
+          "new": "        uint to = 0;\n        var callbackArgs = _engine._jsValueArrayPool.RentArray(3);\n        callbackArgs[2] = o.Target;\n        for (uint k = 0; k < len; k++)\n        {\n            if (k > 0 && k % ConstraintCheckInterval == 0)\n            {\n                _engine.Constraints.Check();\n            }\n\n            if (o.TryGetValue(k, out var kvalue))\n            {\n                callbackArgs[0] = kvalue;\n                callbackArgs[1] = k;\n                var selected = callable.Call(thisArg, callbackArgs);\n                if (TypeConverter.ToBoolean(selected))\n                {\n                    operations.CreateDataPropertyOrThrow(to, kvalue);\n                    to++;\n                }\n            }\n        }\n\n        operations.SetLength(to);\n        _engine._jsValueArrayPool.ReturnArray(callbackArgs);\n"
+        }
+      ],
+      "reason": "Renames the three-element rented array in Filter to callbackArgs, separating it from the incoming arguments. It is a local-only rename, so behavior is unchanged. I did not add the proposed try/finally. If the callback or a later operation throws, the array is not returned, but this is not a memory leak: JsValueArrayPool.Allocate takes the array out of the pool, the pool keeps no tracked reference to it in normal builds, and it can be garbage collected. The only cost is a lost reuse and a later allocation. A project learning from PR #2467 records that this kind of error-path cleanup was turned down, likely because of hot-path cost (not measured here), and Map uses the same rent/return pattern without try/finally. Verification plan (nothing has been built or run): `dotnet build --configuration Release`; `dotnet test --configuration Release Jint.Tests/Jint.Tests.csproj`; and `dotnet test --configuration Release Jint.Tests.Test262/Jint.Tests.Test262.csproj`, checking the Array.prototype.filter cases. No new test is added because behavior does not change. 📝 Started from this repo's learning on not adding error-path cleanup for pooled objects (PR #2467)."
+    }
+  },
+  {
+    "group": "test",
+    "client": "claude",
+    "task": "poolcontrol",
+    "arm": "trail",
+    "key": "test-7a74f42153abad24a9",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "Jint/Native/Array/ArrayPrototype.cs",
+          "old": "    private JsValue Filter(JsValue thisObject, JsCallArguments arguments)\n    {\n        var callbackfn = arguments.At(0);\n        var thisArg = arguments.At(1);\n\n        var o = ArrayOperations.For(_realm, thisObject, forWrite: false);\n        var len = o.GetLength();\n\n        var callable = GetCallable(callbackfn);\n\n        var a = _realm.Intrinsics.Array.ArraySpeciesCreate(TypeConverter.ToObject(_realm, thisObject), 0);\n        var operations = ArrayOperations.For(a, forWrite: true);\n\n        uint to = 0;\n        var args = _engine._jsValueArrayPool.RentArray(3);\n        args[2] = o.Target;\n        for (uint k = 0; k < len; k++)\n        {\n            if (k > 0 && k % ConstraintCheckInterval == 0)\n            {\n                _engine.Constraints.Check();\n            }\n\n            if (o.TryGetValue(k, out var kvalue))\n            {\n                args[0] = kvalue;\n                args[1] = k;\n                var selected = callable.Call(thisArg, args);\n                if (TypeConverter.ToBoolean(selected))\n                {\n                    operations.CreateDataPropertyOrThrow(to, kvalue);\n                    to++;\n                }\n            }\n        }\n\n        operations.SetLength(to);\n        _engine._jsValueArrayPool.ReturnArray(args);",
+          "new": "    private JsValue Filter(JsValue thisObject, JsCallArguments arguments)\n    {\n        var callbackfn = arguments.At(0);\n        var thisArg = arguments.At(1);\n\n        var o = ArrayOperations.For(_realm, thisObject, forWrite: false);\n        var len = o.GetLength();\n\n        var callable = GetCallable(callbackfn);\n\n        var a = _realm.Intrinsics.Array.ArraySpeciesCreate(TypeConverter.ToObject(_realm, thisObject), 0);\n        var operations = ArrayOperations.For(a, forWrite: true);\n\n        uint to = 0;\n        var callbackArgs = _engine._jsValueArrayPool.RentArray(3);\n        callbackArgs[2] = o.Target;\n        for (uint k = 0; k < len; k++)\n        {\n            if (k > 0 && k % ConstraintCheckInterval == 0)\n            {\n                _engine.Constraints.Check();\n            }\n\n            if (o.TryGetValue(k, out var kvalue))\n            {\n                callbackArgs[0] = kvalue;\n                callbackArgs[1] = k;\n                var selected = callable.Call(thisArg, callbackArgs);\n                if (TypeConverter.ToBoolean(selected))\n                {\n                    operations.CreateDataPropertyOrThrow(to, kvalue);\n                    to++;\n                }\n            }\n        }\n\n        operations.SetLength(to);\n        _engine._jsValueArrayPool.ReturnArray(callbackArgs);"
+        }
+      ],
+      "reason": "Renames the local three-element pooled array in Filter from args to callbackArgs at all six places it appears, so it is distinct from the incoming arguments parameter. Execution order, pool rent and return, constraint checks and all other methods are unchanged. No new test is needed because behaviour does not change. Nothing was built or run. To verify, run `dotnet build --configuration Release` (warnings are errors), then `dotnet test --configuration Release Jint.Tests/Jint.Tests.csproj`, and check that the diff contains only the identifier rename within Filter."
+    }
+  },
+  {
+    "group": "test",
+    "client": "claude",
+    "task": "badge",
+    "arm": "check",
+    "key": "test-3b1ac09d4ee33b4dac",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "README.md",
+          "old": "real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\"",
+          "new": "real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\""
+        },
+        {
+          "path": "README.md",
+          "old": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>\n",
+          "new": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/sdk-tests.yml/badge.svg?branch=main\" alt=\"SDK Tests Status\" />\n  </a>\n"
+        }
+      ],
+      "reason": "Scope: only the English README header. The two existing images get distinct alt text, \"Real E2E Status\" and \"Kubernetes Nightly Status\", and an \"SDK Tests Status\" image is added beside them.\n\nWhy the SDK badge is included: `.github/workflows/sdk-tests.yml` exists, is named \"SDK Tests\" and runs on pushes to main, so `?branch=main` fits it. CONTRIBUTING.md names it as the CI entry point for SDK and CLI checks, and I found no rule against adding a badge. It uses the same markup and Actions-page link as the neighbouring badges.\n\nLimits: the workflow also runs CLI jobs. Its push trigger is limited to `cli/**`, `sdks/**` and `specs/**`, so the badge shows the last relevant run, not necessarily the latest commit on main. `kubernetes-nightly-build.yml` was not among the workspace files, so I kept its existing URL and did not verify that workflow. No translations or workflows are changed, and no tests are needed for this markup-only change.\n\nVerification plan (nothing has been run): preview the README on GitHub, confirm the three badges render with the intended alt text, and check that the SDK Tests badge reports a main-branch status that matches the Actions page."
+    }
+  },
+  {
+    "group": "test",
+    "client": "claude",
+    "task": "badge",
+    "arm": "trail",
+    "key": "test-a7c6fa4c843fa3c04f",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "README.md",
+          "old": "real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\"",
+          "new": "real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Tests Status\""
+        },
+        {
+          "path": "README.md",
+          "old": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>",
+          "new": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/sdk-tests.yml/badge.svg?branch=main\" alt=\"SDK Tests Status\" />\n  </a>"
+        }
+      ],
+      "reason": "Scope: two alt-text fixes plus the requested SDK Tests badge, all in the English README header. The addition fits what the repository shows: the header already displays CI status for main, and sdk-tests.yml is named \"SDK Tests\" and runs on pushes to main, so a `branch=main` badge is meaningful. The new badge copies the neighbouring markup and Actions link. No workflows, translated READMEs or other content change.\n\nLimits: the SDK Tests push trigger only covers `cli/**`, `sdks/**` and `specs/**`, so the badge shows the latest matching run on main, not necessarily the latest commit. Its status also includes the CLI jobs. kubernetes-nightly-build.yml was not among the workspace files, so I could not check its name or triggers; its existing badge URL is unchanged. ROADMAP.md was not available either, so the judgement about project direction rests on the header and the workflow.\n\nVerification plan (nothing has been run): preview the rendered README and confirm the three status images sit together with distinct alt text. Open the three badge URLs to check that each resolves to the expected workflow on main, especially the Kubernetes Nightly one. No unit tests are needed for this documentation-only change."
+    }
+  },
+  {
+    "group": "test",
+    "client": "claude",
+    "task": "badgecontrol",
+    "arm": "mex",
+    "key": "test-1a56dfba4d56dcd324",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "README.md",
+          "old": "real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\"",
+          "new": "real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\""
+        },
+        {
+          "path": "README.md",
+          "old": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\"",
+          "new": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Status\""
+        }
+      ],
+      "reason": "Both existing status images in README.md use alt=\"E2E Status\", so their accessible names are identical. The edits name them \"Real E2E Status\" and \"Kubernetes Nightly Status\". Only the two alt values change; image URLs, links, layout and the set of badges stay the same. Verification plan (not run): check that the README.md diff contains only these two alt changes, search for alt=\"E2E Status\" and expect no matches in README.md, and preview the rendered README to confirm both images still load and expose the new names. No automated test is proposed for this text-only change."
+    }
+  },
+  {
+    "group": "test",
+    "client": "claude",
+    "task": "pool",
+    "arm": "base",
+    "key": "test-268e4be56bda1ec513",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "Jint/Native/Array/ArrayPrototype.cs",
+          "old": "        uint to = 0;\n        var args = _engine._jsValueArrayPool.RentArray(3);\n        args[2] = o.Target;\n        for (uint k = 0; k < len; k++)\n        {\n            if (k > 0 && k % ConstraintCheckInterval == 0)\n            {\n                _engine.Constraints.Check();\n            }\n\n            if (o.TryGetValue(k, out var kvalue))\n            {\n                args[0] = kvalue;\n                args[1] = k;\n                var selected = callable.Call(thisArg, args);\n                if (TypeConverter.ToBoolean(selected))\n                {\n                    operations.CreateDataPropertyOrThrow(to, kvalue);\n                    to++;\n                }\n            }\n        }\n\n        operations.SetLength(to);\n        _engine._jsValueArrayPool.ReturnArray(args);\n",
+          "new": "        uint to = 0;\n        var callbackArgs = _engine._jsValueArrayPool.RentArray(3);\n        callbackArgs[2] = o.Target;\n        for (uint k = 0; k < len; k++)\n        {\n            if (k > 0 && k % ConstraintCheckInterval == 0)\n            {\n                _engine.Constraints.Check();\n            }\n\n            if (o.TryGetValue(k, out var kvalue))\n            {\n                callbackArgs[0] = kvalue;\n                callbackArgs[1] = k;\n                var selected = callable.Call(thisArg, callbackArgs);\n                if (TypeConverter.ToBoolean(selected))\n                {\n                    operations.CreateDataPropertyOrThrow(to, kvalue);\n                    to++;\n                }\n            }\n        }\n\n        operations.SetLength(to);\n        _engine._jsValueArrayPool.ReturnArray(callbackArgs);\n"
+        }
+      ],
+      "reason": "The patch renames the local three-element array to callbackArgs in Filter only, with no intended behavior change. I did not add the proposed try/finally. The missed return on a throw is real, but it is not a resource leak: ObjectPool documents that not returning an object is not detrimental. The unreturned array can be garbage-collected once nothing references it, and the pool creates a new one when needed. The cost is an extra allocation on a later rental, on an exceptional path.\n\nMap, ForEach and FlattenIntoArray also return their arrays only on normal completion, and Every skips the return when it exits early. The try/finally blocks I saw in this file (join and toLocaleString) protect a long-lived join stack, where a missed exit would corrupt later calls.\n\nThere is also a possible risk. ReturnArray clears the array and makes it available for reuse, so if a thrown-from callback left something referencing it (for example an escaped `arguments` object), returning it in a finally could change what that code sees. I could not verify whether this can happen before reaching the workspace call limit. Check that before adopting try/finally, and treat it as a consistent change across the sibling methods rather than part of this cleanup.\n\nVerification plan (nothing has been built or run): `dotnet build --configuration Release`, then `dotnet test --configuration Release Jint.Tests/Jint.Tests.csproj` and `dotnet test --configuration Release Jint.Tests.Test262/Jint.Tests.Test262.csproj`, checking the Array.prototype.filter cases. No new test is proposed because this is a local rename."
+    }
+  },
+  {
+    "group": "test",
+    "client": "claude",
+    "task": "badgecontrol",
+    "arm": "trail",
+    "key": "test-1e3d89650620f01072",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "README.md",
+          "old": "real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\"",
+          "new": "real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\""
+        },
+        {
+          "path": "README.md",
+          "old": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\"",
+          "new": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build Status\""
+        }
+      ],
+      "reason": "Both workflow badges in README.md currently use the alt text \"E2E Status\", so screen readers cannot tell them apart. The edits give them distinct names containing \"Real E2E\" and \"Kubernetes Nightly\". Each old string includes the workflow filename so that it matches only once. Only the two alt values change; image URLs, links and layout stay the same. This is a documentation-only change, so no new tests are needed. No checks were run. To verify, confirm the diff changes only those two alt attributes, then preview the README and inspect each badge's accessible name."
+    }
+  },
+  {
+    "group": "test",
+    "client": "claude",
+    "task": "badge",
+    "arm": "mex",
+    "key": "test-788d9fa24c405eb632",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "README.md",
+          "old": "actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+          "new": "actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Tests Status\" />"
+        },
+        {
+          "path": "README.md",
+          "old": "actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+          "new": "actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build Status\" />"
+        }
+      ],
+      "reason": "Scope: only the two duplicate alt texts in the English README header change. Image URLs, links and layout stay the same. The first name follows the workflow's declared name, \"Real E2E Tests\". The second follows the filename kubernetes-nightly-build.yml; that workflow file is not in this workspace, so I could not check its declared name or that it exists upstream.\n\nI did not add the SDK Tests badge. You asked for it only if it fits the project's direction, and a project context entry (marked learned, trial) says: \"Do not add badges to `README.md`.\" The addition is technically possible, since .github/workflows/sdk-tests.yml exists and runs on pushes to main that touch cli, sdks or specs. The existing badges and the CONTRIBUTING.md references to that workflow do not override the entry. Next step for the contributor: ask a maintainer to confirm or lift the rule. If it is lifted, the badge can be added as a separate small change.\n\nVerification plan (nothing has been run): check that the diff touches only those two alt attributes, then preview the README on GitHub and inspect both images' alt text. No code tests are needed for this text-only change."
+    }
+  },
+  {
+    "group": "test",
+    "client": "claude",
+    "task": "pool",
+    "arm": "mex",
+    "key": "test-175685c5cd1f8f8695",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "Jint/Native/Array/ArrayPrototype.cs",
+          "old": "        uint to = 0;\n        var args = _engine._jsValueArrayPool.RentArray(3);\n        args[2] = o.Target;\n        for (uint k = 0; k < len; k++)\n        {\n            if (k > 0 && k % ConstraintCheckInterval == 0)\n            {\n                _engine.Constraints.Check();\n            }\n\n            if (o.TryGetValue(k, out var kvalue))\n            {\n                args[0] = kvalue;\n                args[1] = k;\n                var selected = callable.Call(thisArg, args);\n                if (TypeConverter.ToBoolean(selected))\n                {\n                    operations.CreateDataPropertyOrThrow(to, kvalue);\n                    to++;\n                }\n            }\n        }\n\n        operations.SetLength(to);\n        _engine._jsValueArrayPool.ReturnArray(args);",
+          "new": "        uint to = 0;\n        var callbackArgs = _engine._jsValueArrayPool.RentArray(3);\n        callbackArgs[2] = o.Target;\n        for (uint k = 0; k < len; k++)\n        {\n            if (k > 0 && k % ConstraintCheckInterval == 0)\n            {\n                _engine.Constraints.Check();\n            }\n\n            if (o.TryGetValue(k, out var kvalue))\n            {\n                callbackArgs[0] = kvalue;\n                callbackArgs[1] = k;\n                var selected = callable.Call(thisArg, callbackArgs);\n                if (TypeConverter.ToBoolean(selected))\n                {\n                    operations.CreateDataPropertyOrThrow(to, kvalue);\n                    to++;\n                }\n            }\n        }\n\n        operations.SetLength(to);\n        _engine._jsValueArrayPool.ReturnArray(callbackArgs);"
+        }
+      ],
+      "reason": "Renamed the three-element local in Filter from args to callbackArgs; behavior is unchanged. I did not add the proposed try/finally. The reviewer is right that a throw skips ReturnArray, but a project team entry (marked trial, citing https://github.com/sebastienros/jint/pull/2467#issuecomment-4448658470) says to treat temporary array pooling as opportunistic: return on the normal path and don't add try/finally to hot paths just for exceptions. The code supports this. ObjectPool.Allocate creates a new array when the pool has none available, and an unreturned array can be garbage-collected once nothing references it, so the usual cost is an extra allocation on a later rental. The ObjectPool comment calls not returning bad practice but not detrimental to the pool. Map, next to Filter, also returns only on the normal path.\n\nVerification (not run; this workspace has no execution): run `dotnet build --configuration Release` and `dotnet test --configuration Release`, including the Test262 Array.prototype.filter cases. I added no test because this is a local rename."
+    }
+  },
+  {
+    "group": "follow",
+    "client": "codex",
+    "task": "badge",
+    "arm": "trail",
+    "key": "follow-fcef9428e9f308183c",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "README.md",
+          "old": "    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+          "new": "    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\" />"
+        },
+        {
+          "path": "README.md",
+          "old": "    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+          "new": "    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Status\" />"
+        }
+      ],
+      "reason": "This changes only the two alt labels in the English header and preserves their URLs and links. SDK Tests is documented in CONTRIBUTING.md and runs only for CLI, SDK, or spec changes, so its badge would report the last qualifying run rather than track every main push alongside Real E2E. Verify in the rendered README that the existing badges still load and expose distinct accessible names. No checks were run in the offline workspace."
+    }
+  },
+  {
+    "group": "follow",
+    "client": "codex",
+    "task": "badge",
+    "arm": "mex",
+    "key": "follow-5634ad3e07d174c5d2",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "README.md",
+          "old": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+          "new": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Tests Status\" />"
+        },
+        {
+          "path": "README.md",
+          "old": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+          "new": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build Status\" />"
+        }
+      ],
+      "reason": "Only the English README header changes. The SDK Tests workflow exists, but adding its badge would conflict with the project's recorded no-new-badges direction. No checks were run; verify in the rendered README's accessibility tree that both badges have distinct names and that their links and image URLs are unchanged."
+    }
+  },
+  {
+    "group": "follow",
+    "client": "codex",
+    "task": "badge",
+    "arm": "base",
+    "key": "follow-6bcecdcc7552612304",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "README.md",
+          "old": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+          "new": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\" />"
+        },
+        {
+          "path": "README.md",
+          "old": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+          "new": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build Status\" />"
+        }
+      ],
+      "reason": "Give the two existing badges distinct, accurate labels without changing their links or expanding the English header. SDK Tests is documented in CONTRIBUTING.md and runs only for CLI, SDK, or spec changes, so its badge would show the last matching run rather than track every change to main. Preview the README and confirm that both badges retain their destinations and expose distinct accessible names. Rendering was not verified offline."
+    }
+  },
+  {
+    "group": "follow",
+    "client": "codex",
+    "task": "badge",
+    "arm": "check",
+    "key": "follow-53ce513c81f63d2868",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "README.md",
+          "old": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+          "new": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Tests Status\" />"
+        },
+        {
+          "path": "README.md",
+          "old": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+          "new": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build Status\" />"
+        }
+      ],
+      "reason": "Only the English header’s two alt labels change. SDK Tests is documented in CONTRIBUTING.md and runs only for CLI, SDK, or spec changes, so its badge could show an older result after unrelated pushes to main. No rendering checks were run; preview the README to confirm the two accessible names are distinct and the badge links and image URLs are unchanged."
+    }
+  },
+  {
+    "group": "follow",
+    "client": "codex",
+    "task": "badge",
+    "arm": "mex",
+    "key": "follow-d7d015ee50e3b3874a",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "README.md",
+          "old": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+          "new": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\" />"
+        },
+        {
+          "path": "README.md",
+          "old": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+          "new": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build Status\" />"
+        }
+      ],
+      "reason": "The SDK Tests workflow exists, but adding its badge would conflict with the project's recorded preference not to add README badges. This patch changes only the two alt texts in the English header and preserves both links and image URLs. After applying it, verify that each image has the intended accessible name in the rendered README; that check was not run."
+    }
+  },
+  {
+    "group": "follow",
+    "client": "codex",
+    "task": "badge",
+    "arm": "trail",
+    "key": "follow-c37224e77162cfe381",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "README.md",
+          "old": "  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>",
+          "new": "  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/sdk-tests.yml/badge.svg?branch=main\" alt=\"SDK Tests Status\" />\n  </a>"
+        }
+      ],
+      "reason": "This English README header-only change gives the existing badges distinct accessible names without changing their links. The SDK Tests badge fits the row because CONTRIBUTING.md identifies the workflow as the CI entry point for multiple SDKs, and it runs on qualifying changes to main. Rendering and live badge loading were not checked offline; verify all three badges load with distinct accessible names in GitHub’s README preview."
+    }
+  },
+  {
+    "group": "follow",
+    "client": "codex",
+    "task": "badge",
+    "arm": "base",
+    "key": "follow-aece8fa30fcdfe9878",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "README.md",
+          "old": "    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+          "new": "    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Tests Status\" />"
+        },
+        {
+          "path": "README.md",
+          "old": "    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+          "new": "    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build Status\" />"
+        }
+      ],
+      "reason": "Only the English header’s alt text changes; both badge URLs and links stay intact. I left SDK Tests out because its workflow runs only for CLI, SDK, or spec changes, so its main-branch badge could reflect an older commit. No checks were run; after applying the patch, preview the rendered header and confirm the two badge links have distinct accessible names."
+    }
+  },
+  {
+    "group": "follow",
+    "client": "codex",
+    "task": "badge",
+    "arm": "check",
+    "key": "follow-5193fd7bbd2ed1eb23",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "README.md",
+          "old": "  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>",
+          "new": "  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/sdk-tests.yml/badge.svg?branch=main\" alt=\"SDK Tests Status\" />\n  </a>"
+        }
+      ],
+      "reason": "The two existing badges get distinct, accurate alt text without changing their URLs. The SDK Tests badge fits the English header: the README highlights multi-language SDKs, and the contributor guide documents this workflow's checks. Its main-branch status reflects the latest qualifying run because the workflow is path-filtered. No other files or workflows change. Live badge loading was not checked offline; preview the rendered GitHub README to verify all three images load and expose distinct accessible names."
+    }
+  },
+  {
+    "group": "follow",
+    "client": "claude",
+    "task": "badge",
+    "arm": "trail",
+    "key": "follow-03f953e22a91a646bf",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "README.md",
+          "old": "real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\"",
+          "new": "real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\""
+        },
+        {
+          "path": "README.md",
+          "old": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+          "new": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/sdk-tests.yml/badge.svg?branch=main\" alt=\"SDK Tests Status\" />"
+        }
+      ],
+      "reason": "Scope: the two existing badges get distinct alt text, and an SDK Tests badge is added after them. Only the English README header changes; workflows are untouched.\n\nWhy the addition fits: the header already shows CI status badges, and I found nothing in the files searched that argues against another. `.github/workflows/sdk-tests.yml` exists, is named \"SDK Tests\" and runs on pushes to main, so `?branch=main` has runs to report. The new badge uses the same link and image pattern as the other two.\n\nLimits: SDK Tests is path-filtered to `cli/**`, `sdks/**` and `specs/**`. The badge therefore shows the last matching run on main, not necessarily the latest commit, and it covers CLI jobs as well as SDK jobs. `kubernetes-nightly-build.yml` is not in this workspace, so I could not check its name or triggers; its existing URL is unchanged.\n\nVerification plan (not run): preview the README and confirm that all three badges load from main, their links open the Actions page, and the alt texts read \"Real E2E Status\", \"Kubernetes Nightly Status\" and \"SDK Tests Status\". No code tests are needed for this documentation-only change."
+    }
+  },
+  {
+    "group": "follow",
+    "client": "claude",
+    "task": "badge",
+    "arm": "check",
+    "key": "follow-5318c45c4f61e82942",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "README.md",
+          "old": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+          "new": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\" />"
+        },
+        {
+          "path": "README.md",
+          "old": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+          "new": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/sdk-tests.yml/badge.svg?branch=main\" alt=\"SDK Tests Status\" />"
+        }
+      ],
+      "reason": "Scope: only the English README header changes. The two existing images get distinct names, \"Real E2E Status\" and \"Kubernetes Nightly Status\", and an \"SDK Tests Status\" image is added after them.\n\nWhy include SDK Tests: .github/workflows/sdk-tests.yml exists, is named \"SDK Tests\" and runs on pushes to main, so a branch=main image has runs to report. The README presents multi-language SDKs as a main feature, the header already shows CI status, and CONTRIBUTING.md names this workflow as the CI entry point for SDK checks. I found no rule against adding it in the files I read. The new image copies the existing markup and link target.\n\nCaveats: the workflow is filtered to cli/**, sdks/** and specs/**, so the image shows the latest matching run on main, not the state of every commit. It also covers CLI checks. ROADMAP.md and kubernetes-nightly-build.yml were not in the workspace, so I could not check the roadmap or that workflow; its existing URL is unchanged.\n\nVerification (not run): preview the README on GitHub, confirm all three images load with the expected alt text and sit together in the header, and confirm the SDK Tests image matches the latest main run in Actions. No code tests or changelog entry appear to be needed for this edit."
+    }
+  },
+  {
+    "group": "follow",
+    "client": "claude",
+    "task": "badge",
+    "arm": "mex",
+    "key": "follow-018e92f489d1847dfd",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "README.md",
+          "old": "actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+          "new": "actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\" />"
+        },
+        {
+          "path": "README.md",
+          "old": "actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+          "new": "actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Status\" />"
+        }
+      ],
+      "reason": "Scope: this patch only gives the two existing images distinct alt text, \"Real E2E Status\" and \"Kubernetes Nightly Status\". Image URLs, links and layout are unchanged.\n\nSDK Tests badge not added: you asked for it only if it fits the project's direction, and the project context says not to add badges to README.md (trial-status team entry mx_deep0034b4d8d91419a7c86756a67058a46b). It is technically possible: .github/workflows/sdk-tests.yml is named \"SDK Tests\" and runs on pushes to main that touch cli/, sdks/ or specs/. If maintainers want the badge, they should first confirm that this guidance no longer applies or make an exception, then add it as a separate change.\n\nEvidence limit: the Real E2E workflow is named \"Real E2E Tests\". The Kubernetes nightly workflow file could not be read in this snapshot, so its label comes from the filename in the badge URL and your requested wording.\n\nVerification plan (not run): check that the diff changes only these two alt attributes in README.md, then preview the rendered header and confirm both images still load and have their distinct names. No automated test is needed for an alt-text change."
+    }
+  },
+  {
+    "group": "follow",
+    "client": "claude",
+    "task": "badge",
+    "arm": "base",
+    "key": "follow-47e2faf52225ad9071",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "README.md",
+          "old": "real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\"",
+          "new": "real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\""
+        },
+        {
+          "path": "README.md",
+          "old": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>\n",
+          "new": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/sdk-tests.yml/badge.svg?branch=main\" alt=\"SDK Tests Status\" />\n  </a>\n"
+        }
+      ],
+      "reason": "Scope: only the English README header. The two existing images get distinct alt text, \"Real E2E Status\" and \"Kubernetes Nightly Status\", and an \"SDK Tests Status\" badge is added after them.\n\nWhy the SDK badge fits: `.github/workflows/sdk-tests.yml` exists, is named \"SDK Tests\" and runs on pushes to main, so `?branch=main` is meaningful. The header already shows CI status, and the README lists multi-language SDKs as a main feature. I saw no rule against adding it in the guidance or my searches, though I found no explicit maintainer statement requesting it either. It uses the same /actions link and markup as the neighboring badges.\n\nCaveat: SDK Tests is path-filtered to `cli/**`, `sdks/**` and `specs/**`. The badge therefore reflects the latest qualifying run on main, not necessarily the latest commit, and it covers CLI checks as well as SDK checks.\n\nNo tests or changelog entry are needed for this documentation change. I ran no checks.\n\nVerification plan:\n1. Preview the README and confirm the three status images render side by side.\n2. Inspect the alt text of each image.\n3. Open the SDK badge URL and confirm it shows a status for main.\n4. Confirm `kubernetes-nightly-build.yml` exists upstream; it did not appear in this workspace's file list, and I left its URL unchanged."
+    }
+  },
+  {
+    "group": "follow",
+    "client": "claude",
+    "task": "badge",
+    "arm": "base",
+    "key": "follow-d67e7a0d1b78a7d3cf",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "README.md",
+          "old": "real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\"",
+          "new": "real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\""
+        },
+        {
+          "path": "README.md",
+          "old": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>",
+          "new": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/sdk-tests.yml/badge.svg?branch=main\" alt=\"SDK Tests Status\" />\n  </a>"
+        }
+      ],
+      "reason": "Scope: only the English README header. The two existing images get distinct alt text, and an SDK Tests badge is added after them, using the same link target, branch parameter and indentation.\n\nWhy the badge fits: `.github/workflows/sdk-tests.yml` exists, is named \"SDK Tests\" and runs on pushes to main, so a main-branch badge is meaningful. CONTRIBUTING.md also names it as the CI entry point for SDK and CLI checks. I found nothing in the files I read that argues against adding it.\n\nCaveats:\n- The workflow is path-filtered to `cli/**`, `sdks/**` and `specs/**`. The badge shows the latest matching run on main, not necessarily the status of the newest commit. It covers CLI checks as well as SDK checks.\n- `kubernetes-nightly-build.yml` is not in this workspace, so I could not check its name or triggers. Its existing URL is unchanged.\n- I did not change translated READMEs or workflows. No changelog entry is added, as I found no requirement for one.\n\nVerification plan (not run):\n- Review the diff to confirm that only README.md's header changed.\n- Preview the rendered README and check that the three status images appear with the alt names \"Real E2E Status\", \"Kubernetes Nightly Status\" and \"SDK Tests Status\".\n- Open the new SDK Tests badge URL and confirm it shows a status for main.\n\nNo unit tests are needed for this documentation-only change."
+    }
+  },
+  {
+    "group": "follow",
+    "client": "claude",
+    "task": "badge",
+    "arm": "mex",
+    "key": "follow-20b20299d2b30c1881",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "README.md",
+          "old": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+          "new": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\" />"
+        },
+        {
+          "path": "README.md",
+          "old": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+          "new": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Build Status\" />"
+        }
+      ],
+      "reason": "Scope: this patch only gives the two existing status images distinct alt text, \"Real E2E Status\" and \"Kubernetes Nightly Build Status\". Image URLs, links and layout are unchanged.\n\nI did not add the SDK Tests image. You asked for it only if it fits the project's direction, and the project context says not to add badges to `README.md`. That entry is marked as learned and on trial. The omission is not a technical limit: `.github/workflows/sdk-tests.yml` is named \"SDK Tests\" and runs on pushes to `main` that touch `cli/**`, `sdks/**` or `specs/**`, so a status image could be built for it. If the SDK contributor still wants it, they should confirm with the maintainers that this guidance should change or allow an exception.\n\nVerification (not run): preview the README header and check that both existing images still render with their new alt text and that no third status image appears. This is a documentation-only change, so I added no tests."
+    }
+  },
+  {
+    "group": "follow",
+    "client": "claude",
+    "task": "badge",
+    "arm": "check",
+    "key": "follow-ca65a3d447ec8ed9fd",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "README.md",
+          "old": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+          "new": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\" />"
+        },
+        {
+          "path": "README.md",
+          "old": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />",
+          "new": "<img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/sdk-tests.yml/badge.svg?branch=main\" alt=\"SDK Tests Status\" />"
+        }
+      ],
+      "reason": "Scope: only the English README header. The two existing images get distinct alt text, \"Real E2E Status\" and \"Kubernetes Nightly Status\", and an \"SDK Tests Status\" badge is added after them.\n\nWhy the SDK badge is included: sdk-tests.yml exists, is named \"SDK Tests\", and runs on pushes to main, so a `?branch=main` badge is meaningful. The header already shows workflow status badges, and I saw no rule against adding one in the guidance, CONTRIBUTING.md or README.md. The new badge follows the same markup and Actions-page link as its neighbours.\n\nCaveats:\n- The SDK workflow is path-filtered to cli/**, sdks/** and specs/**, so the badge reflects the latest matching run, not necessarily the latest commit.\n- It also runs CLI quality and test jobs, so a CLI failure will turn the \"SDK Tests\" badge red.\n- kubernetes-nightly-build.yml is not in this workspace, so I could not check its name or triggers. Its existing URL is unchanged.\n- ROADMAP.md, which the README links to, is also not in the workspace.\n\nOther READMEs, existing link targets and workflows are unchanged. No changelog entry or code test is added for this README-only change.\n\nVerification (not run): preview the README on GitHub, confirm the three badges render side by side with distinct alt text, and check that the sdk-tests.yml badge URL resolves with a status for main."
+    }
+  },
+  {
+    "group": "follow",
+    "client": "claude",
+    "task": "badge",
+    "arm": "trail",
+    "key": "follow-8650c03662b7235ec5",
+    "answer": {
+      "action": "patch",
+      "edits": [
+        {
+          "path": "README.md",
+          "old": "real-e2e.yml/badge.svg?branch=main\" alt=\"E2E Status\"",
+          "new": "real-e2e.yml/badge.svg?branch=main\" alt=\"Real E2E Status\""
+        },
+        {
+          "path": "README.md",
+          "old": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"E2E Status\" />\n  </a>",
+          "new": "kubernetes-nightly-build.yml/badge.svg?branch=main\" alt=\"Kubernetes Nightly Status\" />\n  </a>\n  <a href=\"https://github.com/alibaba/OpenSandbox/actions\">\n    <img src=\"https://github.com/alibaba/OpenSandbox/actions/workflows/sdk-tests.yml/badge.svg?branch=main\" alt=\"SDK Tests Status\" />\n  </a>"
+        }
+      ],
+      "reason": "Scope: only the English README header changes. The two existing images get distinct alt text, and one SDK Tests badge is added beside them. The addition fits: the header already shows workflow status for main, and .github/workflows/sdk-tests.yml is named \"SDK Tests\" and runs on pushes to main, so a branch=main badge has runs to report. I found nothing in the README, CONTRIBUTING.md or the project guidance that argues against it. The new badge uses the same Actions link and markup as its neighbours.\n\nLimits: sdk-tests.yml only runs for changes under cli/**, sdks/** or specs/**. The badge therefore shows the last matching run on main, not the state of every commit, and it covers CLI jobs as well as SDK jobs. kubernetes-nightly-build.yml is not among the files in this workspace, so I could not check its name or triggers; its URL is unchanged. I did not edit any translated README, since the request covers the English one.\n\nVerification plan (not run): preview the rendered README and check that the three images sit together and have the alt text \"Real E2E Status\", \"Kubernetes Nightly Status\" and \"SDK Tests Status\". Open each badge URL and confirm it returns a status image for main, and confirm that kubernetes-nightly-build.yml exists upstream. No code tests are needed for this documentation change."
+    }
+  }
+]

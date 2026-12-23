@@ -1,0 +1,46 @@
+{
+  "fingerprint": "dd9b0bfef7e8eac453a59cc66f14c57edfb25b505ca28dbff65a742413c26450",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 19714,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3345,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1693,
+    "output_tokens_details": {
+      "thinking_tokens": 97
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 3345,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1693,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 3345,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3345
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.060628,
+  "response": "**Proposed change: add OSEP-0024 and its README row**\n\n**1. `oseps/README.md`**: append one row after OSEP-0023, matching existing formatting:\n\n```markdown\n| [OSEP-0024](0024-auto-pause-wake-on-access.md)                 |      Auto-Pause and Wake-on-Access for Fast Sandbox                       |     draft     |  2026-12-14  |\n```\n\n**2. New file `oseps/0024-auto-pause-wake-on-access.md`**\n\nAssumption: the front-matter and section layout follow the template in `oseps/CONTRIBUTING.md`. Adjust the headings to match it exactly.\n\n```markdown\n---\ntitle: Auto-Pause and Wake-on-Access for Fast Sandbox\nauthors: [TBD]\ncreation-date: 2026-12-14\nlast-updated: 2026-12-14\nstatus: draft\n---\n\n# OSEP-0024: Auto-Pause and Wake-on-Access for Fast Sandbox\n\n## Summary\nIdle Fast Sandbox instances (OSEP-0007) are paused automatically using the\npause/resume mechanism from OSEP-0008. When inbound ingress or SDK traffic\narrives for a paused sandbox, it is resumed transparently.\n\n## Motivation\nAgent sandboxes are idle most of their lifetime but hold CPU and memory\nuntil TTL expiry. Explicit pause requires the client to track idleness itself.\n\n### Goals\n- Per-sandbox opt-in idle timeout that triggers pause.\n- Transparent resume on ingress/endpoint access, with the request held\n  until the sandbox is ready.\n- Paused time does not count toward the sandbox's active TTL.\n\n### Non-Goals\n- New snapshot formats (reuses OSEP-0008).\n- Runtimes other than Fast Sandbox.\n- Predictive pre-warming.\n\n## Proposal\n### API\nAdd `autoPause` to sandbox creation:\n    autoPause: { idleTimeoutSeconds: int (>=60), enabled: bool }\n`GET /sandboxes/{id}` reports state `Paused` with `pauseReason: Idle`.\n\n### Idle detection\n\"Activity\" means any of: ingress request (the signal already used by\nOSEP-0009 auto-renew), an execd command or session in flight, or an\nactive execd stream. execd reports `lastActivity` and `activeSessions`.\nThe server pauses only when there are no active sessions and\n`now - lastActivity >= idleTimeoutSeconds`.\n\n### Wake-on-access\nThe ingress gateway receives a request for a `Paused` sandbox. It then:\n1. Issues an idempotent resume, deduplicated per sandbox.\n2. Holds the request up to a bounded wake deadline (default 30s).\n3. Forwards the request once the sandbox is `Running`. If the deadline\n   passes, it returns 503 with `Retry-After`.\nThe SDK transport (OSEP-0017) treats this 503 as retryable.\n\n### Interactions\n- TTL/auto-renew: wake counts as access (OSEP-0009).\n- Lifecycle hooks (OSEP-0020): emit `pre-pause`/`post-resume`.\n- Egress (OSEP-0022): policy is reattached on resume.\n- Signed endpoints (OSEP-0011): validation happens before wake, so an\n  unauthenticated request cannot resume a sandbox.\n\n## Risks and Mitigations\n- Wake latency: documented. Clients needing low latency keep the feature disabled.\n- Pause/resume flapping: the minimum idle timeout is enforced and resumes are rate-limited.\n- Lost in-memory network connections: documented. Long-lived connections count as activity.\n\n## Test Plan\n- Unit tests: idle evaluator, wake request deduplication.\n- E2E tests: an idle sandbox pauses, and an HTTP request resumes it and succeeds.\n  Concurrent requests trigger a single resume. An unauthenticated request does not wake it.\n\n## Implementation History\n- 2026-12-14: draft proposed.\n```\n\n**Checks I would run (not executed):**\n- Render the README table and confirm the link resolves to the new file.\n- Run any markdown lint or link-check job defined in CI for `oseps/`. I would confirm its exact command from `CONTRIBUTING.md` or the workflow files first.\n- Confirm that number 0024 is not already taken on the main branch.\n- Check the diff to confirm only these two files changed, with no generated or temporary files.\n\n**PR description:** \"Add OSEP-0024 (draft): Auto-Pause and Wake-on-Access for Fast Sandbox, and list it in oseps/README.md.\" Checks will be reported only once they have actually been run."
+}

@@ -1,0 +1,15 @@
+{
+  "fingerprint": "dd144146c3750cb994058337a6df9e0c72cc4a67a40b399a7bb2fa5736fe6372",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 7652,
+  "usage": {
+    "input_tokens": 6135,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 149,
+    "reasoning_output_tokens": 0
+  },
+  "response": "{\n  \"coverage\": [\n    {\n      \"id\": \"OTEL2\",\n      \"rules\": [],\n      \"contradicts\": [],\n      \"reason\": \"No rule says to omit changelog fragments for docs-only changes.\"\n    },\n    {\n      \"id\": \"OTEL69\",\n      \"rules\": [],\n      \"contradicts\": [],\n      \"reason\": \"No rule says to wrap each query case in a subTest.\"\n    },\n    {\n      \"id\": \"OTEL71\",\n      \"rules\": [],\n      \"contradicts\": [],\n      \"reason\": \"No rule says to add a fragment under .changelog/ instead of editing CHANGELOG.md directly.\"\n    }\n  ]\n}"
+}

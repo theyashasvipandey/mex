@@ -1,0 +1,62 @@
+{
+  "chain": "c09",
+  "simulation": false,
+  "scored": false,
+  "phase": "awaiting independent review",
+  "rows": [
+    {
+      "arm": "mex",
+      "task": "django-37274",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 500047,
+      "combinedTokens": 500047,
+      "mexCalls": 0,
+      "receipts": 4,
+      "hookShare": 0.004487578167652241,
+      "clipped": true
+    },
+    {
+      "arm": "baseline",
+      "task": "django-37274",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 419108,
+      "combinedTokens": 419108,
+      "mexCalls": 0,
+      "receipts": null,
+      "hookShare": null,
+      "clipped": true
+    },
+    {
+      "arm": "baseline",
+      "task": "django-36945",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 1087162,
+      "combinedTokens": 1087162,
+      "mexCalls": 0,
+      "receipts": null,
+      "hookShare": null,
+      "clipped": true
+    },
+    {
+      "arm": "mex",
+      "task": "django-36945",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 963603,
+      "combinedTokens": 1017813,
+      "mexCalls": 4,
+      "receipts": 5,
+      "hookShare": 0.005479434995532393,
+      "clipped": true
+    }
+  ],
+  "setupCalls": 0,
+  "loginCopies": 0
+}

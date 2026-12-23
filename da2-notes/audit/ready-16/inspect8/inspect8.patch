@@ -1,0 +1,122 @@
+--- a/native/delivery/inspection.go
++++ b/native/delivery/inspection.go
+@@ -20,7 +20,17 @@
+ 	`\b(?:and|but|also)\s+(?:add|fix|change|update|replace|modify|implement|check|make|keep|explain|describe|trace)\b`)
+ var inspectionContainer = lazy(`(?i)\b(?:in|within|inside|of) (?:this|that|the current) (?:class|file|directory|function|module|package|method|folder|component)\b`)
+ 
++// A specific instruction to explain existing behavior can also rule out
++// unrelated advice. Preserve ordinary questions, mixed work, and requests
++// for history, recommendations, or safeguards.
++var inspectionReport = lazy(`(?i)^(?:(?:can|could|would) you\s+)?(?:please\s+)?(?:explain|describe|trace|review|check)\s+(how|what|which|why|when|where|whether)\b`)
++var inspectionOnly = lazy(`(?i)^(.+?)\. (?:read[- ]only|no (?:changes|edits)|do not (?:edit|make changes)|only (?:explain|describe|trace) ((?:how|what|which|why|when|where|whether)\s+.+))\.?$`)
++var inspectionIntent = lazy(`(?i)\b(?:did|was|were|previously|history|historical|decisions?|rationale|trade-?offs?|chose|chosen|changed|commits?|pull requests?|prs?|reviews?|before changing|how to|fix|update|edit|write|implement|refactor|replace|remove|create|modify|patch|change|add|build|propose|plan|design|recommend|suggest)\b`)
++var inspectionMoreWork = lazy(`(?i)\b(?:and|but|also|then|or)\s+(?:please\s+)?(?:make|refactor|remove|create|build|patch|write|edit|implement|add|fix|update|change|modify|replace)\b`)
++var inspectionSafety = lazy(`(?i)\b(?:safe(?:ty|ly)?|unsafe|security|risks?|privacy|sensitive|credentials?|secrets?|passwords?|permissions?|auth(?:entication|orization)?|access control|data loss|destructive|leak(?:s|ing)?|vulnerabilit(?:y|ies))\b`)
++
+ type inspection struct {
++	reportOnly       bool
+ 	work             string
+ 	direct, excluded map[string]bool
+ 	phrases          map[[2]string]bool
+@@ -31,15 +41,31 @@
+ 		return nil
+ 	}
+ 	lead := inspectionLead().FindStringIndex(text)
+-	if lead == nil {
++	report := inspectionReport().FindStringSubmatchIndex(text)
++	if lead == nil && report == nil {
+ 		return nil
+ 	}
+ 	// Normalize polite questions locally. Ordinary change requests use
+ 	// the original exclusion parser and their original wording.
+-	question := inspectionBoundary().ReplaceAllString(text[lead[1]:], ". ")
+-	question = inspectionWithout().ReplaceAllString(question, " without changing ")
+-	work, excluded := requestedWork(question, terms)
+-	if len(excluded) == 0 || inspectionOtherRequest().MatchString(work) {
++	var work string
++	var excluded map[string]bool
++	if lead != nil {
++		question := inspectionBoundary().ReplaceAllString(text[lead[1]:], ". ")
++		question = inspectionWithout().ReplaceAllString(question, " without changing ")
++		work, excluded = requestedWork(question, terms)
++	}
++	// "Check" and "review" alone do not imply a read-only task. An
++	// explicit report-only tail must keep its own subject in the question.
++	if report != nil && len(excluded) == 0 {
++		question := inspectionBoundary().ReplaceAllString(text, ". ")
++		if match := inspectionOnly().FindStringSubmatch(question); match != nil {
++			work = strings.TrimSpace(match[1][report[2]:] + " " + match[2])
++		} else {
++			return nil
++		}
++	}
++	reportOnly := report != nil && !inspectionIntent().MatchString(work) && !inspectionSafety().MatchString(text) && !inspectionMoreWork().MatchString(text)
++	if (len(excluded) == 0 && !reportOnly) || inspectionOtherRequest().MatchString(work) {
+ 		return nil
+ 	}
+ 
+@@ -55,7 +81,7 @@
+ 	for pair := range rank.ConnectedPairs(work) {
+ 		pairs[pair] = true
+ 	}
+-	return &inspection{work: work, direct: direct, excluded: excluded, phrases: pairs}
++	return &inspection{reportOnly: reportOnly, work: work, direct: direct, excluded: excluded, phrases: pairs}
+ }
+ 
+ // Apply only to untriggered, personal trial rules in simple directory
+@@ -89,5 +115,5 @@
+ 		}
+ 		omitted = omitted || q.excluded[term]
+ 	}
+-	return omitted
++	return omitted || q.reportOnly && !inspectionSafety().MatchString(e.OneLine)
+ }
+--- a/native/delivery/inspection_test.go
++++ b/native/delivery/inspection_test.go
+@@ -99,9 +99,46 @@
+ 				tool = shell("cat billing/date.go", content, true)
+ 			}
+ 			mustBeEmpty(t, f.send(f.event(postKind(host), tool)))
++			f.task("Explain how the calendar derives the payroll cutoff. Leave regional holidays alone.")
++			mustBeEmpty(t, f.send(f.event(postKind(host), tool)))
+ 			f.task("How do invoice totals affect the rebate? Do not change the rebate calculation.")
+ 			mustHave(t, f.send(f.event(postKind(host), tool)), inspectionRule)
+ 			mustBeEmpty(t, f.send(f.event(postKind(host), tool)))
+ 		})
+ 	}
+ }
++
++func TestInspectionExplanationOnly(t *testing.T) {
++	const report = "Explain how the calendar derives the payroll cutoff. Leave regional holidays alone."
++	for _, tc := range []struct {
++		name, task, advice string
++		deferRead          bool
++	}{
++		{"separate boundary", report, inspectionRule, true},
++		{"explicit limit", "Please trace where the report obtains exchange rates. No edits.", inspectionRule, true},
++		{"scope of review", "Review how regional holidays affect working days. Only describe what results the calendar returns.", inspectionRule, true},
++		{"direct in limit", "Review how regional holidays affect working days. Only describe how the rebate is applied.", inspectionRule, false},
++		{"direct topic", "Explain how the calendar derives the final rebate. Leave regional holidays alone.", inspectionRule, false},
++		{"named API", report, "Keep `calendar` queries away from rebate calculations.", false},
++		{"compound phrase", "Describe which receipt includes the invoiceTotals value. Read only.", inspectionRule, false},
++		{"unbounded", "Explain how the calendar derives the payroll cutoff.", inspectionRule, false},
++		{"ask for a change", "Explain how to change the regional payroll calendar. No edits.", inspectionRule, false},
++		{"mixed work", "Explain how the calendar derives the payroll cutoff and refactor it. Leave regional holidays alone.", inspectionRule, false},
++		{"extra work", "Explain how the calendar derives the payroll cutoff. Do not touch regional holidays and refactor the receipt.", inspectionRule, false},
++		{"review", "Review how taxes affect working days. Leave regional holidays alone.", inspectionRule, false},
++		{"history", "Explain why the calendar was designed around public holidays. No edits.", inspectionRule, false},
++		{"history request", "Describe what changed about payment methods in the previous release. No changes.", inspectionRule, false},
++		{"sensitive question", "Explain where the service obtains user credentials. Leave access groups alone.", inspectionRule, false},
++		{"sensitive recommendation", report, "Remove customer secrets before generating an archive.", false},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			e := &entries.Entry{Kind: "rule", Status: "active", Scope: []string{"billing/**"}, OneLine: tc.advice,
++				Practice: &entries.Practice{Verdict: "unchecked"},
++				Source:   entries.Source{Type: "review", Producer: "learn-deeper", Label: "Learned, trial. Learned from 1 PR"}}
++			f := focusNotes(tc.task, []entries.Item{{Entry: e, Level: "personal"}})
++			if got := len(f) != 0 && f[0] == laterFolderRead; got != tc.deferRead {
++				t.Fatalf("focus %v, expected deferral %v", f, tc.deferRead)
++			}
++		})
++	}
++}

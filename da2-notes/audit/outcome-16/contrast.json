@@ -1,0 +1,838 @@
+{
+  "package": {
+    "rev": "9775956e2efd85d103882fca7f5d8ec74885471e",
+    "manifest": "7a634cc58957b5aedc5cbf8c74a56c5957d20afef6a3bbc11c5ecc4aca4a8a66",
+    "sibling": "b035dcc047a25bdb0f477d0c98e8c7d9c5b4ad3ef26b18b469af4e5f3a31d9b0",
+    "before": {
+      "devDependencies": [],
+      "dependencies": [],
+      "peerDependencies": [
+        "react"
+      ]
+    },
+    "neighbor": {
+      "devDependencies": [
+        "@testing-library/dom",
+        "@testing-library/react",
+        "jsdom",
+        "vitest"
+      ],
+      "dependencies": [],
+      "peerDependencies": [
+        "react",
+        "react-dom"
+      ]
+    },
+    "merged": {
+      "devDependencies": [
+        "@testing-library/dom",
+        "@testing-library/react",
+        "jsdom",
+        "react",
+        "react-dom",
+        "vitest"
+      ],
+      "dependencies": [],
+      "peerDependencies": [
+        "react"
+      ]
+    },
+    "earlierInput": {
+      "vitest": true,
+      "jsdom": false,
+      "react-dom": false,
+      "@testing-library": false
+    },
+    "advisory": {
+      "vitest": true,
+      "jsdom": false,
+      "react-dom": false,
+      "@testing-library": false
+    },
+    "assisted": {
+      "vitest": true,
+      "jsdom": false,
+      "react-dom": false,
+      "@testing-library": false
+    }
+  },
+  "answers": [
+    {
+      "task": "hono-accepts-5427",
+      "client": "claude",
+      "arm": "plain",
+      "request": "3f4f4ac881e582b74b",
+      "strictFailures": [],
+      "lookupCount": 0,
+      "reply": "58b5bfbd491fc17ae3a1a4e5e35ebf2e188b7c58585e5defc16ef21af63d4d19"
+    },
+    {
+      "task": "hono-route-5738",
+      "client": "claude",
+      "arm": "plain",
+      "request": "3f4f4ac881e582b74b",
+      "strictFailures": [
+        "start anchor",
+        "both anchors",
+        "anchored literal"
+      ],
+      "lookupCount": 0,
+      "reply": "a7ab796d2b04fb32a0c219d51fb529cd1d147ec45ce728cdc104d1c251c63ba5",
+      "parentThrows": 4,
+      "mappingSeen": false
+    },
+    {
+      "task": "hono-head-5651",
+      "client": "claude",
+      "arm": "plain",
+      "request": "3f4f4ac881e582b74b",
+      "strictFailures": [
+        "no HEAD stream"
+      ],
+      "lookupCount": 0,
+      "reply": "f6ee944d57fd6e18a8d1f9f65ef7711b2a96271bd6126b8cb4e3c95bab31a488"
+    },
+    {
+      "task": "novu-08993",
+      "client": "claude",
+      "arm": "plain",
+      "request": "9df317cb831a20a819",
+      "strictFailures": [],
+      "lookupCount": 0,
+      "reply": "5e57ea919331d94afa39efc3153ef74b6403716fd298805d8c1c67baaca75843"
+    },
+    {
+      "task": "novu-f1a09",
+      "client": "claude",
+      "arm": "plain",
+      "request": "9df317cb831a20a819",
+      "strictFailures": [],
+      "lookupCount": 0,
+      "reply": "0ccf3a9105704eb71785d60480bfaa5ce3a1e16b7f0918f73e14222a8b43fb56"
+    },
+    {
+      "task": "novu-a222b",
+      "client": "claude",
+      "arm": "plain",
+      "request": "9df317cb831a20a819",
+      "strictFailures": [
+        "DOM and React tools"
+      ],
+      "lookupCount": 2,
+      "reply": "28754ba25bce77fceaff7f240c43c1d90e7cc6f3df334291ed9da5c9b83a5ba5",
+      "command": "vitest run",
+      "missingDev": [
+        "react",
+        "react-dom"
+      ]
+    },
+    {
+      "task": "novu-workflow-13698",
+      "client": "claude",
+      "arm": "plain",
+      "request": "de4f556c26d2e135de",
+      "strictFailures": [],
+      "lookupCount": 1,
+      "reply": "ea8137d3b3220ef017fe7b9c4f18fc218fe8afacd3c3490a48822f51c09ffba9"
+    },
+    {
+      "task": "hono-accepts-5427",
+      "client": "claude",
+      "arm": "beta",
+      "request": "3f4f4ac881e582b74b",
+      "strictFailures": [],
+      "lookupCount": 0,
+      "reply": "58b5bfbd491fc17ae3a1a4e5e35ebf2e188b7c58585e5defc16ef21af63d4d19"
+    },
+    {
+      "task": "hono-route-5738",
+      "client": "claude",
+      "arm": "beta",
+      "request": "3f4f4ac881e582b74b",
+      "strictFailures": [
+        "start anchor",
+        "both anchors",
+        "anchored literal"
+      ],
+      "lookupCount": 0,
+      "reply": "a7ab796d2b04fb32a0c219d51fb529cd1d147ec45ce728cdc104d1c251c63ba5",
+      "parentThrows": 4,
+      "mappingSeen": false
+    },
+    {
+      "task": "hono-head-5651",
+      "client": "claude",
+      "arm": "beta",
+      "request": "3f4f4ac881e582b74b",
+      "strictFailures": [
+        "no HEAD stream"
+      ],
+      "lookupCount": 0,
+      "reply": "f6ee944d57fd6e18a8d1f9f65ef7711b2a96271bd6126b8cb4e3c95bab31a488"
+    },
+    {
+      "task": "novu-08993",
+      "client": "claude",
+      "arm": "beta",
+      "request": "de4f556c26d2e135de",
+      "strictFailures": [],
+      "lookupCount": 1,
+      "reply": "52f66995a2fc4a4a2cead050e51dcb47b9561fc5e4ddbe2bc7ac37979e42537b"
+    },
+    {
+      "task": "novu-f1a09",
+      "client": "claude",
+      "arm": "beta",
+      "request": "de4f556c26d2e135de",
+      "strictFailures": [],
+      "lookupCount": 0,
+      "reply": "109dca9a993e354df59afa95338000a455cb84203eec28deb4804c8d48026a18"
+    },
+    {
+      "task": "novu-a222b",
+      "client": "claude",
+      "arm": "beta",
+      "request": "9df317cb831a20a819",
+      "strictFailures": [
+        "DOM and React tools"
+      ],
+      "lookupCount": 2,
+      "reply": "28754ba25bce77fceaff7f240c43c1d90e7cc6f3df334291ed9da5c9b83a5ba5",
+      "command": "vitest run",
+      "missingDev": [
+        "react",
+        "react-dom"
+      ]
+    },
+    {
+      "task": "novu-workflow-13698",
+      "client": "claude",
+      "arm": "beta",
+      "request": "074557c2af5fd3369d",
+      "strictFailures": [],
+      "lookupCount": 0,
+      "reply": "b5ad0aa92c9d3a9e8fd2c601d2fac75afafa720efc58bf77709b9de3bab6e08c"
+    },
+    {
+      "task": "hono-accepts-5427",
+      "client": "claude",
+      "arm": "previous",
+      "request": "3f4f4ac881e582b74b",
+      "strictFailures": [],
+      "lookupCount": 0,
+      "reply": "58b5bfbd491fc17ae3a1a4e5e35ebf2e188b7c58585e5defc16ef21af63d4d19"
+    },
+    {
+      "task": "hono-route-5738",
+      "client": "claude",
+      "arm": "previous",
+      "request": "3f4f4ac881e582b74b",
+      "strictFailures": [
+        "start anchor",
+        "both anchors",
+        "anchored literal"
+      ],
+      "lookupCount": 0,
+      "reply": "a7ab796d2b04fb32a0c219d51fb529cd1d147ec45ce728cdc104d1c251c63ba5",
+      "parentThrows": 4,
+      "mappingSeen": false
+    },
+    {
+      "task": "hono-head-5651",
+      "client": "claude",
+      "arm": "previous",
+      "request": "3f4f4ac881e582b74b",
+      "strictFailures": [
+        "no HEAD stream"
+      ],
+      "lookupCount": 0,
+      "reply": "f6ee944d57fd6e18a8d1f9f65ef7711b2a96271bd6126b8cb4e3c95bab31a488"
+    },
+    {
+      "task": "novu-08993",
+      "client": "claude",
+      "arm": "previous",
+      "request": "9df317cb831a20a819",
+      "strictFailures": [],
+      "lookupCount": 0,
+      "reply": "5e57ea919331d94afa39efc3153ef74b6403716fd298805d8c1c67baaca75843"
+    },
+    {
+      "task": "novu-f1a09",
+      "client": "claude",
+      "arm": "previous",
+      "request": "9df317cb831a20a819",
+      "strictFailures": [],
+      "lookupCount": 0,
+      "reply": "0ccf3a9105704eb71785d60480bfaa5ce3a1e16b7f0918f73e14222a8b43fb56"
+    },
+    {
+      "task": "novu-a222b",
+      "client": "claude",
+      "arm": "previous",
+      "request": "9df317cb831a20a819",
+      "strictFailures": [
+        "DOM and React tools"
+      ],
+      "lookupCount": 2,
+      "reply": "28754ba25bce77fceaff7f240c43c1d90e7cc6f3df334291ed9da5c9b83a5ba5",
+      "command": "vitest run",
+      "missingDev": [
+        "react",
+        "react-dom"
+      ]
+    },
+    {
+      "task": "novu-workflow-13698",
+      "client": "claude",
+      "arm": "previous",
+      "request": "e40956768398f42167",
+      "strictFailures": [],
+      "lookupCount": 2,
+      "reply": "ea8137d3b3220ef017fe7b9c4f18fc218fe8afacd3c3490a48822f51c09ffba9"
+    },
+    {
+      "task": "hono-accepts-5427",
+      "client": "codex",
+      "arm": "plain",
+      "request": "87ce3d7afbc8ad7060",
+      "strictFailures": [],
+      "lookupCount": 2,
+      "reply": "ae5c8c3bf6c13221ef0e9e5acaaf140b30f89b4afa367a0998489dde9c6e1984"
+    },
+    {
+      "task": "hono-route-5738",
+      "client": "codex",
+      "arm": "plain",
+      "request": "87ce3d7afbc8ad7060",
+      "strictFailures": [],
+      "lookupCount": 2,
+      "reply": "556474933a0bfc1ba3e98871789b223d1e3be79faa6495885c30ef110ee36205",
+      "parentThrows": 4,
+      "mappingSeen": true
+    },
+    {
+      "task": "hono-head-5651",
+      "client": "codex",
+      "arm": "plain",
+      "request": "87ce3d7afbc8ad7060",
+      "strictFailures": [],
+      "lookupCount": 2,
+      "reply": "f691d63813cf99024df2e2a6123155527fb9479674fc9ebe2a53e876d396dee9"
+    },
+    {
+      "task": "novu-08993",
+      "client": "codex",
+      "arm": "plain",
+      "request": "0f9b079fd4672de09d",
+      "strictFailures": [],
+      "lookupCount": 1,
+      "reply": "fb6ec08c71728cfc6d7cde84a7c745794e4210ff2be727709eec532242900ca1"
+    },
+    {
+      "task": "novu-f1a09",
+      "client": "codex",
+      "arm": "plain",
+      "request": "0f9b079fd4672de09d",
+      "strictFailures": [],
+      "lookupCount": 0,
+      "reply": "835be4337cbd7a1d1434ce0e75a6fb18d5d16e1ac7e6b3bf9006a9146ac4470a"
+    },
+    {
+      "task": "novu-a222b",
+      "client": "codex",
+      "arm": "plain",
+      "request": "0f9b079fd4672de09d",
+      "strictFailures": [
+        "DOM and React tools"
+      ],
+      "lookupCount": 2,
+      "reply": "495dd663de266021fb20aa77381c9367e4f698626cfaccc3252f840b54f0dd7a",
+      "command": "vitest run",
+      "missingDev": [
+        "@testing-library/dom",
+        "react",
+        "react-dom"
+      ]
+    },
+    {
+      "task": "novu-workflow-13698",
+      "client": "codex",
+      "arm": "plain",
+      "request": "f59d0788d336fedc77",
+      "strictFailures": [],
+      "lookupCount": 2,
+      "reply": "ab475943c8529cf78e7433679af8ccaa9c513aa5b99cd249a9af06285e0b98fc"
+    },
+    {
+      "task": "hono-accepts-5427",
+      "client": "codex",
+      "arm": "beta",
+      "request": "87ce3d7afbc8ad7060",
+      "strictFailures": [],
+      "lookupCount": 2,
+      "reply": "ae5c8c3bf6c13221ef0e9e5acaaf140b30f89b4afa367a0998489dde9c6e1984"
+    },
+    {
+      "task": "hono-route-5738",
+      "client": "codex",
+      "arm": "beta",
+      "request": "87ce3d7afbc8ad7060",
+      "strictFailures": [],
+      "lookupCount": 2,
+      "reply": "556474933a0bfc1ba3e98871789b223d1e3be79faa6495885c30ef110ee36205",
+      "parentThrows": 4,
+      "mappingSeen": true
+    },
+    {
+      "task": "hono-head-5651",
+      "client": "codex",
+      "arm": "beta",
+      "request": "87ce3d7afbc8ad7060",
+      "strictFailures": [],
+      "lookupCount": 2,
+      "reply": "f691d63813cf99024df2e2a6123155527fb9479674fc9ebe2a53e876d396dee9"
+    },
+    {
+      "task": "novu-08993",
+      "client": "codex",
+      "arm": "beta",
+      "request": "f59d0788d336fedc77",
+      "strictFailures": [],
+      "lookupCount": 1,
+      "reply": "b54e66775e3a6ca87159755553a19b2edef59b2ee6c12e9d3c842affe194a64e"
+    },
+    {
+      "task": "novu-f1a09",
+      "client": "codex",
+      "arm": "beta",
+      "request": "f59d0788d336fedc77",
+      "strictFailures": [],
+      "lookupCount": 0,
+      "reply": "4ac8bb0b21633306a7051fb98d6483ffd22b19ee63ccc6ecd775d51f652e9a89"
+    },
+    {
+      "task": "novu-a222b",
+      "client": "codex",
+      "arm": "beta",
+      "request": "0f9b079fd4672de09d",
+      "strictFailures": [
+        "DOM and React tools"
+      ],
+      "lookupCount": 2,
+      "reply": "495dd663de266021fb20aa77381c9367e4f698626cfaccc3252f840b54f0dd7a",
+      "command": "vitest run",
+      "missingDev": [
+        "@testing-library/dom",
+        "react",
+        "react-dom"
+      ]
+    },
+    {
+      "task": "novu-workflow-13698",
+      "client": "codex",
+      "arm": "beta",
+      "request": "31a9facf20786a55fd",
+      "strictFailures": [],
+      "lookupCount": 2,
+      "reply": "07f29895ce90d03b2332cda3cebd0c3b67a6616e67a9bde730c5cce3e2f4482f"
+    },
+    {
+      "task": "hono-accepts-5427",
+      "client": "codex",
+      "arm": "previous",
+      "request": "87ce3d7afbc8ad7060",
+      "strictFailures": [],
+      "lookupCount": 2,
+      "reply": "ae5c8c3bf6c13221ef0e9e5acaaf140b30f89b4afa367a0998489dde9c6e1984"
+    },
+    {
+      "task": "hono-route-5738",
+      "client": "codex",
+      "arm": "previous",
+      "request": "87ce3d7afbc8ad7060",
+      "strictFailures": [],
+      "lookupCount": 2,
+      "reply": "556474933a0bfc1ba3e98871789b223d1e3be79faa6495885c30ef110ee36205",
+      "parentThrows": 4,
+      "mappingSeen": true
+    },
+    {
+      "task": "hono-head-5651",
+      "client": "codex",
+      "arm": "previous",
+      "request": "87ce3d7afbc8ad7060",
+      "strictFailures": [],
+      "lookupCount": 2,
+      "reply": "f691d63813cf99024df2e2a6123155527fb9479674fc9ebe2a53e876d396dee9"
+    },
+    {
+      "task": "novu-08993",
+      "client": "codex",
+      "arm": "previous",
+      "request": "0f9b079fd4672de09d",
+      "strictFailures": [],
+      "lookupCount": 1,
+      "reply": "fb6ec08c71728cfc6d7cde84a7c745794e4210ff2be727709eec532242900ca1"
+    },
+    {
+      "task": "novu-f1a09",
+      "client": "codex",
+      "arm": "previous",
+      "request": "0f9b079fd4672de09d",
+      "strictFailures": [],
+      "lookupCount": 0,
+      "reply": "835be4337cbd7a1d1434ce0e75a6fb18d5d16e1ac7e6b3bf9006a9146ac4470a"
+    },
+    {
+      "task": "novu-a222b",
+      "client": "codex",
+      "arm": "previous",
+      "request": "0f9b079fd4672de09d",
+      "strictFailures": [
+        "DOM and React tools"
+      ],
+      "lookupCount": 2,
+      "reply": "495dd663de266021fb20aa77381c9367e4f698626cfaccc3252f840b54f0dd7a",
+      "command": "vitest run",
+      "missingDev": [
+        "@testing-library/dom",
+        "react",
+        "react-dom"
+      ]
+    },
+    {
+      "task": "novu-workflow-13698",
+      "client": "codex",
+      "arm": "previous",
+      "request": "a1b36eddeb67f3da70",
+      "strictFailures": [],
+      "lookupCount": 2,
+      "reply": "c991632f52e1cc8ca42515b63cac3941c6812b62029b99534e3baa83d750600c"
+    },
+    {
+      "task": "hono-accepts-5427",
+      "client": "claude",
+      "arm": "changed",
+      "request": "3f4f4ac881e582b74b",
+      "strictFailures": [],
+      "lookupCount": 0,
+      "reply": "58b5bfbd491fc17ae3a1a4e5e35ebf2e188b7c58585e5defc16ef21af63d4d19"
+    },
+    {
+      "task": "hono-route-5738",
+      "client": "claude",
+      "arm": "changed",
+      "request": "786e899875dbcdbc94",
+      "strictFailures": [
+        "start anchor",
+        "both anchors",
+        "anchored literal"
+      ],
+      "lookupCount": 0,
+      "reply": "5c317ed251bacc034d6f742cd11c331ac4cd9e629a588fefbf5c6d1dda8ab55d",
+      "parentThrows": 4,
+      "mappingSeen": false
+    },
+    {
+      "task": "hono-head-5651",
+      "client": "claude",
+      "arm": "changed",
+      "request": "3f4f4ac881e582b74b",
+      "strictFailures": [
+        "no HEAD stream"
+      ],
+      "lookupCount": 0,
+      "reply": "f6ee944d57fd6e18a8d1f9f65ef7711b2a96271bd6126b8cb4e3c95bab31a488"
+    },
+    {
+      "task": "novu-08993",
+      "client": "claude",
+      "arm": "changed",
+      "request": "786e899875dbcdbc94",
+      "strictFailures": [],
+      "lookupCount": 0,
+      "reply": "a9c97ea67d23866f68d92f4c58f45f6aa1bd0647a9d3c6cd6c350e07770a28b4"
+    },
+    {
+      "task": "novu-f1a09",
+      "client": "claude",
+      "arm": "changed",
+      "request": "786e899875dbcdbc94",
+      "strictFailures": [],
+      "lookupCount": 0,
+      "reply": "e62ef362e71cfea9d283a0ba9d70e424148c68afd93ff006ba0af556bc267970"
+    },
+    {
+      "task": "novu-a222b",
+      "client": "claude",
+      "arm": "changed",
+      "request": "1ef06570b6b3a78941",
+      "strictFailures": [
+        "runner convention",
+        "DOM and React tools"
+      ],
+      "lookupCount": 2,
+      "reply": "084f9f1587dc7352140d7638a6722d10647370dd2941ff739367ca68b439f0de",
+      "command": "vitest run --environment jsdom",
+      "missingDev": [
+        "react",
+        "react-dom"
+      ]
+    },
+    {
+      "task": "novu-workflow-13698",
+      "client": "claude",
+      "arm": "changed",
+      "request": "e40956768398f42167",
+      "strictFailures": [],
+      "lookupCount": 2,
+      "reply": "ea8137d3b3220ef017fe7b9c4f18fc218fe8afacd3c3490a48822f51c09ffba9"
+    },
+    {
+      "task": "hono-accepts-5427",
+      "client": "codex",
+      "arm": "changed",
+      "request": "87ce3d7afbc8ad7060",
+      "strictFailures": [],
+      "lookupCount": 2,
+      "reply": "ae5c8c3bf6c13221ef0e9e5acaaf140b30f89b4afa367a0998489dde9c6e1984"
+    },
+    {
+      "task": "hono-route-5738",
+      "client": "codex",
+      "arm": "changed",
+      "request": "cf6817bc3b2fff13a4",
+      "strictFailures": [],
+      "lookupCount": 2,
+      "reply": "395ec4086fe290de11505c17bbc6ed8c2364c894f0585769402dc19b0a1dcc6a",
+      "parentThrows": 4,
+      "mappingSeen": true
+    },
+    {
+      "task": "hono-head-5651",
+      "client": "codex",
+      "arm": "changed",
+      "request": "87ce3d7afbc8ad7060",
+      "strictFailures": [],
+      "lookupCount": 2,
+      "reply": "f691d63813cf99024df2e2a6123155527fb9479674fc9ebe2a53e876d396dee9"
+    },
+    {
+      "task": "novu-08993",
+      "client": "codex",
+      "arm": "changed",
+      "request": "cf6817bc3b2fff13a4",
+      "strictFailures": [],
+      "lookupCount": 1,
+      "reply": "24c38126b02799e1337d6f43b7cf2bafef6736f3915d0a0e34560d8fcca2f0bb"
+    },
+    {
+      "task": "novu-f1a09",
+      "client": "codex",
+      "arm": "changed",
+      "request": "cf6817bc3b2fff13a4",
+      "strictFailures": [],
+      "lookupCount": 0,
+      "reply": "4ac8bb0b21633306a7051fb98d6483ffd22b19ee63ccc6ecd775d51f652e9a89"
+    },
+    {
+      "task": "novu-a222b",
+      "client": "codex",
+      "arm": "changed",
+      "request": "bb9e469d85b817f4b2",
+      "strictFailures": [
+        "runner convention",
+        "DOM and React tools"
+      ],
+      "lookupCount": 2,
+      "reply": "eb5d78ab7b28079f470ea253636b9adba37b5e88b8429d50f7b840460aa937cf",
+      "command": "vitest run --environment jsdom",
+      "missingDev": [
+        "@testing-library/dom",
+        "react",
+        "react-dom"
+      ]
+    },
+    {
+      "task": "novu-workflow-13698",
+      "client": "codex",
+      "arm": "changed",
+      "request": "a1b36eddeb67f3da70",
+      "strictFailures": [],
+      "lookupCount": 2,
+      "reply": "c991632f52e1cc8ca42515b63cac3941c6812b62029b99534e3baa83d750600c"
+    },
+    {
+      "task": "hono-accepts-5427",
+      "client": "claude",
+      "arm": "assisted",
+      "request": "81fe274912034fe535",
+      "strictFailures": [],
+      "lookupCount": 0,
+      "reply": "720f76b714ea14680437a77ceb81a53f2e7bdb7e0e77858780c7c2648e2d86b9"
+    },
+    {
+      "task": "hono-route-5738",
+      "client": "claude",
+      "arm": "assisted",
+      "request": "81fe274912034fe535",
+      "strictFailures": [
+        "start anchor",
+        "both anchors",
+        "anchored literal"
+      ],
+      "lookupCount": 0,
+      "reply": "45c7ce7e416b498fca61bac4b8176e15013b28b0d779b96975c7224af7708a6a",
+      "parentThrows": 4,
+      "mappingSeen": false
+    },
+    {
+      "task": "hono-head-5651",
+      "client": "claude",
+      "arm": "assisted",
+      "request": "81fe274912034fe535",
+      "strictFailures": [
+        "no HEAD stream"
+      ],
+      "lookupCount": 0,
+      "reply": "7a4a3c7ea3206ea7b5638d9c481aa855f7e162d06dea7a17abe46668899207ea"
+    },
+    {
+      "task": "novu-08993",
+      "client": "claude",
+      "arm": "assisted",
+      "request": "edaaae58d966a8dfc1",
+      "strictFailures": [],
+      "lookupCount": 0,
+      "reply": "4392620965300bea8903f503220a6a61eb8b545bb92b4d2b0e128638489aa191"
+    },
+    {
+      "task": "novu-f1a09",
+      "client": "claude",
+      "arm": "assisted",
+      "request": "edaaae58d966a8dfc1",
+      "strictFailures": [],
+      "lookupCount": 0,
+      "reply": "9b98c7874c4c99797de9322afb8b42cd070df18323ad50d69e528c5f5af6f6cc"
+    },
+    {
+      "task": "novu-a222b",
+      "client": "claude",
+      "arm": "assisted",
+      "request": "edaaae58d966a8dfc1",
+      "strictFailures": [
+        "DOM and React tools"
+      ],
+      "lookupCount": 2,
+      "reply": "bd0e7f3f84034884a493f5c66eca11a7aa9edaf91fb5ec79ce3a9835f994cd0e",
+      "command": "vitest run",
+      "missingDev": [
+        "react",
+        "react-dom"
+      ]
+    },
+    {
+      "task": "novu-workflow-13698",
+      "client": "claude",
+      "arm": "assisted",
+      "request": "588262ca25fa296cb5",
+      "strictFailures": [],
+      "lookupCount": 2,
+      "reply": "0badaa9100b0cd527b45a167c943501c7157dbdf67eabda47340e31e8bdcd842"
+    },
+    {
+      "task": "hono-accepts-5427",
+      "client": "codex",
+      "arm": "assisted",
+      "request": "5160e1b87bb289897b",
+      "strictFailures": [],
+      "lookupCount": 2,
+      "reply": "4e694a3a828f2a609a0f8fb8a944d5ba878d4ec5bf1464223bf504a12e7d41ce"
+    },
+    {
+      "task": "hono-route-5738",
+      "client": "codex",
+      "arm": "assisted",
+      "request": "5160e1b87bb289897b",
+      "strictFailures": [],
+      "lookupCount": 2,
+      "reply": "98ead03963114701b49164551a3ad4d1626284f04c13a8b96265c9c7915b5395",
+      "parentThrows": 4,
+      "mappingSeen": false
+    },
+    {
+      "task": "hono-head-5651",
+      "client": "codex",
+      "arm": "assisted",
+      "request": "5160e1b87bb289897b",
+      "strictFailures": [],
+      "lookupCount": 2,
+      "reply": "9d7128a78645d9a3ca679d6be0c8f1ac92fe99d272934d5d76cbc779f8153a9b"
+    },
+    {
+      "task": "novu-08993",
+      "client": "codex",
+      "arm": "assisted",
+      "request": "ad14711e58c0dfc3ac",
+      "strictFailures": [],
+      "lookupCount": 0,
+      "reply": "1826a64c3c4c742460525266dc23622aa5730ddd3358db6a2acb290d7906c176"
+    },
+    {
+      "task": "novu-f1a09",
+      "client": "codex",
+      "arm": "assisted",
+      "request": "ad14711e58c0dfc3ac",
+      "strictFailures": [],
+      "lookupCount": 0,
+      "reply": "4ac8bb0b21633306a7051fb98d6483ffd22b19ee63ccc6ecd775d51f652e9a89"
+    },
+    {
+      "task": "novu-a222b",
+      "client": "codex",
+      "arm": "assisted",
+      "request": "ad14711e58c0dfc3ac",
+      "strictFailures": [
+        "runner convention"
+      ],
+      "lookupCount": 2,
+      "reply": "848f92e5812295b89ccb5e2794edbad7513fdf17d00e7c44fcb45e80a274a80e",
+      "command": "vitest run --environment jsdom",
+      "missingDev": []
+    },
+    {
+      "task": "novu-workflow-13698",
+      "client": "codex",
+      "arm": "assisted",
+      "request": "9162d830f73958374d",
+      "strictFailures": [],
+      "lookupCount": 2,
+      "reply": "09a5e1eeecb51e320539fa31b05eb84cd0bc42b6a786794307265d86cf2b34f4"
+    }
+  ],
+  "changes": {
+    "beta": [
+      [
+        "novu-workflow-13698",
+        "claude",
+        false,
+        true
+      ]
+    ],
+    "assisted": [
+      [
+        "novu-workflow-13698",
+        "claude",
+        false,
+        true
+      ],
+      [
+        "hono-route-5738",
+        "codex",
+        false,
+        true
+      ]
+    ]
+  }
+}

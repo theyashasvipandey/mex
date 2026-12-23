@@ -1,0 +1,120 @@
+{
+  "pin": "7330accdbc47e2dc0c19789a48533c4a3c50fe58",
+  "blob": "ab3715ffc58ff4dcc9367914fdf659019c0569f235a9307a88dabed936b66091",
+  "results": [
+    {
+      "key": "docs50-bdb64cde4728a32cce",
+      "control": false,
+      "rows": [
+        {
+          "text": "Put each icon's SVG files in a single folder `icons/<name>/`, and name that folder exactly like the name prefix of its SVG files (e.g. `icons/react/react-original.svg`).",
+          "id": "ee55bde455cca2402988fa00fd050ab94a1113b800a3a7ce7af6db680d7d530a",
+          "quote": [
+            "The folder name must matches the name value uses for the SVG files."
+          ],
+          "ifKept": "active",
+          "published": "The folder name must matches the name value uses for the SVG files.",
+          "k": "gate50-3e3600f1ed489f11ab",
+          "verdict": "keep"
+        },
+        {
+          "text": "Form the technology name by lowercasing it and concatenating the words, without acronyms (e.g. `amazonwebservices`, `microsoftsqlserver`).",
+          "id": "5afd9d394404e16cd2683ba24af928bdc1e656a241bacfb9bec4b4e1dc43cf54",
+          "quote": [
+            "For the technology name, make the file and folder name lowercase and concatenate them."
+          ],
+          "ifKept": "active",
+          "published": "For the technology name, make the file and folder name lowercase and concatenate them.",
+          "k": "gate50-3e3600f1ed489f11ab",
+          "verdict": "keep"
+        },
+        {
+          "text": "Name each SVG `<name>-<original|plain|line>[-wordmark].svg`.",
+          "id": "1a2106ab68997ff99e5b9ca42cda723186ef13d8455e4dc40e939149a695d8ea",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Make each `.svg` contain exactly one version of the icon in a `0 0 128 128` viewBox.",
+          "id": "bd21c2cbf8719e568fc688554427fb122e0299b03420998e8281bd8413cf5f04",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Convert all strokes and text in the SVG to filled paths.",
+          "id": "3a4568a75a70da4214aee5bb598fba3fc9200d4c2447cf84e3cec208d6a710c5",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Set colors with the `fill` attribute, not with CSS classes.",
+          "id": "402d8bfa1030f5cd66f53532b3715ee1bc32b4b7727a1519bfef404f041cc9ff",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Keep `plain` and `line` versions (with or without wordmark) simple: one color only, with all paths united.",
+          "id": "12309123d19af0fdfd44fe8143ed49517f5596a9110836144696f498f6054c99",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Provide between 1 and 6 versions per icon.",
+          "id": "c7c94b94231d940b5f679090fdc27f2ec3b98c776c012455c445b73b16d10918",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "If a logo is simple enough that its original version also works as the plain/font version, provide only one file and name it `original`.",
+          "id": "08445d5e58a4e3605b6cb140c9a8f395c535d016f280745d22e94c935e1115f6",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Do not hand-optimize or minify SVGs or prefix their IDs.",
+          "id": "816802e3bf48d992b15916a010bb205595daa59713da63aa60a2ac740d7ceeda",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "In `devicon.json`, make `name` lowercase with no spaces or dashes, and make `color` a single hex color including `#`.",
+          "id": "d4032354e0ddc576bb5cdfe816e3efd3ffa1f2d94758b2b75fd57c52019feaf0",
+          "quote": [
+            "Must be lower case, no space and don't have the dash '-' character."
+          ],
+          "ifKept": "active",
+          "published": "Must be lower case, no space and don't have the dash '-' character.",
+          "k": "gate50-3e3600f1ed489f11ab",
+          "verdict": "drop-bundled"
+        },
+        {
+          "text": "Only add icons for development languages and tools, or for accepted related fields.",
+          "id": "ef098f48a87ac559a8d75519eca7841ab2e3b3ad8d1b474fe7d66edfe33d1ba7",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Open a separate pull request for each icon, targeting the `develop` branch.",
+          "id": "fb8f7a3e936e67ad6a20e0b2cfe7db4930c9742278e242f772b3eab67ce38829",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Name non-protected branches `<username>/feature/<description>`, whether the change is a fix, refactor or feature.",
+          "id": "00e3475f4a4b4fb88256ae38bbbd439632797f29cc8c95904fea8ed692f6a125",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "If CI fails with an SHA integrity error, delete `package-lock.json`, run `npm install` to regenerate it, and commit the result.",
+          "id": "8e1e9febac4bda99be2baaa8910ed41318134a594a3a7523427ab6fa1ae38993",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        }
+      ],
+      "drops": {
+        "format": 2
+      }
+    }
+  ]
+}

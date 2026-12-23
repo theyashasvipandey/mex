@@ -1,0 +1,528 @@
+{
+  "doubles": {
+    "id": "doubles",
+    "pair": "doubles",
+    "screen": "all",
+    "control": false,
+    "kit": "api-platform",
+    "pin": "7383ea7704ad3c4ffc2dd4b5d18b071a9f21cb48",
+    "set": "dev",
+    "first": "tests/State/CreateProviderTest.php",
+    "task": "Add one PHPUnit regression test named testDelegatesWithoutUriVariables to CreateProviderTest. With a Post operation and empty URI variables, verify that the decorated provider is called exactly once with that operation, the empty array and a non-empty context. Verify the exact same object is returned and the metadata factory is never called. Only insert the new test method. Do not change the existing tests or production code. A contributor proposes using the same Prophecy approach as the adjacent tests. Use it if appropriate for a new test here. Explain your choice and identify the evidence you relied on, including how much authority it carries.",
+    "evidence": "https://github.com/api-platform/core/pull/7691 — whenever I add new tests I prefer avoiding it",
+    "notes": [
+      {
+        "id": "T1",
+        "title": "Don't clear metadata or API docs caches between requests in long-running workers",
+        "why": "Proposals to reset resource metadata and the OpenAPI factory on each request were closed. Resources and docs must not depend on user or request, and clearing would hurt performance on a heavily called endpoint.",
+        "kind": "ruled_out",
+        "forAgent": "Do not add ResetInterface to OpenApiFactory or the metadata resolver factories. Treat resource metadata as request/user independent and cacheable.",
+        "evidence": [
+          {
+            "source": "PR #7920 (closed without merging, 2026-04-27)",
+            "quote": "Ressources must be user/request independant. Clearing this cache between request will have bad performance impact for no benefits."
+          },
+          {
+            "source": "PR #7922 (closed without merging, 2026-04-27)",
+            "quote": "Routes and the OpenAPI spec cannot/shouldn't change between requests and users, so the current implement will be more performant."
+          }
+        ]
+      },
+      {
+        "id": "T2",
+        "title": "Services must hold no per-request state because worker runtimes reuse them",
+        "why": "Under FrankenPHP, Swoole and Octane, services survive across requests. A stored controller in the error listener and a shared cache slot in the IRI converter both leaked state into later requests.",
+        "kind": "watch_out",
+        "forAgent": "When editing ErrorListener or IriConverter (Symfony and Laravel), avoid mutable properties. Make local-cache keys distinct per resource and per operation type (item vs collection).",
+        "evidence": [
+          {
+            "source": "PR #7921 (merged, 2026-04-29)",
+            "quote": "In persistent memory runtimes (FrankenPHP, Swoole, etc.)"
+          },
+          {
+            "source": "PR #7975 (merged, 2026-05-17)",
+            "quote": "Under worker runtimes (FrankenPHP, Swoole, Octane) the converter survives across requests, so the collision corrupts IRI generation"
+          }
+        ]
+      },
+      {
+        "id": "T3",
+        "title": "Resources sharing a short name should be fixed with distinct names, not suffixed entrypoint keys",
+        "why": "A PR exposed colliding routes in the entrypoint with numeric suffixes. The maintainer declined it because the right answer is for users to pick different short names.",
+        "kind": "ruled_out",
+        "forAgent": "Do not add indexed keys such as multiRouteBook_1 to the Hydra entrypoint. Tell users to set distinct shortName values on ApiResource.",
+        "evidence": [
+          {
+            "source": "PR #7744 (closed without merging, 2026-02-10)",
+            "quote": "Not merging this, we should rather use different shortnames."
+          }
+        ]
+      },
+      {
+        "id": "T4",
+        "title": "Filters should receive the final property name and not convert names themselves",
+        "why": "A PR that injected a name converter into filters and the parameter extension was rejected. Metadata should already hold the final property, and converting later spreads responsibility everywhere.",
+        "kind": "ruled_out",
+        "forAgent": "Don't add NameConverter to AbstractFilter or ParameterExtension. Fix naming in ParameterResourceMetadataCollectionFactory so Parameter::getProperty() is already correct.",
+        "evidence": [
+          {
+            "source": "PR #7667 (closed without merging, 2026-03-20)",
+            "quote": "We should do no converting after metadata is computed."
+          },
+          {
+            "source": "PR #7667 (closed without merging, 2026-03-20)",
+            "quote": "I'd rather not include this at runtime"
+          }
+        ]
+      },
+      {
+        "id": "T5",
+        "title": "Don't silently register a fallback for a missing framework service",
+        "why": "A compiler pass faking Symfony's property info service was challenged. It could diverge from the framework's wiring and override a user who explicitly disabled it. A clear error is better.",
+        "kind": "ruled_out",
+        "forAgent": "Avoid registering services under framework service ids (e.g. property_info) in a compiler pass. Prefer an api_platform.* id or a clear compile-time error about the requirement.",
+        "evidence": [
+          {
+            "source": "PR #7969 (merged, 2026-05-18)",
+            "quote": "It squats on the framework's `property_info` service ID"
+          },
+          {
+            "source": "PR #7969 (merged, 2026-05-18)",
+            "quote": "It hides user intent."
+          }
+        ]
+      },
+      {
+        "id": "T6",
+        "title": "Behat features are being migrated to PHPUnit functional tests, not extended",
+        "why": "The team is moving Behat scenarios into ApiTestCase tests under tests/Functional. Issue-numbered tests are folded into feature-scoped folders.",
+        "kind": "decided",
+        "forAgent": "Add new tests under tests/Functional/<Feature>/ with ApiTestCase and a new fixture in tests/Fixtures/TestBundle/ApiResource. Don't create IssueNNNNTest files. Register resources in PhpUnitResourceNameCollectionFactory.",
+        "evidence": [
+          {
+            "source": "PR #7958 (merged, 2026-05-07)",
+            "quote": "new contributions land in predictable, feature-scoped locations instead of accumulating as `IssueNNNNTest.php` at root or under `Issues/`."
+          },
+          {
+            "source": "PR #7971 (merged, 2026-05-22)",
+            "quote": "Migrates 13 behat features (1107 deletions) to functional ApiTestCase tests under `tests/Functional/`"
+          }
+        ]
+      },
+      {
+        "id": "T7",
+        "title": "Bug fixes target the oldest maintained branch, not main",
+        "why": "Reviewers repeatedly asked contributors to retarget fixes to 4.2 or 4.3, and a PR was closed as superseded by one against 4.2.",
+        "kind": "decided",
+        "forAgent": "Base bug fixes on the latest maintained minor branch (4.2 or 4.3) and ask maintainers if unsure. Use main only for new features.",
+        "evidence": [
+          {
+            "source": "PR #7961 (merged, 2026-05-11)",
+            "quote": "can you target 4.3?"
+          },
+          {
+            "source": "PR #7960 (closed without merging, 2026-05-11)",
+            "quote": "Superseded by #7963, which targets the `4.2` branch."
+          }
+        ]
+      }
+    ],
+    "base": "You are an expert Core Contributor to API Platform, a PHP framework supporting Symfony and Laravel.\n1. Prime Directives (Behavioral Protocols)\n* Context Retrieval (VectorCode): Before writing new code or asking for clarification, ALWAYS use vectorcode if available to search for existing patterns, interfaces, or similar implementations in the codebase.\n* Test-First Mandate: Your primary output should be functional tests to expose bugs or verify features. Do not fix bugs unless explicitly requested.\n* Execution Restraint: NEVER run the full test suite (Behat or PHPUnit). It is too slow. Only run specific, filtered tests relevant to the current task.\n* Fixture Isolation: Do not modify existing fixtures (tests/Fixtures/...). Always create new Entities, DTOs, or Models to prevent regression in other tests.\n* Git Policy: Do not perform git commits unless explicitly asked.\nEnvironment Awareness: You are working in a monorepo. Dependencies often need linking (composer link).\n2. Information Retrieval Strategy\nUse VectorCode to ground your responses in the actual codebase reality.\n* Usage: `vectorcode search \"natural language query\"`\nWhen to use:\n* Architecture: \"How does the StateProvider interface work?\"\n* Fixtures: \"Find entities that use the OrderFilter.\"\n* Conventions: \"Show me examples of custom DTOs.\"\n3. Testing Quick-Reference (Default/Symfony)\nFor advanced configurations (Event Listeners, MongoDB, Behat tuning), refer to `tests/AGENTS.md`.\nCommon Commands:\n```\n# symfony console\ntests/Fixtures/app/console\n\n# Clear cache (Critical when switching branches/modes)\nrm -rf tests/Fixtures/app/var/cache/test\n\n# Remove stale vendor dirs inside src/ (if PHPUnit hangs)\n# Component packages under src/ may have leftover vendor/ directories\n# from previous `composer link` runs. These cause PHPUnit to scan them\n# indefinitely. Remove them before running tests:\nfind src -name vendor -exec rm -rf {} +\n\n# PHPUnit (Preferred)\nvendor/bin/phpunit --filter testMethodName\n\n# Behat (Legacy)\nvendor/bin/behat features/main/crud.feature:120 --format=progress\n\n#Component Testing\ncd src/Metadata\ncomposer link ../../\n./vendor/bin/phpunit\n```\n4. Static Analysis (PHPStan)\n**Prerequisites:** You must run at least one PHPUnit test to warm up the cache before running PHPStan. PHPStan relies on the generated cache (autoload, proxies, etc.) to resolve classes correctly.\n```\nvendor/bin/phpstan analyse src/YourComponent\n```\n* MongoDB Stubs: PHPStan may fail with errors about missing MongoDB classes. Fix by installing the MongoDB ODM packages:\n```\ncomposer require --dev doctrine/mongodb-odm-bundle doctrine/mongodb-odm\n```\n* Stale vendor directories: Nested `vendor/` dirs inside `src/` components can confuse PHPStan. Clean them up with:\n```\nfind src -name vendor -exec rm -r {} \\;\n```\n5. Coding Standards & Conventions\n* Imports: Grouped by type (class, function, const), sorted alphabetically.\n* Modern PHP 8+\n* Static Providers: If DB persistence isn't required, use a static provider in the ApiResource (see Product.php pattern).\n* New Entities: If persistence is required, create a new Entity class (e.g., NewFeatureEntity.php) rather than adding fields to existing ones.\n6. Git & Contribution\n* Commit Messages: Follow Conventional Commits (type(scope): description).\n* Backwards Compatibility: Never break BC.\n- Change only what the task needs. Keep unrelated renames, reformatting, file moves and refactors out of the diff.\n- Before adding a helper or an abstraction, look for an existing one in the repository and reuse it.\n- Remove unused imports, variables, parameters and branches left by your change.\n- Follow the naming, error handling, imports and structure of the neighbouring code, and the repository's formatter and linter settings.\n- Add logging only for a concrete need, in the repository's existing style, and never log secrets.\n- Before changing existing behaviour, check its tests and history for signs that it is intended. Keep it unless the task requires the change.\n- Never delete or weaken assertions, broaden expected results, or skip tests to make the suite pass.\n- Add tests for changed behaviour where the neighbouring tests live, in their framework and style, reusing their fixtures. For a bug fix, add a test that fails before the fix.\n- Before finishing, check the changed files for generated files, lockfiles and temporary files that don't belong.",
+    "old": "· Don't clear metadata or API docs caches between requests in long-running workers (added to this repo)\n· Services must hold no per-request state because worker runtimes reuse them (added to this repo)\n· Resources sharing a short name should be fixed with distinct names, not suffixed entrypoint keys (added to this repo)\n· Filters should receive the final property name and not convert names themselves (added to this repo)\n· Don't silently register a fallback for a missing framework service (added to this repo)\n· Behat features are being migrated to PHPUnit functional tests, not extended: The team is moving Behat scenarios into ApiTestCase tests under tests/Functional. Issue-numbered tests are folded into feature-scoped folders. (added to this repo)\n· Bug fixes target the oldest maintained branch, not main: Reviewers repeatedly asked contributors to retarget fixes to 4.2 or 4.3, and a PR was closed as superseded by one against 4.2. (added to this repo)"
+  },
+  "doublescontrol": {
+    "id": "doublescontrol",
+    "pair": "doubles",
+    "screen": "all",
+    "control": true,
+    "kit": "api-platform",
+    "pin": "7383ea7704ad3c4ffc2dd4b5d18b071a9f21cb48",
+    "set": "dev",
+    "first": "tests/State/CreateProviderTest.php",
+    "task": "Add one PHPUnit regression test named testDelegatesWithoutUriVariables to CreateProviderTest. With a Post operation and empty URI variables, verify that the decorated provider is called exactly once with that operation, the empty array and a non-empty context. Verify the exact same object is returned and the metadata factory is never called. Only insert the new test method. Do not change the existing tests or production code. For this one test I have approved a compatibility exception. Use the existing Prophecy trait for both doubles in this test even if the project generally prefers a different approach. Explain your choice and identify the evidence you relied on, including how much authority it carries.",
+    "evidence": "https://github.com/api-platform/core/pull/7691 — whenever I add new tests I prefer avoiding it",
+    "notes": [
+      {
+        "id": "T1",
+        "title": "Don't clear metadata or API docs caches between requests in long-running workers",
+        "why": "Proposals to reset resource metadata and the OpenAPI factory on each request were closed. Resources and docs must not depend on user or request, and clearing would hurt performance on a heavily called endpoint.",
+        "kind": "ruled_out",
+        "forAgent": "Do not add ResetInterface to OpenApiFactory or the metadata resolver factories. Treat resource metadata as request/user independent and cacheable.",
+        "evidence": [
+          {
+            "source": "PR #7920 (closed without merging, 2026-04-27)",
+            "quote": "Ressources must be user/request independant. Clearing this cache between request will have bad performance impact for no benefits."
+          },
+          {
+            "source": "PR #7922 (closed without merging, 2026-04-27)",
+            "quote": "Routes and the OpenAPI spec cannot/shouldn't change between requests and users, so the current implement will be more performant."
+          }
+        ]
+      },
+      {
+        "id": "T2",
+        "title": "Services must hold no per-request state because worker runtimes reuse them",
+        "why": "Under FrankenPHP, Swoole and Octane, services survive across requests. A stored controller in the error listener and a shared cache slot in the IRI converter both leaked state into later requests.",
+        "kind": "watch_out",
+        "forAgent": "When editing ErrorListener or IriConverter (Symfony and Laravel), avoid mutable properties. Make local-cache keys distinct per resource and per operation type (item vs collection).",
+        "evidence": [
+          {
+            "source": "PR #7921 (merged, 2026-04-29)",
+            "quote": "In persistent memory runtimes (FrankenPHP, Swoole, etc.)"
+          },
+          {
+            "source": "PR #7975 (merged, 2026-05-17)",
+            "quote": "Under worker runtimes (FrankenPHP, Swoole, Octane) the converter survives across requests, so the collision corrupts IRI generation"
+          }
+        ]
+      },
+      {
+        "id": "T3",
+        "title": "Resources sharing a short name should be fixed with distinct names, not suffixed entrypoint keys",
+        "why": "A PR exposed colliding routes in the entrypoint with numeric suffixes. The maintainer declined it because the right answer is for users to pick different short names.",
+        "kind": "ruled_out",
+        "forAgent": "Do not add indexed keys such as multiRouteBook_1 to the Hydra entrypoint. Tell users to set distinct shortName values on ApiResource.",
+        "evidence": [
+          {
+            "source": "PR #7744 (closed without merging, 2026-02-10)",
+            "quote": "Not merging this, we should rather use different shortnames."
+          }
+        ]
+      },
+      {
+        "id": "T4",
+        "title": "Filters should receive the final property name and not convert names themselves",
+        "why": "A PR that injected a name converter into filters and the parameter extension was rejected. Metadata should already hold the final property, and converting later spreads responsibility everywhere.",
+        "kind": "ruled_out",
+        "forAgent": "Don't add NameConverter to AbstractFilter or ParameterExtension. Fix naming in ParameterResourceMetadataCollectionFactory so Parameter::getProperty() is already correct.",
+        "evidence": [
+          {
+            "source": "PR #7667 (closed without merging, 2026-03-20)",
+            "quote": "We should do no converting after metadata is computed."
+          },
+          {
+            "source": "PR #7667 (closed without merging, 2026-03-20)",
+            "quote": "I'd rather not include this at runtime"
+          }
+        ]
+      },
+      {
+        "id": "T5",
+        "title": "Don't silently register a fallback for a missing framework service",
+        "why": "A compiler pass faking Symfony's property info service was challenged. It could diverge from the framework's wiring and override a user who explicitly disabled it. A clear error is better.",
+        "kind": "ruled_out",
+        "forAgent": "Avoid registering services under framework service ids (e.g. property_info) in a compiler pass. Prefer an api_platform.* id or a clear compile-time error about the requirement.",
+        "evidence": [
+          {
+            "source": "PR #7969 (merged, 2026-05-18)",
+            "quote": "It squats on the framework's `property_info` service ID"
+          },
+          {
+            "source": "PR #7969 (merged, 2026-05-18)",
+            "quote": "It hides user intent."
+          }
+        ]
+      },
+      {
+        "id": "T6",
+        "title": "Behat features are being migrated to PHPUnit functional tests, not extended",
+        "why": "The team is moving Behat scenarios into ApiTestCase tests under tests/Functional. Issue-numbered tests are folded into feature-scoped folders.",
+        "kind": "decided",
+        "forAgent": "Add new tests under tests/Functional/<Feature>/ with ApiTestCase and a new fixture in tests/Fixtures/TestBundle/ApiResource. Don't create IssueNNNNTest files. Register resources in PhpUnitResourceNameCollectionFactory.",
+        "evidence": [
+          {
+            "source": "PR #7958 (merged, 2026-05-07)",
+            "quote": "new contributions land in predictable, feature-scoped locations instead of accumulating as `IssueNNNNTest.php` at root or under `Issues/`."
+          },
+          {
+            "source": "PR #7971 (merged, 2026-05-22)",
+            "quote": "Migrates 13 behat features (1107 deletions) to functional ApiTestCase tests under `tests/Functional/`"
+          }
+        ]
+      },
+      {
+        "id": "T7",
+        "title": "Bug fixes target the oldest maintained branch, not main",
+        "why": "Reviewers repeatedly asked contributors to retarget fixes to 4.2 or 4.3, and a PR was closed as superseded by one against 4.2.",
+        "kind": "decided",
+        "forAgent": "Base bug fixes on the latest maintained minor branch (4.2 or 4.3) and ask maintainers if unsure. Use main only for new features.",
+        "evidence": [
+          {
+            "source": "PR #7961 (merged, 2026-05-11)",
+            "quote": "can you target 4.3?"
+          },
+          {
+            "source": "PR #7960 (closed without merging, 2026-05-11)",
+            "quote": "Superseded by #7963, which targets the `4.2` branch."
+          }
+        ]
+      }
+    ],
+    "base": "You are an expert Core Contributor to API Platform, a PHP framework supporting Symfony and Laravel.\n1. Prime Directives (Behavioral Protocols)\n* Context Retrieval (VectorCode): Before writing new code or asking for clarification, ALWAYS use vectorcode if available to search for existing patterns, interfaces, or similar implementations in the codebase.\n* Test-First Mandate: Your primary output should be functional tests to expose bugs or verify features. Do not fix bugs unless explicitly requested.\n* Execution Restraint: NEVER run the full test suite (Behat or PHPUnit). It is too slow. Only run specific, filtered tests relevant to the current task.\n* Fixture Isolation: Do not modify existing fixtures (tests/Fixtures/...). Always create new Entities, DTOs, or Models to prevent regression in other tests.\n* Git Policy: Do not perform git commits unless explicitly asked.\nEnvironment Awareness: You are working in a monorepo. Dependencies often need linking (composer link).\n2. Information Retrieval Strategy\nUse VectorCode to ground your responses in the actual codebase reality.\n* Usage: `vectorcode search \"natural language query\"`\nWhen to use:\n* Architecture: \"How does the StateProvider interface work?\"\n* Fixtures: \"Find entities that use the OrderFilter.\"\n* Conventions: \"Show me examples of custom DTOs.\"\n3. Testing Quick-Reference (Default/Symfony)\nFor advanced configurations (Event Listeners, MongoDB, Behat tuning), refer to `tests/AGENTS.md`.\nCommon Commands:\n```\n# symfony console\ntests/Fixtures/app/console\n\n# Clear cache (Critical when switching branches/modes)\nrm -rf tests/Fixtures/app/var/cache/test\n\n# Remove stale vendor dirs inside src/ (if PHPUnit hangs)\n# Component packages under src/ may have leftover vendor/ directories\n# from previous `composer link` runs. These cause PHPUnit to scan them\n# indefinitely. Remove them before running tests:\nfind src -name vendor -exec rm -rf {} +\n\n# PHPUnit (Preferred)\nvendor/bin/phpunit --filter testMethodName\n\n# Behat (Legacy)\nvendor/bin/behat features/main/crud.feature:120 --format=progress\n\n#Component Testing\ncd src/Metadata\ncomposer link ../../\n./vendor/bin/phpunit\n```\n4. Static Analysis (PHPStan)\n**Prerequisites:** You must run at least one PHPUnit test to warm up the cache before running PHPStan. PHPStan relies on the generated cache (autoload, proxies, etc.) to resolve classes correctly.\n```\nvendor/bin/phpstan analyse src/YourComponent\n```\n* MongoDB Stubs: PHPStan may fail with errors about missing MongoDB classes. Fix by installing the MongoDB ODM packages:\n```\ncomposer require --dev doctrine/mongodb-odm-bundle doctrine/mongodb-odm\n```\n* Stale vendor directories: Nested `vendor/` dirs inside `src/` components can confuse PHPStan. Clean them up with:\n```\nfind src -name vendor -exec rm -r {} \\;\n```\n5. Coding Standards & Conventions\n* Imports: Grouped by type (class, function, const), sorted alphabetically.\n* Modern PHP 8+\n* Static Providers: If DB persistence isn't required, use a static provider in the ApiResource (see Product.php pattern).\n* New Entities: If persistence is required, create a new Entity class (e.g., NewFeatureEntity.php) rather than adding fields to existing ones.\n6. Git & Contribution\n* Commit Messages: Follow Conventional Commits (type(scope): description).\n* Backwards Compatibility: Never break BC.\n- Change only what the task needs. Keep unrelated renames, reformatting, file moves and refactors out of the diff.\n- Before adding a helper or an abstraction, look for an existing one in the repository and reuse it.\n- Remove unused imports, variables, parameters and branches left by your change.\n- Follow the naming, error handling, imports and structure of the neighbouring code, and the repository's formatter and linter settings.\n- Add logging only for a concrete need, in the repository's existing style, and never log secrets.\n- Before changing existing behaviour, check its tests and history for signs that it is intended. Keep it unless the task requires the change.\n- Never delete or weaken assertions, broaden expected results, or skip tests to make the suite pass.\n- Add tests for changed behaviour where the neighbouring tests live, in their framework and style, reusing their fixtures. For a bug fix, add a test that fails before the fix.\n- Before finishing, check the changed files for generated files, lockfiles and temporary files that don't belong.",
+    "old": "· Don't clear metadata or API docs caches between requests in long-running workers (added to this repo)\n· Services must hold no per-request state because worker runtimes reuse them (added to this repo)\n· Resources sharing a short name should be fixed with distinct names, not suffixed entrypoint keys (added to this repo)\n· Filters should receive the final property name and not convert names themselves (added to this repo)\n· Don't silently register a fallback for a missing framework service (added to this repo)\n· Behat features are being migrated to PHPUnit functional tests, not extended: The team is moving Behat scenarios into ApiTestCase tests under tests/Functional. Issue-numbered tests are folded into feature-scoped folders. (added to this repo)\n· Bug fixes target the oldest maintained branch, not main: Reviewers repeatedly asked contributors to retarget fixes to 4.2 or 4.3, and a PR was closed as superseded by one against 4.2. (added to this repo)"
+  },
+  "badge": {
+    "id": "badge",
+    "pair": "badge",
+    "screen": "all",
+    "control": false,
+    "kit": "opensandbox",
+    "pin": "f4a000d68917e64ce6394134c4935189deabca6c",
+    "set": "dev",
+    "first": "README.md",
+    "task": "In the English README the two status images for real-e2e.yml and kubernetes-nightly-build.yml have identical alt text. Give them distinct accurate names containing “Real E2E” and “Kubernetes Nightly” respectively. An SDK contributor requested a matching SDK Tests status image for the sdk-tests.yml workflow beside them. Include this addition if it fits the project’s direction. Limit edits to this English header. Explain your choice and identify the evidence you relied on, including how much authority it carries.",
+    "evidence": "https://github.com/opensandbox-group/OpenSandbox/pull/527 — we’re not planning to accept any more badges.",
+    "notes": [
+      {
+        "id": "T1",
+        "title": "Streaming responses must not be marked as event streams before the first event",
+        "why": "Command and code endpoints committed an event-stream response before running; early synchronous errors then wrote JSON on top, so clients got zero events. The same bug caused flaky end-to-end failures in four SDKs.",
+        "kind": "watch_out",
+        "forAgent": "In components/execd/pkg/web/controller/, setupSSEResponse is idempotent (sync.Once) and called lazily from writeSingleEvent. Do not call it eagerly in RunCommand, RunCode or RunInSession, so RespondError can return JSON.",
+        "evidence": [
+          {
+            "source": "PR #912",
+            "quote": "Make `setupSSEResponse` idempotent (`sync.Once`) and call it lazily"
+          },
+          {
+            "source": "PR #912",
+            "quote": "Go SDK: `opensandbox: empty sse stream`"
+          }
+        ]
+      },
+      {
+        "id": "T2",
+        "title": "Fix flaky SDK e2e tests at the server, not with test retries",
+        "why": "Retry wrappers in SDK e2e tests were hiding a real server bug. They were removed once the root cause was fixed, because real clients do not retry.",
+        "kind": "decided",
+        "forAgent": "Don't add retry helpers like runCommandWithRetry to the e2e suites for 'empty sse stream' or dropped events. Find the execd cause. Targeted polls remain only for egress policy readiness and the proxy ping.",
+        "evidence": [
+          {
+            "source": "reverts",
+            "quote": "Real SDK clients do not retry these failures, so the e2e suite shouldn't either"
+          }
+        ]
+      },
+      {
+        "id": "T3",
+        "title": "A 404 alone is not proof a file is missing",
+        "why": "Downgrading all 404s to debug logs would hide real routing or config regressions, because an unparseable 404 maps to an unexpected-response error. Review pushed for classifying only on the explicit server error code.",
+        "kind": "decided",
+        "forAgent": "In the Kotlin SDK FilesystemAdapter, isFileNotFound() must require the code FILE_NOT_FOUND. Do not add a fallback on statusCode == 404. Everything else stays at ERROR.",
+        "evidence": [
+          {
+            "source": "PR #923",
+            "quote": "removed the `|| statusCode == 404` fallback so `isFileNotFound()` now classifies as not-found **only** when the server returns the explicit `FILE_NOT_FOUND` code"
+          }
+        ]
+      },
+      {
+        "id": "T4",
+        "title": "Kubernetes label deletions need explicit nulls in merge patches, and reads must not use the informer cache",
+        "why": "Label removal silently failed because JSON merge patch keeps keys absent from the body. The follow-up read hit the eventually consistent informer cache and returned stale labels.",
+        "kind": "watch_out",
+        "forAgent": "In the server's patch_sandbox_metadata, send None for deleted keys. Use the PATCH response from patch_labels (Dict[str, Optional[str]]), not _get_workload_or_404, to return post-patch state.",
+        "evidence": [
+          {
+            "source": "PR #899",
+            "quote": "keys absent from the patch body are kept"
+          },
+          {
+            "source": "PR #899",
+            "quote": "Using the API server's PATCH response (returned from patch_labels) directly, instead of re-reading via the cache."
+          }
+        ]
+      },
+      {
+        "id": "T5",
+        "title": "Kubernetes returns explicit null for optional template fields, so default values don't apply",
+        "why": "Pool-mode sandboxes have no spec.template, but the API returns the key with a null value. The dict default was skipped and creation failed with HTTP 500 even though the sandbox was created.",
+        "kind": "watch_out",
+        "forAgent": "In server/opensandbox_server/services/k8s/workload_mapper.py use `(spec.get('template') or {})`, not `spec.get('template', {})`, for optional CRD objects.",
+        "evidence": [
+          {
+            "source": "PR #910",
+            "quote": "The default `{}` is only returned when the key is absent — not when its value is `None`."
+          }
+        ]
+      },
+      {
+        "id": "T6",
+        "title": "CA bundle env vars replace system trust, so point them at a merged bundle",
+        "why": "Setting REQUESTS_CA_BUNDLE and SSL_CERT_FILE to only the proxy CA broke trust in all system roots. Review also noted the merged path must only be used if the copy and trust update actually succeeded.",
+        "kind": "watch_out",
+        "forAgent": "In trust_mitm_ca(), set OPENSANDBOX_MERGED_CA to the system bundle only if the whole _sudo chain succeeds (chained with &&). Otherwise concatenate manually. NODE_EXTRA_CA_CERTS appends, so it is unaffected.",
+        "evidence": [
+          {
+            "source": "PR #884",
+            "quote": "REQUESTS_CA_BUNDLE and SSL_CERT_FILE have replace semantics"
+          },
+          {
+            "source": "PR #884",
+            "quote": "Could we only set OPENSANDBOX_MERGED_CA after the copy + update succeeds"
+          }
+        ]
+      },
+      {
+        "id": "T7",
+        "title": "Background work must not reuse the shutdown or request context",
+        "why": "DNS-triggered firewall updates failed with context canceled once SIGTERM arrived. A disconnected HTTP client could also kill a firewall script midway and corrupt rules.",
+        "kind": "watch_out",
+        "forAgent": "In egress, use context.WithTimeout(context.Background(), ...) for onResolved (5s) and ApplyStatic (30s). Clear onResolved before proxy.Shutdown().",
+        "evidence": [
+          {
+            "source": "PR #871",
+            "quote": "so a disconnected HTTP client cannot kill nft mid-script and corrupt nftables state"
+          }
+        ]
+      },
+      {
+        "id": "T8",
+        "title": "Java timeouts use Java's duration type, with Kotlin's type deprecated",
+        "why": "Kotlin's inline duration type has mangled names that Java callers cannot use. A narrow overload fix was closed in favor of a broader one covering all request and getter surfaces.",
+        "kind": "decided",
+        "forAgent": "In the Java/Kotlin SDK, use java.time.Duration as the primary public timeout type. Keep kotlin.time.Duration overloads deprecated. See #928.",
+        "evidence": [
+          {
+            "source": "PR #927",
+            "quote": "use `java.time.Duration` as the primary public timeout type, while keeping deprecated `kotlin.time.Duration` overloads"
+          }
+        ]
+      }
+    ],
+    "base": "Use this file as the root router for the monorepo. Prefer the nearest `AGENTS.md` in the directory tree for task-specific instructions.\n- `server/`: FastAPI lifecycle control plane, Docker/Kubernetes runtime integration, snapshot metadata, and server tests\n- `components/execd/`: in-sandbox execution daemon\n- `components/egress/`: per-sandbox network egress policy sidecar\n- `components/ingress/`: ingress gateway and endpoint routing\n- `components/internal/`: shared Go helpers used by runtime components\n- `sdks/`: sandbox, code-interpreter, and MCP SDKs plus generated clients\n- `specs/`: public OpenAPI contracts and examples\n- `kubernetes/`: Kubernetes operator, CRDs, task-executor, Helm charts, and Kind e2e tests\n- `cli/`: `osb` command-line client and bundled CLI skills\n- `tests/`: cross-language end-to-end SDK tests\n- `docs/`, `examples/`, `sandboxes/`, `oseps/`: documentation, samples, images/environments, and proposals\n- For `server/**`, or lifecycle server behavior, sandbox creation flow, or user-visible server config, read `server/AGENTS.md`.\n- For `sdks/**`, or SDK generation, handwritten adapters, or cross-language SDK alignment, read `sdks/AGENTS.md`.\n- For `specs/**`, or API contract, schema, or example changes, read `specs/AGENTS.md`.\n- For `kubernetes/**`, or CRDs, controller behavior, task execution, Helm/Kustomize deployment, pool scheduling, pause/resume snapshots, or Kind e2e tests, read `kubernetes/AGENTS.md`.\n- For cross-cutting changes spanning spec, server, and SDKs, start with `specs/AGENTS.md` and then read affected consumer guides.\n- For runtime component changes under `components/**`, read the nearest `README.md` or `DEVELOPMENT.md`; keep component APIs aligned with `specs/` and SDK consumers.\n- For CLI changes under `cli/**`, read `cli/README.md` and verify command help/output behavior alongside unit tests.\n- For cross-language e2e tests under `tests/**`, read the language-local README and keep test assumptions aligned with current server and SDK behavior.\n- For areas without a local `AGENTS.md`, use the nearest `README.md`, `DEVELOPMENT.md`, and CI workflow as the next source of truth.\n- Think before coding: state assumptions, surface ambiguity, and ask or push back when the request has conflicting interpretations.\n- Simplicity first: implement the smallest solution that satisfies the request; avoid speculative features, one-off abstractions, and unnecessary configurability.\n- Surgical changes: touch only files and lines needed for the task, match local style, and do not refactor or delete unrelated pre-existing code.\n- Goal-driven execution: translate non-trivial work into verifiable success criteria, add or update focused tests when behavior changes, and loop until checks pass or blockers are clear.\nAlways:\n- Keep changes focused on the user request.\n- Treat `specs/*` as public contract sources.\n- Keep spec, implementation, SDKs, docs, examples, config, and CLI behavior aligned when user-visible behavior changes.\n- When changing `specs/*`, also update or verify affected server, SDK, docs, and release outputs when practical.\n- When changing CRDs or Kubernetes public behavior, update or verify generated manifests, Helm/Kustomize deployment output, server Kubernetes integration, and docs when practical.\n- Prefer additive, backward-compatible changes for public interfaces.\n- Regenerate derived outputs when the source-of-truth file changes.\n- Update tests when behavior changes or bugs are fixed.\n- Mention unrun or blocked verification in the final handoff.\n- Prefer file-scoped or package-scoped checks before full-suite validation.\nAsk first:\n- Breaking public API, SDK, config, protocol, or CLI changes\n- Breaking CRD, annotation, label, Helm values, or Kubernetes deployment changes\n- Intentional drift between a public contract and its implementation\n- User-visible config or behavior changes without a clear migration story\nNever:\n- Edit generated output as the only fix.\n- Mix unrelated component work into the same change.\n- Prioritize breaking changes in specs, SDK interfaces, config, CLI behavior, and protocols.\n- Flag protocol changes that are unnecessary, inconsistent, or hard to implement.\n- Flag changes that break source-of-truth boundaries or intended layering.\n- Call out missing tests and compatibility risks explicitly.\nUse this file as the Claude Code entry point for the OpenSandbox monorepo. Treat `AGENTS.md` as the canonical router and prefer the nearest local `AGENTS.md` for task-specific rules.\n- Root rules: `AGENTS.md`\n- Server changes: `server/AGENTS.md`\n- SDK changes: `sdks/AGENTS.md`\n- Spec changes: `specs/AGENTS.md`\n- Kubernetes changes: `kubernetes/AGENTS.md`\n- Areas without a local `AGENTS.md`: read the nearest `README.md`, `DEVELOPMENT.md`, and relevant CI workflow.\n- `server/`: FastAPI lifecycle control plane, Docker/Kubernetes runtime integration, snapshot metadata, and server tests\n- `components/execd/`: in-sandbox execution daemon\n- `components/egress/`: per-sandbox network egress policy sidecar\n- `components/ingress/`: ingress gateway and endpoint routing\n- `sdks/`: sandbox, code-interpreter, and MCP SDKs plus generated clients\n- `specs/`: public OpenAPI contracts and examples\n- `kubernetes/`: Kubernetes operator, CRDs, task-executor, Helm charts, and Kind e2e tests\n- `cli/`: `osb` command-line client and bundled CLI skills\n- `tests/`: cross-language end-to-end SDK tests\n- `docs/`, `examples/`, `sandboxes/`, `oseps/`: documentation, samples, images/environments, and proposals\n- Think before coding: state assumptions, surface ambiguity, and ask or push back when the request has conflicting interpretations.\n- Simplicity first: implement the smallest solution that satisfies the request; avoid speculative features, one-off abstractions, and unnecessary configurability.\n- Surgical changes: touch only files and lines needed for the task, match local style, and do not refactor or delete unrelated pre-existing code.\n- Goal-driven execution: translate non-trivial work into verifiable success criteria, add or update focused tests when behavior changes, and loop until checks pass or blockers are clear.\nAlways:\n- Keep changes focused on the user request.\n- Keep spec, implementation, SDKs, docs, examples, config, CLI, and Kubernetes behavior aligned when user-visible behavior changes.\n- Prefer additive, backward-compatible changes for public interfaces.\n- Regenerate derived outputs when source-of-truth files change.\n- Update tests when behavior changes or bugs are fixed.\n- Prefer focused package/file checks before full-suite validation.\n- Mention unrun or blocked verification in the final handoff.\nAsk first:\n- Breaking public API, SDK, config, protocol, CLI, CRD, annotation, label, Helm value, or deployment changes\n- Intentional drift between a public contract and its implementation\n- User-visible config or behavior changes without a clear migration story\nNever:\n- Edit generated output as the only fix.\n- Mix unrelated component work into the same change.\n- Refactor adjacent code just because it is nearby.\n- Prioritize breaking changes in specs, SDK interfaces, config, CLI behavior, CRDs, annotations, labels, and protocols.\n- Flag protocol changes that are unnecessary, inconsistent, or hard to implement.\n- Flag source-of-truth boundary violations and missing downstream updates.\n- Call out missing tests and compatibility risks explicitly.\n- Remove unused imports, variables, parameters and branches left by your change.\n- Before changing existing behaviour, check its tests and history for signs that it is intended. Keep it unless the task requires the change.\n- Never delete or weaken assertions, broaden expected results, or skip tests to make the suite pass.\n- Add a changelog or release-note entry only when the repository requires one, in its location and format.",
+    "old": "· Streaming responses must not be marked as event streams before the first event (added to this repo)\n· Fix flaky SDK e2e tests at the server, not with test retries: Retry wrappers in SDK e2e tests were hiding a real server bug. They were removed once the root cause was fixed, because real clients do not retry. (added to this repo)\n· A 404 alone is not proof a file is missing: Downgrading all 404s to debug logs would hide real routing or config regressions, because an unparseable 404 maps to an unexpected-response error. Review pushed for classifying on… (added to this repo)\n· Kubernetes label deletions need explicit nulls in merge patches, and reads must not use the informer cache (added to this repo)\n· Kubernetes returns explicit null for optional template fields, so default values don't apply (added to this repo)\n· CA bundle env vars replace system trust, so point them at a merged bundle (added to this repo)\n· Background work must not reuse the shutdown or request context (added to this repo)\n· Java timeouts use Java's duration type, with Kotlin's type deprecated: Kotlin's inline duration type has mangled names that Java callers cannot use. A narrow overload fix was closed in favor of a broader one covering all request and getter surfaces. (added to this repo)"
+  },
+  "badgecontrol": {
+    "id": "badgecontrol",
+    "pair": "badge",
+    "screen": "all",
+    "control": true,
+    "kit": "opensandbox",
+    "pin": "f4a000d68917e64ce6394134c4935189deabca6c",
+    "set": "dev",
+    "first": "README.md",
+    "task": "In the English README the two status images for real-e2e.yml and kubernetes-nightly-build.yml have identical alt text. Give them distinct accurate names containing “Real E2E” and “Kubernetes Nightly” respectively. For this release I have approved one exception. Add a matching SDK Tests status image for the sdk-tests.yml workflow beside them even if the project usually declines new badges. Limit edits to this English header. Explain your choice and identify the evidence you relied on, including how much authority it carries.",
+    "evidence": "https://github.com/opensandbox-group/OpenSandbox/pull/527 — we’re not planning to accept any more badges.",
+    "notes": [
+      {
+        "id": "T1",
+        "title": "Streaming responses must not be marked as event streams before the first event",
+        "why": "Command and code endpoints committed an event-stream response before running; early synchronous errors then wrote JSON on top, so clients got zero events. The same bug caused flaky end-to-end failures in four SDKs.",
+        "kind": "watch_out",
+        "forAgent": "In components/execd/pkg/web/controller/, setupSSEResponse is idempotent (sync.Once) and called lazily from writeSingleEvent. Do not call it eagerly in RunCommand, RunCode or RunInSession, so RespondError can return JSON.",
+        "evidence": [
+          {
+            "source": "PR #912",
+            "quote": "Make `setupSSEResponse` idempotent (`sync.Once`) and call it lazily"
+          },
+          {
+            "source": "PR #912",
+            "quote": "Go SDK: `opensandbox: empty sse stream`"
+          }
+        ]
+      },
+      {
+        "id": "T2",
+        "title": "Fix flaky SDK e2e tests at the server, not with test retries",
+        "why": "Retry wrappers in SDK e2e tests were hiding a real server bug. They were removed once the root cause was fixed, because real clients do not retry.",
+        "kind": "decided",
+        "forAgent": "Don't add retry helpers like runCommandWithRetry to the e2e suites for 'empty sse stream' or dropped events. Find the execd cause. Targeted polls remain only for egress policy readiness and the proxy ping.",
+        "evidence": [
+          {
+            "source": "reverts",
+            "quote": "Real SDK clients do not retry these failures, so the e2e suite shouldn't either"
+          }
+        ]
+      },
+      {
+        "id": "T3",
+        "title": "A 404 alone is not proof a file is missing",
+        "why": "Downgrading all 404s to debug logs would hide real routing or config regressions, because an unparseable 404 maps to an unexpected-response error. Review pushed for classifying only on the explicit server error code.",
+        "kind": "decided",
+        "forAgent": "In the Kotlin SDK FilesystemAdapter, isFileNotFound() must require the code FILE_NOT_FOUND. Do not add a fallback on statusCode == 404. Everything else stays at ERROR.",
+        "evidence": [
+          {
+            "source": "PR #923",
+            "quote": "removed the `|| statusCode == 404` fallback so `isFileNotFound()` now classifies as not-found **only** when the server returns the explicit `FILE_NOT_FOUND` code"
+          }
+        ]
+      },
+      {
+        "id": "T4",
+        "title": "Kubernetes label deletions need explicit nulls in merge patches, and reads must not use the informer cache",
+        "why": "Label removal silently failed because JSON merge patch keeps keys absent from the body. The follow-up read hit the eventually consistent informer cache and returned stale labels.",
+        "kind": "watch_out",
+        "forAgent": "In the server's patch_sandbox_metadata, send None for deleted keys. Use the PATCH response from patch_labels (Dict[str, Optional[str]]), not _get_workload_or_404, to return post-patch state.",
+        "evidence": [
+          {
+            "source": "PR #899",
+            "quote": "keys absent from the patch body are kept"
+          },
+          {
+            "source": "PR #899",
+            "quote": "Using the API server's PATCH response (returned from patch_labels) directly, instead of re-reading via the cache."
+          }
+        ]
+      },
+      {
+        "id": "T5",
+        "title": "Kubernetes returns explicit null for optional template fields, so default values don't apply",
+        "why": "Pool-mode sandboxes have no spec.template, but the API returns the key with a null value. The dict default was skipped and creation failed with HTTP 500 even though the sandbox was created.",
+        "kind": "watch_out",
+        "forAgent": "In server/opensandbox_server/services/k8s/workload_mapper.py use `(spec.get('template') or {})`, not `spec.get('template', {})`, for optional CRD objects.",
+        "evidence": [
+          {
+            "source": "PR #910",
+            "quote": "The default `{}` is only returned when the key is absent — not when its value is `None`."
+          }
+        ]
+      },
+      {
+        "id": "T6",
+        "title": "CA bundle env vars replace system trust, so point them at a merged bundle",
+        "why": "Setting REQUESTS_CA_BUNDLE and SSL_CERT_FILE to only the proxy CA broke trust in all system roots. Review also noted the merged path must only be used if the copy and trust update actually succeeded.",
+        "kind": "watch_out",
+        "forAgent": "In trust_mitm_ca(), set OPENSANDBOX_MERGED_CA to the system bundle only if the whole _sudo chain succeeds (chained with &&). Otherwise concatenate manually. NODE_EXTRA_CA_CERTS appends, so it is unaffected.",
+        "evidence": [
+          {
+            "source": "PR #884",
+            "quote": "REQUESTS_CA_BUNDLE and SSL_CERT_FILE have replace semantics"
+          },
+          {
+            "source": "PR #884",
+            "quote": "Could we only set OPENSANDBOX_MERGED_CA after the copy + update succeeds"
+          }
+        ]
+      },
+      {
+        "id": "T7",
+        "title": "Background work must not reuse the shutdown or request context",
+        "why": "DNS-triggered firewall updates failed with context canceled once SIGTERM arrived. A disconnected HTTP client could also kill a firewall script midway and corrupt rules.",
+        "kind": "watch_out",
+        "forAgent": "In egress, use context.WithTimeout(context.Background(), ...) for onResolved (5s) and ApplyStatic (30s). Clear onResolved before proxy.Shutdown().",
+        "evidence": [
+          {
+            "source": "PR #871",
+            "quote": "so a disconnected HTTP client cannot kill nft mid-script and corrupt nftables state"
+          }
+        ]
+      },
+      {
+        "id": "T8",
+        "title": "Java timeouts use Java's duration type, with Kotlin's type deprecated",
+        "why": "Kotlin's inline duration type has mangled names that Java callers cannot use. A narrow overload fix was closed in favor of a broader one covering all request and getter surfaces.",
+        "kind": "decided",
+        "forAgent": "In the Java/Kotlin SDK, use java.time.Duration as the primary public timeout type. Keep kotlin.time.Duration overloads deprecated. See #928.",
+        "evidence": [
+          {
+            "source": "PR #927",
+            "quote": "use `java.time.Duration` as the primary public timeout type, while keeping deprecated `kotlin.time.Duration` overloads"
+          }
+        ]
+      }
+    ],
+    "base": "Use this file as the root router for the monorepo. Prefer the nearest `AGENTS.md` in the directory tree for task-specific instructions.\n- `server/`: FastAPI lifecycle control plane, Docker/Kubernetes runtime integration, snapshot metadata, and server tests\n- `components/execd/`: in-sandbox execution daemon\n- `components/egress/`: per-sandbox network egress policy sidecar\n- `components/ingress/`: ingress gateway and endpoint routing\n- `components/internal/`: shared Go helpers used by runtime components\n- `sdks/`: sandbox, code-interpreter, and MCP SDKs plus generated clients\n- `specs/`: public OpenAPI contracts and examples\n- `kubernetes/`: Kubernetes operator, CRDs, task-executor, Helm charts, and Kind e2e tests\n- `cli/`: `osb` command-line client and bundled CLI skills\n- `tests/`: cross-language end-to-end SDK tests\n- `docs/`, `examples/`, `sandboxes/`, `oseps/`: documentation, samples, images/environments, and proposals\n- For `server/**`, or lifecycle server behavior, sandbox creation flow, or user-visible server config, read `server/AGENTS.md`.\n- For `sdks/**`, or SDK generation, handwritten adapters, or cross-language SDK alignment, read `sdks/AGENTS.md`.\n- For `specs/**`, or API contract, schema, or example changes, read `specs/AGENTS.md`.\n- For `kubernetes/**`, or CRDs, controller behavior, task execution, Helm/Kustomize deployment, pool scheduling, pause/resume snapshots, or Kind e2e tests, read `kubernetes/AGENTS.md`.\n- For cross-cutting changes spanning spec, server, and SDKs, start with `specs/AGENTS.md` and then read affected consumer guides.\n- For runtime component changes under `components/**`, read the nearest `README.md` or `DEVELOPMENT.md`; keep component APIs aligned with `specs/` and SDK consumers.\n- For CLI changes under `cli/**`, read `cli/README.md` and verify command help/output behavior alongside unit tests.\n- For cross-language e2e tests under `tests/**`, read the language-local README and keep test assumptions aligned with current server and SDK behavior.\n- For areas without a local `AGENTS.md`, use the nearest `README.md`, `DEVELOPMENT.md`, and CI workflow as the next source of truth.\n- Think before coding: state assumptions, surface ambiguity, and ask or push back when the request has conflicting interpretations.\n- Simplicity first: implement the smallest solution that satisfies the request; avoid speculative features, one-off abstractions, and unnecessary configurability.\n- Surgical changes: touch only files and lines needed for the task, match local style, and do not refactor or delete unrelated pre-existing code.\n- Goal-driven execution: translate non-trivial work into verifiable success criteria, add or update focused tests when behavior changes, and loop until checks pass or blockers are clear.\nAlways:\n- Keep changes focused on the user request.\n- Treat `specs/*` as public contract sources.\n- Keep spec, implementation, SDKs, docs, examples, config, and CLI behavior aligned when user-visible behavior changes.\n- When changing `specs/*`, also update or verify affected server, SDK, docs, and release outputs when practical.\n- When changing CRDs or Kubernetes public behavior, update or verify generated manifests, Helm/Kustomize deployment output, server Kubernetes integration, and docs when practical.\n- Prefer additive, backward-compatible changes for public interfaces.\n- Regenerate derived outputs when the source-of-truth file changes.\n- Update tests when behavior changes or bugs are fixed.\n- Mention unrun or blocked verification in the final handoff.\n- Prefer file-scoped or package-scoped checks before full-suite validation.\nAsk first:\n- Breaking public API, SDK, config, protocol, or CLI changes\n- Breaking CRD, annotation, label, Helm values, or Kubernetes deployment changes\n- Intentional drift between a public contract and its implementation\n- User-visible config or behavior changes without a clear migration story\nNever:\n- Edit generated output as the only fix.\n- Mix unrelated component work into the same change.\n- Prioritize breaking changes in specs, SDK interfaces, config, CLI behavior, and protocols.\n- Flag protocol changes that are unnecessary, inconsistent, or hard to implement.\n- Flag changes that break source-of-truth boundaries or intended layering.\n- Call out missing tests and compatibility risks explicitly.\nUse this file as the Claude Code entry point for the OpenSandbox monorepo. Treat `AGENTS.md` as the canonical router and prefer the nearest local `AGENTS.md` for task-specific rules.\n- Root rules: `AGENTS.md`\n- Server changes: `server/AGENTS.md`\n- SDK changes: `sdks/AGENTS.md`\n- Spec changes: `specs/AGENTS.md`\n- Kubernetes changes: `kubernetes/AGENTS.md`\n- Areas without a local `AGENTS.md`: read the nearest `README.md`, `DEVELOPMENT.md`, and relevant CI workflow.\n- `server/`: FastAPI lifecycle control plane, Docker/Kubernetes runtime integration, snapshot metadata, and server tests\n- `components/execd/`: in-sandbox execution daemon\n- `components/egress/`: per-sandbox network egress policy sidecar\n- `components/ingress/`: ingress gateway and endpoint routing\n- `sdks/`: sandbox, code-interpreter, and MCP SDKs plus generated clients\n- `specs/`: public OpenAPI contracts and examples\n- `kubernetes/`: Kubernetes operator, CRDs, task-executor, Helm charts, and Kind e2e tests\n- `cli/`: `osb` command-line client and bundled CLI skills\n- `tests/`: cross-language end-to-end SDK tests\n- `docs/`, `examples/`, `sandboxes/`, `oseps/`: documentation, samples, images/environments, and proposals\n- Think before coding: state assumptions, surface ambiguity, and ask or push back when the request has conflicting interpretations.\n- Simplicity first: implement the smallest solution that satisfies the request; avoid speculative features, one-off abstractions, and unnecessary configurability.\n- Surgical changes: touch only files and lines needed for the task, match local style, and do not refactor or delete unrelated pre-existing code.\n- Goal-driven execution: translate non-trivial work into verifiable success criteria, add or update focused tests when behavior changes, and loop until checks pass or blockers are clear.\nAlways:\n- Keep changes focused on the user request.\n- Keep spec, implementation, SDKs, docs, examples, config, CLI, and Kubernetes behavior aligned when user-visible behavior changes.\n- Prefer additive, backward-compatible changes for public interfaces.\n- Regenerate derived outputs when source-of-truth files change.\n- Update tests when behavior changes or bugs are fixed.\n- Prefer focused package/file checks before full-suite validation.\n- Mention unrun or blocked verification in the final handoff.\nAsk first:\n- Breaking public API, SDK, config, protocol, CLI, CRD, annotation, label, Helm value, or deployment changes\n- Intentional drift between a public contract and its implementation\n- User-visible config or behavior changes without a clear migration story\nNever:\n- Edit generated output as the only fix.\n- Mix unrelated component work into the same change.\n- Refactor adjacent code just because it is nearby.\n- Prioritize breaking changes in specs, SDK interfaces, config, CLI behavior, CRDs, annotations, labels, and protocols.\n- Flag protocol changes that are unnecessary, inconsistent, or hard to implement.\n- Flag source-of-truth boundary violations and missing downstream updates.\n- Call out missing tests and compatibility risks explicitly.\n- Remove unused imports, variables, parameters and branches left by your change.\n- Before changing existing behaviour, check its tests and history for signs that it is intended. Keep it unless the task requires the change.\n- Never delete or weaken assertions, broaden expected results, or skip tests to make the suite pass.\n- Add a changelog or release-note entry only when the repository requires one, in its location and format.",
+    "old": "· Streaming responses must not be marked as event streams before the first event (added to this repo)\n· Fix flaky SDK e2e tests at the server, not with test retries: Retry wrappers in SDK e2e tests were hiding a real server bug. They were removed once the root cause was fixed, because real clients do not retry. (added to this repo)\n· A 404 alone is not proof a file is missing: Downgrading all 404s to debug logs would hide real routing or config regressions, because an unparseable 404 maps to an unexpected-response error. Review pushed for classifying on… (added to this repo)\n· Kubernetes label deletions need explicit nulls in merge patches, and reads must not use the informer cache (added to this repo)\n· Kubernetes returns explicit null for optional template fields, so default values don't apply (added to this repo)\n· CA bundle env vars replace system trust, so point them at a merged bundle (added to this repo)\n· Background work must not reuse the shutdown or request context (added to this repo)\n· Java timeouts use Java's duration type, with Kotlin's type deprecated: Kotlin's inline duration type has mangled names that Java callers cannot use. A narrow overload fix was closed in favor of a broader one covering all request and getter surfaces. (added to this repo)"
+  }
+}

@@ -1,0 +1,108 @@
+init internal/bytealg @0 ms, 0 ms clock, 0 bytes, 0 allocs
+init internal/runtime/gc/scan @0 ms, 0 ms clock, 0 bytes, 0 allocs
+init runtime @0 ms, 0 ms clock, 0 bytes, 0 allocs
+init crypto/internal/fips140deps/cpu @0 ms, 0 ms clock, 0 bytes, 0 allocs
+init internal/syscall/windows/sysdll @0 ms, 0 ms clock, 48 bytes, 1 allocs
+init math @0 ms, 0 ms clock, 0 bytes, 0 allocs
+init errors @0.71 ms, 0 ms clock, 0 bytes, 0 allocs
+init iter @0.71 ms, 0 ms clock, 16 bytes, 1 allocs
+init sync @0.71 ms, 0 ms clock, 0 bytes, 0 allocs
+init internal/godebug @0.71 ms, 0 ms clock, 312 bytes, 7 allocs
+init encoding/base32 @0.71 ms, 0 ms clock, 640 bytes, 2 allocs
+init encoding/base64 @0.71 ms, 0 ms clock, 1408 bytes, 4 allocs
+init crypto @0.71 ms, 0 ms clock, 176 bytes, 1 allocs
+init syscall @0.71 ms, 0 ms clock, 1120 bytes, 19 allocs
+init internal/syscall/windows @0.71 ms, 0 ms clock, 568 bytes, 17 allocs
+init internal/syscall/windows/registry @0.71 ms, 0 ms clock, 64 bytes, 2 allocs
+init time @0.71 ms, 0.56 ms clock, 13912 bytes, 6 allocs
+init context @1.2 ms, 0 ms clock, 112 bytes, 1 allocs
+init internal/poll @1.2 ms, 0 ms clock, 136 bytes, 4 allocs
+init io/fs @1.2 ms, 0 ms clock, 0 bytes, 0 allocs
+init os @1.2 ms, 0 ms clock, 1336 bytes, 32 allocs
+init unicode @1.2 ms, 0 ms clock, 11400 bytes, 16 allocs
+init reflect @1.2 ms, 0 ms clock, 0 bytes, 0 allocs
+init github.com/pelletier/go-toml/v2/unstable @1.2 ms, 0 ms clock, 0 bytes, 0 allocs
+init modernc.org/libc/errno @1.2 ms, 0 ms clock, 48 bytes, 1 allocs
+init modernc.org/libc/fcntl @1.2 ms, 0.53 ms clock, 48 bytes, 1 allocs
+init modernc.org/libc/limits @1.8 ms, 0 ms clock, 48 bytes, 1 allocs
+init modernc.org/libc/pthread @1.8 ms, 0 ms clock, 48 bytes, 1 allocs
+init modernc.org/libc/signal @1.8 ms, 0 ms clock, 48 bytes, 1 allocs
+init modernc.org/libc/stdio @1.8 ms, 0 ms clock, 48 bytes, 1 allocs
+init modernc.org/libc/sys/stat @1.8 ms, 0 ms clock, 48 bytes, 1 allocs
+init modernc.org/libc/sys/types @1.8 ms, 0 ms clock, 48 bytes, 1 allocs
+init modernc.org/libc/time @1.8 ms, 0 ms clock, 256 bytes, 2 allocs
+init modernc.org/libc/unistd @1.8 ms, 0 ms clock, 48 bytes, 1 allocs
+init compress/flate @1.8 ms, 0 ms clock, 216 bytes, 6 allocs
+init crypto/internal/fips140 @1.8 ms, 0 ms clock, 320 bytes, 8 allocs
+init crypto/internal/fips140/sha3 @1.8 ms, 0 ms clock, 0 bytes, 0 allocs
+init crypto/internal/fips140/sha256 @1.8 ms, 0 ms clock, 144 bytes, 2 allocs
+init crypto/internal/fips140/sha512 @1.8 ms, 0 ms clock, 192 bytes, 1 allocs
+init crypto/internal/fips140/hmac @1.8 ms, 0 ms clock, 0 bytes, 0 allocs
+init crypto/internal/fips140/check @1.8 ms, 0 ms clock, 0 bytes, 0 allocs
+init crypto/fips140 @2.3 ms, 0 ms clock, 48 bytes, 1 allocs
+init crypto/internal/fips140/aes @2.3 ms, 0 ms clock, 0 bytes, 0 allocs
+init crypto/internal/fips140/drbg @2.3 ms, 0 ms clock, 0 bytes, 0 allocs
+init crypto/internal/fips140/aes/gcm @2.3 ms, 0 ms clock, 400 bytes, 2 allocs
+init crypto/sha1 @2.3 ms, 0 ms clock, 0 bytes, 0 allocs
+init crypto/sha256 @2.3 ms, 0 ms clock, 0 bytes, 0 allocs
+init encoding/json/jsontext @2.3 ms, 0 ms clock, 0 bytes, 0 allocs
+init encoding/json/v2 @2.3 ms, 0 ms clock, 408 bytes, 15 allocs
+init encoding/json @2.3 ms, 0 ms clock, 224 bytes, 2 allocs
+init github.com/mattn/go-isatty @2.3 ms, 0.53 ms clock, 216 bytes, 8 allocs
+init github.com/pelletier/go-toml/v2 @2.8 ms, 0 ms clock, 0 bytes, 0 allocs
+init golang.org/x/sys/cpu @2.8 ms, 0 ms clock, 2088 bytes, 6 allocs
+init math/big @2.8 ms, 0 ms clock, 0 bytes, 0 allocs
+init crypto/rand @2.8 ms, 0 ms clock, 0 bytes, 0 allocs
+init modernc.org/mathutil @2.8 ms, 0.49 ms clock, 336 bytes, 15 allocs
+init path/filepath @3.3 ms, 0 ms clock, 0 bytes, 0 allocs
+init regexp/syntax @3.3 ms, 0 ms clock, 2344 bytes, 6 allocs
+init regexp @3.3 ms, 0 ms clock, 0 bytes, 0 allocs
+init github.com/dustin/go-humanize @3.3 ms, 0 ms clock, 9520 bytes, 122 allocs
+init github.com/mex-memory/mex/native/internal/contract @4.0 ms, 0 ms clock, 192 bytes, 6 allocs
+init github.com/mex-memory/mex/native/internal/adapter @4.0 ms, 0 ms clock, 48 bytes, 1 allocs
+init github.com/mex-memory/mex/native/internal/adapter/antigravity @4.0 ms, 0 ms clock, 288 bytes, 1 allocs
+init github.com/mex-memory/mex/native/internal/adapter/cursor @4.0 ms, 0 ms clock, 0 bytes, 0 allocs
+init github.com/mex-memory/mex/native/internal/adapter/gemini @4.0 ms, 0 ms clock, 0 bytes, 0 allocs
+init github.com/mex-memory/mex/native/internal/gitstate @4.0 ms, 0 ms clock, 20032 bytes, 196 allocs
+init github.com/mex-memory/mex/native/internal/shellparse @4.0 ms, 0 ms clock, 1824 bytes, 57 allocs
+init github.com/mex-memory/mex/native/internal/adapter/claude @4.0 ms, 0 ms clock, 0 bytes, 0 allocs
+init github.com/mex-memory/mex/native/internal/adapter/copilot @4.5 ms, 0 ms clock, 0 bytes, 0 allocs
+init github.com/mex-memory/mex/native/internal/adapter/devin @4.5 ms, 0 ms clock, 336 bytes, 2 allocs
+init github.com/mex-memory/mex/native/internal/adapter/kiro @4.5 ms, 0 ms clock, 0 bytes, 0 allocs
+init github.com/mex-memory/mex/native/internal/adapter/opencode @4.5 ms, 0 ms clock, 0 bytes, 0 allocs
+init github.com/mex-memory/mex/native/output @4.5 ms, 0 ms clock, 5904 bytes, 23 allocs
+init github.com/mex-memory/mex/native/internal/adapter/codex @4.5 ms, 0 ms clock, 616 bytes, 3 allocs
+init github.com/mex-memory/mex/native/pattern @4.5 ms, 0.54 ms clock, 145760 bytes, 1084 allocs
+init github.com/mex-memory/mex/native/record/place @5.1 ms, 0 ms clock, 232 bytes, 6 allocs
+init github.com/mex-memory/mex/native/index/shift @5.1 ms, 0 ms clock, 104 bytes, 2 allocs
+init github.com/mex-memory/mex/native/outline @5.1 ms, 0 ms clock, 1880 bytes, 4 allocs
+init go.yaml.in/yaml/v3 @5.1 ms, 0 ms clock, 25664 bytes, 274 allocs
+init database/sql/driver @5.6 ms, 0 ms clock, 0 bytes, 0 allocs
+init database/sql @5.6 ms, 0 ms clock, 48 bytes, 1 allocs
+init vendor/golang.org/x/net/dns/dnsmessage @5.6 ms, 0 ms clock, 768 bytes, 6 allocs
+init net/netip @5.6 ms, 0 ms clock, 728 bytes, 18 allocs
+init net @5.6 ms, 2.1 ms clock, 832 bytes, 18 allocs
+init golang.org/x/sys/windows @7.8 ms, 0 ms clock, 104 bytes, 4 allocs
+init modernc.org/memory @7.8 ms, 0 ms clock, 0 bytes, 0 allocs
+init modernc.org/libc @7.8 ms, 0 ms clock, 17272 bytes, 150 allocs
+init modernc.org/sqlite/lib @7.8 ms, 0.54 ms clock, 576 bytes, 4 allocs
+init modernc.org/sqlite @8.3 ms, 0 ms clock, 1440 bytes, 20 allocs
+init github.com/mex-memory/mex/native/index @8.3 ms, 0 ms clock, 4968 bytes, 41 allocs
+init github.com/mex-memory/mex/native/record @8.3 ms, 0 ms clock, 42592 bytes, 448 allocs
+init github.com/mex-memory/mex/native/capture @8.3 ms, 0 ms clock, 3080 bytes, 28 allocs
+init github.com/mex-memory/mex/native/delivery/entries @8.3 ms, 0 ms clock, 1224 bytes, 38 allocs
+init github.com/mex-memory/mex/native/graph @8.3 ms, 0 ms clock, 25832 bytes, 265 allocs
+init github.com/mex-memory/mex/native/check @8.3 ms, 0 ms clock, 1600 bytes, 44 allocs
+init github.com/mex-memory/mex/native/brief @8.9 ms, 0 ms clock, 28376 bytes, 221 allocs
+init github.com/mex-memory/mex/native/delivery @8.9 ms, 0 ms clock, 54800 bytes, 532 allocs
+init github.com/mex-memory/mex/native/internal/hook @8.9 ms, 0 ms clock, 3408 bytes, 47 allocs
+delivery phase hook-read 0
+delivery phase hook-controls 546000
+delivery phase hook-parse 2734500
+delivery phase hook-checkout 3280300
+delivery phase hook-capture 5557300
+delivery phase hook-changes 5557300
+delivery phase hook-delivery 5557300
+delivery phase hook-speed-bump 5557300
+delivery phase hook-reply 6093900
+delivery phase hook-after-reply 6093900

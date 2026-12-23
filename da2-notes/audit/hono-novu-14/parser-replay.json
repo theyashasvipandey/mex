@@ -1,0 +1,321 @@
+[
+  {
+    "rev": "beta",
+    "num": "0",
+    "exact": true,
+    "beta": {
+      "drafts": [
+        "Do not add backward-compatibility code, backfills, migrations or aliases for unreleased surfaces (agent APIs, the human/agentinbox CLI, unpublished @novu/js methods).",
+        "Model per-subscriber chat destinations and tokens as v2 channel endpoints, following the Channel Connection and Endpoints pattern used for Slack and MS Teams, rather than as legacy subscriber credentials or new endpoint types.",
+        "Put provider-specific send and handling logic inside that provider's class in packages/providers.",
+        "Keep agent threading concepts out of packages/providers.",
+        "Keep auth-scheme branching and feature-specific dependencies (for example agent validation) out of shared use cases in libs/application-generic, such as UpsertWorkflowUseCase.",
+        "Do not add enterprise logic to this repository, such as billing, Copilot review logic or @novu/thalamus code.",
+        "Gate new template or payload behaviour to v2 workflows that have bridge output, and implement it with liquidjs.",
+        "Add each new agentinbox host as an adapter behind HostAdapter, with a test fake named fake-<host>.fixture.mjs.",
+        "Do not accept tenant in v2 code such as integration selection rules; use subscriber and context only.",
+        "Read Slack and Webex bot tokens only through the shared service in libs/application-generic/src/services.",
+        "Read agent conversation history only through ConversationActivityLedger.listForView.",
+        "In the HTTP request step editor, treat key-value versus raw JSON as a front-end presentation choice and always persist the raw JSON body.",
+        "Do not use the customer-facing JS library to render markdown in the dashboard.",
+        "Do not add endpoints that set an environment API key to a value chosen by the client.",
+        "Open a separate WebSocket connection, with its own JWT, for each inbox context in packages/js and packages/react."
+      ],
+      "drops": {
+        "policy-support": 3,
+        "support": 5,
+        "unnamed": 1
+      }
+    },
+    "candidate": {
+      "drafts": [
+        "Do not add backward-compatibility code, backfills, migrations or aliases for unreleased surfaces (agent APIs, the human/agentinbox CLI, unpublished @novu/js methods).",
+        "Model per-subscriber chat destinations and tokens as v2 channel endpoints, following the Channel Connection and Endpoints pattern used for Slack and MS Teams, rather than as legacy subscriber credentials or new endpoint types.",
+        "Put provider-specific send and handling logic inside that provider's class in packages/providers.",
+        "Keep agent threading concepts out of packages/providers.",
+        "Keep auth-scheme branching and feature-specific dependencies (for example agent validation) out of shared use cases in libs/application-generic, such as UpsertWorkflowUseCase.",
+        "Do not add enterprise logic to this repository, such as billing, Copilot review logic or @novu/thalamus code.",
+        "Gate new template or payload behaviour to v2 workflows that have bridge output, and implement it with liquidjs.",
+        "Add each new agentinbox host as an adapter behind HostAdapter, with a test fake named fake-<host>.fixture.mjs.",
+        "Do not accept tenant in v2 code such as integration selection rules; use subscriber and context only.",
+        "Read Slack and Webex bot tokens only through the shared service in libs/application-generic/src/services.",
+        "Read agent conversation history only through ConversationActivityLedger.listForView.",
+        "In the HTTP request step editor, treat key-value versus raw JSON as a front-end presentation choice and always persist the raw JSON body.",
+        "Do not use the customer-facing JS library to render markdown in the dashboard.",
+        "Open a separate WebSocket connection, with its own JWT, for each inbox context in packages/js and packages/react."
+      ],
+      "drops": {
+        "policy-support": 3,
+        "support": 5,
+        "unnamed": 1,
+        "decision-evidence": 1
+      }
+    }
+  },
+  {
+    "rev": "beta",
+    "num": "1",
+    "exact": true,
+    "beta": {
+      "drafts": [
+        "Before opening a pull request, open an issue that states why the change is needed.",
+        "Every bug-fix pull request must include a reproduction video, or images, of the behaviour before the fix and after it.",
+        "Write unit specs for use cases and services in apps/api by instantiating the class directly with sinon or manual stub harnesses.",
+        "Write unit tests in packages/* and libs/* with Vitest, and do not add Jest.",
+        "Do not add description front matter or description snippets to pages under docs/api-reference.",
+        "When a docs page has a long title, give it a short dedicated sidebarTitle in the front matter."
+      ],
+      "drops": {
+        "unnamed": 2,
+        "support": 1
+      }
+    },
+    "candidate": {
+      "drafts": [
+        "Write unit specs for use cases and services in apps/api by instantiating the class directly with sinon or manual stub harnesses.",
+        "Write unit tests in packages/* and libs/* with Vitest, and do not add Jest.",
+        "Do not add description front matter or description snippets to pages under docs/api-reference.",
+        "When a docs page has a long title, give it a short dedicated sidebarTitle in the front matter."
+      ],
+      "drops": {
+        "decision-evidence": 2,
+        "unnamed": 2,
+        "support": 1
+      }
+    }
+  },
+  {
+    "rev": "beta",
+    "num": "2",
+    "exact": true,
+    "beta": {
+      "drafts": [
+        "Do not add a new official framework SDK package, such as an @novu/vue package.",
+        "Never add entries to minimumReleaseAgeExclude in pnpm-workspace.yaml, and never install or update a package that is newer than the minimumReleaseAge gate.",
+        "Do not hand-edit pnpm-lock.yaml or commit unrelated changes to it.",
+        "In API, worker and application-generic use cases and services, pass data the caller has already loaded instead of fetching it again from MongoDB.",
+        "When querying workflows or other large documents, project only the fields you need and exclude steps, rather than fetching whole documents.",
+        "Make a unique index on an optional field in libs/dal schemas sparse or partial, for example contextKeysHash: { $exists: true }.",
+        "Give every MongoDB ClientSession property in a *.command.ts file the @Exclude() decorator.",
+        "Call the Pino logger as this.logger.<level>({ err: e, ...fields }, message).",
+        "Do not add verbose debug logs or per-call access-log lines on hot or high-volume paths, such as triggers, inbox and bridge calls or the websocket worker.",
+        "Do not use the User-Agent header to identify a client or host type.",
+        "Do not edit third-party skill files in .agents/skills, .claude/skills, .cursor/skills or docs/.mintlify.",
+        "When upgrading a tool version such as pnpm or Node, update every reference across the whole monorepo, including apps/webhook.",
+        "Keep docs sidebar titles short, and do not repeat the parent or schema name in them.",
+        "Send backend analytics through a single direct analyticsService.track call.",
+        "In agent backend analytics and webhook parsing, use the organization id as the analytics userId or distinctId when there is no user.",
+        "Make MCP tools in apps/human-mcp and apps/agent-inbox-mcp return within about 50 seconds, and keep no state between calls.",
+        "Never accept, print or return credentials, bot tokens, push tokens, webhook URLs or setup links through CLI terminal prompts or MCP tool calls.",
+        "Gate new dashboard UI and new channels behind a feature flag or environment flag, and do not expose them to everyone by default.",
+        "From integration endpoints, return decrypted credentials and signing keys only when canUserAccessCredentials allows it.",
+        "In credential verification, treat a credential as rejected only on a 401 or on a provider answer that is used solely for a revoked or invalid key.",
+        "In packages/agentinbox and its API, follow the terms in packages/agentinbox/CONTEXT.md, and record any new term there together with the words to avoid.",
+        "Do not add entries or code that grow the @novu/js UMD bundle past its CI size limit in packages/js/scripts/size-limit.mjs.",
+        "Give every new or OAuth-accessible API controller route an explicit @RequirePermissions declaration.",
+        "Resolve tenancy and other custom contexts through the contextKeys flow, and do not add or extend code that uses tenantId. tenantId is a deprecated concept.",
+        "Do not assume that evicting an in-memory LRU cache entry in libs/application-generic affects other API instances.",
+        "Bind the workspace bot token with adapter.withBotToken() before any outbound Slack call, including openDM.",
+        "Do not inject services as optional dependencies.",
+        "Add a new provider by following the add-provider guide.",
+        "Split changes that touch logic in many providers under packages/providers into small pull requests, one per provider, each with its own testing evidence.",
+        "In the output renderers, throw an error when translation parsing fails, and do not fall back to untranslated content.",
+        "Keep API keys server-generated, and never accept user-defined key values.",
+        "Use one spelling and casing for each provider identifier across every API surface and DTO, such as provider-overrides.dto.ts.",
+        "Use the NV- prefix, not NOV-, for ticket references in branch names, commits and pull request text.",
+        "Log sanitized error fields, and never log a raw AxiosError object from provider OAuth calls.",
+        "For cross-origin navigation in the dashboard, use plain window.location.assign and let Clerk's satellite SDK run its handshake."
+      ],
+      "drops": {
+        "support": 1,
+        "unnamed": 2
+      }
+    },
+    "candidate": {
+      "drafts": [
+        "Never add entries to minimumReleaseAgeExclude in pnpm-workspace.yaml, and never install or update a package that is newer than the minimumReleaseAge gate.",
+        "Do not hand-edit pnpm-lock.yaml or commit unrelated changes to it.",
+        "In API, worker and application-generic use cases and services, pass data the caller has already loaded instead of fetching it again from MongoDB.",
+        "When querying workflows or other large documents, project only the fields you need and exclude steps, rather than fetching whole documents.",
+        "Make a unique index on an optional field in libs/dal schemas sparse or partial, for example contextKeysHash: { $exists: true }.",
+        "Give every MongoDB ClientSession property in a *.command.ts file the @Exclude() decorator.",
+        "Call the Pino logger as this.logger.<level>({ err: e, ...fields }, message).",
+        "Do not add verbose debug logs or per-call access-log lines on hot or high-volume paths, such as triggers, inbox and bridge calls or the websocket worker.",
+        "Do not use the User-Agent header to identify a client or host type.",
+        "When upgrading a tool version such as pnpm or Node, update every reference across the whole monorepo, including apps/webhook.",
+        "Keep docs sidebar titles short, and do not repeat the parent or schema name in them.",
+        "Send backend analytics through a single direct analyticsService.track call.",
+        "In agent backend analytics and webhook parsing, use the organization id as the analytics userId or distinctId when there is no user.",
+        "Make MCP tools in apps/human-mcp and apps/agent-inbox-mcp return within about 50 seconds, and keep no state between calls.",
+        "Never accept, print or return credentials, bot tokens, push tokens, webhook URLs or setup links through CLI terminal prompts or MCP tool calls.",
+        "Gate new dashboard UI and new channels behind a feature flag or environment flag, and do not expose them to everyone by default.",
+        "From integration endpoints, return decrypted credentials and signing keys only when canUserAccessCredentials allows it.",
+        "In credential verification, treat a credential as rejected only on a 401 or on a provider answer that is used solely for a revoked or invalid key.",
+        "In packages/agentinbox and its API, follow the terms in packages/agentinbox/CONTEXT.md, and record any new term there together with the words to avoid.",
+        "Do not add entries or code that grow the @novu/js UMD bundle past its CI size limit in packages/js/scripts/size-limit.mjs.",
+        "Give every new or OAuth-accessible API controller route an explicit @RequirePermissions declaration.",
+        "Do not assume that evicting an in-memory LRU cache entry in libs/application-generic affects other API instances.",
+        "Bind the workspace bot token with adapter.withBotToken() before any outbound Slack call, including openDM.",
+        "Do not inject services as optional dependencies.",
+        "In the output renderers, throw an error when translation parsing fails, and do not fall back to untranslated content.",
+        "Use one spelling and casing for each provider identifier across every API surface and DTO, such as provider-overrides.dto.ts.",
+        "Use the NV- prefix, not NOV-, for ticket references in branch names, commits and pull request text.",
+        "Log sanitized error fields, and never log a raw AxiosError object from provider OAuth calls.",
+        "For cross-origin navigation in the dashboard, use plain window.location.assign and let Clerk's satellite SDK run its handshake."
+      ],
+      "drops": {
+        "decision-evidence": 6,
+        "support": 1,
+        "unnamed": 2
+      }
+    }
+  },
+  {
+    "rev": "candidate",
+    "num": "0",
+    "exact": true,
+    "beta": {
+      "drafts": [
+        "For surfaces that are not yet publicly released (for example agent endpoints under apps/api/src/app/agents and the packages/human CLI), remove or rename fields and commands end-to-end.",
+        "For per-subscriber provider addressing, use the v2 channel endpoints primitive, as Slack, MS Teams and Telegram do, and do not use legacy subscriber credentials.",
+        "Keep provider-specific logic inside the provider class in packages/providers.",
+        "Keep usecases in libs/application-generic strictly to business logic.",
+        "Keep changes to the worker send-message usecases backwards compatible.",
+        "Do not rename existing feature-flag names or telemetry event names.",
+        "Shape new apps/api REST routes like the existing ones.",
+        "Identify SDK, CLI and MCP clients by an explicit custom header, not by User-Agent.",
+        "In packages/agentinbox, add each new host as an adapter driven through the host's own programmatic interface, with a test fake named fake-<host>.fixture.mjs.",
+        "In v2 integration selection rules, offer only subscriber and context conditions and do not add tenant conditions.",
+        "In packages/framework, promote event-specific payload fields to the top level of every handler callback, not only some handlers.",
+        "Type the handlers in packages/framework/src/ai-sdk/types.ts and packages/framework/src/langchain/types.ts no wider than what core AgentHandlers accepts.",
+        "In the HTTP request step editor, treat key-value versus raw JSON as a front-end presentation concern only.",
+        "Do not persist live provider agent config (model, system prompt, MCP servers, tools, skills) on the agent document in libs/dal.",
+        "Do not add new official framework SDK packages (such as the proposed Vue.js support) to this repository.",
+        "In packages/js, treat each context as a session boundary: open a separate WebSocket connection with its own JWT for each context."
+      ],
+      "drops": {
+        "policy-support": 1,
+        "support": 3
+      }
+    },
+    "candidate": {
+      "drafts": [
+        "For surfaces that are not yet publicly released (for example agent endpoints under apps/api/src/app/agents and the packages/human CLI), remove or rename fields and commands end-to-end.",
+        "For per-subscriber provider addressing, use the v2 channel endpoints primitive, as Slack, MS Teams and Telegram do, and do not use legacy subscriber credentials.",
+        "Keep provider-specific logic inside the provider class in packages/providers.",
+        "Keep usecases in libs/application-generic strictly to business logic.",
+        "Keep changes to the worker send-message usecases backwards compatible.",
+        "Do not rename existing feature-flag names or telemetry event names.",
+        "Shape new apps/api REST routes like the existing ones.",
+        "In packages/agentinbox, add each new host as an adapter driven through the host's own programmatic interface, with a test fake named fake-<host>.fixture.mjs.",
+        "In v2 integration selection rules, offer only subscriber and context conditions and do not add tenant conditions.",
+        "In packages/framework, promote event-specific payload fields to the top level of every handler callback, not only some handlers.",
+        "Type the handlers in packages/framework/src/ai-sdk/types.ts and packages/framework/src/langchain/types.ts no wider than what core AgentHandlers accepts.",
+        "In the HTTP request step editor, treat key-value versus raw JSON as a front-end presentation concern only.",
+        "Do not persist live provider agent config (model, system prompt, MCP servers, tools, skills) on the agent document in libs/dal.",
+        "In packages/js, treat each context as a session boundary: open a separate WebSocket connection with its own JWT for each context."
+      ],
+      "drops": {
+        "policy-support": 1,
+        "support": 3,
+        "decision-evidence": 2
+      }
+    }
+  },
+  {
+    "rev": "candidate",
+    "num": "1",
+    "exact": true,
+    "beta": {
+      "drafts": [
+        "When you change behaviour in apps/api or apps/worker, add an e2e or spec test case that covers the changed flow.",
+        "In apps/api, write use-case and service unit tests by instantiating the class directly with sinon or manual stubs, not with the NestJS TestingModule.",
+        "Do not add meta descriptions or extra description snippets to pages under docs/api-reference.",
+        "Do not let long page titles become sidebar entries in docs; give each such page a dedicated short sidebar title.",
+        "Give every package and lib a `test` script in its package.json.",
+        "In release workflows under .github/workflows, do not mark packages as latest when publishing a patch for a release line that is several minor versions behind the latest version.",
+        "When a change depends on enterprise code, merge the enterprise counterpart first.",
+        "When you add a new provider integration, follow the add-provider guide."
+      ],
+      "drops": {
+        "unnamed": 3,
+        "format": 1
+      }
+    },
+    "candidate": {
+      "drafts": [
+        "When you change behaviour in apps/api or apps/worker, add an e2e or spec test case that covers the changed flow.",
+        "In apps/api, write use-case and service unit tests by instantiating the class directly with sinon or manual stubs, not with the NestJS TestingModule.",
+        "Do not add meta descriptions or extra description snippets to pages under docs/api-reference.",
+        "Do not let long page titles become sidebar entries in docs; give each such page a dedicated short sidebar title.",
+        "Reference tickets with the NV- prefix, not NOV-, and end the PR title with \"fixes NV-XXXX\" without parentheses.",
+        "Give every package and lib a `test` script in its package.json.",
+        "In release workflows under .github/workflows, do not mark packages as latest when publishing a patch for a release line that is several minor versions behind the latest version.",
+        "When a change depends on enterprise code, merge the enterprise counterpart first."
+      ],
+      "drops": {
+        "unnamed": 3,
+        "decision-evidence": 1
+      }
+    }
+  },
+  {
+    "rev": "candidate",
+    "num": "2",
+    "exact": true,
+    "beta": {
+      "drafts": [
+        "Never add minimumReleaseAgeExclude to pnpm-workspace.yaml or otherwise bypass the minimumReleaseAge gate for any package.",
+        "In trigger and worker use cases such as trigger-multicast and add-job, pass data the caller has already loaded down into the use case instead of fetching it again.",
+        "Give a reason in the PR description for any new database or cache read or write on the trigger → worker → provider path.",
+        "In this.logger calls, pass the structured fields object as the first argument and the message as the second, and put caught errors under the err key (not error).",
+        "Do not edit third-party skill files in .agents/skills, .claude/skills, .cursor/skills or docs/.mintlify.",
+        "Collect bot tokens, app configuration tokens, push tokens and webhook URLs through the /connect page, secure setup links or masked forms that the user submits directly.",
+        "Never let a folder rule or any other rule grant a contact's or other limited run access to the agent's key, on any host.",
+        "Do not use tenantId for tenancy; resolve tenancy and other custom contexts through the contextKeys flow. tenantId is a deprecated concept.",
+        "Do not accept workflow status as input in update or patch use cases.",
+        "Do not add per-call log lines on high-volume paths, such as websocket rooms or trigger, inbox and widget calls in access-log.middleware.ts.",
+        "Declare @RequirePermissions(...) on every @OAuthAccessible() route and add a permission check to every endpoint of sensitive controllers, such as environment-variables.",
+        "In output renderers, do not fall back to untranslated content when a translation fails; throw an error instead.",
+        "Use one spelling for each provider id across the API, and keep ids as-is when they are map keys instead of camelCasing them.",
+        "Resolve provider icons by provider ID through getProviderSquareIconFileName and the /images/providers/light/square assets.",
+        "Use the term 'conversation' instead of 'thread' everywhere the Agent Inbox CLI prints, including --json output, even though the API says thread.",
+        "In push providers' isTokenInvalid, detect invalid tokens by provider error codes, not by error message wording.",
+        "Treat a provider response as a rejected credential only when it definitively means that, such as 401 or an explicit revoked or invalid key, and only then mark an integration as Error."
+      ],
+      "drops": {
+        "policy-support": 1,
+        "invalid-claim-or-scope": 2,
+        "unnamed": 3,
+        "support": 1
+      }
+    },
+    "candidate": {
+      "drafts": [
+        "Never add minimumReleaseAgeExclude to pnpm-workspace.yaml or otherwise bypass the minimumReleaseAge gate for any package.",
+        "In trigger and worker use cases such as trigger-multicast and add-job, pass data the caller has already loaded down into the use case instead of fetching it again.",
+        "Give a reason in the PR description for any new database or cache read or write on the trigger → worker → provider path.",
+        "In this.logger calls, pass the structured fields object as the first argument and the message as the second, and put caught errors under the err key (not error).",
+        "Collect bot tokens, app configuration tokens, push tokens and webhook URLs through the /connect page, secure setup links or masked forms that the user submits directly.",
+        "Never let a folder rule or any other rule grant a contact's or other limited run access to the agent's key, on any host.",
+        "Do not use tenantId for tenancy; resolve tenancy and other custom contexts through the contextKeys flow. tenantId is a deprecated concept.",
+        "Do not accept workflow status as input in update or patch use cases.",
+        "Do not add per-call log lines on high-volume paths, such as websocket rooms or trigger, inbox and widget calls in access-log.middleware.ts.",
+        "Declare @RequirePermissions(...) on every @OAuthAccessible() route and add a permission check to every endpoint of sensitive controllers, such as environment-variables.",
+        "In output renderers, do not fall back to untranslated content when a translation fails; throw an error instead.",
+        "Use one spelling for each provider id across the API, and keep ids as-is when they are map keys instead of camelCasing them.",
+        "Resolve provider icons by provider ID through getProviderSquareIconFileName and the /images/providers/light/square assets.",
+        "Use the term 'conversation' instead of 'thread' everywhere the Agent Inbox CLI prints, including --json output, even though the API says thread.",
+        "In push providers' isTokenInvalid, detect invalid tokens by provider error codes, not by error message wording.",
+        "Treat a provider response as a rejected credential only when it definitively means that, such as 401 or an explicit revoked or invalid key, and only then mark an integration as Error."
+      ],
+      "drops": {
+        "policy-support": 1,
+        "invalid-claim-or-scope": 2,
+        "decision-evidence": 1,
+        "unnamed": 3,
+        "support": 1
+      }
+    }
+  }
+]

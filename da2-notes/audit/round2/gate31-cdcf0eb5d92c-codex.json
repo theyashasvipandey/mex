@@ -1,0 +1,15 @@
+{
+  "fingerprint": "4373c4fa0cfcb6c729b4624b0e3f0cf99a8e2b3990689b1ed1ae516f740cc17b",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 15782,
+  "usage": {
+    "input_tokens": 18060,
+    "cached_input_tokens": 4480,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 535,
+    "reasoning_output_tokens": 380
+  },
+  "response": "{\n  \"verdicts\": [\n    {\"rule\": \"D1\", \"verdict\": \"keep\"},\n    {\"rule\": \"D2\", \"verdict\": \"keep\"},\n    {\"rule\": \"D3\", \"verdict\": \"keep\"},\n    {\"rule\": \"D4\", \"verdict\": \"drop-duplicate\", \"duplicateOf\": \".github/instructions/instrumentation.instructions.md:31\"},\n    {\"rule\": \"D5\", \"verdict\": \"keep\"},\n    {\"rule\": \"D6\", \"verdict\": \"keep\"},\n    {\"rule\": \"D7\", \"verdict\": \"keep\"},\n    {\"rule\": \"D8\", \"verdict\": \"keep\"}\n  ]\n}"
+}

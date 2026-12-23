@@ -1,0 +1,15 @@
+{
+  "fingerprint": "125e55f577ea8905985fb6f81612a28a64e2caec073f8555081946d1d794c07f",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 18163,
+  "usage": {
+    "input_tokens": 7836,
+    "cached_input_tokens": 4480,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 677,
+    "reasoning_output_tokens": 352
+  },
+  "response": "{\n  \"policies\": [\n    {\n      \"policy\": \"Pass alternatives directly to `Delimited` when an immediately nested `OneOf` adds no behavior; `Delimited` already handles alternatives.\",\n      \"support\": [\"o8\", \"o11\", \"o12\"],\n      \"prs\": 3\n    },\n    {\n      \"policy\": \"Add dialect keyword-list entries to the dialect's dedicated keywords module rather than its grammar module.\",\n      \"support\": [\"o13\", \"o14\"],\n      \"prs\": 2\n    }\n  ],\n  \"norms\": [\n    {\n      \"text\": \"Pass alternatives directly to `Delimited` instead of nesting a `OneOf` that only groups those alternatives. `Delimited` already behaves like `OneOf` when given multiple arguments.\",\n      \"kind\": \"conventions\",\n      \"scope\": \"repo\",\n      \"support\": [\"o8\", \"o11\", \"o12\"],\n      \"patternable\": true\n    },\n    {\n      \"text\": \"When adding entries to a dialect's keyword lists under `src/sqlfluff/dialects/`, put them in that dialect's dedicated keywords module, not its grammar module. For example, Databricks keyword-list entries belong in `dialect_databricks_keywords.py`, not `dialect_databricks.py`.\",\n      \"kind\": \"placement\",\n      \"scope\": [\"src/sqlfluff/dialects/\"],\n      \"support\": [\"o13\", \"o14\"],\n      \"patternable\": true\n    }\n  ]\n}"
+}

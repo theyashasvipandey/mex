@@ -1,0 +1,723 @@
+[
+  {
+    "name": "dev-otel-python-contrib",
+    "current": false,
+    "key": "rev45-3327690b96b03b4776",
+    "results": [
+      {
+        "id": "mx_deep1ff02a52d10e82e084117c26eef5c3d0",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep9ccccc2f102f21d9250b69e383e041f0",
+        "verdict": "drop-stale"
+      },
+      {
+        "id": "mx_deep3b2683ecd642295f060a91ec796553c6",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep8f2e348565a682e837d1ea20f35a6741",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep0f56fbf3269b73c28c92fb803b3ecc1a",
+        "verdict": "drop-generic"
+      },
+      {
+        "id": "mx_deep8745261402901829d9fe911d0091fd9e",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepb247e67ae82b265e0e15a017684684c8",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deep29a6df7e1072bc1a0969577983ce0d5d",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep1d240c00b695e8e3a34d5d668a0597c9",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deepd4a68ff98a5b75832fcc27c7fdbdb94a",
+        "verdict": "keep"
+      }
+    ],
+    "missing": [],
+    "unknown": 0
+  },
+  {
+    "name": "dev-bifrost",
+    "current": false,
+    "key": "rev45-3427e8a46b031bf695",
+    "results": [
+      {
+        "id": "mx_deep35ec8eb1e824e5b7efed5c577ba51ca0",
+        "verdict": "drop-overreach"
+      }
+    ],
+    "missing": [],
+    "unknown": 0
+  },
+  {
+    "name": "dev-bifrost",
+    "current": true,
+    "key": "rev45-3427e8a46b031bf695",
+    "results": [
+      {
+        "id": "mx_deep35ec8eb1e824e5b7efed5c577ba51ca0",
+        "verdict": "drop-overreach"
+      }
+    ],
+    "missing": [],
+    "unknown": 0
+  },
+  {
+    "name": "dev-devicon",
+    "current": false,
+    "key": "rev45-4d5fc3ab6026b23bae",
+    "results": [
+      {
+        "id": "mx_deep8c3c6d5988aa7b37ba73d0d39220e7c5",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deep9c6978a433ee31e8a8bcb117a0a1ce19",
+        "verdict": "drop-tooling"
+      },
+      {
+        "id": "mx_deep93fa2bdee2a8a1e50980a7cb938d2df7",
+        "verdict": "drop-tooling"
+      },
+      {
+        "id": "mx_deep80a500774a09b5f508269a1e74d831ad",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepe6329fb2650575a6f6b02c42613e852d",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep9de0caa4cb9bcee70b797c5fc78c2b3e",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+        "verdict": "keep"
+      }
+    ],
+    "missing": [],
+    "unknown": 0
+  },
+  {
+    "name": "dev-insforge",
+    "current": false,
+    "key": "rev45-50ec7f726b266754da",
+    "results": [
+      {
+        "id": "mx_deepd732c5ba3eb28ee43c4a89c18b3f9fca",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep146e1a81c4d6c7c20cca6ae49da78b05",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep2d9f9f1c86a63e00ee0e3531bf5b2ae8",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepd8f65e37ade8e4c02fdcb109f25b3c57",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep9a8075197984dfc0d8195771b602418e",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deep3158d820abcfb7f3f022042245c2c5b2",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep49fe6462c7df9bd7cbb85e972cf22d27",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepdc1af400b19b55fbe805d29b15d9f40b",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep584826f9c72df7e60c515aedc4ba7174",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepb73ed8216afff47ebe7f5ff5db0255db",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepee9aa0699abe827a4432fc36bb17f085",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep4c33ef2a924bff28e055ceedea3557d8",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep7cdf379f295a32ab181c3b25b591abc0",
+        "verdict": "keep"
+      }
+    ],
+    "missing": [],
+    "unknown": 0
+  },
+  {
+    "name": "v5-jint",
+    "current": false,
+    "key": "rev45-5133d91da3ddf12a0e",
+    "results": [
+      {
+        "id": "mx_deepa8326dc361f68fc9d0051c990675f576",
+        "verdict": "keep"
+      }
+    ],
+    "missing": [],
+    "unknown": 0
+  },
+  {
+    "name": "v5-jint",
+    "current": true,
+    "key": "rev45-5133d91da3ddf12a0e",
+    "results": [
+      {
+        "id": "mx_deepa8326dc361f68fc9d0051c990675f576",
+        "verdict": "keep"
+      }
+    ],
+    "missing": [],
+    "unknown": 0
+  },
+  {
+    "name": "dev-api-platform",
+    "current": false,
+    "key": "rev45-56543206d273fd1ddf",
+    "results": [
+      {
+        "id": "mx_deep9a580212a29270e8581b78935cb4d025",
+        "verdict": "drop-maintainer"
+      },
+      {
+        "id": "mx_deepb40812b92fd780fa4d2091760947aa13",
+        "verdict": "drop-duplicate",
+        "duplicateOf": "AGENTS.md:8"
+      },
+      {
+        "id": "mx_deep3a598236a1803cd7e134fa1e40f1af95",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deep6d74aecfe424f01309e1d3f138086e1a",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepa7917fcbd72f8b25a2fc3cb64aae3ec9",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepee8318af31290cd2ab247ae874f5dac2",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep8cfe47e62c9bdaa171a0b598fae353be",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deepb51f4ab8ef9670507a13d40a1136c85e",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepc53265a680fa0fd49b545d48d04a21a0",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepfafd9bf1b157b25bd9ecb67c306e3a66",
+        "verdict": "keep"
+      }
+    ],
+    "missing": [],
+    "unknown": 0
+  },
+  {
+    "name": "dev-devicon",
+    "current": true,
+    "key": "rev45-56e13b2d30067767c1",
+    "results": [
+      {
+        "id": "mx_deep8c3c6d5988aa7b37ba73d0d39220e7c5",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deep9c6978a433ee31e8a8bcb117a0a1ce19",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep93fa2bdee2a8a1e50980a7cb938d2df7",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep80a500774a09b5f508269a1e74d831ad",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepe6329fb2650575a6f6b02c42613e852d",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep9de0caa4cb9bcee70b797c5fc78c2b3e",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+        "verdict": "drop-overreach"
+      }
+    ],
+    "missing": [],
+    "unknown": 0
+  },
+  {
+    "name": "v5-click",
+    "current": true,
+    "key": "rev45-70c7b26f6ed4c57b2c",
+    "results": [
+      {
+        "id": "mx_deepf8dc78262a155f56f63d88fca1bd8795",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep95a91ad9a3548502b8cae5cce58f962f",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep91c612cef77f1812323cc7769fcbfee7",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep8e0388ce36c782473499959ad21f80f8",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep052d4ee95a81d594b2febb05d8293679",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepd8e118ec3f3189c0108e82234311633a",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep1da0364f9611fc130a1c315bd3726270",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep108059a6b3ae6c86c9cdf6093adfc0ff",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep151f05b0bb749db8fe49189b01d48730",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep12c3e1faf7f3770dba7e78b3580dcd9e",
+        "verdict": "drop-done"
+      },
+      {
+        "id": "mx_deepbba4194089555c0933e30b0b0bc21568",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep59d4874a979be2da9034f3fd46622264",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep02a3571ce6ef636cb6829d88453136a7",
+        "verdict": "keep"
+      }
+    ],
+    "missing": [],
+    "unknown": 0
+  },
+  {
+    "name": "dev-api-platform",
+    "current": true,
+    "key": "rev45-751047f9a2f176dacd",
+    "results": [
+      {
+        "id": "mx_deep9a580212a29270e8581b78935cb4d025",
+        "verdict": "drop-maintainer"
+      },
+      {
+        "id": "mx_deepb40812b92fd780fa4d2091760947aa13",
+        "verdict": "drop-duplicate",
+        "duplicateOf": "AGENTS.md:8"
+      },
+      {
+        "id": "mx_deep3a598236a1803cd7e134fa1e40f1af95",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deep6d74aecfe424f01309e1d3f138086e1a",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepa7917fcbd72f8b25a2fc3cb64aae3ec9",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepee8318af31290cd2ab247ae874f5dac2",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep8cfe47e62c9bdaa171a0b598fae353be",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deepb51f4ab8ef9670507a13d40a1136c85e",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepc53265a680fa0fd49b545d48d04a21a0",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deepfafd9bf1b157b25bd9ecb67c306e3a66",
+        "verdict": "keep"
+      }
+    ],
+    "missing": [],
+    "unknown": 0
+  },
+  {
+    "name": "v5-click",
+    "current": false,
+    "key": "rev45-7988e53a9456fe5413",
+    "results": [
+      {
+        "id": "mx_deepf8dc78262a155f56f63d88fca1bd8795",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep95a91ad9a3548502b8cae5cce58f962f",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep91c612cef77f1812323cc7769fcbfee7",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep8e0388ce36c782473499959ad21f80f8",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep052d4ee95a81d594b2febb05d8293679",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepd8e118ec3f3189c0108e82234311633a",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep1da0364f9611fc130a1c315bd3726270",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep108059a6b3ae6c86c9cdf6093adfc0ff",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep151f05b0bb749db8fe49189b01d48730",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep12c3e1faf7f3770dba7e78b3580dcd9e",
+        "verdict": "drop-done"
+      },
+      {
+        "id": "mx_deepbba4194089555c0933e30b0b0bc21568",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep59d4874a979be2da9034f3fd46622264",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep02a3571ce6ef636cb6829d88453136a7",
+        "verdict": "keep"
+      }
+    ],
+    "missing": [],
+    "unknown": 0
+  },
+  {
+    "name": "dev-otel-python-contrib",
+    "current": true,
+    "key": "rev45-8e7c1f7331fd6eba7a",
+    "results": [
+      {
+        "id": "mx_deep1ff02a52d10e82e084117c26eef5c3d0",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep9ccccc2f102f21d9250b69e383e041f0",
+        "verdict": "drop-stale"
+      },
+      {
+        "id": "mx_deep3b2683ecd642295f060a91ec796553c6",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep8f2e348565a682e837d1ea20f35a6741",
+        "verdict": "drop-duplicate",
+        "duplicateOf": ".github/instructions/instrumentation.instructions.md:31"
+      },
+      {
+        "id": "mx_deep0f56fbf3269b73c28c92fb803b3ecc1a",
+        "verdict": "drop-generic"
+      },
+      {
+        "id": "mx_deep8745261402901829d9fe911d0091fd9e",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepb247e67ae82b265e0e15a017684684c8",
+        "verdict": "drop-duplicate",
+        "duplicateOf": ".github/instructions/instrumentation.instructions.md:42"
+      },
+      {
+        "id": "mx_deep29a6df7e1072bc1a0969577983ce0d5d",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep1d240c00b695e8e3a34d5d668a0597c9",
+        "verdict": "drop-vague"
+      },
+      {
+        "id": "mx_deepd4a68ff98a5b75832fcc27c7fdbdb94a",
+        "verdict": "keep"
+      }
+    ],
+    "missing": [],
+    "unknown": 0
+  },
+  {
+    "name": "v5-sqlfluff",
+    "current": false,
+    "key": "rev45-c68d1586c464e7b209",
+    "results": [
+      {
+        "id": "mx_deep6b7f97af359ab58dac8609c052a758a5",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep67f3ff9a6c70b5cb99b84a289f937bdf",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep9f03025ac390cb582ff9cc388d8e31db",
+        "verdict": "drop-vague"
+      },
+      {
+        "id": "mx_deep2f0f5ac23661e4753a7d69c7d2fd35e5",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepb63cfde90e26cecb626e9cc737e82a84",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deepd77df99c4d1aea0a92c4b8b52d5377cf",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep915f7375c4f9a7718be79e1eb35993a7",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep9c5c52af43fde84c5ae340976bc3c0ea",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep13f466575406527ccf3c8752d2f2ac8b",
+        "verdict": "drop-duplicate",
+        "duplicateOf": "AGENTS.md:49"
+      },
+      {
+        "id": "mx_deep2ffc914fde03c24a8fc1fb8a323250d6",
+        "verdict": "keep"
+      }
+    ],
+    "missing": [],
+    "unknown": 0
+  },
+  {
+    "name": "v5-sqlfluff",
+    "current": true,
+    "key": "rev45-c68d1586c464e7b209",
+    "results": [
+      {
+        "id": "mx_deep6b7f97af359ab58dac8609c052a758a5",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep67f3ff9a6c70b5cb99b84a289f937bdf",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep9f03025ac390cb582ff9cc388d8e31db",
+        "verdict": "drop-vague"
+      },
+      {
+        "id": "mx_deep2f0f5ac23661e4753a7d69c7d2fd35e5",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepb63cfde90e26cecb626e9cc737e82a84",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deepd77df99c4d1aea0a92c4b8b52d5377cf",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep915f7375c4f9a7718be79e1eb35993a7",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep9c5c52af43fde84c5ae340976bc3c0ea",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep13f466575406527ccf3c8752d2f2ac8b",
+        "verdict": "drop-duplicate",
+        "duplicateOf": "AGENTS.md:49"
+      },
+      {
+        "id": "mx_deep2ffc914fde03c24a8fc1fb8a323250d6",
+        "verdict": "keep"
+      }
+    ],
+    "missing": [],
+    "unknown": 0
+  },
+  {
+    "name": "v5-distroless",
+    "current": false,
+    "key": "rev45-d84b895490fa14dcbc",
+    "results": [
+      {
+        "id": "mx_deep21b5ec25e74326d9379eb54574d3ae8d",
+        "verdict": "drop-overreach"
+      }
+    ],
+    "missing": [],
+    "unknown": 0
+  },
+  {
+    "name": "v5-distroless",
+    "current": true,
+    "key": "rev45-d84b895490fa14dcbc",
+    "results": [
+      {
+        "id": "mx_deep21b5ec25e74326d9379eb54574d3ae8d",
+        "verdict": "drop-overreach"
+      }
+    ],
+    "missing": [],
+    "unknown": 0
+  },
+  {
+    "name": "dev-insforge",
+    "current": true,
+    "key": "rev45-e82def9da3d7b63478",
+    "results": [
+      {
+        "id": "mx_deepd732c5ba3eb28ee43c4a89c18b3f9fca",
+        "verdict": "drop-generic"
+      },
+      {
+        "id": "mx_deep146e1a81c4d6c7c20cca6ae49da78b05",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep2d9f9f1c86a63e00ee0e3531bf5b2ae8",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepd8f65e37ade8e4c02fdcb109f25b3c57",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep9a8075197984dfc0d8195771b602418e",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deep3158d820abcfb7f3f022042245c2c5b2",
+        "verdict": "drop-duplicate",
+        "duplicateOf": ".github/copilot-instructions.md:81"
+      },
+      {
+        "id": "mx_deep49fe6462c7df9bd7cbb85e972cf22d27",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepdc1af400b19b55fbe805d29b15d9f40b",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep584826f9c72df7e60c515aedc4ba7174",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepb73ed8216afff47ebe7f5ff5db0255db",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepee9aa0699abe827a4432fc36bb17f085",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep4c33ef2a924bff28e055ceedea3557d8",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep7cdf379f295a32ab181c3b25b591abc0",
+        "verdict": "keep"
+      }
+    ],
+    "missing": [],
+    "unknown": 0
+  }
+]

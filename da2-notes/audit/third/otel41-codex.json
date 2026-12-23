@@ -1,0 +1,67 @@
+{
+  "31": {
+    "pin": "a341399765f8781ba5293f9ce4a24d77845c8c87",
+    "observations": 6,
+    "findings": [
+      [
+        "For Towncrier-managed changes, add `<PR_NUMBER>.<type>` in root `.changelog/` or the independently released package’s `.changelog/`; don’t edit `CHANGELOG.md`. Use `Skip Changelog` if no entry is",
+        6
+      ]
+    ],
+    "decisions": [
+      "Use Mocket for HTTP mocks in the urllib, urllib3, and requests instrumentation tests; don’t reintroduce HTTPretty or switch these suites to Pook.",
+      "When setting user, host, or port in pymssql’s `wrapped_connection()`, use the semconv-aware DB/HTTP setters so the override honors `OTEL_SEMCONV_STABILITY_OPT_IN`.",
+      "When adding OpenAI v2 chat-streaming metrics or attributes, extend the existing `opentelemetry-util-genai` wrapper lifecycle instead of adding a parallel one."
+    ],
+    "key": "o40-656dd59d10501f23",
+    "drops": {},
+    "proofs": [
+      {
+        "text": "When a Towncrier-managed change needs a changelog entry, add a fragment in the root `.changelog/` or, for an independently released package, its own `.changelog/` instead of editing `CHANGELOG.md` by hand.",
+        "id": "de2cddb3d4d83bcb6bc5cde65c0389e499a87d05dbd85b2fe2fd043e61c5d306",
+        "ifKept": "active",
+        "key": "r40-e160acdb9f6f2b23",
+        "verdict": "keep"
+      }
+    ]
+  },
+  "32": {
+    "pin": "a341399765f8781ba5293f9ce4a24d77845c8c87",
+    "observations": 16,
+    "findings": [
+      [
+        "For Towncrier-managed changes, add `<PR_NUMBER>.<type>` in root `.changelog/` or the independently released package’s `.changelog/`; don’t edit `CHANGELOG.md`. Use `Skip Changelog` if no entry is needed.",
+        6
+      ],
+      [
+        "Open or reopen new GenAI instrumentation and `opentelemetry-util-genai` development PRs in `open-telemetry/opentelemetry-python-genai`, not contrib.",
+        10
+      ]
+    ],
+    "decisions": [
+      "Use Mocket for HTTP mocks in the urllib, urllib3, and requests instrumentation tests; don’t reintroduce HTTPretty or switch these suites to Pook.",
+      "When setting user, host, or port in pymssql’s `wrapped_connection()`, use the semconv-aware DB/HTTP setters so the override honors `OTEL_SEMCONV_STABILITY_OPT_IN`.",
+      "When adding OpenAI v2 chat-streaming metrics or attributes, extend the existing `opentelemetry-util-genai` wrapper lifecycle instead of adding a parallel one."
+    ],
+    "key": "o40-5875ebd6fc71420b",
+    "drops": {
+      "decision-evidence": 1
+    },
+    "proofs": [
+      {
+        "text": "For a Towncrier-managed PR that needs a changelog entry, add a `<PR_NUMBER>.<type>` fragment to the root `.changelog/` or, for an independently released package, its own `.changelog/`, instead of editing `CHANGELOG.md` directly.",
+        "id": "045a36d8300981b2290a549ec43e28ab5e7e1f50ead4205fb075e7899709a034",
+        "ifKept": "active",
+        "key": "r40-e2239611cdf820e7",
+        "verdict": "keep"
+      },
+      {
+        "text": "Leave GenAI package changelogs out of Towncrier setup in contrib.",
+        "id": "e1af52a52de8df57bc8e6c7a44a332290d24ec13f37db6c9edce0f2064c2a5d1",
+        "ifKept": "active",
+        "key": "r40-e2239611cdf820e7",
+        "verdict": "drop-overreach"
+      }
+    ]
+  }
+}

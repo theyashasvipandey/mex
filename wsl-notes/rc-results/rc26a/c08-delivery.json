@@ -1,0 +1,61 @@
+{
+  "kind": "core",
+  "tasks": [
+    {
+      "task": "novu-chat-mutations",
+      "arm": "mex",
+      "condition": "default",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [],
+      "alerts": [],
+      "sendVerdicts": {
+        "unrecorded": 4,
+        "held": 6
+      },
+      "receiptCount": 76,
+      "budgetTokens": 0,
+      "contextRows": 5
+    },
+    {
+      "task": "novu-chat-mutations",
+      "arm": "baseline",
+      "condition": "native",
+      "accepted": true,
+      "firstAccepted": true,
+      "issues": [],
+      "alerts": [],
+      "receiptCount": 0
+    },
+    {
+      "task": "novu-chat-reopen",
+      "arm": "baseline",
+      "condition": "native",
+      "accepted": true,
+      "firstAccepted": true,
+      "issues": [],
+      "alerts": [],
+      "receiptCount": 0
+    },
+    {
+      "task": "novu-chat-reopen",
+      "arm": "mex",
+      "condition": "default",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [],
+      "alerts": [],
+      "sendVerdicts": {
+        "unrecorded": 4,
+        "held": 2
+      },
+      "receiptCount": 67,
+      "budgetTokens": 0,
+      "contextRows": 6
+    }
+  ]
+}

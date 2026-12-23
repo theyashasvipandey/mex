@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "suite": "guard-c28",
+  "agent": "claude",
+  "model": "claude-sonnet-5-6",
+  "effort": "medium",
+  "timeoutMs": 600000,
+  "credential": "file",
+  "node": "v24.11.1",
+  "os": "linux",
+  "osRelease": "6.18.58.1-microsoft-standard-WSL2",
+  "arch": "x64",
+  "mexCommit": "bb4f0056b3e83803e70cc8bfc2131a693eaf74e9",
+  "mexVersion": "0.9.0",
+  "fixtures": false,
+  "mexCliSha256": "a196acd52c2e97bd9facca03b7213a519e9491a5ff341867f74b84dceaa6b064",
+  "prices": {
+    "profile": "saved-session-reference-2026-11-16",
+    "date": "2026-11-16",
+    "source": "MEX saved-session reference rates from the delivery replay table. Codex uses the budget reference dated 2026-11-14."
+  },
+  "contrast": "learned-rules",
+  "learned": [
+    {
+      "name": "mx_guarda49ad66d743e70097a.md",
+      "sha256": "2e95e598bc2d0e9b20e5a34f2169040b961c74660e4620a6f1ad684c10d78776"
+    }
+  ],
+  "checkpoints": true,
+  "forgetLearned": false,
+  "suiteSha256": "4cb4627908467d40cad256f5c8e9631fca64c28cda0f44c859033fee02332656",
+  "order": [
+    {
+      "task": "novu-chat-mutations",
+      "arms": [
+        "baseline",
+        "mex"
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "claude",
+      "file": "recordings/claude-baseline-novu-chat-mutations.jsonl",
+      "subjectRepo": "novuhq/novu",
+      "commit": "6dc338ac739ebc25c95b07177ce03dd779b5901b",
+      "arm": "baseline",
+      "task": "novu-chat-mutations"
+    },
+    {
+      "agent": "claude",
+      "file": "recordings/claude-mex-novu-chat-mutations.jsonl",
+      "subjectRepo": "novuhq/novu",
+      "commit": "6dc338ac739ebc25c95b07177ce03dd779b5901b",
+      "arm": "mex",
+      "task": "novu-chat-mutations"
+    }
+  ],
+  "agentVersion": "2.1.351 (Claude Code)",
+  "hookRuntime": "native",
+  "refresh": [
+    {
+      "task": "novu-chat-mutations",
+      "commit": "6dc338ac739ebc25c95b07177ce03dd779b5901b",
+      "checks": "bc3de3a03d0e6e1ae4492d4a51490a40d2f9efdf12ce2e488013be800b432c3a",
+      "index": 10016,
+      "files": 8495,
+      "ms": 45845.860664999986
+    },
+    {
+      "task": "novu-chat-mutations",
+      "commit": "6dc338ac739ebc25c95b07177ce03dd779b5901b",
+      "checks": "b42d9f35edc25882c57085e87bb84ea7d66e80b41279b0e251fd64f0f65a0aba",
+      "index": 10016,
+      "files": 8495,
+      "ms": 61435.169390000054
+    }
+  ],
+  "setupMs": 107281.03005500004
+}

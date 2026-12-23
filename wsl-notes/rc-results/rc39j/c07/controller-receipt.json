@@ -1,0 +1,37 @@
+{
+  "chain": "c07",
+  "agent": "claude",
+  "attempts": 4,
+  "scored": true,
+  "history": [
+    {
+      "task": "novu-chat-mutations",
+      "base": "6dc338ac739ebc25c95b07177ce03dd779b5901b",
+      "baseTime": 1787818607,
+      "fixTime": 1787822123,
+      "hidden": true
+    },
+    {
+      "task": "novu-chat-reopen",
+      "base": "cf875fce446410807aa4dc166d2891d4ba65d1e9",
+      "baseTime": 1792054351,
+      "fixTime": 1792055797,
+      "hidden": true
+    }
+  ],
+  "identity": {
+    "mexVersion": "0.9.0",
+    "mexCommit": "07ddfec4ffa1bc47da6256f001cb24f03ed33c95",
+    "mexCliSha256": "32ec342696694d0afb0f5b0a26086ba0a4ac57c9cca82d486824684b5e0fc10c",
+    "distSha256": "71af09cdbd87d2f128f4f28bff150e7cf6537d4572600e7ecf380220553915fb",
+    "hookSha256": "1535565080adcc1dcc301cd38e26b1e47e5442c603aa9ad9b186e132fdf1bc7d",
+    "pricesSha256": "393cd80122c021d078b1bd460968f75c573d578baad4d8e155ee4d743728c200"
+  },
+  "inputDigest": "1e6bb43d9339fc92e1088a4ac2f63a26dfa373623fde6b700d1ed6aa4f56f3d9",
+  "started": "2026-12-21T16:50:18.679Z",
+  "ended": "2026-12-21T17:11:31.136Z",
+  "pinSha256": "13c4fc653f4cce9169f8388d25d7c4d6edba063c46d908b5b321c2144cc7ba35",
+  "wrapperSha256": "c4323b2353c515c71741f024116f0dbe7226b1c7a9e80c28fc920d969b3f6124",
+  "timeoutMs": 600000,
+  "sampleMs": 1000
+}

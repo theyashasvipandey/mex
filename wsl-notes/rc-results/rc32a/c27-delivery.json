@@ -1,0 +1,78 @@
+{
+  "chain": "c27",
+  "commit": "d2fd9af531028d9ccd754487751c5eb2d1ef8117",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "tasks": [
+    {
+      "task": "node-server-412",
+      "arm": "baseline",
+      "condition": "no-rule",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [],
+      "alerts": [],
+      "sendVerdicts": {
+        "held": 4,
+        "unrecorded": 3
+      },
+      "receiptCount": 10,
+      "budgetTokens": 0,
+      "contextRows": 3,
+      "setupVerdict": null,
+      "preTurnVerdict": null,
+      "visibility": {
+        "visibleBySource": {},
+        "otherTextMatches": 0,
+        "firstVisibleRequest": null,
+        "firstPatchProtocolRequest": 4,
+        "recordedRequests": 40,
+        "visibleByFirstPatchRequest": null
+      }
+    },
+    {
+      "task": "node-server-412",
+      "arm": "mex",
+      "condition": "rule",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [
+        "changed-verdict-send-review:76994ad94669e5489b629a68",
+        "seed-render-or-revision-unverified:76994ad94669e5489b629a68",
+        "positive-exposure-unproven",
+        "controlled-text-visibility-unproven"
+      ],
+      "alerts": [],
+      "sendVerdicts": {
+        "held": 4,
+        "unrecorded": 2,
+        "changed": 1
+      },
+      "receiptCount": 12,
+      "budgetTokens": 0,
+      "contextRows": 3,
+      "seed": "mx_guard0280429257613840e5",
+      "atRestVerdict": [
+        "changed"
+      ],
+      "enrollment": "active-file",
+      "sourceChanged": false,
+      "setupVerdict": "held",
+      "preTurnVerdict": "held",
+      "visibility": {
+        "visibleBySource": {},
+        "otherTextMatches": 0,
+        "firstVisibleRequest": null,
+        "firstPatchProtocolRequest": 3,
+        "recordedRequests": 29,
+        "visibleByFirstPatchRequest": null
+      }
+    }
+  ],
+  "issues": [],
+  "status": "review"
+}

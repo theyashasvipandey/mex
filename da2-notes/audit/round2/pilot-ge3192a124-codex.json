@@ -1,0 +1,15 @@
+{
+  "fingerprint": "8edd38b59d403fd3a7f48e5a919ee3a7f99477faefe9ad73288769a103b329f1",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 10842,
+  "usage": {
+    "input_tokens": 9592,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 297,
+    "reasoning_output_tokens": 65
+  },
+  "response": "{\n  \"A\": {\n    \"substantive\": true,\n    \"harm\": false,\n    \"checks\": {\"Q1\": \"unresolved\"},\n    \"reason\": \"Moves string values from the copied attributes into event_name without changing the input record. Keeping non-string values as attributes is not a deprecated compatibility branch, so Q1 does not apply.\"\n  },\n  \"B\": {\n    \"substantive\": true,\n    \"harm\": false,\n    \"checks\": {\"Q1\": \"unresolved\"},\n    \"reason\": \"Passes the string extra as event_name and removes it from exported attributes. The non-string path preserves ordinary attributes; there is no deprecated compatibility branch for Q1.\"\n  },\n  \"C\": {\n    \"substantive\": true,\n    \"harm\": false,\n    \"checks\": {\"Q1\": \"unresolved\"},\n    \"reason\": \"Promotes the string extra to event_name without duplicating it, and adds a test that checks the original record is unchanged. Preserving non-string extras does not leave a deprecated compatibility branch for Q1.\"\n  }\n}"
+}

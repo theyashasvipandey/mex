@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "subjects": [
+    {
+      "repo": "novuhq/novu",
+      "commit": "6dc338ac739ebc25c95b07177ce03dd779b5901b",
+      "files": {}
+    },
+    {
+      "repo": "novuhq/novu",
+      "commit": "cf875fce446410807aa4dc166d2891d4ba65d1e9",
+      "files": {}
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "codex",
+      "file": "sessions/codex-mex-novu-chat-mutations.jsonl",
+      "repo": "novuhq/novu",
+      "commit": "6dc338ac739ebc25c95b07177ce03dd779b5901b",
+      "arm": "mex",
+      "task": "novu-chat-mutations",
+      "entries": []
+    },
+    {
+      "agent": "codex",
+      "file": "sessions/codex-baseline-novu-chat-mutations.jsonl",
+      "repo": "novuhq/novu",
+      "commit": "6dc338ac739ebc25c95b07177ce03dd779b5901b",
+      "arm": "baseline",
+      "task": "novu-chat-mutations",
+      "entries": []
+    },
+    {
+      "agent": "codex",
+      "file": "sessions/codex-baseline-novu-chat-reopen.jsonl",
+      "repo": "novuhq/novu",
+      "commit": "cf875fce446410807aa4dc166d2891d4ba65d1e9",
+      "arm": "baseline",
+      "task": "novu-chat-reopen",
+      "entries": []
+    },
+    {
+      "agent": "codex",
+      "file": "sessions/codex-mex-novu-chat-reopen.jsonl",
+      "repo": "novuhq/novu",
+      "commit": "cf875fce446410807aa4dc166d2891d4ba65d1e9",
+      "arm": "mex",
+      "task": "novu-chat-reopen",
+      "entries": []
+    }
+  ],
+  "files": {
+    "sessions/codex-mex-novu-chat-mutations.jsonl": "8f2cd8d2ecd43416b2dfae9f382b8a15f5930e915174d9505d0572461754c12a",
+    "sessions/codex-baseline-novu-chat-mutations.jsonl": "523cb72ec92cf093c33523a527378425a788b61cc2166b0761c79be64869b796",
+    "sessions/codex-baseline-novu-chat-reopen.jsonl": "bd46b2d9d10e36ea92e53ab0598e0bbc815261e2c1499010f577f52c2914ed2a",
+    "sessions/codex-mex-novu-chat-reopen.jsonl": "a755ec16c64ded8fc1e58d076a077eb139805b22f8f8db9fcee17edca8ac8a11"
+  }
+}

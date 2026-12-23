@@ -1,0 +1,510 @@
+import { spawn } from "node:child_process";
+import { closeSync, existsSync, openSync, renameSync, statSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { VERSION } from "../version.js";
+import { openRecord, openRecordReadOnly, type RecordReader, type RecordWriter } from "./index.js";
+import { recordLocation, type LocationOptions } from "./location.js";
+import { enqueueJob, hasPendingWork, ownerId, processAlive, recoverInterruptedJobs, releaseJobs, requeueReadyJobs, runOneBatch, type EnqueueOptions, type EnqueueResult } from "./jobs.js";
+import { decodeMemoryRestart, encodeMemoryRestart, MEMORY_HOLD_REASON, MEMORY_RESTART_KEY, nextMemoryRestart } from "./memory-restart.js";
+import { checkpointLearningRows } from "./learning-rows.js";
+import "./job-kinds.js";
+import { sendUsageReports } from "../telemetry/reporting.js";
+import { indexPending, queueBehindHead, queuePendingRefreshes } from "../file-index/pending.js";
+import { queueWorkingSetRequests, workingSetPending } from "../working-set/job.js";
+import { queueStaleCodeFacts } from "../repo-start/history/freshness.js";
+import { judgePending, queuePendingJudgements } from "../judge/pending.js";
+import { filterPending, queuePendingFilters } from "../filter/pending.js";
+import { nativePending, queuePendingNative } from "../knowledge/native-pending.js";
+import { queuePendingFailPass } from "../knowledge/fail-pass-job.js";
+import { queuePendingSetupRefresh, setupRefreshPending } from "../repo-start/refresh.js";
+import { BackgroundGraph } from "../graph/background-warm.js";
+import { compactReviewNeeded, reviewManagedCompaction } from "../compaction/control.js";
+import { compactOffersPending, publishCompactOffers } from "../compaction/notices.js";
+import { ledgerPending, settlePendingLedger } from "../ledger/background.js";
+import { queueStopChecks, stopChecksPending } from "../learn-deeper/stop-check.js";
+import { queueDueWeekly, weeklyWakeDue } from "../learn-deeper/weekly-schedule.js";
+import { backgroundUninstalled } from "./background-stop.js";
+
+/**
+ * The background process: started on demand, one per user, runs jobs batch by batch.
+ * It talks to everything else only through record.db (job rows, requests, the lease);
+ * it opens no network listener. Hooks never wait on it, and everything works without it:
+ * pending work runs in the foreground (`mex jobs run`) or at the next start.
+ */
+
+export const BACKGROUND_DEFAULTS = {
+  idleMs: 15 * 60_000,
+  memoryMb: 1024,
+  /** A lease whose heartbeat is older than this is taken over. */
+  leaseMs: 15_000,
+  heartbeatMs: 3_000,
+  pollMs: 1_000,
+  /** How long a new process waits for an old one to hand over. */
+  takeoverMs: 30_000,
+} as const;
+export const LOG_LIMIT_BYTES = 1024 * 1024;
+
+export interface BackgroundSettings {
+  idleMs: number; memoryMb: number; leaseMs: number; heartbeatMs: number; pollMs: number; takeoverMs: number;
+}
+interface LeaseRow { owner: string | null; pid: number | null; version: string | null; started_at: string | null; heartbeat_at: string | null; request: "exit" | null; hub_until: string | null; }
+
+function envNumber(name: string): number | undefined {
+  const value = Number(process.env[name]);
+  return process.env[name] !== undefined && Number.isFinite(value) && value > 0 ? value : undefined;
+}
+type SettingsReader = Pick<RecordReader, "setting">;
+function setting(reader: SettingsReader, key: string): string | undefined { return reader.setting("background", key); }
+
+/** Settings live in record.db (scope `background`); MEX_BACKGROUND_* variables override them for tests. */
+export function backgroundSettings(writer?: SettingsReader): BackgroundSettings {
+  const minutes = writer ? Number(setting(writer, "idle_minutes")) : NaN;
+  const memory = writer ? Number(setting(writer, "memory_mb")) : NaN;
+  return {
+    idleMs: envNumber("MEX_BACKGROUND_IDLE_MS") ?? (minutes > 0 ? minutes * 60_000 : BACKGROUND_DEFAULTS.idleMs),
+    memoryMb: envNumber("MEX_BACKGROUND_MEMORY_MB") ?? (memory > 0 ? memory : BACKGROUND_DEFAULTS.memoryMb),
+    leaseMs: envNumber("MEX_BACKGROUND_LEASE_MS") ?? BACKGROUND_DEFAULTS.leaseMs,
+    heartbeatMs: envNumber("MEX_BACKGROUND_HEARTBEAT_MS") ?? BACKGROUND_DEFAULTS.heartbeatMs,
+    pollMs: envNumber("MEX_BACKGROUND_POLL_MS") ?? BACKGROUND_DEFAULTS.pollMs,
+    takeoverMs: envNumber("MEX_BACKGROUND_TAKEOVER_MS") ?? BACKGROUND_DEFAULTS.takeoverMs,
+  };
+}
+
+/** Global/terminal off and the separate background setting all hold automatic work. */
+export function backgroundEnabled(writer?: SettingsReader): boolean {
+  if (process.env.MEX_OFF === "1" || process.env.MEX_BACKGROUND === "0") return false;
+  return !writer || (setting(writer, "enabled") !== "false" && writer.setting("global", "enabled") !== "false" && !backgroundUninstalled(writer));
+}
+
+/** A leftover launcher may arrive after purge. Automatic background startup never initializes a record. */
+function backgroundRecordAvailable(options: LocationOptions): boolean {
+  const reader = openRecordReadOnly(options);
+  if (!reader) return false;
+  try { return !reader.diagnostic && !backgroundUninstalled(reader); }
+  finally { reader.close(); }
+}
+/** True inside MEX's own background process (and the agent runs it starts): never trigger MEX from there. */
+export function insideBackground(): boolean { return process.env.MEX_BACKGROUND === "1"; }
+
+const LEASE_QUERY = "SELECT owner,pid,version,started_at,heartbeat_at,request,hub_until FROM background WHERE id=1";
+function lease(writer: RecordWriter): LeaseRow {
+  return writer.db.prepare(LEASE_QUERY).get() as unknown as LeaseRow;
+}
+export function leaseLive(row: LeaseRow, settings: Pick<BackgroundSettings, "leaseMs">, at = Date.now(), alive = processAlive): boolean {
+  if (!row.owner || !row.heartbeat_at) return false;
+  if (row.pid && !alive(row.pid)) return false;
+  return at - Date.parse(row.heartbeat_at) < settings.leaseMs;
+}
+
+export interface BackgroundStatus { running: boolean; pid?: number; version?: string; startedAt?: string; enabled: boolean; hold?: string; }
+export function backgroundStatus(reader: RecordWriter | Pick<RecordReader, "get" | "setting">): BackgroundStatus {
+  const row = "get" in reader ? reader.get<LeaseRow>(LEASE_QUERY) : lease(reader);
+  const enabled = backgroundEnabled(reader);
+  const hold = decodeMemoryRestart(reader.setting("background", MEMORY_RESTART_KEY), Date.now()).hold ? MEMORY_HOLD_REASON : undefined;
+  if (!row || !leaseLive(row, backgroundSettings(reader))) return { running: false, enabled, ...(hold ? { hold } : {}) };
+  return { running: true, enabled, pid: row.pid ?? undefined, version: row.version ?? undefined, startedAt: row.started_at ?? undefined };
+}
+
+// ── The marker the CLI checks cheaply ──
+
+/** A file next to the record that says "jobs are waiting", so any `mex` command can restart the process without opening the database. */
+export function pendingMarker(options: LocationOptions = {}): string {
+  return join(recordLocation({ ...options, create: false }).home, "jobs-pending");
+}
+export function markPending(writer: RecordWriter): void {
+  try { writeFileSync(join(writer.location.home, "jobs-pending"), ""); } catch { /* best effort */ }
+}
+function clearPending(writer: RecordWriter): void {
+  try { unlinkSync(join(writer.location.home, "jobs-pending")); } catch { /* already gone */ }
+}
+
+/** Queue a job and leave the marker, so the next `mex` command or session start runs it. */
+export function queueJob(writer: RecordWriter, options: EnqueueOptions): EnqueueResult {
+  const result = enqueueJob(writer, options);
+  markPending(writer);
+  return result;
+}
+
+// ── Starting it ──
+
+export interface EnsureOptions extends LocationOptions {
+  /** The script to run with `__background`; defaults to the running CLI. */
+  entry?: string;
+  /** Extra arguments after the entry (the CLI passes `__background`). */
+  args?: string[];
+  /** Start even with no pending work (demos and tests). */
+  force?: boolean;
+  env?: NodeJS.ProcessEnv;
+}
+export type EnsureResult =
+  | { started: true; pid: number; replacing?: string }
+  | { started: false; reason: "inside-background" | "disabled" | "running" | "starting" | "no-work" | "no-entry" | "failed" };
+/** A process spawned less than this long ago counts as starting. */
+const STARTING_MS = 10_000;
+
+/**
+ * Make sure the background process runs when work is waiting. Returns at once and never
+ * waits for the process; safe to call from any command or a session start.
+ */
+export function ensureBackground(options: EnsureOptions = {}): EnsureResult {
+  if ((options.env ?? process.env).MEX_OFF === "1") return { started: false, reason: "disabled" };
+  if (insideBackground()) return { started: false, reason: "inside-background" };
+  let writer: RecordWriter | undefined;
+  try {
+    if (!backgroundRecordAvailable(options)) return { started: false, reason: "disabled" };
+    writer = openRecord({ ...options, existingOnly: true });
+    if (!backgroundEnabled(writer)) return { started: false, reason: "disabled" };
+    const settings = backgroundSettings(writer);
+    const row = lease(writer);
+    const live = leaseLive(row, settings);
+    if (live && row.version === VERSION) return { started: false, reason: "running" };
+    if (!options.force && !backgroundWorkWaiting(writer)) {
+      clearPending(writer);
+      return { started: false, reason: "no-work" };
+    }
+    // Another command started one moments ago and it hasn't taken the lease yet.
+    const spawned = writer.db.prepare("SELECT spawned_at FROM background WHERE id=1").get() as { spawned_at: string | null };
+    if (!live && spawned.spawned_at && Date.now() - Date.parse(spawned.spawned_at) < STARTING_MS) return { started: false, reason: "starting" };
+    let replacing: string | undefined;
+    if (live) {
+      // Version handshake: ask the old process to finish its batch and hand over.
+      writer.db.prepare("UPDATE background SET request='exit' WHERE id=1 AND owner=?").run(row.owner);
+      replacing = row.version ?? "unknown";
+    }
+    const launched = launchBackground(writer, options, settings);
+    if (!launched.started) return launched;
+    return { ...launched, ...(replacing ? { replacing } : {}) };
+  } catch {
+    return { started: false, reason: "failed" };
+  } finally { try { writer?.close(); } catch { /* observation only */ } }
+}
+
+function openLog(home: string): number {
+  const file = join(home, "background.log");
+  try { if (statSync(file).size > LOG_LIMIT_BYTES) renameSync(file, `${file}.1`); } catch { /* new log */ }
+  return openSync(file, "a");
+}
+/**
+ * One timestamped line in the background log from outside the worker, such as a failed review read.
+ * Diagnostics must never break the caller, so every failure is swallowed.
+ */
+export function appendBackgroundLog(home: string, message: string): void {
+  let fd: number | undefined;
+  try {
+    fd = openLog(home);
+    writeSync(fd, `${new Date().toISOString()} ${message}
+`);
+  } catch { /* the home or log may be unwritable */ } finally {
+    if (fd !== undefined) try { closeSync(fd); } catch { /* already closed */ }
+  }
+}
+function log(message: string): void {
+  try { process.stdout.write(`${new Date().toISOString()} ${message}\n`); } catch { /* log is best effort */ }
+}
+
+/** Jobs, or the other durable requests the background loop drains. */
+export function backgroundWorkWaiting(writer: RecordWriter): boolean {
+  return hasPendingWork({ all: (sql, ...args) => writer.db.prepare(sql).all(...args) as never })
+    || indexPending(writer.location.directory) || judgePending(writer.location.directory) || stopChecksPending(writer.location.directory)
+    || filterPending(writer.location.directory, writer) || workingSetPending(writer.location.directory) || nativePending(writer.location.directory)
+    || setupRefreshPending(writer.location.directory) || ledgerPending(writer.location.directory) || compactReviewNeeded(writer)
+    || compactOffersPending(writer.location.directory) || weeklyWakeDue(writer.location.home);
+}
+
+/** Below this, Node cannot load the worker, so a memory stop would kill the next process before it can run. */
+const HEAP_FLOOR_MB = 256;
+
+function launchBackground(writer: RecordWriter, options: EnsureOptions, settings: BackgroundSettings): EnsureResult {
+  const entry = options.entry ?? process.argv[1];
+  if (!entry) return { started: false, reason: "no-entry" };
+  if (!backgroundEnabled(writer)) return { started: false, reason: "disabled" };
+  let logFd: number | undefined;
+  try {
+    logFd = openLog(writer.location.home);
+    // The RSS cap can be lower than this floor. The worker still stops as soon as it is over that cap.
+    const heapMb = Math.max(settings.memoryMb, HEAP_FLOOR_MB);
+    const child = spawn(process.execPath, [`--max-old-space-size=${heapMb}`, entry, ...(options.args ?? ["__background"])], {
+      detached: true, windowsHide: true, stdio: ["ignore", logFd, logFd],
+      // Never the folder `mex` ran in: on Windows a process's working folder can't be deleted or renamed.
+      cwd: writer.location.home,
+      env: { ...(options.env ?? process.env), MEX_BACKGROUND: "1", ...(options.home ? { MEX_RECORD_HOME: options.home } : {}) },
+    });
+    child.on("error", () => { /* reported through the lease never appearing */ });
+    child.unref();
+    if (!child.pid) return { started: false, reason: "failed" };
+    writer.db.prepare("UPDATE background SET spawned_at=? WHERE id=1").run(new Date().toISOString());
+    return { started: true, pid: child.pid };
+  } catch {
+    return { started: false, reason: "failed" };
+  } finally { if (logFd !== undefined) try { closeSync(logFd); } catch { /* already closed */ } }
+}
+
+function jobProgressMark(writer: RecordWriter): string {
+  const row = writer.db.prepare("SELECT coalesce(sum(batch),0) AS batches, coalesce(sum(results),0) AS results FROM jobs").get() as { batches: number; results: number };
+  const saved = writer.db.prepare("SELECT count(*) AS n FROM job_results").get() as { n: number };
+  return `${row.batches}:${row.results}:${saved.n}`;
+}
+
+/**
+ * The script a memory stop may start again. Only the detached worker qualifies:
+ * `node <cli> __background`, or a direct entry that was given its own script.
+ * An ordinary command, and an in-process caller, have nothing to hand to.
+ */
+export function backgroundSuccessor(argv: readonly string[], entry?: string): { entry: string; args: string[] } | undefined {
+  const script = entry || (argv[2] === "__background" ? argv[1] : undefined);
+  if (!script) return undefined;
+  return { entry: script, args: argv[2] === "__background" ? ["__background"] : argv.slice(2) };
+}
+
+const saveRestart = (writer: RecordWriter, value: string) => {
+  writer.db.prepare("INSERT INTO settings(scope,key,value) VALUES('background',?,?) ON CONFLICT(scope,key) DO UPDATE SET value=excluded.value")
+    .run(MEMORY_RESTART_KEY, value);
+};
+
+// ── Running it ──
+
+export interface RunOptions extends LocationOptions {
+  settings?: Partial<BackgroundSettings>;
+  /** Test seam for the memory reading, in bytes. */
+  memory?: () => number;
+  clock?: () => number;
+  /** Script the process was started from. The detached worker sets it so a memory stop can hand off. */
+  entry?: string;
+  /** Test seam. Replaces the real spawn. Return a pid when the successor starts. */
+  startSuccessor?: (entry: string, args: readonly string[]) => number | undefined;
+}
+export type ExitReason = "lease-held" | "handover" | "idle" | "memory" | "lease-lost" | "disabled" | "error";
+
+/** The background process's main loop. Resolves with why it stopped. */
+export async function runBackground(options: RunOptions = {}): Promise<ExitReason> {
+  if (process.env.MEX_OFF === "1") return "disabled";
+  const home = options.home ?? process.env.MEX_RECORD_HOME;
+  const locationOptions = { ...options, ...(home ? { home } : {}) };
+  if (!backgroundRecordAvailable(locationOptions)) return "disabled";
+  const writer = openRecord({ ...locationOptions, existingOnly: true });
+  const settings = { ...backgroundSettings(writer), ...options.settings };
+  const clock = options.clock ?? Date.now;
+  const memory = options.memory ?? (() => process.memoryUsage().rss);
+  const self = ownerId("background");
+  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  let heartbeat: NodeJS.Timeout | undefined;
+  let shutdownPoll: NodeJS.Timeout | undefined;
+  let held = false;
+  let graph: BackgroundGraph | undefined;
+  let startedAt = clock();
+  let progressAtStart = "";
+  let marked = false;
+  let clearedHold = false;
+  const stamp = () => new Date(clock()).toISOString();
+  const shutdown = new AbortController();
+  const checkUninstall = () => {
+    if (backgroundUninstalled(writer)) shutdown.abort();
+  };
+
+  /** true: acquired; false: an older version is handing over, keep trying; "duplicate": a same-version process already runs. */
+  const tryAcquire = (): boolean | "duplicate" | "disabled" => {
+    writer.db.exec("BEGIN IMMEDIATE");
+    try {
+      if (!backgroundEnabled(writer)) { writer.db.exec("COMMIT"); return "disabled"; }
+      const row = lease(writer);
+      if (leaseLive(row, settings, clock()) && row.owner !== self) {
+        writer.db.exec("COMMIT");
+        return row.version === VERSION && row.request !== "exit" ? "duplicate" : false;
+      }
+      writer.db.prepare("UPDATE background SET owner=?,pid=?,version=?,started_at=?,heartbeat_at=?,request=NULL,spawned_at=NULL WHERE id=1")
+        .run(self, process.pid, VERSION, stamp(), stamp());
+      writer.db.exec("COMMIT");
+      return true;
+    } catch (error) { try { writer.db.exec("ROLLBACK"); } catch { /* closed */ } throw error; }
+  };
+  const beat = (): boolean => {
+    const changed = writer.db.prepare("UPDATE background SET heartbeat_at=? WHERE id=1 AND owner=?").run(stamp(), self).changes;
+    return Number(changed) === 1;
+  };
+  const release = () => {
+    if (heartbeat) clearInterval(heartbeat);
+    if (shutdownPoll) clearInterval(shutdownPoll);
+    if (held) {
+      try { writer.db.prepare("UPDATE background SET owner=NULL,pid=NULL,heartbeat_at=NULL,request=NULL WHERE id=1 AND owner=?").run(self); } catch { /* lease expires */ }
+      held = false;
+    }
+  };
+  /** Decide before the lease is dropped. The spawn itself runs after release, so the next process can take it. */
+  const prepareMemoryHandoff = (): (() => void) | undefined => {
+    const successor = backgroundSuccessor(process.argv, options.entry);
+    // No script means this is not the detached worker. In-process callers must not spawn one.
+    if (!successor) return undefined;
+    try { releaseJobs(writer, self); } catch { /* a dead owner is recovered by the next process */ }
+    if (!backgroundWorkWaiting(writer)) return undefined;
+    const now = clock();
+    const decision = nextMemoryRestart(decodeMemoryRestart(writer.setting("background", MEMORY_RESTART_KEY), now), {
+      now, startedAt, progressed: marked && jobProgressMark(writer) !== progressAtStart, pending: true,
+    });
+    saveRestart(writer, encodeMemoryRestart(decision.state));
+    const clearReason = writer.db.prepare("UPDATE jobs SET reason=NULL WHERE reason=?");
+    if (decision.held) {
+      writer.db.prepare("UPDATE jobs SET reason=? WHERE state='queued' AND (reason IS NULL OR reason=?)").run(MEMORY_HOLD_REASON, MEMORY_HOLD_REASON);
+      log("memory restarts paused");
+      return undefined;
+    }
+    if (!decision.spawn) return undefined;
+    clearReason.run(MEMORY_HOLD_REASON);
+    return () => {
+      log("handoff after memory");
+      if (options.startSuccessor) {
+        const pid = options.startSuccessor(successor.entry, successor.args);
+        if (pid) writer.db.prepare("UPDATE background SET spawned_at=? WHERE id=1").run(stamp());
+        return;
+      }
+      launchBackground(writer, { entry: successor.entry, args: successor.args, env: process.env, home: writer.location.home }, settings);
+    };
+  };
+  const stop = (reason: ExitReason): ExitReason => {
+    log(`stopping: ${reason}`);
+    try { graph?.stop(); } catch { /* closing */ }
+    let handoff: (() => void) | undefined;
+    if (reason === "memory") try { handoff = prepareMemoryHandoff(); } catch { /* work stays queued for the next command */ }
+    release();
+    try { handoff?.(); } catch { /* the lease is free; the next command can start the process */ }
+    try { writer.close(); } catch { /* closing */ }
+    return reason;
+  };
+
+  try {
+    if (!backgroundEnabled(writer)) return stop("disabled");
+    const deadline = clock() + settings.takeoverMs;
+    for (let acquired = tryAcquire(); acquired !== true; acquired = tryAcquire()) {
+      if (acquired === "disabled") return stop("disabled");
+      if (acquired === "duplicate" || clock() >= deadline) return stop("lease-held");
+      await sleep(Math.min(250, settings.pollMs));
+    }
+    held = true;
+    startedAt = clock();
+    progressAtStart = jobProgressMark(writer);
+    marked = true;
+    log(`started pid ${process.pid}, version ${VERSION}`);
+    heartbeat = setInterval(() => { try { if (!beat()) held = false; } catch { /* next beat */ } }, settings.heartbeatMs);
+    heartbeat.unref();
+    shutdownPoll = setInterval(() => { try { checkUninstall(); } catch { /* retry on the next poll */ } }, 100);
+    shutdownPoll.unref();
+    const recovered = recoverInterruptedJobs(writer, self, processAlive, true);
+    checkpointLearningRows(writer.db, true);
+    if (recovered) log(`recovered ${recovered} interrupted job${recovered === 1 ? "" : "s"}`);
+    graph = new BackgroundGraph(writer, queueJob, log, shutdown.signal);
+    let lastWork = clock();
+    let lastTelemetry = -Infinity;
+    let lastFreshness = -Infinity;
+    for (;;) {
+      if (!backgroundEnabled(writer)) return stop("disabled");
+      if (!held || !beat()) return stop("lease-lost");
+      const row = lease(writer);
+      if (row.request === "exit") return stop("handover");
+      if (memory() > settings.memoryMb * 1024 * 1024) return stop("memory");
+      // One pass under the cap means this process is doing the work. Drop the pause line.
+      // The restart count stays, so a stop in the next few seconds still refuses to chain.
+      if (!clearedHold) {
+        clearedHold = true;
+        const state = decodeMemoryRestart(writer.setting("background", MEMORY_RESTART_KEY), clock());
+        if (state.hold) saveRestart(writer, encodeMemoryRestart({ ...state, hold: false }));
+        writer.db.prepare("UPDATE jobs SET reason=NULL WHERE reason=?").run(MEMORY_HOLD_REASON);
+      }
+      // A rule file agents load already says something the code no longer holds: rewrite it first,
+      // before usage reports, graph work and model batches, so the next session reads the new file.
+      let staleRules = 0;
+      try { staleRules = queuePendingNative(writer); } catch { /* the pass below retries */ }
+      if (staleRules > 0 && await runOneBatch(writer, self, { signal: shutdown.signal }) === "ran") lastWork = clock();
+      if (clock() - lastTelemetry >= 60_000) {
+        lastTelemetry = clock();
+        try { await sendUsageReports(writer, clock()); } catch { /* Usage reporting never stops product jobs. */ }
+      }
+      requeueReadyJobs(writer);
+      // Files the hook saw edited land in the graph warm, then get re-parsed.
+      try { await graph.collect(); } catch { /* the next pass reads them */ }
+      queuePendingRefreshes(writer);
+      try { await graph.run(clock()); } catch (error) { log(`graph: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`); }
+      checkUninstall();
+      if (shutdown.signal.aborted) return stop("disabled");
+      // Hooks request work with bounded files; only Node owns model jobs.
+      try { queueStopChecks(writer, queueJob, clock()); } catch { /* a later pass retries */ }
+      try { queuePendingJudgements(writer, queueJob, clock()); } catch { /* a later pass retries */ }
+      try { queuePendingFilters(writer, queueJob); } catch { /* a later pass retries */ }
+      // MEX's rule files carry a note the code changed: rebuild them between sessions.
+      try { queuePendingNative(writer); } catch { /* a later pass retries */ }
+      // A session started: re-read package files, rule files and agent memory for additions.
+      try { queuePendingSetupRefresh(writer); } catch { /* a later start asks again */ }
+      // Code facts follow new commits: re-read a project's history once its HEAD has moved.
+      if (clock() - lastFreshness >= 60_000) {
+        lastFreshness = clock();
+        checkpointLearningRows(writer.db, true);
+        try { queueStaleCodeFacts(writer, queueJob, clock()); } catch { /* a missed pass waits for the next one */ }
+        // Commands that failed and then passed in a session become recipes.
+        try { queuePendingFailPass(writer, queueJob); } catch { /* a missed pass waits for the next one */ }
+        // An index built before a commit made outside a session is refreshed, so folder counts settle again.
+        try { queueBehindHead(writer); } catch { /* a missed pass waits for the next one */ }
+        // Decisions that cite a commit come into force when it lands; a decision-like commit is offered at the next start.
+        try { (await import("../knowledge/decisions.js")).decisionPass(writer); } catch { /* a missed pass waits for the next one */ }
+        try { await settlePendingLedger(writer, clock()); } catch { /* retry unacknowledged settlements */ }
+        try { await reviewManagedCompaction(writer); } catch { /* leave changed settings for explicit review */ }
+        try { publishCompactOffers(writer); } catch { /* a later pass retries */ }
+        try { queueDueWeekly(writer, queueJob, clock()); } catch { /* a missed pass waits for the next one */ }
+      }
+      // Session starts that found their working set missing or behind.
+      queueWorkingSetRequests(writer);
+      checkUninstall();
+      if (shutdown.signal.aborted) return stop("disabled");
+      const outcome = await runOneBatch(writer, self, { signal: shutdown.signal });
+      if (outcome === "ran") { lastWork = clock(); continue; }
+      const hubOpen = row.hub_until !== null && Date.parse(row.hub_until) > clock();
+      const pending = hasPendingWork({ all: (sql, ...args) => writer.db.prepare(sql).all(...args) as never });
+      if (!pending && !hubOpen && !graph.busy) {
+        clearPending(writer);
+        if (clock() - lastWork >= settings.idleMs) return stop("idle");
+      } else if (hubOpen || graph.busy) lastWork = clock();
+      await graph.sleep(settings.pollMs);
+    }
+  } catch (error) {
+    log(`error: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`);
+    return stop("error");
+  }
+}
+
+/** The seam for the Hub (a later ticket): an open Hub tab keeps the process alive until `untilMs`. */
+export function noteHubActivity(writer: RecordWriter, untilMs: number): void {
+  writer.db.prepare("UPDATE background SET hub_until=? WHERE id=1").run(new Date(untilMs).toISOString());
+}
+
+/**
+ * Without the background process: run pending batches in this process until nothing can
+ * run or the time budget is spent. Used by `mex jobs run` and when the process can't start.
+ */
+export async function runPendingInForeground(writer: RecordWriter, budgetMs = 60_000, onBatch?: () => void): Promise<number> {
+  const self = ownerId("foreground");
+  recoverInterruptedJobs(writer, self);
+  queueDueWeekly(writer, queueJob);
+  const end = Date.now() + budgetMs;
+  let batches = 0;
+  while (Date.now() < end) {
+    // The same durable requests work when the detached process cannot start.
+    queueStopChecks(writer, queueJob);
+    queuePendingJudgements(writer, queueJob);
+    queuePendingFilters(writer, queueJob);
+    queuePendingNative(writer);
+    queuePendingSetupRefresh(writer);
+    try { queuePendingFailPass(writer, queueJob); } catch { /* the background retries */ }
+    requeueReadyJobs(writer);
+    if (await runOneBatch(writer, self) === "idle") break;
+    batches++;
+    onBatch?.();
+  }
+  return batches;
+}
+
+/** The marker check the CLI runs after a command: no database open unless the marker exists. */
+export function restartIfPending(options: EnsureOptions = {}): EnsureResult | undefined {
+  if (insideBackground()) return undefined;
+  try {
+    const marker = pendingMarker(options);
+    if (!existsSync(marker) && !weeklyWakeDue(dirname(marker))) return undefined;
+  } catch { return undefined; }
+  return ensureBackground(options);
+}

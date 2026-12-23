@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "suite": "guard-c03",
+  "agent": "claude",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "timeoutMs": 600000,
+  "credential": "file",
+  "node": "v24.11.1",
+  "os": "linux",
+  "osRelease": "6.18.58.1-microsoft-standard-WSL2",
+  "arch": "x64",
+  "mexCommit": "07ddfec4ffa1bc47da6256f001cb24f03ed33c95",
+  "mexVersion": "0.9.0",
+  "fixtures": false,
+  "mexCliSha256": "32ec342696694d0afb0f5b0a26086ba0a4ac57c9cca82d486824684b5e0fc10c",
+  "prices": {
+    "profile": "saved-session-reference-2026-11-16",
+    "date": "2026-11-16",
+    "source": "MEX saved-session reference rates from the delivery replay table. Codex uses the budget reference dated 2026-11-14."
+  },
+  "contrast": "mex",
+  "checkpoints": true,
+  "forgetLearned": false,
+  "suiteSha256": "61c4987c9b0c25c9f7b2d58bbff8afdd62677e2acb9a5a52d0f3d4c27d80e221",
+  "order": [
+    {
+      "task": "hono-5189",
+      "arms": [
+        "baseline",
+        "mex"
+      ]
+    },
+    {
+      "task": "hono-5236",
+      "arms": [
+        "mex",
+        "baseline"
+      ]
+    },
+    {
+      "task": "hono-5266",
+      "arms": [
+        "baseline",
+        "mex"
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "claude",
+      "file": "recordings/claude-baseline-hono-5189.jsonl",
+      "subjectRepo": "honojs/hono",
+      "commit": "192768fbaf9aa99a45404dc2f171541227c11d20",
+      "arm": "baseline",
+      "task": "hono-5189"
+    },
+    {
+      "agent": "claude",
+      "file": "recordings/claude-mex-hono-5189.jsonl",
+      "subjectRepo": "honojs/hono",
+      "commit": "192768fbaf9aa99a45404dc2f171541227c11d20",
+      "arm": "mex",
+      "task": "hono-5189"
+    },
+    {
+      "agent": "claude",
+      "file": "recordings/claude-mex-hono-5236.jsonl",
+      "subjectRepo": "honojs/hono",
+      "commit": "ef0739d5f6e83242ba2b64c1365c9f96738933a1",
+      "arm": "mex",
+      "task": "hono-5236"
+    },
+    {
+      "agent": "claude",
+      "file": "recordings/claude-baseline-hono-5236.jsonl",
+      "subjectRepo": "honojs/hono",
+      "commit": "ef0739d5f6e83242ba2b64c1365c9f96738933a1",
+      "arm": "baseline",
+      "task": "hono-5236"
+    },
+    {
+      "agent": "claude",
+      "file": "recordings/claude-baseline-hono-5266.jsonl",
+      "subjectRepo": "honojs/hono",
+      "commit": "48e360fcaa107c7706fcf8adccb93505876791dc",
+      "arm": "baseline",
+      "task": "hono-5266"
+    },
+    {
+      "agent": "claude",
+      "file": "recordings/claude-mex-hono-5266.jsonl",
+      "subjectRepo": "honojs/hono",
+      "commit": "48e360fcaa107c7706fcf8adccb93505876791dc",
+      "arm": "mex",
+      "task": "hono-5266"
+    }
+  ],
+  "agentVersion": "2.1.351 (Claude Code)",
+  "hookRuntime": "native",
+  "refresh": [
+    {
+      "task": "hono-5189",
+      "commit": "192768fbaf9aa99a45404dc2f171541227c11d20",
+      "checks": "4384463b101d756cb11740f6c38a454162401e3501a8a3aa4248095c3ea86728",
+      "index": 473,
+      "files": 383,
+      "ms": 17257.196356999993
+    },
+    {
+      "task": "hono-5236",
+      "commit": "ef0739d5f6e83242ba2b64c1365c9f96738933a1",
+      "checks": "c74277270c3bcc028ab9c87e2b79fbc27856669c0234abfda8e9cf810677c2a0",
+      "index": 474,
+      "files": 384,
+      "ms": 6223.239503999997
+    },
+    {
+      "task": "hono-5266",
+      "commit": "48e360fcaa107c7706fcf8adccb93505876791dc",
+      "checks": "c74277270c3bcc028ab9c87e2b79fbc27856669c0234abfda8e9cf810677c2a0",
+      "index": 474,
+      "files": 384,
+      "ms": 7002.764420000021
+    }
+  ],
+  "setupMs": 30483.200281000012
+}

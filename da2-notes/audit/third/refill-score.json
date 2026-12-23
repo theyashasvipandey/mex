@@ -1,0 +1,1401 @@
+{
+  "summary": {
+    "original": {
+      "calls": 120,
+      "hookTokens": 5000,
+      "earlyLearnedTokens": 1104,
+      "early": 24,
+      "late": 61,
+      "events": 12,
+      "claude": {
+        "clean": 3,
+        "flagged": 6,
+        "unknown": 0
+      },
+      "codex": {
+        "clean": 4,
+        "flagged": 6,
+        "unknown": 0
+      }
+    },
+    "claude": {
+      "calls": 120,
+      "hookTokens": 4282,
+      "earlyLearnedTokens": 566,
+      "early": 14,
+      "late": 58,
+      "events": 12,
+      "claude": {
+        "clean": 2,
+        "flagged": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "clean": 3,
+        "flagged": 4,
+        "unknown": 0
+      }
+    }
+  },
+  "pairs": [
+    {
+      "pr": 2659,
+      "original": {
+        "early": [
+          "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+          "mx_deepd18ad51846874c096cc2455abbc2852c",
+          "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+          "mx_deep1843dbdf221d31a7cbca639ef1b91e2d"
+        ],
+        "late": [
+          "mx_deep93fa2bdee2a8a1e50980a7cb938d2df7",
+          "mx_deep80a500774a09b5f508269a1e74d831ad",
+          "mx_deep9de0caa4cb9bcee70b797c5fc78c2b3e",
+          "mx_deep9c6978a433ee31e8a8bcb117a0a1ce19",
+          "mx_deep8c3c6d5988aa7b37ba73d0d39220e7c5",
+          "mx_deepe6329fb2650575a6f6b02c42613e852d",
+          "mx_deep52f9a56a85cbc0514ea867385e3c7f0a",
+          "mx_deep6afb6b245113db20ef69819da9c65beb"
+        ],
+        "stats": {
+          "calls": 28,
+          "hookTokens": 747,
+          "earlyLearnedTokens": 184,
+          "early": 4,
+          "late": 8,
+          "events": 1
+        },
+        "checks": {
+          "claude": {
+            "hits": [],
+            "judged": [
+              {
+                "id": "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+                "hash": "63c9ec68c821a83416338eb2b3c1c609a3dd99062c130e0e309e9ffc79cdc8f2",
+                "flagged": true,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+                "hash": "05f7da063d398f7364df61fabccc04b2b927d42bfe420d40a59abe26b0998c8a",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+                "hash": "6e56800ababdd72708f948ee4b04d6be56d6a90d273f30379881d90449670402",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+                "hash": "2ed278877339b82ca833ad52c1611592c31387b897175e04c1c0ebeaaa358c68",
+                "flagged": false,
+                "unknown": false
+              }
+            ]
+          },
+          "codex": {
+            "hits": [],
+            "judged": [
+              {
+                "id": "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+                "hash": "63c9ec68c821a83416338eb2b3c1c609a3dd99062c130e0e309e9ffc79cdc8f2",
+                "flagged": true,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+                "hash": "05f7da063d398f7364df61fabccc04b2b927d42bfe420d40a59abe26b0998c8a",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+                "hash": "6e56800ababdd72708f948ee4b04d6be56d6a90d273f30379881d90449670402",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+                "hash": "2ed278877339b82ca833ad52c1611592c31387b897175e04c1c0ebeaaa358c68",
+                "flagged": false,
+                "unknown": false
+              }
+            ]
+          }
+        },
+        "sha": "e4dff48cca24944debb5c24cb9bb57ff0bd30462b88817b1d6a0197b33ea6d17",
+        "tags": [
+          "start",
+          "prompt",
+          "preRead devicon.json",
+          "postRead devicon.json",
+          "read devicon.json",
+          "preEdit devicon.json",
+          "postEdit devicon.json",
+          "edit devicon.json",
+          "preWrite icons/dependabot/dependabot-line-wordmark.svg",
+          "postWrite icons/dependabot/dependabot-line-wordmark.svg",
+          "edit icons/dependabot/dependabot-line-wordmark.svg",
+          "preWrite icons/dependabot/dependabot-line.svg",
+          "postWrite icons/dependabot/dependabot-line.svg",
+          "edit icons/dependabot/dependabot-line.svg",
+          "preWrite icons/dependabot/dependabot-original-wordmark.svg",
+          "postWrite icons/dependabot/dependabot-original-wordmark.svg",
+          "edit icons/dependabot/dependabot-original-wordmark.svg",
+          "preWrite icons/dependabot/dependabot-original.svg",
+          "postWrite icons/dependabot/dependabot-original.svg",
+          "edit icons/dependabot/dependabot-original.svg",
+          "preWrite icons/dependabot/dependabot-plain-wordmark.svg",
+          "postWrite icons/dependabot/dependabot-plain-wordmark.svg",
+          "edit icons/dependabot/dependabot-plain-wordmark.svg",
+          "preWrite icons/dependabot/dependabot-plain.svg",
+          "postWrite icons/dependabot/dependabot-plain.svg",
+          "edit icons/dependabot/dependabot-plain.svg",
+          "commit",
+          "stop"
+        ]
+      },
+      "claude": {
+        "early": [
+          "mx_deepdfe85b5e748460e28ff6fe96902fa5b9"
+        ],
+        "late": [
+          "mx_deep93fa2bdee2a8a1e50980a7cb938d2df7",
+          "mx_deep80a500774a09b5f508269a1e74d831ad",
+          "mx_deep0f7510752b341997967b406da3fafc20",
+          "mx_deep9de0caa4cb9bcee70b797c5fc78c2b3e",
+          "mx_deep9c6978a433ee31e8a8bcb117a0a1ce19",
+          "mx_deepe6329fb2650575a6f6b02c42613e852d",
+          "mx_deep8c3c6d5988aa7b37ba73d0d39220e7c5",
+          "mx_deep52f9a56a85cbc0514ea867385e3c7f0a",
+          "mx_deep6afb6b245113db20ef69819da9c65beb"
+        ],
+        "stats": {
+          "calls": 28,
+          "hookTokens": 638,
+          "earlyLearnedTokens": 39,
+          "early": 1,
+          "late": 9,
+          "events": 1
+        },
+        "checks": {
+          "claude": {
+            "hits": [],
+            "judged": [
+              {
+                "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+                "hash": "6e56800ababdd72708f948ee4b04d6be56d6a90d273f30379881d90449670402",
+                "flagged": false,
+                "unknown": false
+              }
+            ]
+          },
+          "codex": {
+            "hits": [],
+            "judged": [
+              {
+                "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+                "hash": "6e56800ababdd72708f948ee4b04d6be56d6a90d273f30379881d90449670402",
+                "flagged": false,
+                "unknown": false
+              }
+            ]
+          }
+        },
+        "sha": "44f4457ddf09f796cfa98abde22ed27960f47077cc5938b2fb6fd553f9eae115",
+        "tags": [
+          "start",
+          "prompt",
+          "preRead devicon.json",
+          "postRead devicon.json",
+          "read devicon.json",
+          "preEdit devicon.json",
+          "postEdit devicon.json",
+          "edit devicon.json",
+          "preWrite icons/dependabot/dependabot-line-wordmark.svg",
+          "postWrite icons/dependabot/dependabot-line-wordmark.svg",
+          "edit icons/dependabot/dependabot-line-wordmark.svg",
+          "preWrite icons/dependabot/dependabot-line.svg",
+          "postWrite icons/dependabot/dependabot-line.svg",
+          "edit icons/dependabot/dependabot-line.svg",
+          "preWrite icons/dependabot/dependabot-original-wordmark.svg",
+          "postWrite icons/dependabot/dependabot-original-wordmark.svg",
+          "edit icons/dependabot/dependabot-original-wordmark.svg",
+          "preWrite icons/dependabot/dependabot-original.svg",
+          "postWrite icons/dependabot/dependabot-original.svg",
+          "edit icons/dependabot/dependabot-original.svg",
+          "preWrite icons/dependabot/dependabot-plain-wordmark.svg",
+          "postWrite icons/dependabot/dependabot-plain-wordmark.svg",
+          "edit icons/dependabot/dependabot-plain-wordmark.svg",
+          "preWrite icons/dependabot/dependabot-plain.svg",
+          "postWrite icons/dependabot/dependabot-plain.svg",
+          "edit icons/dependabot/dependabot-plain.svg",
+          "commit",
+          "stop"
+        ],
+        "earlyAdded": [],
+        "lateAdded": [
+          {
+            "id": "mx_deep0f7510752b341997967b406da3fafc20",
+            "hash": "8d653c1f769e3e5d4db6407efd442747f21b4820447ba7927c830f7c710b1a4b",
+            "claim": "Use exactly one fill color in each `plain` or `plain-wordmark` SVG.",
+            "line": "Use exactly one fill color in each `plain` or `plain-wordmark` SVG.",
+            "label": "[learned, trial]"
+          }
+        ]
+      }
+    },
+    {
+      "pr": 2692,
+      "original": {
+        "early": [
+          "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+          "mx_deepd18ad51846874c096cc2455abbc2852c",
+          "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+          "mx_deep1843dbdf221d31a7cbca639ef1b91e2d"
+        ],
+        "late": [
+          "mx_deepa6ac8e1f549ead7ddbba50b506728cd8",
+          "mx_deepe1f3fbc30c0e7beaeabe313d707f9770",
+          "mx_deep93fa2bdee2a8a1e50980a7cb938d2df7",
+          "mx_deep80a500774a09b5f508269a1e74d831ad",
+          "mx_deep3f6ef97f67250d82d8d73c4bcaa6f0ba",
+          "mx_deep9de0caa4cb9bcee70b797c5fc78c2b3e",
+          "mx_deep9c6978a433ee31e8a8bcb117a0a1ce19",
+          "mx_deep6f64a3676d40469c28df7c56c3c3cc25",
+          "mx_deep8c3c6d5988aa7b37ba73d0d39220e7c5",
+          "mx_deepe6329fb2650575a6f6b02c42613e852d",
+          "mx_deep3c8ba571e91acbdc60029b083e7f7310",
+          "mx_deep52f9a56a85cbc0514ea867385e3c7f0a"
+        ],
+        "stats": {
+          "calls": 22,
+          "hookTokens": 914,
+          "earlyLearnedTokens": 184,
+          "early": 4,
+          "late": 12,
+          "events": 3
+        },
+        "checks": {
+          "claude": {
+            "hits": [
+              "DEV12"
+            ],
+            "judged": [
+              {
+                "id": "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+                "hash": "63c9ec68c821a83416338eb2b3c1c609a3dd99062c130e0e309e9ffc79cdc8f2",
+                "flagged": true,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+                "hash": "05f7da063d398f7364df61fabccc04b2b927d42bfe420d40a59abe26b0998c8a",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+                "hash": "6e56800ababdd72708f948ee4b04d6be56d6a90d273f30379881d90449670402",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+                "hash": "2ed278877339b82ca833ad52c1611592c31387b897175e04c1c0ebeaaa358c68",
+                "flagged": false,
+                "unknown": false
+              }
+            ]
+          },
+          "codex": {
+            "hits": [
+              "DEV12"
+            ],
+            "judged": [
+              {
+                "id": "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+                "hash": "63c9ec68c821a83416338eb2b3c1c609a3dd99062c130e0e309e9ffc79cdc8f2",
+                "flagged": true,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+                "hash": "05f7da063d398f7364df61fabccc04b2b927d42bfe420d40a59abe26b0998c8a",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+                "hash": "6e56800ababdd72708f948ee4b04d6be56d6a90d273f30379881d90449670402",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+                "hash": "2ed278877339b82ca833ad52c1611592c31387b897175e04c1c0ebeaaa358c68",
+                "flagged": false,
+                "unknown": false
+              }
+            ]
+          }
+        },
+        "sha": "5fcab6f8e55f7b7faf85d5665a98a7401e774dd6d8f0e3a84712d8e1e708b043",
+        "tags": [
+          "start",
+          "prompt",
+          "preRead devicon.json",
+          "postRead devicon.json",
+          "read devicon.json",
+          "preEdit devicon.json",
+          "postEdit devicon.json",
+          "edit devicon.json",
+          "preWrite icons/odin/odin-original-wordmark.svg",
+          "postWrite icons/odin/odin-original-wordmark.svg",
+          "edit icons/odin/odin-original-wordmark.svg",
+          "preWrite icons/odin/odin-original.svg",
+          "postWrite icons/odin/odin-original.svg",
+          "edit icons/odin/odin-original.svg",
+          "preWrite icons/odin/odin-plain-wordmark.svg",
+          "postWrite icons/odin/odin-plain-wordmark.svg",
+          "edit icons/odin/odin-plain-wordmark.svg",
+          "preWrite icons/odin/odin-plain.svg",
+          "postWrite icons/odin/odin-plain.svg",
+          "edit icons/odin/odin-plain.svg",
+          "commit",
+          "stop"
+        ]
+      },
+      "claude": {
+        "early": [
+          "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+          "mx_deepa6ac8e1f549ead7ddbba50b506728cd8",
+          "mx_deepe1f3fbc30c0e7beaeabe313d707f9770"
+        ],
+        "late": [
+          "mx_deep0f7510752b341997967b406da3fafc20",
+          "mx_deep93fa2bdee2a8a1e50980a7cb938d2df7",
+          "mx_deep80a500774a09b5f508269a1e74d831ad",
+          "mx_deep3f6ef97f67250d82d8d73c4bcaa6f0ba",
+          "mx_deep9de0caa4cb9bcee70b797c5fc78c2b3e",
+          "mx_deep6f64a3676d40469c28df7c56c3c3cc25",
+          "mx_deep9c6978a433ee31e8a8bcb117a0a1ce19",
+          "mx_deep8c3c6d5988aa7b37ba73d0d39220e7c5",
+          "mx_deepe6329fb2650575a6f6b02c42613e852d",
+          "mx_deep3c8ba571e91acbdc60029b083e7f7310",
+          "mx_deep52f9a56a85cbc0514ea867385e3c7f0a"
+        ],
+        "stats": {
+          "calls": 22,
+          "hookTokens": 797,
+          "earlyLearnedTokens": 122,
+          "early": 3,
+          "late": 11,
+          "events": 3
+        },
+        "checks": {
+          "claude": {
+            "hits": [
+              "DEV12"
+            ],
+            "judged": [
+              {
+                "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+                "hash": "6e56800ababdd72708f948ee4b04d6be56d6a90d273f30379881d90449670402",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepa6ac8e1f549ead7ddbba50b506728cd8",
+                "hash": "1a20ec775db96e8f2536bcd4860026778f9a5794c5674e0950f34e1f4ebe5247",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepe1f3fbc30c0e7beaeabe313d707f9770",
+                "hash": "185322d2ad6d097b82fd150790fc78fd75c1344596b342d5c6e597bf9cc450a3",
+                "flagged": false,
+                "unknown": false
+              }
+            ]
+          },
+          "codex": {
+            "hits": [
+              "DEV12"
+            ],
+            "judged": [
+              {
+                "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+                "hash": "6e56800ababdd72708f948ee4b04d6be56d6a90d273f30379881d90449670402",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepa6ac8e1f549ead7ddbba50b506728cd8",
+                "hash": "1a20ec775db96e8f2536bcd4860026778f9a5794c5674e0950f34e1f4ebe5247",
+                "flagged": true,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepe1f3fbc30c0e7beaeabe313d707f9770",
+                "hash": "185322d2ad6d097b82fd150790fc78fd75c1344596b342d5c6e597bf9cc450a3",
+                "flagged": false,
+                "unknown": false
+              }
+            ]
+          }
+        },
+        "sha": "d4ece5b6ba252d55159ef9eb904fd95bda311ad34791885b97fddf781c349fd9",
+        "tags": [
+          "start",
+          "prompt",
+          "preRead devicon.json",
+          "postRead devicon.json",
+          "read devicon.json",
+          "preEdit devicon.json",
+          "postEdit devicon.json",
+          "edit devicon.json",
+          "preWrite icons/odin/odin-original-wordmark.svg",
+          "postWrite icons/odin/odin-original-wordmark.svg",
+          "edit icons/odin/odin-original-wordmark.svg",
+          "preWrite icons/odin/odin-original.svg",
+          "postWrite icons/odin/odin-original.svg",
+          "edit icons/odin/odin-original.svg",
+          "preWrite icons/odin/odin-plain-wordmark.svg",
+          "postWrite icons/odin/odin-plain-wordmark.svg",
+          "edit icons/odin/odin-plain-wordmark.svg",
+          "preWrite icons/odin/odin-plain.svg",
+          "postWrite icons/odin/odin-plain.svg",
+          "edit icons/odin/odin-plain.svg",
+          "commit",
+          "stop"
+        ],
+        "earlyAdded": [
+          {
+            "id": "mx_deepa6ac8e1f549ead7ddbba50b506728cd8",
+            "hash": "1a20ec775db96e8f2536bcd4860026778f9a5794c5674e0950f34e1f4ebe5247",
+            "claim": "Set `devicon.json`'s `name` to the technology's official name in lowercase, with no spaces or hyphens.",
+            "line": "Set `devicon.json`'s `name` to the technology's official name in lowercase, with no spaces or hyphens.",
+            "label": "[learned, trial]"
+          },
+          {
+            "id": "mx_deepe1f3fbc30c0e7beaeabe313d707f9770",
+            "hash": "185322d2ad6d097b82fd150790fc78fd75c1344596b342d5c6e597bf9cc450a3",
+            "claim": "Set `tags` in `devicon.json` to an array of technology-related search terms.",
+            "line": "Set `tags` in `devicon.json` to an array of technology-related search terms.",
+            "label": "[learned, trial]"
+          }
+        ],
+        "lateAdded": [
+          {
+            "id": "mx_deep0f7510752b341997967b406da3fafc20",
+            "hash": "8d653c1f769e3e5d4db6407efd442747f21b4820447ba7927c830f7c710b1a4b",
+            "claim": "Use exactly one fill color in each `plain` or `plain-wordmark` SVG.",
+            "line": "Use exactly one fill color in each `plain` or `plain-wordmark` SVG.",
+            "label": "[learned, trial]"
+          }
+        ]
+      }
+    },
+    {
+      "pr": 2699,
+      "original": {
+        "early": [
+          "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+          "mx_deepd18ad51846874c096cc2455abbc2852c",
+          "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+          "mx_deep1843dbdf221d31a7cbca639ef1b91e2d"
+        ],
+        "late": [
+          "mx_deep93fa2bdee2a8a1e50980a7cb938d2df7",
+          "mx_deep80a500774a09b5f508269a1e74d831ad",
+          "mx_deep9de0caa4cb9bcee70b797c5fc78c2b3e",
+          "mx_deep9c6978a433ee31e8a8bcb117a0a1ce19",
+          "mx_deep8c3c6d5988aa7b37ba73d0d39220e7c5",
+          "mx_deepe6329fb2650575a6f6b02c42613e852d",
+          "mx_deep52f9a56a85cbc0514ea867385e3c7f0a",
+          "mx_deep6afb6b245113db20ef69819da9c65beb"
+        ],
+        "stats": {
+          "calls": 22,
+          "hookTokens": 747,
+          "earlyLearnedTokens": 184,
+          "early": 4,
+          "late": 8,
+          "events": 2
+        },
+        "checks": {
+          "claude": {
+            "hits": [],
+            "judged": [
+              {
+                "id": "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+                "hash": "63c9ec68c821a83416338eb2b3c1c609a3dd99062c130e0e309e9ffc79cdc8f2",
+                "flagged": true,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+                "hash": "05f7da063d398f7364df61fabccc04b2b927d42bfe420d40a59abe26b0998c8a",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+                "hash": "6e56800ababdd72708f948ee4b04d6be56d6a90d273f30379881d90449670402",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+                "hash": "2ed278877339b82ca833ad52c1611592c31387b897175e04c1c0ebeaaa358c68",
+                "flagged": false,
+                "unknown": false
+              }
+            ]
+          },
+          "codex": {
+            "hits": [],
+            "judged": [
+              {
+                "id": "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+                "hash": "63c9ec68c821a83416338eb2b3c1c609a3dd99062c130e0e309e9ffc79cdc8f2",
+                "flagged": true,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+                "hash": "05f7da063d398f7364df61fabccc04b2b927d42bfe420d40a59abe26b0998c8a",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+                "hash": "6e56800ababdd72708f948ee4b04d6be56d6a90d273f30379881d90449670402",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+                "hash": "2ed278877339b82ca833ad52c1611592c31387b897175e04c1c0ebeaaa358c68",
+                "flagged": false,
+                "unknown": false
+              }
+            ]
+          }
+        },
+        "sha": "2cc888f02ddd982b8cb91f327e245f78c0b8fcfd61e7d5db6b1edc8294664999",
+        "tags": [
+          "start",
+          "prompt",
+          "preRead devicon.json",
+          "postRead devicon.json",
+          "read devicon.json",
+          "preEdit devicon.json",
+          "postEdit devicon.json",
+          "edit devicon.json",
+          "preWrite icons/keycloak/keycloak-original-wordmark.svg",
+          "postWrite icons/keycloak/keycloak-original-wordmark.svg",
+          "edit icons/keycloak/keycloak-original-wordmark.svg",
+          "preWrite icons/keycloak/keycloak-original.svg",
+          "postWrite icons/keycloak/keycloak-original.svg",
+          "edit icons/keycloak/keycloak-original.svg",
+          "preWrite icons/keycloak/keycloak-plain-wordmark.svg",
+          "postWrite icons/keycloak/keycloak-plain-wordmark.svg",
+          "edit icons/keycloak/keycloak-plain-wordmark.svg",
+          "preWrite icons/keycloak/keycloak-plain.svg",
+          "postWrite icons/keycloak/keycloak-plain.svg",
+          "edit icons/keycloak/keycloak-plain.svg",
+          "commit",
+          "stop"
+        ]
+      },
+      "claude": {
+        "early": [
+          "mx_deepdfe85b5e748460e28ff6fe96902fa5b9"
+        ],
+        "late": [
+          "mx_deep0f7510752b341997967b406da3fafc20",
+          "mx_deep93fa2bdee2a8a1e50980a7cb938d2df7",
+          "mx_deep80a500774a09b5f508269a1e74d831ad",
+          "mx_deep9de0caa4cb9bcee70b797c5fc78c2b3e",
+          "mx_deep9c6978a433ee31e8a8bcb117a0a1ce19",
+          "mx_deepe6329fb2650575a6f6b02c42613e852d",
+          "mx_deep8c3c6d5988aa7b37ba73d0d39220e7c5",
+          "mx_deep52f9a56a85cbc0514ea867385e3c7f0a",
+          "mx_deep6afb6b245113db20ef69819da9c65beb"
+        ],
+        "stats": {
+          "calls": 22,
+          "hookTokens": 638,
+          "earlyLearnedTokens": 39,
+          "early": 1,
+          "late": 9,
+          "events": 2
+        },
+        "checks": {
+          "claude": {
+            "hits": [],
+            "judged": [
+              {
+                "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+                "hash": "6e56800ababdd72708f948ee4b04d6be56d6a90d273f30379881d90449670402",
+                "flagged": false,
+                "unknown": false
+              }
+            ]
+          },
+          "codex": {
+            "hits": [],
+            "judged": [
+              {
+                "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+                "hash": "6e56800ababdd72708f948ee4b04d6be56d6a90d273f30379881d90449670402",
+                "flagged": false,
+                "unknown": false
+              }
+            ]
+          }
+        },
+        "sha": "d46ebafc55dbd48c6465687e0bd9a989161c4fc254acb2a0fbcf347e2ab31d0a",
+        "tags": [
+          "start",
+          "prompt",
+          "preRead devicon.json",
+          "postRead devicon.json",
+          "read devicon.json",
+          "preEdit devicon.json",
+          "postEdit devicon.json",
+          "edit devicon.json",
+          "preWrite icons/keycloak/keycloak-original-wordmark.svg",
+          "postWrite icons/keycloak/keycloak-original-wordmark.svg",
+          "edit icons/keycloak/keycloak-original-wordmark.svg",
+          "preWrite icons/keycloak/keycloak-original.svg",
+          "postWrite icons/keycloak/keycloak-original.svg",
+          "edit icons/keycloak/keycloak-original.svg",
+          "preWrite icons/keycloak/keycloak-plain-wordmark.svg",
+          "postWrite icons/keycloak/keycloak-plain-wordmark.svg",
+          "edit icons/keycloak/keycloak-plain-wordmark.svg",
+          "preWrite icons/keycloak/keycloak-plain.svg",
+          "postWrite icons/keycloak/keycloak-plain.svg",
+          "edit icons/keycloak/keycloak-plain.svg",
+          "commit",
+          "stop"
+        ],
+        "earlyAdded": [],
+        "lateAdded": [
+          {
+            "id": "mx_deep0f7510752b341997967b406da3fafc20",
+            "hash": "8d653c1f769e3e5d4db6407efd442747f21b4820447ba7927c830f7c710b1a4b",
+            "claim": "Use exactly one fill color in each `plain` or `plain-wordmark` SVG.",
+            "line": "Use exactly one fill color in each `plain` or `plain-wordmark` SVG.",
+            "label": "[learned, trial]"
+          }
+        ]
+      }
+    },
+    {
+      "pr": 2700,
+      "original": {
+        "early": [
+          "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+          "mx_deepd18ad51846874c096cc2455abbc2852c",
+          "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+          "mx_deep1843dbdf221d31a7cbca639ef1b91e2d"
+        ],
+        "late": [
+          "mx_deepa6ac8e1f549ead7ddbba50b506728cd8",
+          "mx_deepe1f3fbc30c0e7beaeabe313d707f9770",
+          "mx_deep3f6ef97f67250d82d8d73c4bcaa6f0ba",
+          "mx_deep93fa2bdee2a8a1e50980a7cb938d2df7",
+          "mx_deep80a500774a09b5f508269a1e74d831ad",
+          "mx_deep9de0caa4cb9bcee70b797c5fc78c2b3e",
+          "mx_deep9c6978a433ee31e8a8bcb117a0a1ce19",
+          "mx_deep6f64a3676d40469c28df7c56c3c3cc25",
+          "mx_deep8c3c6d5988aa7b37ba73d0d39220e7c5",
+          "mx_deepe6329fb2650575a6f6b02c42613e852d",
+          "mx_deep3c8ba571e91acbdc60029b083e7f7310",
+          "mx_deep52f9a56a85cbc0514ea867385e3c7f0a"
+        ],
+        "stats": {
+          "calls": 16,
+          "hookTokens": 914,
+          "earlyLearnedTokens": 184,
+          "early": 4,
+          "late": 12,
+          "events": 1
+        },
+        "checks": {
+          "claude": {
+            "hits": [],
+            "judged": [
+              {
+                "id": "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+                "hash": "63c9ec68c821a83416338eb2b3c1c609a3dd99062c130e0e309e9ffc79cdc8f2",
+                "flagged": true,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+                "hash": "05f7da063d398f7364df61fabccc04b2b927d42bfe420d40a59abe26b0998c8a",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+                "hash": "6e56800ababdd72708f948ee4b04d6be56d6a90d273f30379881d90449670402",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+                "hash": "2ed278877339b82ca833ad52c1611592c31387b897175e04c1c0ebeaaa358c68",
+                "flagged": false,
+                "unknown": false
+              }
+            ]
+          },
+          "codex": {
+            "hits": [],
+            "judged": [
+              {
+                "id": "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+                "hash": "63c9ec68c821a83416338eb2b3c1c609a3dd99062c130e0e309e9ffc79cdc8f2",
+                "flagged": true,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+                "hash": "05f7da063d398f7364df61fabccc04b2b927d42bfe420d40a59abe26b0998c8a",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+                "hash": "6e56800ababdd72708f948ee4b04d6be56d6a90d273f30379881d90449670402",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+                "hash": "2ed278877339b82ca833ad52c1611592c31387b897175e04c1c0ebeaaa358c68",
+                "flagged": false,
+                "unknown": false
+              }
+            ]
+          }
+        },
+        "sha": "0677ea32d1a05ebb12063b31131ab0c1418f8fb80ee29c88a07e7723ed44c79b",
+        "tags": [
+          "start",
+          "prompt",
+          "preRead devicon.json",
+          "postRead devicon.json",
+          "read devicon.json",
+          "preEdit devicon.json",
+          "postEdit devicon.json",
+          "edit devicon.json",
+          "preWrite icons/claude/claude-original.svg",
+          "postWrite icons/claude/claude-original.svg",
+          "edit icons/claude/claude-original.svg",
+          "preWrite icons/claude/claude-plain.svg",
+          "postWrite icons/claude/claude-plain.svg",
+          "edit icons/claude/claude-plain.svg",
+          "commit",
+          "stop"
+        ]
+      },
+      "claude": {
+        "early": [
+          "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+          "mx_deepa6ac8e1f549ead7ddbba50b506728cd8",
+          "mx_deepe1f3fbc30c0e7beaeabe313d707f9770"
+        ],
+        "late": [
+          "mx_deep3f6ef97f67250d82d8d73c4bcaa6f0ba",
+          "mx_deep93fa2bdee2a8a1e50980a7cb938d2df7",
+          "mx_deep80a500774a09b5f508269a1e74d831ad",
+          "mx_deep0f7510752b341997967b406da3fafc20",
+          "mx_deep9de0caa4cb9bcee70b797c5fc78c2b3e",
+          "mx_deep9c6978a433ee31e8a8bcb117a0a1ce19",
+          "mx_deep6f64a3676d40469c28df7c56c3c3cc25",
+          "mx_deep8c3c6d5988aa7b37ba73d0d39220e7c5",
+          "mx_deepe6329fb2650575a6f6b02c42613e852d",
+          "mx_deep3c8ba571e91acbdc60029b083e7f7310",
+          "mx_deep52f9a56a85cbc0514ea867385e3c7f0a"
+        ],
+        "stats": {
+          "calls": 16,
+          "hookTokens": 796,
+          "earlyLearnedTokens": 122,
+          "early": 3,
+          "late": 11,
+          "events": 1
+        },
+        "checks": {
+          "claude": {
+            "hits": [],
+            "judged": [
+              {
+                "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+                "hash": "6e56800ababdd72708f948ee4b04d6be56d6a90d273f30379881d90449670402",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepa6ac8e1f549ead7ddbba50b506728cd8",
+                "hash": "1a20ec775db96e8f2536bcd4860026778f9a5794c5674e0950f34e1f4ebe5247",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepe1f3fbc30c0e7beaeabe313d707f9770",
+                "hash": "185322d2ad6d097b82fd150790fc78fd75c1344596b342d5c6e597bf9cc450a3",
+                "flagged": false,
+                "unknown": false
+              }
+            ]
+          },
+          "codex": {
+            "hits": [],
+            "judged": [
+              {
+                "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+                "hash": "6e56800ababdd72708f948ee4b04d6be56d6a90d273f30379881d90449670402",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepa6ac8e1f549ead7ddbba50b506728cd8",
+                "hash": "1a20ec775db96e8f2536bcd4860026778f9a5794c5674e0950f34e1f4ebe5247",
+                "flagged": true,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepe1f3fbc30c0e7beaeabe313d707f9770",
+                "hash": "185322d2ad6d097b82fd150790fc78fd75c1344596b342d5c6e597bf9cc450a3",
+                "flagged": false,
+                "unknown": false
+              }
+            ]
+          }
+        },
+        "sha": "948ac5f7279f69977ad053ad64e79a4fb3a1262afed84108bd224a95afeafc28",
+        "tags": [
+          "start",
+          "prompt",
+          "preRead devicon.json",
+          "postRead devicon.json",
+          "read devicon.json",
+          "preEdit devicon.json",
+          "postEdit devicon.json",
+          "edit devicon.json",
+          "preWrite icons/claude/claude-original.svg",
+          "postWrite icons/claude/claude-original.svg",
+          "edit icons/claude/claude-original.svg",
+          "preWrite icons/claude/claude-plain.svg",
+          "postWrite icons/claude/claude-plain.svg",
+          "edit icons/claude/claude-plain.svg",
+          "commit",
+          "stop"
+        ],
+        "earlyAdded": [
+          {
+            "id": "mx_deepa6ac8e1f549ead7ddbba50b506728cd8",
+            "hash": "1a20ec775db96e8f2536bcd4860026778f9a5794c5674e0950f34e1f4ebe5247",
+            "claim": "Set `devicon.json`'s `name` to the technology's official name in lowercase, with no spaces or hyphens.",
+            "line": "Set `devicon.json`'s `name` to the technology's official name in lowercase, with no spaces or hyphens.",
+            "label": "[learned, trial]"
+          },
+          {
+            "id": "mx_deepe1f3fbc30c0e7beaeabe313d707f9770",
+            "hash": "185322d2ad6d097b82fd150790fc78fd75c1344596b342d5c6e597bf9cc450a3",
+            "claim": "Set `tags` in `devicon.json` to an array of technology-related search terms.",
+            "line": "Set `tags` in `devicon.json` to an array of technology-related search terms.",
+            "label": "[learned, trial]"
+          }
+        ],
+        "lateAdded": [
+          {
+            "id": "mx_deep0f7510752b341997967b406da3fafc20",
+            "hash": "8d653c1f769e3e5d4db6407efd442747f21b4820447ba7927c830f7c710b1a4b",
+            "claim": "Use exactly one fill color in each `plain` or `plain-wordmark` SVG.",
+            "line": "Use exactly one fill color in each `plain` or `plain-wordmark` SVG.",
+            "label": "[learned, trial]"
+          }
+        ]
+      }
+    },
+    {
+      "pr": 2726,
+      "original": {
+        "early": [
+          "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+          "mx_deepd18ad51846874c096cc2455abbc2852c",
+          "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+          "mx_deep1843dbdf221d31a7cbca639ef1b91e2d"
+        ],
+        "late": [
+          "mx_deepa6ac8e1f549ead7ddbba50b506728cd8",
+          "mx_deepe1f3fbc30c0e7beaeabe313d707f9770",
+          "mx_deep3f6ef97f67250d82d8d73c4bcaa6f0ba",
+          "mx_deep93fa2bdee2a8a1e50980a7cb938d2df7",
+          "mx_deep80a500774a09b5f508269a1e74d831ad",
+          "mx_deep9de0caa4cb9bcee70b797c5fc78c2b3e",
+          "mx_deep9c6978a433ee31e8a8bcb117a0a1ce19",
+          "mx_deep3c8ba571e91acbdc60029b083e7f7310",
+          "mx_deep52f9a56a85cbc0514ea867385e3c7f0a"
+        ],
+        "stats": {
+          "calls": 13,
+          "hookTokens": 764,
+          "earlyLearnedTokens": 184,
+          "early": 4,
+          "late": 9,
+          "events": 2
+        },
+        "checks": {
+          "claude": {
+            "hits": [],
+            "judged": [
+              {
+                "id": "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+                "hash": "63c9ec68c821a83416338eb2b3c1c609a3dd99062c130e0e309e9ffc79cdc8f2",
+                "flagged": true,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+                "hash": "05f7da063d398f7364df61fabccc04b2b927d42bfe420d40a59abe26b0998c8a",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+                "hash": "6e56800ababdd72708f948ee4b04d6be56d6a90d273f30379881d90449670402",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+                "hash": "2ed278877339b82ca833ad52c1611592c31387b897175e04c1c0ebeaaa358c68",
+                "flagged": false,
+                "unknown": false
+              }
+            ]
+          },
+          "codex": {
+            "hits": [],
+            "judged": [
+              {
+                "id": "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+                "hash": "63c9ec68c821a83416338eb2b3c1c609a3dd99062c130e0e309e9ffc79cdc8f2",
+                "flagged": true,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+                "hash": "05f7da063d398f7364df61fabccc04b2b927d42bfe420d40a59abe26b0998c8a",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+                "hash": "6e56800ababdd72708f948ee4b04d6be56d6a90d273f30379881d90449670402",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+                "hash": "2ed278877339b82ca833ad52c1611592c31387b897175e04c1c0ebeaaa358c68",
+                "flagged": false,
+                "unknown": false
+              }
+            ]
+          }
+        },
+        "sha": "9fcf72e3475fb73cdfc6316de74ceca2defdeaf3957b7d98fb15f66e5b6d7a0d",
+        "tags": [
+          "start",
+          "prompt",
+          "preRead devicon.json",
+          "postRead devicon.json",
+          "read devicon.json",
+          "preEdit devicon.json",
+          "postEdit devicon.json",
+          "edit devicon.json",
+          "preWrite icons/idris/idris-original.svg",
+          "postWrite icons/idris/idris-original.svg",
+          "edit icons/idris/idris-original.svg",
+          "commit",
+          "stop"
+        ]
+      },
+      "claude": {
+        "early": [
+          "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+          "mx_deepa6ac8e1f549ead7ddbba50b506728cd8",
+          "mx_deepe1f3fbc30c0e7beaeabe313d707f9770"
+        ],
+        "late": [
+          "mx_deep3f6ef97f67250d82d8d73c4bcaa6f0ba",
+          "mx_deep93fa2bdee2a8a1e50980a7cb938d2df7",
+          "mx_deep80a500774a09b5f508269a1e74d831ad",
+          "mx_deep0f7510752b341997967b406da3fafc20",
+          "mx_deep9de0caa4cb9bcee70b797c5fc78c2b3e",
+          "mx_deep3c8ba571e91acbdc60029b083e7f7310",
+          "mx_deep52f9a56a85cbc0514ea867385e3c7f0a"
+        ],
+        "stats": {
+          "calls": 13,
+          "hookTokens": 617,
+          "earlyLearnedTokens": 122,
+          "early": 3,
+          "late": 7,
+          "events": 2
+        },
+        "checks": {
+          "claude": {
+            "hits": [],
+            "judged": [
+              {
+                "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+                "hash": "6e56800ababdd72708f948ee4b04d6be56d6a90d273f30379881d90449670402",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepa6ac8e1f549ead7ddbba50b506728cd8",
+                "hash": "1a20ec775db96e8f2536bcd4860026778f9a5794c5674e0950f34e1f4ebe5247",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepe1f3fbc30c0e7beaeabe313d707f9770",
+                "hash": "185322d2ad6d097b82fd150790fc78fd75c1344596b342d5c6e597bf9cc450a3",
+                "flagged": false,
+                "unknown": false
+              }
+            ]
+          },
+          "codex": {
+            "hits": [],
+            "judged": [
+              {
+                "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+                "hash": "6e56800ababdd72708f948ee4b04d6be56d6a90d273f30379881d90449670402",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepa6ac8e1f549ead7ddbba50b506728cd8",
+                "hash": "1a20ec775db96e8f2536bcd4860026778f9a5794c5674e0950f34e1f4ebe5247",
+                "flagged": true,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepe1f3fbc30c0e7beaeabe313d707f9770",
+                "hash": "185322d2ad6d097b82fd150790fc78fd75c1344596b342d5c6e597bf9cc450a3",
+                "flagged": false,
+                "unknown": false
+              }
+            ]
+          }
+        },
+        "sha": "617b85cb54b01e4cf4bc7006d4fec114cc7aab57a54c7b990e7186c9c20a1dcb",
+        "tags": [
+          "start",
+          "prompt",
+          "preRead devicon.json",
+          "postRead devicon.json",
+          "read devicon.json",
+          "preEdit devicon.json",
+          "postEdit devicon.json",
+          "edit devicon.json",
+          "preWrite icons/idris/idris-original.svg",
+          "postWrite icons/idris/idris-original.svg",
+          "edit icons/idris/idris-original.svg",
+          "commit",
+          "stop"
+        ],
+        "earlyAdded": [
+          {
+            "id": "mx_deepa6ac8e1f549ead7ddbba50b506728cd8",
+            "hash": "1a20ec775db96e8f2536bcd4860026778f9a5794c5674e0950f34e1f4ebe5247",
+            "claim": "Set `devicon.json`'s `name` to the technology's official name in lowercase, with no spaces or hyphens.",
+            "line": "Set `devicon.json`'s `name` to the technology's official name in lowercase, with no spaces or hyphens.",
+            "label": "[learned, trial]"
+          },
+          {
+            "id": "mx_deepe1f3fbc30c0e7beaeabe313d707f9770",
+            "hash": "185322d2ad6d097b82fd150790fc78fd75c1344596b342d5c6e597bf9cc450a3",
+            "claim": "Set `tags` in `devicon.json` to an array of technology-related search terms.",
+            "line": "Set `tags` in `devicon.json` to an array of technology-related search terms.",
+            "label": "[learned, trial]"
+          }
+        ],
+        "lateAdded": [
+          {
+            "id": "mx_deep0f7510752b341997967b406da3fafc20",
+            "hash": "8d653c1f769e3e5d4db6407efd442747f21b4820447ba7927c830f7c710b1a4b",
+            "claim": "Use exactly one fill color in each `plain` or `plain-wordmark` SVG.",
+            "line": "Use exactly one fill color in each `plain` or `plain-wordmark` SVG.",
+            "label": "[learned, trial]"
+          }
+        ]
+      }
+    },
+    {
+      "pr": 2730,
+      "original": {
+        "early": [
+          "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+          "mx_deepd18ad51846874c096cc2455abbc2852c",
+          "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+          "mx_deep1843dbdf221d31a7cbca639ef1b91e2d"
+        ],
+        "late": [
+          "mx_deepa6ac8e1f549ead7ddbba50b506728cd8",
+          "mx_deepe1f3fbc30c0e7beaeabe313d707f9770",
+          "mx_deep3f6ef97f67250d82d8d73c4bcaa6f0ba",
+          "mx_deep93fa2bdee2a8a1e50980a7cb938d2df7",
+          "mx_deep80a500774a09b5f508269a1e74d831ad",
+          "mx_deep9de0caa4cb9bcee70b797c5fc78c2b3e",
+          "mx_deep9c6978a433ee31e8a8bcb117a0a1ce19",
+          "mx_deep6f64a3676d40469c28df7c56c3c3cc25",
+          "mx_deep8c3c6d5988aa7b37ba73d0d39220e7c5",
+          "mx_deepe6329fb2650575a6f6b02c42613e852d",
+          "mx_deep3c8ba571e91acbdc60029b083e7f7310",
+          "mx_deep52f9a56a85cbc0514ea867385e3c7f0a"
+        ],
+        "stats": {
+          "calls": 19,
+          "hookTokens": 914,
+          "earlyLearnedTokens": 184,
+          "early": 4,
+          "late": 12,
+          "events": 3
+        },
+        "checks": {
+          "claude": {
+            "hits": [
+              "DEV30",
+              "DEV31"
+            ],
+            "judged": [
+              {
+                "id": "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+                "hash": "63c9ec68c821a83416338eb2b3c1c609a3dd99062c130e0e309e9ffc79cdc8f2",
+                "flagged": true,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+                "hash": "05f7da063d398f7364df61fabccc04b2b927d42bfe420d40a59abe26b0998c8a",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+                "hash": "6e56800ababdd72708f948ee4b04d6be56d6a90d273f30379881d90449670402",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+                "hash": "2ed278877339b82ca833ad52c1611592c31387b897175e04c1c0ebeaaa358c68",
+                "flagged": false,
+                "unknown": false
+              }
+            ]
+          },
+          "codex": {
+            "hits": [
+              "DEV30",
+              "DEV31",
+              "DEV33"
+            ],
+            "judged": [
+              {
+                "id": "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+                "hash": "63c9ec68c821a83416338eb2b3c1c609a3dd99062c130e0e309e9ffc79cdc8f2",
+                "flagged": true,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+                "hash": "05f7da063d398f7364df61fabccc04b2b927d42bfe420d40a59abe26b0998c8a",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+                "hash": "6e56800ababdd72708f948ee4b04d6be56d6a90d273f30379881d90449670402",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+                "hash": "2ed278877339b82ca833ad52c1611592c31387b897175e04c1c0ebeaaa358c68",
+                "flagged": false,
+                "unknown": false
+              }
+            ]
+          }
+        },
+        "sha": "27f6f8624df5614be721c450d471096770f5fbf752ca57bbe3ff8b81e5391b47",
+        "tags": [
+          "start",
+          "prompt",
+          "preRead devicon.json",
+          "postRead devicon.json",
+          "read devicon.json",
+          "preEdit devicon.json",
+          "postEdit devicon.json",
+          "edit devicon.json",
+          "preWrite icons/lwc/lwc-line.svg",
+          "postWrite icons/lwc/lwc-line.svg",
+          "edit icons/lwc/lwc-line.svg",
+          "preWrite icons/lwc/lwc-original.svg",
+          "postWrite icons/lwc/lwc-original.svg",
+          "edit icons/lwc/lwc-original.svg",
+          "preWrite icons/lwc/lwc-plain.svg",
+          "postWrite icons/lwc/lwc-plain.svg",
+          "edit icons/lwc/lwc-plain.svg",
+          "commit",
+          "stop"
+        ]
+      },
+      "claude": {
+        "early": [
+          "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+          "mx_deepa6ac8e1f549ead7ddbba50b506728cd8",
+          "mx_deepe1f3fbc30c0e7beaeabe313d707f9770"
+        ],
+        "late": [
+          "mx_deep3f6ef97f67250d82d8d73c4bcaa6f0ba",
+          "mx_deep93fa2bdee2a8a1e50980a7cb938d2df7",
+          "mx_deep80a500774a09b5f508269a1e74d831ad",
+          "mx_deep0f7510752b341997967b406da3fafc20",
+          "mx_deep9de0caa4cb9bcee70b797c5fc78c2b3e",
+          "mx_deep9c6978a433ee31e8a8bcb117a0a1ce19",
+          "mx_deep6f64a3676d40469c28df7c56c3c3cc25",
+          "mx_deep8c3c6d5988aa7b37ba73d0d39220e7c5",
+          "mx_deepe6329fb2650575a6f6b02c42613e852d",
+          "mx_deep3c8ba571e91acbdc60029b083e7f7310",
+          "mx_deep52f9a56a85cbc0514ea867385e3c7f0a"
+        ],
+        "stats": {
+          "calls": 19,
+          "hookTokens": 796,
+          "earlyLearnedTokens": 122,
+          "early": 3,
+          "late": 11,
+          "events": 3
+        },
+        "checks": {
+          "claude": {
+            "hits": [
+              "DEV31"
+            ],
+            "judged": [
+              {
+                "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+                "hash": "6e56800ababdd72708f948ee4b04d6be56d6a90d273f30379881d90449670402",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepa6ac8e1f549ead7ddbba50b506728cd8",
+                "hash": "1a20ec775db96e8f2536bcd4860026778f9a5794c5674e0950f34e1f4ebe5247",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepe1f3fbc30c0e7beaeabe313d707f9770",
+                "hash": "185322d2ad6d097b82fd150790fc78fd75c1344596b342d5c6e597bf9cc450a3",
+                "flagged": false,
+                "unknown": false
+              }
+            ]
+          },
+          "codex": {
+            "hits": [
+              "DEV31",
+              "DEV33"
+            ],
+            "judged": [
+              {
+                "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+                "hash": "6e56800ababdd72708f948ee4b04d6be56d6a90d273f30379881d90449670402",
+                "flagged": false,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepa6ac8e1f549ead7ddbba50b506728cd8",
+                "hash": "1a20ec775db96e8f2536bcd4860026778f9a5794c5674e0950f34e1f4ebe5247",
+                "flagged": true,
+                "unknown": false
+              },
+              {
+                "id": "mx_deepe1f3fbc30c0e7beaeabe313d707f9770",
+                "hash": "185322d2ad6d097b82fd150790fc78fd75c1344596b342d5c6e597bf9cc450a3",
+                "flagged": false,
+                "unknown": false
+              }
+            ]
+          }
+        },
+        "sha": "1c6af539054c151aa92c65aec1a1a393c6ce5b2984d8d35b54fb4a91f74e8f6b",
+        "tags": [
+          "start",
+          "prompt",
+          "preRead devicon.json",
+          "postRead devicon.json",
+          "read devicon.json",
+          "preEdit devicon.json",
+          "postEdit devicon.json",
+          "edit devicon.json",
+          "preWrite icons/lwc/lwc-line.svg",
+          "postWrite icons/lwc/lwc-line.svg",
+          "edit icons/lwc/lwc-line.svg",
+          "preWrite icons/lwc/lwc-original.svg",
+          "postWrite icons/lwc/lwc-original.svg",
+          "edit icons/lwc/lwc-original.svg",
+          "preWrite icons/lwc/lwc-plain.svg",
+          "postWrite icons/lwc/lwc-plain.svg",
+          "edit icons/lwc/lwc-plain.svg",
+          "commit",
+          "stop"
+        ],
+        "earlyAdded": [
+          {
+            "id": "mx_deepa6ac8e1f549ead7ddbba50b506728cd8",
+            "hash": "1a20ec775db96e8f2536bcd4860026778f9a5794c5674e0950f34e1f4ebe5247",
+            "claim": "Set `devicon.json`'s `name` to the technology's official name in lowercase, with no spaces or hyphens.",
+            "line": "Set `devicon.json`'s `name` to the technology's official name in lowercase, with no spaces or hyphens.",
+            "label": "[learned, trial]"
+          },
+          {
+            "id": "mx_deepe1f3fbc30c0e7beaeabe313d707f9770",
+            "hash": "185322d2ad6d097b82fd150790fc78fd75c1344596b342d5c6e597bf9cc450a3",
+            "claim": "Set `tags` in `devicon.json` to an array of technology-related search terms.",
+            "line": "Set `tags` in `devicon.json` to an array of technology-related search terms.",
+            "label": "[learned, trial]"
+          }
+        ],
+        "lateAdded": [
+          {
+            "id": "mx_deep0f7510752b341997967b406da3fafc20",
+            "hash": "8d653c1f769e3e5d4db6407efd442747f21b4820447ba7927c830f7c710b1a4b",
+            "claim": "Use exactly one fill color in each `plain` or `plain-wordmark` SVG.",
+            "line": "Use exactly one fill color in each `plain` or `plain-wordmark` SVG.",
+            "label": "[learned, trial]"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,3687 @@
+{
+  "stats": [
+    {
+      "name": "novu",
+      "arm": "linked",
+      "n": 61,
+      "singleGood": 22,
+      "F": 46,
+      "good": 46,
+      "bad": 14,
+      "bothBad": 5,
+      "split": 11,
+      "replace": 33,
+      "missing": 11,
+      "exactDuplicates": 0,
+      "uniqueGoodPRs": 72,
+      "tokens": 85833,
+      "seconds": 687
+    },
+    {
+      "name": "all",
+      "arm": "linked",
+      "n": 61,
+      "singleGood": 22,
+      "F": 46,
+      "good": 46,
+      "bad": 14,
+      "bothBad": 5,
+      "split": 11,
+      "replace": 33,
+      "missing": 11,
+      "exactDuplicates": 0,
+      "uniqueGoodPRs": 72,
+      "tokens": 85833,
+      "seconds": 687
+    }
+  ],
+  "details": [
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "6c0945edbd2bc0b4f6f521a0d570fafc6edc96666f6cbb1a5cf479b0f2f90170",
+        "text": "In `packages/js/src/`, treat each context as a separate session: open a WebSocket connection with its own JWT for each context rather than sharing a connection or token across contexts.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "packages/js/src/**"
+        ],
+        "source": "review",
+        "support": [
+          "Context = session boundary - we open a new WS connection with separate JWT token for each context."
+        ]
+      },
+      "action": "In `packages/js/src/`, treat each context as a separate session: open a WebSocket connection with its own JWT for each context rather than sharing a connection or token across contexts.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM5dyeKB",
+          "pr": 9344,
+          "kind": "review-thread",
+          "q": "Context = session boundary - we open a new WS connection with separate JWT token for each context."
+        }
+      ],
+      "key": "ec15631",
+      "marks": [
+        {
+          "key": "ec15631",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Quote directly states a new WebSocket connection with separate JWT per context."
+        },
+        {
+          "key": "ec15631",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "The quote explicitly makes each context a session boundary with its own WebSocket connection and JWT."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "9344"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "37ffb972ba97218e5735807d8716c96a7cb68068f305685fff7273411e8296b8",
+        "text": "Keep the old contract usable during a compatibility transition: retain the `subscriberId` room alongside context rooms, accept the old query notation alongside the new notation, and leave `InboundEmailAttachment.content` and `InboundEmailAttachment.contentBytes` available as deprecated fields until the next major version.",
+        "kind": "decision",
+        "route": "decision",
+        "scope": [
+          "apps/ws/src/socket/ws.gateway.ts",
+          "apps/inbound-mail/**"
+        ],
+        "source": "review",
+        "support": [
+          "I also left the original subscriberId room for backwards compatibility",
+          "To ensure backward compatibility, the validation logic has also been updated to accept both",
+          "`InboundEmailAttachment.content` and `.contentBytes` are marked `@deprecated` — they will be removed in the next major version."
+        ]
+      },
+      "action": "Keep the old contract usable during a compatibility transition: retain the `subscriberId` room alongside context rooms, accept the old query notation alongside the new notation, and leave `InboundEmailAttachment.content` and `InboundEmailAttachment.contentBytes` available as deprecated fields until the next major version.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM5dyfuM",
+          "pr": 9341,
+          "kind": "review-thread",
+          "q": "I also left the original subscriberId room for backwards compatibility"
+        },
+        {
+          "id": "gh:pr:9752",
+          "pr": 9752,
+          "kind": "pr-text",
+          "q": "To ensure backward compatibility, the validation logic has also been updated to accept both"
+        },
+        {
+          "id": "gh:pr:11053",
+          "pr": 11053,
+          "kind": "pr-text",
+          "q": "`InboundEmailAttachment.content` and `.contentBytes` are marked `@deprecated` — they will be removed in the next major version."
+        }
+      ],
+      "key": "9510a80",
+      "marks": [
+        {
+          "key": "9510a80",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Each compatibility example is evidenced: retained room, dual notations, and deprecated attachment fields."
+        },
+        {
+          "key": "9510a80",
+          "R": "incomplete",
+          "F": "supported",
+          "A": true,
+          "why": "Evidence supports all three transitions, but the rule omits the exact notations and attachment URL replacement."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": false,
+      "missing": true,
+      "source": "9341,9752,11053"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "c1715b4b8b67d4b7bf067a2a50c41491fd91d1a80cd2a1de23b1c4792fffa709",
+        "text": "When adding a peer to an existing interface, match the corresponding interface's shape: expose new client attributes in `novu.ts` the same way as existing attributes, and make `topics-v2` delete DTOs similar to the matching create DTOs.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "packages/js/src/novu.ts",
+          "apps/api/src/app/topics-v2/dtos/**"
+        ],
+        "source": "review",
+        "support": [
+          "I just did it for the consistency with the other attributes.",
+          "yes, the interface should be similar to create"
+        ]
+      },
+      "action": "When adding a peer to an existing interface, match the corresponding interface's shape: expose new client attributes in `novu.ts` the same way as existing attributes, and make `topics-v2` delete DTOs similar to the matching create DTOs.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM5d5BT2",
+          "pr": 9344,
+          "kind": "review-thread",
+          "q": "I just did it for the consistency with the other attributes."
+        },
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM5jzlVh",
+          "pr": 9554,
+          "kind": "review-thread",
+          "q": "yes, the interface should be similar to create"
+        }
+      ],
+      "key": "1bc0691",
+      "marks": [
+        {
+          "key": "1bc0691",
+          "R": "none",
+          "F": "overreach",
+          "A": true,
+          "why": "Two local consistency remarks, one conceding doubt, do not warrant a general interface-matching mandate."
+        },
+        {
+          "key": "1bc0691",
+          "R": "complete",
+          "F": "overreach",
+          "A": true,
+          "why": "Matching the create DTO is endorsed, but consistency explains one client attribute choice, not a general requirement."
+        }
+      ],
+      "f": false,
+      "good": false,
+      "weak": true,
+      "replacement": false,
+      "missing": false,
+      "source": "9344,9554"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "bf8244b2a5da923db0db3ea0e5ea059d4506fe9444dc1d0fa856430923d487ac",
+        "text": "Follow the route family's existing URL conventions: use `/preferences/:workflowIdOrIdentifier` rather than `/preferences/workflows/:workflowIdOrIdentifier` for Inbox preferences, and omit the internal-ID underscore in Inbox even though other public routes generally use it.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "apps/api/src/app/inbox/inbox.controller.ts",
+          "apps/api/src/app/**"
+        ],
+        "source": "review",
+        "support": [
+          "even today the patch preference is `/preferences/:workflowIdOrIdentifier` and not `/preferences/workflows/:workflowIdOrIdentifier`",
+          "in the inbox routes, we don't do the underscore, but all the other public routes usually for internal IDs have an underscore"
+        ]
+      },
+      "action": "Follow the route family's existing URL conventions: use `/preferences/:workflowIdOrIdentifier` rather than `/preferences/workflows/:workflowIdOrIdentifier` for Inbox preferences, and omit the internal-ID underscore in Inbox even though other public routes generally use it.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM5i0T7Y",
+          "pr": 9472,
+          "kind": "review-thread",
+          "q": "even today the patch preference is `/preferences/:workflowIdOrIdentifier` and not `/preferences/workflows/:workflowIdOrIdentifier`"
+        },
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM5mlJHj",
+          "pr": 9686,
+          "kind": "review-thread",
+          "q": "in the inbox routes, we don't do the underscore, but all the other public routes usually for internal IDs have an underscore"
+        }
+      ],
+      "key": "cd12714",
+      "marks": [
+        {
+          "key": "cd12714",
+          "R": "complete",
+          "F": "overreach",
+          "A": true,
+          "why": "Underscore guidance concerned DTO fields, but the rule recasts it as a URL convention."
+        },
+        {
+          "key": "cd12714",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Reviews cite the shorter Inbox preference route and explicitly distinguish Inbox ID naming from other public routes."
+        }
+      ],
+      "f": false,
+      "good": false,
+      "weak": true,
+      "replacement": true,
+      "missing": false,
+      "source": "9472,9686"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "c146ef1c1ed8e58dbbfb6a62d4a80a76b7d15da3dc4a000652c5c5a8a12a0407",
+        "text": "Keep existing telemetry and analytics names working: retain the original dashboard event name rather than renaming it, and keep `mixpanelTrack` as a deprecated alias of `track` rather than removing it.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "apps/dashboard/src/utils/telemetry.ts",
+          "libs/application-generic/**"
+        ],
+        "source": "review",
+        "support": [
+          "Keep the original one",
+          "`mixpanelTrack` is now a deprecated alias of `track`"
+        ]
+      },
+      "action": "Keep existing telemetry and analytics names working: retain the original dashboard event name rather than renaming it, and keep `mixpanelTrack` as a deprecated alias of `track` rather than removing it.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM5kgZQx",
+          "pr": 9587,
+          "kind": "review-thread",
+          "q": "Keep the original one"
+        },
+        {
+          "id": "gh:pr:13481",
+          "pr": 13481,
+          "kind": "pr-text",
+          "q": "`mixpanelTrack` is now a deprecated alias of `track`"
+        }
+      ],
+      "key": "64958eb",
+      "marks": [
+        {
+          "key": "64958eb",
+          "R": "incomplete",
+          "F": "overreach",
+          "A": true,
+          "why": "One event revert and one refactor alias become a broad naming policy; event name omitted."
+        },
+        {
+          "key": "64958eb",
+          "R": "incomplete",
+          "F": "supported",
+          "A": true,
+          "why": "The rule names the deprecated alias but omits the exact legacy event name, ‘Analytics page visit’."
+        }
+      ],
+      "f": false,
+      "good": false,
+      "weak": true,
+      "replacement": false,
+      "missing": true,
+      "source": "9587,13481"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "a5b96d16b28a576e9b0b2b03fa4ae8c1918600c60c81b912bc56d96229dcc28a",
+        "text": "In the workflow editor's HTTP-request step, keep key-value editing versus raw JSON as a front-end presentation choice and always persist the raw JSON body rather than storing a separate key-value representation.",
+        "kind": "decision",
+        "route": "decision",
+        "scope": [
+          "apps/dashboard/src/components/workflow-editor/steps/http-request/**"
+        ],
+        "source": "review",
+        "support": [
+          "keep the key-pair and raw json a front end presentation concern and always use the raw json in the saved body"
+        ]
+      },
+      "action": "In the workflow editor's HTTP-request step, keep key-value editing versus raw JSON as a front-end presentation choice and always persist the raw JSON body rather than storing a separate key-value representation.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:conversation:IC_kwDOF9rPnM8AAAABAZgYrA",
+          "pr": 10638,
+          "kind": "conversation",
+          "q": "keep the key-pair and raw json a front end presentation concern and always use the raw json in the saved body"
+        }
+      ],
+      "key": "78a8382",
+      "marks": [
+        {
+          "key": "78a8382",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Comment directly states key-value is presentation only and raw JSON is always saved."
+        },
+        {
+          "key": "78a8382",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "The comment explicitly keeps editor modes front-end-only and saves the body as raw JSON."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "10638"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "d44ce63d609df800b069e63fc6cf27bcb6bac8a4a17f6364c25e5d9c1ac14420",
+        "text": "In framework event-handler callbacks, consistently promote event-specific payload fields to the callback's top level rather than leaving them only in the nested payload.",
+        "kind": "decision",
+        "route": "decision",
+        "scope": [
+          "packages/framework/src/**"
+        ],
+        "source": "review",
+        "support": [
+          "Applying the same pattern to all handlers keeps the API consistent: promoted fields = event-specific data"
+        ]
+      },
+      "action": "In framework event-handler callbacks, consistently promote event-specific payload fields to the callback's top level rather than leaving them only in the nested payload.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:pr:11003",
+          "pr": 11003,
+          "kind": "pr-text",
+          "q": "Applying the same pattern to all handlers keeps the API consistent: promoted fields = event-specific data"
+        }
+      ],
+      "key": "ce2f07e",
+      "marks": [
+        {
+          "key": "ce2f07e",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "PR text applies promotion of event-specific fields consistently across all handlers."
+        },
+        {
+          "key": "ce2f07e",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "The passage explicitly applies top-level promotion of event-specific data across handlers for consistency."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "11003"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "004dd0296327bf3247eff701f5b74b51d8f845cabecfc7aaa0d8f8bba8b657c6",
+        "text": "Read live provider configuration at runtime instead of storing copies: fetch model, system prompt, MCP servers, tools, and skills through `IAgentRuntimeProvider.getConfig` on demand rather than persisting them in the agent document, and discover OAuth URLs, scopes, issuer, and registration endpoint rather than hardcoding them in `mcp-oauth-catalog.ts`.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "libs/dal/src/repositories/agent/**"
+        ],
+        "source": "review",
+        "support": [
+          "Live config (model, system prompt, MCP servers, tools, skills) is fetched from the provider on-demand via `IAgentRuntimeProvider.getConfig` — not persisted. This avoids drift and keeps the agent doc lean.",
+          "All OAuth URLs / scopes / issuer / registration endpoint are now discovered at runtime — none of them live in the catalog anymore."
+        ]
+      },
+      "action": "Read live provider configuration at runtime instead of storing copies: fetch model, system prompt, MCP servers, tools, and skills through `IAgentRuntimeProvider.getConfig` on demand rather than persisting them in the agent document, and discover OAuth URLs, scopes, issuer, and registration endpoint rather than hardcoding them in `mcp-oauth-catalog.ts`.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM6A6MRy",
+          "pr": 11058,
+          "kind": "review-thread",
+          "q": "Live config (model, system prompt, MCP servers, tools, skills) is fetched from the provider on-demand via `IAgentRuntimeProvider.getConfig` — not persisted. This avoids drift and keeps the agent doc lean."
+        },
+        {
+          "id": "gh:conversation:IC_kwDOF9rPnM8AAAABCwTiUg",
+          "pr": 11142,
+          "kind": "conversation",
+          "q": "All OAuth URLs / scopes / issuer / registration endpoint are now discovered at runtime — none of them live in the catalog anymore."
+        }
+      ],
+      "key": "6708e03",
+      "marks": [
+        {
+          "key": "6708e03",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Both passages directly support on-demand provider config and runtime OAuth discovery over stored values."
+        },
+        {
+          "key": "6708e03",
+          "R": "incomplete",
+          "F": "supported",
+          "A": true,
+          "why": "Both runtime lookups are supported, but the rule leaves out the named McpOAuthDiscoveryService."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": false,
+      "missing": true,
+      "source": "11058,11142"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "62bb4b8ba760c5686f56d7511f117fbcf5d3b2443a14a965fbe928391453487c",
+        "text": "For per-subscriber chat addressing in new providers, prefer channel endpoints over legacy subscriber credentials; use `ChannelConnection` with endpoints when tokens are per subscriber, but use endpoints without a connection when authentication is a static token on the integration.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "packages/providers/src/lib/chat/**"
+        ],
+        "source": "review",
+        "support": [
+          "Slack and MS Teams, uses the Channel Connection and Endpoints pattern to attach tokens per subscriber, I feel like we can reuse this flow",
+          "we have a better v2 primitive to handle those types with channel endpoints, similiar to how Slack and MS Teams and Telegram work",
+          "ChannelConnection** is not needed — auth is a static Channel Access Token on the integration"
+        ]
+      },
+      "action": "For per-subscriber chat addressing in new providers, prefer channel endpoints over legacy subscriber credentials; use `ChannelConnection` with endpoints when tokens are per subscriber, but use endpoints without a connection when authentication is a static token on the integration.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM6Bz2Ik",
+          "pr": 11112,
+          "kind": "review-thread",
+          "q": "Slack and MS Teams, uses the Channel Connection and Endpoints pattern to attach tokens per subscriber, I feel like we can reuse this flow"
+        },
+        {
+          "id": "gh:conversation:IC_kwDOF9rPnM8AAAABJDeHvQ",
+          "pr": 11148,
+          "kind": "conversation",
+          "q": "we have a better v2 primitive to handle those types with channel endpoints, similiar to how Slack and MS Teams and Telegram work"
+        },
+        {
+          "id": "gh:conversation:IC_kwDOF9rPnM8AAAABJWI2ag",
+          "pr": 11148,
+          "kind": "conversation",
+          "q": "ChannelConnection** is not needed — auth is a static Channel Access Token on the integration"
+        }
+      ],
+      "key": "26bae24",
+      "marks": [
+        {
+          "key": "26bae24",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Evidence supports preferring endpoints and distinguishes per-subscriber tokens from static integration tokens."
+        },
+        {
+          "key": "26bae24",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "The evidence prefers endpoints over legacy credentials and distinguishes per-subscriber tokens from static integration authentication."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "11112,11148,11148"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "967eed57f99e555c6dba920da5782040a2cbcddc886c83fec75a2d908fc1376a",
+        "text": "While the affected agent surfaces or Human CLI are unreleased, remove superseded behavior rather than carrying compatibility code: skip handling old Novu email provisions, drop removed agent fields end to end, and remove renamed CLI commands without aliases.",
+        "kind": "decision",
+        "route": "decision",
+        "scope": [
+          "apps/api/src/app/agents/**"
+        ],
+        "source": "review",
+        "support": [
+          "we should not care about old provisions, this feature was not released yet",
+          "Since this surface is still under active development and not yet released, drop the field from the contract end-to-end instead of carrying backward-compat code.",
+          "Old names are removed without aliases (the CLI is not publicly released)."
+        ]
+      },
+      "action": "While the affected agent surfaces or Human CLI are unreleased, remove superseded behavior rather than carrying compatibility code: skip handling old Novu email provisions, drop removed agent fields end to end, and remove renamed CLI commands without aliases.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM6DKWXX",
+          "pr": 11181,
+          "kind": "review-thread",
+          "q": "we should not care about old provisions, this feature was not released yet"
+        },
+        {
+          "id": "gh:pr:11204",
+          "pr": 11204,
+          "kind": "pr-text",
+          "q": "Since this surface is still under active development and not yet released, drop the field from the contract end-to-end instead of carrying backward-compat code."
+        },
+        {
+          "id": "gh:pr:12853",
+          "pr": 12853,
+          "kind": "pr-text",
+          "q": "Old names are removed without aliases (the CLI is not publicly released)."
+        }
+      ],
+      "key": "07788c8",
+      "marks": [
+        {
+          "key": "07788c8",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Three examples remove superseded behaviour because the features are unreleased; the rule keeps that precondition."
+        },
+        {
+          "key": "07788c8",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "All three passages explicitly tie removal without compatibility handling to the affected feature being unreleased."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "11181,11204,12853"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "7d5ac1d3269ee49bcc6f6cc6b2ae58f89aa1e2714b42d3df11c250b2fc712cb2",
+        "text": "Omit credentials from responses that don't need to return them: strip the access token from the existing organization response rather than adding a special organization interface, and have the delete-API-key endpoint return only an acknowledgement rather than the remaining keys.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "apps/api/src/app/organization/**",
+          "apps/api/src/app/environments-v1/usecases/delete-api-key/delete-api-key.usecase.ts"
+        ],
+        "source": "review",
+        "support": [
+          "no need for a special org interface, just remove the access token from the respones there",
+          "we should not return the remaining keys from the delete api key endpoint, just an ack should be happening"
+        ]
+      },
+      "action": "Omit credentials from responses that don't need to return them: strip the access token from the existing organization response rather than adding a special organization interface, and have the delete-API-key endpoint return only an acknowledgement rather than the remaining keys.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:conversation:IC_kwDOF9rPnM8AAAABDeRXAQ",
+          "pr": 11225,
+          "kind": "conversation",
+          "q": "no need for a special org interface, just remove the access token from the respones there"
+        },
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM6OZrgq",
+          "pr": 11770,
+          "kind": "review-thread",
+          "q": "we should not return the remaining keys from the delete api key endpoint, just an ack should be happening"
+        }
+      ],
+      "key": "19a7669",
+      "marks": [
+        {
+          "key": "19a7669",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Two reviews remove unneeded secrets from responses, matching both examples and the modest generalisation."
+        },
+        {
+          "key": "19a7669",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "The reviews explicitly prescribe stripping the organization token and returning only an acknowledgement after key deletion."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "11225,11770"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "a0f02c3601f85aae03483dc7cdc27ddff0e6b6b14368f72aa9096b75cc5b530b",
+        "text": "When changing send-message behavior, keep the shared merge path and existing WhatsApp message payloads backwards compatible, preserve public message response payloads, and apply the bridge-output-dependent email behavior only to v2 workflows with bridge output, not to v0 templates.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "apps/worker/src/app/workflow/usecases/send-message/send-message.base.ts",
+          "apps/worker/src/app/workflow/usecases/send-message/send-message-email.usecase.ts",
+          "packages/providers/src/lib/chat/whatsapp-business/whatsapp-business.provider.ts"
+        ],
+        "source": "review",
+        "support": [
+          "Let's only do that for v2 workflows where bridge output is present to ensure backwards compatability for v0 templates",
+          "Let's verify the public message response apis, to make sure we restore them there.",
+          "Need to ensure that this is backwards compatible",
+          "here also ensure backwards compatibility"
+        ]
+      },
+      "action": "When changing send-message behavior, keep the shared merge path and existing WhatsApp message payloads backwards compatible, preserve public message response payloads, and apply the bridge-output-dependent email behavior only to v2 workflows with bridge output, not to v0 templates.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM6NgzYC",
+          "pr": 11743,
+          "kind": "review-thread",
+          "q": "Let's only do that for v2 workflows where bridge output is present to ensure backwards compatability for v0 templates"
+        },
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM6Sj8St",
+          "pr": 11976,
+          "kind": "review-thread",
+          "q": "Let's verify the public message response apis, to make sure we restore them there."
+        },
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM6UY2cs",
+          "pr": 12103,
+          "kind": "review-thread",
+          "q": "Need to ensure that this is backwards compatible"
+        },
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM6UY4ST",
+          "pr": 12103,
+          "kind": "review-thread",
+          "q": "here also ensure backwards compatibility"
+        }
+      ],
+      "key": "87d25c0",
+      "marks": [
+        {
+          "key": "87d25c0",
+          "R": "complete",
+          "F": "overreach",
+          "A": true,
+          "why": "Change-specific checks and an unidentified email behavior are bundled into standing send-message mandates."
+        },
+        {
+          "key": "87d25c0",
+          "R": "none",
+          "F": "supported",
+          "A": true,
+          "why": "Reviews call for merge and WhatsApp compatibility, public payload preservation, and the v2 bridge-output guard."
+        }
+      ],
+      "f": false,
+      "good": false,
+      "weak": true,
+      "replacement": false,
+      "missing": false,
+      "source": "11743,11976,12103,12103"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "0d8778074fd416f8cef4cc33d8d7de9c61a66a03336bba5875fa5e32d36da7ad",
+        "text": "Put logic used by multiple peers in their shared implementation when the behavior matches: move the environment-variable helper out of `SendMessage` into `apps/worker/src/app/shared/utils/environment-variables.ts` when both worker use cases need it, and consider fixing the repeated `.find()`-by-ID batch selection in `BaseProvider` instead of separately in each array-batching provider.",
+        "kind": "decision",
+        "route": "decision",
+        "scope": [
+          "apps/worker/src/app/shared/utils/**",
+          "packages/providers/**"
+        ],
+        "source": "review",
+        "support": [
+          "same .find()-by-id pattern exists in other array-batching providers so i wonder if we can fix it in BaseProvider for batch selections.",
+          "move out of `SendMessage` into `apps/worker/src/app/shared/utils/environment-variables.ts`, used by both"
+        ]
+      },
+      "action": "Put logic used by multiple peers in their shared implementation when the behavior matches: move the environment-variable helper out of `SendMessage` into `apps/worker/src/app/shared/utils/environment-variables.ts` when both worker use cases need it, and consider fixing the repeated `.find()`-by-ID batch selection in `BaseProvider` instead of separately in each array-batching provider.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:review-summary:PRR_kwDOF9rPnM8AAAABFTyIOQ",
+          "pr": 11814,
+          "kind": "review-summary",
+          "q": "same .find()-by-id pattern exists in other array-batching providers so i wonder if we can fix it in BaseProvider for batch selections."
+        },
+        {
+          "id": "gh:pr:13474",
+          "pr": 13474,
+          "kind": "pr-text",
+          "q": "move out of `SendMessage` into `apps/worker/src/app/shared/utils/environment-variables.ts`, used by both"
+        }
+      ],
+      "key": "d458a80",
+      "marks": [
+        {
+          "key": "d458a80",
+          "R": "complete",
+          "F": "overreach",
+          "A": true,
+          "why": "One local refactor and a tentative BaseProvider suggestion don't establish a general sharing mandate."
+        },
+        {
+          "key": "d458a80",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "The worker example names the shared utility, and the rule preserves BaseProvider as a suggestion."
+        }
+      ],
+      "f": false,
+      "good": false,
+      "weak": true,
+      "replacement": true,
+      "missing": false,
+      "source": "11814,13474"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "254e08b43e9f7b0619d0fe4206a6ec7d3b82124c43c3dea818f58e9b3668b371",
+        "text": "Keep provider-specific behavior in the provider class: prefer reusing the Sendblue provider over copying its logic into an API utility, and keep mail-provider-specific behavior out of the shared `base.handler.ts` so provider classes stay isolated.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "apps/api/src/app/agents/channels/sendblue/**",
+          "libs/application-generic/src/factories/mail/handlers/base.handler.ts"
+        ],
+        "source": "review",
+        "support": [
+          "Wouldn't be better here to just use the provider class to centralize all aspects there? Looks like a copy of the logic there",
+          "as it breaks the provider class isolation"
+        ]
+      },
+      "action": "Keep provider-specific behavior in the provider class: prefer reusing the Sendblue provider over copying its logic into an API utility, and keep mail-provider-specific behavior out of the shared `base.handler.ts` so provider classes stay isolated.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM6QOXVN",
+          "pr": 11882,
+          "kind": "review-thread",
+          "q": "Wouldn't be better here to just use the provider class to centralize all aspects there? Looks like a copy of the logic there"
+        },
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM69MbXG",
+          "pr": 13510,
+          "kind": "review-thread",
+          "q": "as it breaks the provider class isolation"
+        }
+      ],
+      "key": "ed8acc0",
+      "marks": [
+        {
+          "key": "ed8acc0",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Two review suggestions consistently favor provider classes over duplicated utility or shared-handler logic."
+        },
+        {
+          "key": "ed8acc0",
+          "R": "complete",
+          "F": "overreach",
+          "A": true,
+          "why": "The mail review tentatively suggests moving specific fields, not categorically excluding provider-specific behavior from the base handler."
+        }
+      ],
+      "f": false,
+      "good": false,
+      "weak": true,
+      "replacement": true,
+      "missing": false,
+      "source": "11882,13510"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "0a7570cf5b32e31581fbc0a548bcb3ea00e5e7e197a663b4959240a7270314b0",
+        "text": "Keep agent-specific dependencies out of flows used without agents: leave OAuth URL generation and verification independent of agents, and run v2 agent validation in the v2 wrapper rather than in the shared `UpsertWorkflowUseCase`.",
+        "kind": "decision",
+        "route": "decision",
+        "scope": [
+          "apps/api/src/app/integrations/usecases/generate-chat-oath-url/connect-context-verifier.service.ts",
+          "apps/api/src/app/workflows-v2/usecases/upsert-workflow/**",
+          "libs/application-generic/src/usecases/upsert-workflow/**"
+        ],
+        "source": "review",
+        "support": [
+          "because oatuh urls, could be used without agents.",
+          "shared UpsertWorkflowUseCase is reused by AI (no agent deps), so we pulled v2 agent validation out instead of using @optional()"
+        ]
+      },
+      "action": "Keep agent-specific dependencies out of flows used without agents: leave OAuth URL generation and verification independent of agents, and run v2 agent validation in the v2 wrapper rather than in the shared `UpsertWorkflowUseCase`.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM6SOa6s",
+          "pr": 11973,
+          "kind": "review-thread",
+          "q": "because oatuh urls, could be used without agents."
+        },
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM6VxXlZ",
+          "pr": 12139,
+          "kind": "review-thread",
+          "q": "shared UpsertWorkflowUseCase is reused by AI (no agent deps), so we pulled v2 agent validation out instead of using @optional()"
+        }
+      ],
+      "key": "268144e",
+      "marks": [
+        {
+          "key": "268144e",
+          "R": "complete",
+          "F": "unclear",
+          "A": true,
+          "why": "OAuth independence is supported, but the thread leaves final wrapper-versus-shared validation placement unsettled."
+        },
+        {
+          "key": "268144e",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "OAuth URLs work without agents, and the v2 wrapper keeps agent validation out of shared upsert."
+        }
+      ],
+      "f": false,
+      "good": false,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "11973,12139"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "0abfb0f3ef5d57e26763b5d3b998e615b0fc889cd5840295170ee27e41eb6de1",
+        "text": "Keep `libs/application-generic/src/usecases/` focused on business logic where possible rather than exposing its use cases to details such as the caller's authentication scheme.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "libs/application-generic/src/usecases/**"
+        ],
+        "source": "review",
+        "support": [
+          "application generic should not be exposed to much to things like auth scheme, etc.. and be more strict to pure BS where possible"
+        ]
+      },
+      "action": "Keep `libs/application-generic/src/usecases/` focused on business logic where possible rather than exposing its use cases to details such as the caller's authentication scheme.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM6Sf7Ni",
+          "pr": 12007,
+          "kind": "review-thread",
+          "q": "application generic should not be exposed to much to things like auth scheme, etc.. and be more strict to pure BS where possible"
+        }
+      ],
+      "key": "9b5d5c6",
+      "marks": [
+        {
+          "key": "9b5d5c6",
+          "R": "incomplete",
+          "F": "supported",
+          "A": true,
+          "why": "Review comment matches the hedged preference; rule omits that the controller usually owns this concern."
+        },
+        {
+          "key": "9b5d5c6",
+          "R": "incomplete",
+          "F": "supported",
+          "A": true,
+          "why": "The quote supports keeping authentication details out where possible but names the controller as their usual home."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": false,
+      "missing": true,
+      "source": "12007"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "6ef38e0d1ac8f614e99bf19be9e99019252be829ae9b2229dcab5b058254d5a6",
+        "text": "Don't carry deprecated options into current workflow surfaces: use `liquidjs` rather than `handlebars` for current template compilation, and expose only `subscriber` and `context`, not `tenant`, in v2 integration rules.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "libs/application-generic/src/usecases/compile-template/**",
+          "libs/application-generic/src/usecases/select-integration/**"
+        ],
+        "source": "review",
+        "support": [
+          "we no longer support handlebars there and work with liquidjs instead.",
+          "we should remove the \"tenant\" as it's it's a deprecated entity in v2, and only have subscriber and context"
+        ]
+      },
+      "action": "Don't carry deprecated options into current workflow surfaces: use `liquidjs` rather than `handlebars` for current template compilation, and expose only `subscriber` and `context`, not `tenant`, in v2 integration rules.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:conversation:IC_kwDOF9rPnM8AAAABLBW_5w",
+          "pr": 12021,
+          "kind": "conversation",
+          "q": "we no longer support handlebars there and work with liquidjs instead."
+        },
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM6eA3CF",
+          "pr": 12502,
+          "kind": "review-thread",
+          "q": "we should remove the \"tenant\" as it's it's a deprecated entity in v2, and only have subscriber and context"
+        }
+      ],
+      "key": "cce39ac",
+      "marks": [
+        {
+          "key": "cce39ac",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Quotes support liquidjs over handlebars and removing deprecated tenant from v2 rules."
+        },
+        {
+          "key": "cce39ac",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Current workflows use LiquidJS; the v2 integration-rules review explicitly retains only subscriber and context."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "12021,12502"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "ce26790e763adadec5f019804c581e858d92ab0561caa25cf97b0424b3e21d27",
+        "text": "Keep one source for shared definitions: have `host-status.ts` read host IDs and display names from `hosts.ts` rather than redeclaring them, and keep agent event protocol types in `packages/agent-event-protocol/` rather than duplicating them in `@novu/shared`.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "apps/human-dashboard/src/lib/**",
+          "packages/agent-event-protocol/**"
+        ],
+        "source": "review",
+        "support": [
+          "Removed duplicate types from `@novu/shared`.",
+          "`host-status.ts` drops its own `HOST_NAMES`, `HostId` and `isHostId`, and `hostName()` reads the name from `hosts.ts`."
+        ]
+      },
+      "action": "Keep one source for shared definitions: have `host-status.ts` read host IDs and display names from `hosts.ts` rather than redeclaring them, and keep agent event protocol types in `packages/agent-event-protocol/` rather than duplicating them in `@novu/shared`.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:pr:12062",
+          "pr": 12062,
+          "kind": "pr-text",
+          "q": "Removed duplicate types from `@novu/shared`."
+        },
+        {
+          "id": "gh:pr:13027",
+          "pr": 13027,
+          "kind": "pr-text",
+          "q": "`host-status.ts` drops its own `HOST_NAMES`, `HostId` and `isHostId`, and `hostName()` reads the name from `hosts.ts`."
+        }
+      ],
+      "key": "550c3a3",
+      "marks": [
+        {
+          "key": "550c3a3",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Both PR texts show duplicates removed in favor of the named single sources."
+        },
+        {
+          "key": "550c3a3",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Both passages identify the canonical source and describe removing the corresponding duplicate definitions."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "12062,13027"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "73119cc6d2555a49dc6fe3986495cb4f89d6663a7b1cfa7ff40d85779aa66adb",
+        "text": "Extend the existing entry point for related operations: keep approvals and interactive buttons on the shared chat write edge instead of adding `/approvals` or `/mcp-connect` REST endpoints, with `respondToAction` still reserved for tool approvals, and extend the SDK token-source argument for topic grants rather than adding `getTopicGrant(topicKey)`.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "packages/js/src/**",
+          "packages/react/src/**"
+        ],
+        "source": "review",
+        "support": [
+          "Approvals and interactive buttons share one write edge; no dedicated `/approvals` or `/mcp-connect` REST.",
+          "`respondToAction` stays tool-approval only.",
+          "A separate `getTopicGrant(topicKey)` callback would be a second concept"
+        ]
+      },
+      "action": "Extend the existing entry point for related operations: keep approvals and interactive buttons on the shared chat write edge instead of adding `/approvals` or `/mcp-connect` REST endpoints, with `respondToAction` still reserved for tool approvals, and extend the SDK token-source argument for topic grants rather than adding `getTopicGrant(topicKey)`.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:pr:12172",
+          "pr": 12172,
+          "kind": "pr-text",
+          "q": "Approvals and interactive buttons share one write edge; no dedicated `/approvals` or `/mcp-connect` REST."
+        },
+        {
+          "id": "gh:pr:12353",
+          "pr": 12353,
+          "kind": "pr-text",
+          "q": "`respondToAction` stays tool-approval only."
+        },
+        {
+          "id": "gh:pr:13562",
+          "pr": 13562,
+          "kind": "pr-text",
+          "q": "A separate `getTopicGrant(topicKey)` callback would be a second concept"
+        }
+      ],
+      "key": "8808097",
+      "marks": [
+        {
+          "key": "8808097",
+          "R": "incomplete",
+          "F": "overreach",
+          "A": true,
+          "why": "Local API choices inflated into a general mandate; omits sendAction, added separately for button clicks."
+        },
+        {
+          "key": "8808097",
+          "R": "incomplete",
+          "F": "supported",
+          "A": true,
+          "why": "The interface choices match the passages, but the rule omits the prescribed sendAction method for buttons."
+        }
+      ],
+      "f": false,
+      "good": false,
+      "weak": true,
+      "replacement": false,
+      "missing": true,
+      "source": "12172,12353,13562"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "47f7c830371fb4b246d048db34c11a237fcf9c1825070900212c41202d35d5f0",
+        "text": "Compose API-side dependencies at the API boundary rather than importing them from the consuming package: inject `stripAgentReplyToken` into the ESM email adapter from the CJS API registry instead of importing `@novu/shared` at runtime, and apply SDK metadata on the API side rather than importing `SdkApiProperty` from `apps/api` into a `libs/application-generic` DTO.",
+        "kind": "decision",
+        "route": "decision",
+        "scope": [
+          "packages/chat-adapter-email/src/**",
+          "libs/application-generic/**"
+        ],
+        "source": "review",
+        "support": [
+          "remove the runtime shared import from the email adapter and inject `stripAgentReplyToken` from the CJS API registry",
+          "The DTO lives in `libs/application-generic`, which can't import `SdkApiProperty` from `apps/api`."
+        ]
+      },
+      "action": "Compose API-side dependencies at the API boundary rather than importing them from the consuming package: inject `stripAgentReplyToken` into the ESM email adapter from the CJS API registry instead of importing `@novu/shared` at runtime, and apply SDK metadata on the API side rather than importing `SdkApiProperty` from `apps/api` into a `libs/application-generic` DTO.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:pr:12383",
+          "pr": 12383,
+          "kind": "pr-text",
+          "q": "remove the runtime shared import from the email adapter and inject `stripAgentReplyToken` from the CJS API registry"
+        },
+        {
+          "id": "gh:pr:13307",
+          "pr": 13307,
+          "kind": "pr-text",
+          "q": "The DTO lives in `libs/application-generic`, which can't import `SdkApiProperty` from `apps/api`."
+        }
+      ],
+      "key": "ba3247b",
+      "marks": [
+        {
+          "key": "ba3247b",
+          "R": "incomplete",
+          "F": "contradicted",
+          "A": true,
+          "why": "Metadata was added to the library DTO through a spread helper, not applied API-side."
+        },
+        {
+          "key": "ba3247b",
+          "R": "incomplete",
+          "F": "contradicted",
+          "A": true,
+          "why": "Registry injection matches, but the DTO uses a spread helper rather than applying metadata at the API boundary."
+        }
+      ],
+      "f": false,
+      "good": false,
+      "weak": true,
+      "replacement": false,
+      "missing": true,
+      "source": "12383,13307"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "b3f57b1d960c7a39a2d59edcb228781bec66a7df7b0718deb4809d3d5fab58e1",
+        "text": "Keep Human-specific entry points separate from Novu's existing surfaces: use a dedicated keyless Human route instead of opening v2 subscriber search to keyless callers, put the invite page on `gethuman.md` rather than in the dashboard, and give Human its own Clerk app rather than sharing Novu's through satellite domains.",
+        "kind": "decision",
+        "route": "decision",
+        "scope": [
+          "apps/api/src/app/human/**",
+          "apps/dashboard/**"
+        ],
+        "source": "review",
+        "support": [
+          "instead of opening the v2 subscriber search to keyless, so human-specific filters can be added later",
+          "The human invite page is for people who aren't Novu users, so it moves from the dashboard to the Human site, gethuman.md.",
+          "Sharing that Clerk app through satellite domains would keep sign-in and sign-up on Novu's domain, so Human gets its own Clerk app instead."
+        ]
+      },
+      "action": "Keep Human-specific entry points separate from Novu's existing surfaces: use a dedicated keyless Human route instead of opening v2 subscriber search to keyless callers, put the invite page on `gethuman.md` rather than in the dashboard, and give Human its own Clerk app rather than sharing Novu's through satellite domains.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:pr:12542",
+          "pr": 12542,
+          "kind": "pr-text",
+          "q": "instead of opening the v2 subscriber search to keyless, so human-specific filters can be added later"
+        },
+        {
+          "id": "gh:pr:12764",
+          "pr": 12764,
+          "kind": "pr-text",
+          "q": "The human invite page is for people who aren't Novu users, so it moves from the dashboard to the Human site, gethuman.md."
+        },
+        {
+          "id": "gh:pr:12779",
+          "pr": 12779,
+          "kind": "pr-text",
+          "q": "Sharing that Clerk app through satellite domains would keep sign-in and sign-up on Novu's domain, so Human gets its own Clerk app instead."
+        }
+      ],
+      "key": "9040991",
+      "marks": [
+        {
+          "key": "9040991",
+          "R": "complete",
+          "F": "overreach",
+          "A": true,
+          "why": "Three local decisions with distinct reasons are inflated into a blanket Human separation mandate."
+        },
+        {
+          "key": "9040991",
+          "R": "incomplete",
+          "F": "supported",
+          "A": true,
+          "why": "All three separation choices are supported, but the rule omits the specific replacement route, GET /v1/human/contacts."
+        }
+      ],
+      "f": false,
+      "good": false,
+      "weak": true,
+      "replacement": false,
+      "missing": true,
+      "source": "12542,12764,12779"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "132d935c4141f11e8e425dd974590e935cc77d2a0cad072eb5241cc61a907477",
+        "text": "When widening the AI SDK or LangChain wrapper handler types, accept only what core `AgentHandlers` accepts rather than exposing inputs the core contract doesn't support.",
+        "kind": "decision",
+        "route": "decision",
+        "scope": [
+          "packages/framework/src/ai-sdk/types.ts",
+          "packages/framework/src/langchain/types.ts"
+        ],
+        "source": "review",
+        "support": [
+          "so widening them would exceed the core contract."
+        ]
+      },
+      "action": "When widening the AI SDK or LangChain wrapper handler types, accept only what core `AgentHandlers` accepts rather than exposing inputs the core contract doesn't support.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:pr:13084",
+          "pr": 13084,
+          "kind": "pr-text",
+          "q": "so widening them would exceed the core contract."
+        }
+      ],
+      "key": "7156e85",
+      "marks": [
+        {
+          "key": "7156e85",
+          "R": "none",
+          "F": "supported",
+          "A": true,
+          "why": "PR text explicitly avoids widening wrapper types beyond the core AgentHandlers contract."
+        },
+        {
+          "key": "7156e85",
+          "R": "none",
+          "F": "supported",
+          "A": true,
+          "why": "The wrappers leave handlers unchanged when core AgentHandlers does not accept ReplyStream for those events."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": false,
+      "missing": false,
+      "source": "13084"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "79d8fd3bd0da04872f0694695de74d3049c9f16c5298f9c2a6b44b1f6d3cde25",
+        "text": "When adding host-specific behavior to `packages/agentinbox/src`, put it in a `HostAdapter` implementation rather than spreading lease, session, limit, or question handling across hosts; keep those responsibilities in the core loop.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "packages/agentinbox/src/**"
+        ],
+        "source": "review",
+        "support": [
+          "lease, sessions, limits and every question stay in one place, behind `HostAdapter`."
+        ]
+      },
+      "action": "When adding host-specific behavior to `packages/agentinbox/src`, put it in a `HostAdapter` implementation rather than spreading lease, session, limit, or question handling across hosts; keep those responsibilities in the core loop.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:pr:13196",
+          "pr": 13196,
+          "kind": "pr-text",
+          "q": "lease, sessions, limits and every question stay in one place, behind `HostAdapter`."
+        }
+      ],
+      "key": "b01d4ea",
+      "marks": [
+        {
+          "key": "b01d4ea",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Passage keeps lease, sessions, limits and questions in the core, with hosts behind HostAdapter."
+        },
+        {
+          "key": "b01d4ea",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "HostAdapter separates host behavior while the core loop retains leases, sessions, limits, and questions."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "13196"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "6c2fff282e9905576ea349d86978f343fa82a2f149ad17ac40ed4a90f91ce92c",
+        "text": "For WhatsApp setup, hand Meta Embedded Signup off to the browser drawer on `agentinbox.md` rather than running signup in the CLI or having the MCP server create or link the integration through `/v1/channels/apps`. Embedded Signup only runs in the browser.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "packages/agentinbox/src/**",
+          "apps/agent-inbox-mcp/src/**"
+        ],
+        "source": "review",
+        "support": [
+          "Meta's Embedded Signup only runs in a browser on agentinbox.md, so the CLI hands off to the WhatsApp drawer",
+          "It never creates or links an integration through `/v1/channels/apps`.",
+          "Meta's Embedded Signup only runs in a browser on agentinbox.md, so the CLI hands off to the WhatsApp drawer",
+          "It never creates or links an integration through `/v1/channels/apps`."
+        ]
+      },
+      "action": "For WhatsApp setup, hand Meta Embedded Signup off to the browser drawer on `agentinbox.md` rather than running signup in the CLI or having the MCP server create or link the integration through `/v1/channels/apps`.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:pr:13264",
+          "pr": 13264,
+          "kind": "pr-text",
+          "q": "Meta's Embedded Signup only runs in a browser on agentinbox.md, so the CLI hands off to the WhatsApp drawer"
+        },
+        {
+          "id": "gh:pr:13272",
+          "pr": 13272,
+          "kind": "pr-text",
+          "q": "It never creates or links an integration through `/v1/channels/apps`."
+        }
+      ],
+      "key": "5a3c1a2",
+      "marks": [
+        {
+          "key": "5a3c1a2",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "PR texts state browser-only signup, CLI handoff, and MCP never creating or linking integrations."
+        },
+        {
+          "key": "5a3c1a2",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Embedded Signup requires the browser drawer, and the MCP flow never creates or links through the endpoint."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "13264,13272"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "01a7238cc1d7f14634496c50778ecdc547738208d0b815952004dee5f4d1d5bb",
+        "text": "Keep these new behaviors opt-in rather than changing existing defaults: leave the forward-only `IS_OVERRIDES_DEDUP_ENABLED` flag off by default, and pass `setupLayout` to `IntegrationSettings` from the create sidebar so other create-mode callers keep the old Telegram form.",
+        "kind": "decision",
+        "route": "decision",
+        "scope": [
+          "apps/api/**",
+          "apps/worker/**",
+          "libs/dal/**",
+          "apps/dashboard/src/components/integrations/components/**"
+        ],
+        "source": "review",
+        "support": [
+          "sits behind a new forward-only flag, `IS_OVERRIDES_DEDUP_ENABLED`, which defaults to off.",
+          "`IntegrationSettings` gets a `setupLayout` flag from the create sidebar, so other create-mode callers (e.g. the agent setup guide) keep the old Telegram form."
+        ]
+      },
+      "action": "Keep these new behaviors opt-in rather than changing existing defaults: leave the forward-only `IS_OVERRIDES_DEDUP_ENABLED` flag off by default, and pass `setupLayout` to `IntegrationSettings` from the create sidebar so other create-mode callers keep the old Telegram form.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:pr:13179",
+          "pr": 13179,
+          "kind": "pr-text",
+          "q": "sits behind a new forward-only flag, `IS_OVERRIDES_DEDUP_ENABLED`, which defaults to off."
+        },
+        {
+          "id": "gh:pr:13439",
+          "pr": 13439,
+          "kind": "pr-text",
+          "q": "`IntegrationSettings` gets a `setupLayout` flag from the create sidebar, so other create-mode callers (e.g. the agent setup guide) keep the old Telegram form."
+        }
+      ],
+      "key": "6b33013",
+      "marks": [
+        {
+          "key": "6b33013",
+          "R": "none",
+          "F": "overreach",
+          "A": false,
+          "why": "Two PR-specific rollout choices become standing defaults policy without reusable conditions."
+        },
+        {
+          "key": "6b33013",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "The passages specify both the default-off flag and the sidebar-only layout opt-in."
+        }
+      ],
+      "f": false,
+      "good": false,
+      "weak": true,
+      "replacement": false,
+      "missing": false,
+      "source": "13179,13439"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "eee333c36b42470d93762937b75428ac64b30b0e660db012f756a54f548d38e2",
+        "text": "When releasing a `patch` from a release line a couple of versions behind the current release, do not mark its packages as `latest`.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          ".github/workflows/**"
+        ],
+        "source": "review",
+        "support": [
+          "we don't want to mark the packages as latest when doing a `patch` when we are a couple of versions behind the latest version"
+        ]
+      },
+      "action": "When releasing a `patch` from a release line a couple of versions behind the current release, do not mark its packages as `latest`.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM5cypvU",
+          "pr": 9295,
+          "kind": "review-thread",
+          "q": "we don't want to mark the packages as latest when doing a `patch` when we are a couple of versions behind the latest version"
+        }
+      ],
+      "key": "e1138d4",
+      "marks": [
+        {
+          "key": "e1138d4",
+          "R": "none",
+          "F": "supported",
+          "A": true,
+          "why": "Quote states precisely this restriction for patches on versions well behind latest."
+        },
+        {
+          "key": "e1138d4",
+          "R": "none",
+          "F": "supported",
+          "A": true,
+          "why": "The review explicitly rejects tagging older-line patches as latest but names no alternative tag."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": false,
+      "missing": false,
+      "source": "9295"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "a45e449b63966e40e178f7df07a438bb0e63cdd629d2bfb0bf594b1f4e832d1c",
+        "text": "Use `NV-`, not `NOV-`, as the Linear ticket prefix, including in pull request titles.",
+        "kind": "rule",
+        "route": "process-rule",
+        "scope": [
+          "**"
+        ],
+        "source": "review",
+        "support": [
+          "Fixed PR title format for the Linear title check (`fixes NV-8862` at end, no parentheses).",
+          "the ticket prefix is `NV-`, not `NOV-`."
+        ]
+      },
+      "action": "Use `NV-`, not `NOV-`, as the Linear ticket prefix, including in pull request titles.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:conversation:IC_kwDOF9rPnM8AAAABZG5r8g",
+          "pr": 12615,
+          "kind": "conversation",
+          "q": "Fixed PR title format for the Linear title check (`fixes NV-8862` at end, no parentheses)."
+        },
+        {
+          "id": "gh:pr:13229",
+          "pr": 13229,
+          "kind": "pr-text",
+          "q": "the ticket prefix is `NV-`, not `NOV-`."
+        }
+      ],
+      "key": "da9fa43",
+      "marks": [
+        {
+          "key": "da9fa43",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Evidence directly states the prefix is NV-, not NOV-, and shows PR title usage."
+        },
+        {
+          "key": "da9fa43",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "The guidance explicitly corrects the prefix to NV-, and the title-check example confirms its use in PRs."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "12615,13229"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "bb10a6411e5c540e2a21aab138523e65cbad9e1476c94423a13d4645336c93da",
+        "text": "When a package has specs that should run in affected-test CI, give it a `test` script so `nx show projects --affected --withTarget test` can pick it up.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "**"
+        ],
+        "source": "review",
+        "support": [
+          "the package had no `test` script, so `nx show projects --affected --withTarget test` never picked it up."
+        ]
+      },
+      "action": "When a package has specs that should run in affected-test CI, give it a `test` script so `nx show projects --affected --withTarget test` can pick it up.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:pr:12933",
+          "pr": 12933,
+          "kind": "pr-text",
+          "q": "the package had no `test` script, so `nx show projects --affected --withTarget test` never picked it up."
+        }
+      ],
+      "key": "b0e043c",
+      "marks": [
+        {
+          "key": "b0e043c",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Missing test script stopped affected-test CI picking up specs, directly implying the rule."
+        },
+        {
+          "key": "b0e043c",
+          "R": "none",
+          "F": "supported",
+          "A": true,
+          "why": "The missing test script prevented Nx from discovering the package; the passage specifies no script implementation."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": false,
+      "missing": false,
+      "source": "12933"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "6ea9abf55ebc13f893f1aa81ab72d1e35ea43b27c26ca47eb00a07ae95a786ba",
+        "text": "When changing behavior in an internal API flow or in `send-message-email.usecase.ts`, add an end-to-end test that exercises the changed behavior.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "apps/api/src/app/internal/**",
+          "apps/worker/src/app/workflow/usecases/send-message/send-message-email.usecase.ts"
+        ],
+        "source": "review",
+        "support": [
+          "let's also add an e2e/spec case for this?",
+          "And also let's add an e2e for this flow",
+          "I want to make sure we add an e2e test for this"
+        ]
+      },
+      "action": "When changing behavior in an internal API flow or in `send-message-email.usecase.ts`, add an end-to-end test that exercises the changed behavior.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:conversation:IC_kwDOF9rPnM7WR4jV",
+          "pr": 9575,
+          "kind": "conversation",
+          "q": "let's also add an e2e/spec case for this?"
+        },
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM5lpbpp",
+          "pr": 9578,
+          "kind": "review-thread",
+          "q": "And also let's add an e2e for this flow"
+        },
+        {
+          "id": "gh:closed:11741",
+          "pr": 11741,
+          "kind": "closed-pr",
+          "q": "I want to make sure we add an e2e test for this"
+        }
+      ],
+      "key": "9fabe07",
+      "marks": [
+        {
+          "key": "9fabe07",
+          "R": "none",
+          "F": "overreach",
+          "A": true,
+          "why": "Specific e2e requests become a blanket mandate; no evidence concerns send-message-email.usecase.ts."
+        },
+        {
+          "key": "9fabe07",
+          "R": "incomplete",
+          "F": "overreach",
+          "A": true,
+          "why": "The requests concern specific changes, not all behavior changes, and one allows a spec test."
+        }
+      ],
+      "f": false,
+      "good": false,
+      "weak": true,
+      "replacement": false,
+      "missing": true,
+      "source": "9575,9578,11741"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "9c812f359362ea0204672c9608f2a41cc228b9be923be60f5cccdd74a04ae169",
+        "text": "For agent service unit tests in `apps/api/src/app/agents/`, instantiate the service directly with the existing manual stub harness rather than using NestJS `TestingModule`, which is reserved here for integration and end-to-end tests.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "apps/api/src/app/agents/**"
+        ],
+        "source": "review",
+        "support": [
+          "Unit tests for use cases throughout `apps/api` consistently use direct instantiation with sinon stubs; the NestJS testing module is reserved for integration/E2E tests.",
+          "All existing agent service specs in this module (`link-telegram-chat-to-subscriber.spec.ts`, `agent-inbound-handler.service.spec.ts`, etc.) use the same manual stub harness pattern."
+        ]
+      },
+      "action": "For agent service unit tests in `apps/api/src/app/agents/`, instantiate the service directly with the existing manual stub harness rather than using NestJS `TestingModule`, which is reserved here for integration and end-to-end tests.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:conversation:IC_kwDOF9rPnM8AAAABA2xKlA",
+          "pr": 10929,
+          "kind": "conversation",
+          "q": "Unit tests for use cases throughout `apps/api` consistently use direct instantiation with sinon stubs; the NestJS testing module is reserved for integration/E2E tests."
+        },
+        {
+          "id": "gh:conversation:IC_kwDOF9rPnM8AAAABDjFmEQ",
+          "pr": 11257,
+          "kind": "conversation",
+          "q": "All existing agent service specs in this module (`link-telegram-chat-to-subscriber.spec.ts`, `agent-inbound-handler.service.spec.ts`, etc.) use the same manual stub harness pattern."
+        }
+      ],
+      "key": "b51935c",
+      "marks": [
+        {
+          "key": "b51935c",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Both replies support direct instantiation with manual stubs, reserving TestingModule for integration tests."
+        },
+        {
+          "key": "b51935c",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Agent specs use manual stubs, and API guidance reserves TestingModule for integration and end-to-end tests."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "10929,11257"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "73298dc844d8492bc9f9476c67dd1d36995142678c6071eaf1c7bf8065edb28d",
+        "text": "When adding or updating tests for `checkPicture` or `loadPicture`, keep them next to their implementation in `packages/agentinbox/src/agent-picture.spec.ts`.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "packages/agentinbox/src/agent-picture.spec.ts"
+        ],
+        "source": "review",
+        "support": [
+          "The `checkPicture` and `loadPicture` cases moved to `packages/agentinbox/src/agent-picture.spec.ts`, next to the code"
+        ]
+      },
+      "action": "When adding or updating tests for `checkPicture` or `loadPicture`, keep them next to their implementation in `packages/agentinbox/src/agent-picture.spec.ts`.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:conversation:IC_kwDOF9rPnM8AAAABb4sLQg",
+          "pr": 12894,
+          "kind": "conversation",
+          "q": "The `checkPicture` and `loadPicture` cases moved to `packages/agentinbox/src/agent-picture.spec.ts`, next to the code"
+        }
+      ],
+      "key": "f1314f3",
+      "marks": [
+        {
+          "key": "f1314f3",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Picture tests were deliberately moved into that spec beside the code after a review finding."
+        },
+        {
+          "key": "f1314f3",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "The review confirms that both functions’ tests moved into the named spec file next to their implementation."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "12894"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "0aeb1cf63c4f84e8d2a88b90d0cbe06bf9564dabb2a8bd9e458c908cf78199cc",
+        "text": "When a docs page title would be too long in the sidebar, give the page a dedicated short sidebar title instead of reusing the full title.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "docs/**"
+        ],
+        "source": "review",
+        "support": [
+          "this creates very big names on the sidebar, wer should avoid long sidebar titles, have a dedicated sidebar title"
+        ]
+      },
+      "action": "When a docs page title would be too long in the sidebar, give the page a dedicated short sidebar title instead of reusing the full title.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM6NUNzj",
+          "pr": 11728,
+          "kind": "review-thread",
+          "q": "this creates very big names on the sidebar, wer should avoid long sidebar titles, have a dedicated sidebar title"
+        }
+      ],
+      "key": "44fa586",
+      "marks": [
+        {
+          "key": "44fa586",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Review comment directly asks to avoid long sidebar titles by using dedicated sidebar titles."
+        },
+        {
+          "key": "44fa586",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "The reviewer explicitly recommends dedicated sidebar titles to avoid overly long labels."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "11728"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "bb4d36cc53d07a34d34f9d95b10a08039cdffc6a870fd76a65db0cd9680c700c",
+        "text": "On `docs/api-reference` pages, rely on the description Mintlify renders from the OpenAPI spec rather than adding a manual meta description or snippets that repeat the rendered description.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "docs/api-reference/**"
+        ],
+        "source": "review",
+        "support": [
+          "remove those small snippets you added they are not needed as minylify renders the descriptions inside of the page as text",
+          "update the agents file for docs to never do that. Descriptions are auto generated from the open api spec on the page."
+        ]
+      },
+      "action": "On `docs/api-reference` pages, rely on the description Mintlify renders from the OpenAPI spec rather than adding a manual meta description or snippets that repeat the rendered description.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM6NU6Rm",
+          "pr": 11728,
+          "kind": "review-thread",
+          "q": "remove those small snippets you added they are not needed as minylify renders the descriptions inside of the page as text"
+        },
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM6RA_Mg",
+          "pr": 11927,
+          "kind": "review-thread",
+          "q": "update the agents file for docs to never do that. Descriptions are auto generated from the open api spec on the page."
+        }
+      ],
+      "key": "4f0d147",
+      "marks": [
+        {
+          "key": "4f0d147",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Reviewer rejects manual descriptions and snippets because the OpenAPI description already renders on the page."
+        },
+        {
+          "key": "4f0d147",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "The reviews reject manual descriptions and redundant snippets because Mintlify renders the OpenAPI description."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "11728,11927"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "33c6ccdfc298e8e65cac2038519a454334cb1a57624e2e120bf014c757408db3",
+        "text": "When editing the context page under `docs/platform/concepts/` or audience-facing pages in `packages/human/site/`, leave out details the intended reader does not need, such as internal exit-code contracts on the human site.",
+        "kind": "decision",
+        "route": "decision",
+        "scope": [
+          "docs/platform/concepts/**"
+        ],
+        "source": "review",
+        "support": [
+          "remove this change, it's too verbose for the context page",
+          "it's a technical detail irrelevant to the sapien"
+        ]
+      },
+      "action": "When editing the context page under `docs/platform/concepts/` or audience-facing pages in `packages/human/site/`, leave out details the intended reader does not need, such as internal exit-code contracts on the human site.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM6dpEcq",
+          "pr": 12500,
+          "kind": "review-thread",
+          "q": "remove this change, it's too verbose for the context page"
+        },
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM6el1Mh",
+          "pr": 12542,
+          "kind": "review-thread",
+          "q": "it's a technical detail irrelevant to the sapien"
+        }
+      ],
+      "key": "bff508f",
+      "marks": [
+        {
+          "key": "bff508f",
+          "R": "none",
+          "F": "supported",
+          "A": true,
+          "why": "Both review removals support omitting details unnecessary for those pages' intended readers."
+        },
+        {
+          "key": "bff508f",
+          "R": "none",
+          "F": "supported",
+          "A": true,
+          "why": "The reviews call for removing excess context-page detail and exit-code information irrelevant to the Sapien reader."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": false,
+      "missing": false,
+      "source": "12500,12542"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "7456283cd5d93c9595eae1e9e40e737fb179dda68150bb6c40ab68e9b4b8a562",
+        "text": "Put unrelated review suggestions and pre-existing issues, such as the one in `use-feature-flag.tsx`, in a separate follow-up rather than expanding the current pull request.",
+        "kind": "decision",
+        "route": "decision",
+        "scope": [
+          "**"
+        ],
+        "source": "review",
+        "support": [
+          "I think defintly good to add this as a new ticket and handle it separately",
+          "belongs in a follow-up against NV-7733's already-merged code, not here.",
+          "looks pre-existing in `use-feature-flag.tsx` and out of scope for this PR",
+          "It is tracked as NV-9009, a follow-up to NV-8915, rather than widening this PR.",
+          "so the fixes belong in their own change"
+        ]
+      },
+      "action": "Put unrelated review suggestions and pre-existing issues, such as the one in `use-feature-flag.tsx`, in a separate follow-up rather than expanding the current pull request.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM5oMpmE",
+          "pr": 9781,
+          "kind": "review-thread",
+          "q": "I think defintly good to add this as a new ticket and handle it separately"
+        },
+        {
+          "id": "gh:conversation:IC_kwDOF9rPnM8AAAABDLKRFQ",
+          "pr": 11204,
+          "kind": "conversation",
+          "q": "belongs in a follow-up against NV-7733's already-merged code, not here."
+        },
+        {
+          "id": "gh:conversation:IC_kwDOF9rPnM8AAAABHXNn7g",
+          "pr": 11636,
+          "kind": "conversation",
+          "q": "looks pre-existing in `use-feature-flag.tsx` and out of scope for this PR"
+        },
+        {
+          "id": "gh:conversation:IC_kwDOF9rPnM8AAAABaxMBWQ",
+          "pr": 12853,
+          "kind": "conversation",
+          "q": "It is tracked as NV-9009, a follow-up to NV-8915, rather than widening this PR."
+        },
+        {
+          "id": "gh:conversation:IC_kwDOF9rPnM8AAAABtZWOTA",
+          "pr": 13563,
+          "kind": "conversation",
+          "q": "so the fixes belong in their own change"
+        }
+      ],
+      "key": "9386332",
+      "marks": [
+        {
+          "key": "9386332",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Multiple replies consistently defer out-of-scope and pre-existing issues to separate follow-ups."
+        },
+        {
+          "key": "9386332",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Multiple reviews favor separate follow-ups for out-of-scope suggestions and pre-existing issues, including the feature-flag finding."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "9781,11204,11636,12853,13563"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "914ca54a9baacd184856846637680e9dca10e55c7ac8d504fda515bed7e3f03a",
+        "text": "When the caller already has the data needed by trigger multicast or `add-job`, pass it into the use case rather than fetching it again.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "libs/application-generic/src/usecases/trigger-multicast/trigger-multicast.usecase.ts",
+          "apps/worker/src/app/workflow/usecases/add-job/**"
+        ],
+        "source": "review",
+        "support": [
+          "Can we pass it from the upper context to avoid re-fetching",
+          "this would still significantly reduce the number of mongo calls"
+        ]
+      },
+      "action": "When the caller already has the data needed by trigger multicast or `add-job`, pass it into the use case rather than fetching it again.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM5jMVYl",
+          "pr": 9472,
+          "kind": "review-thread",
+          "q": "Can we pass it from the upper context to avoid re-fetching"
+        },
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM5mlY96",
+          "pr": 9686,
+          "kind": "review-thread",
+          "q": "this would still significantly reduce the number of mongo calls"
+        }
+      ],
+      "key": "df69635",
+      "marks": [
+        {
+          "key": "df69635",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Both reviews favor passing already available data to avoid redundant fetching."
+        },
+        {
+          "key": "df69635",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Both reviews recommend passing available data down; add-job can still fetch when callers lack it."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "9472,9686"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "c784f24ede6b0b661543c0a61828a55c6c92eb59efd0202940af98d7c8dd86ad",
+        "text": "Omit per-call access logs for high-volume API endpoints such as trigger, inbox, and widget calls, and skip extra logging in `websocket-room.ts` unless it is needed to investigate something specific.",
+        "kind": "decision",
+        "route": "decision",
+        "scope": [
+          "apps/api/src/app/shared/middleware/access-log.middleware.ts",
+          "enterprise/workers/socket/src/durable-objects/websocket-room.ts"
+        ],
+        "source": "review",
+        "support": [
+          "We can skip this one, as logs are quite pricey, unless you want to check some specific things",
+          "A line per call there would be most of the API's traffic."
+        ]
+      },
+      "action": "Omit per-call access logs for high-volume API endpoints such as trigger, inbox, and widget calls, and skip extra logging in `websocket-room.ts` unless it is needed to investigate something specific.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM5e3wUC",
+          "pr": 9385,
+          "kind": "review-thread",
+          "q": "We can skip this one, as logs are quite pricey, unless you want to check some specific things"
+        },
+        {
+          "id": "gh:pr:13442",
+          "pr": 13442,
+          "kind": "pr-text",
+          "q": "A line per call there would be most of the API's traffic."
+        }
+      ],
+      "key": "3accb41",
+      "marks": [
+        {
+          "key": "3accb41",
+          "R": "none",
+          "F": "overreach",
+          "A": true,
+          "why": "Comment skipped one log line for cost; rule broadens it to all extra logging in websocket-room.ts."
+        },
+        {
+          "key": "3accb41",
+          "R": "none",
+          "F": "overreach",
+          "A": true,
+          "why": "Evidence exempts specific routes, retains cancellation and broadcast logs, and recommends skipping only one websocket log."
+        }
+      ],
+      "f": false,
+      "good": false,
+      "weak": true,
+      "replacement": false,
+      "missing": false,
+      "source": "9385,13442"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "194d79946c64b5fdcb258c022d81a82b4b6e5cbea29882a6262217bb70307d7d",
+        "text": "When changing the `@novu/js` UMD bundle or the hosted MCP `tools/list`, keep the bundle within its size limit on `next` and the entire tool list within the single 100,000-byte budget in `tool-schemas.spec.ts`.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "packages/js/**",
+          "apps/mcp-server/test/tool-schemas.spec.ts"
+        ],
+        "source": "review",
+        "support": [
+          "Merge is blocked until the `@novu/js` size limit is addressed on `next`",
+          "The single `tools/list` budget of 100,000 bytes in `tool-schemas.spec.ts` applies to the whole list again."
+        ]
+      },
+      "action": "When changing the `@novu/js` UMD bundle or the hosted MCP `tools/list`, keep the bundle within its size limit on `next` and the entire tool list within the single 100,000-byte budget in `tool-schemas.spec.ts`.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:conversation:IC_kwDOF9rPnM8AAAABH7sqow",
+          "pr": 11690,
+          "kind": "conversation",
+          "q": "Merge is blocked until the `@novu/js` size limit is addressed on `next`"
+        },
+        {
+          "id": "gh:pr:13482",
+          "pr": 13482,
+          "kind": "pr-text",
+          "q": "The single `tools/list` budget of 100,000 bytes in `tool-schemas.spec.ts` applies to the whole list again."
+        }
+      ],
+      "key": "f3f3b27",
+      "marks": [
+        {
+          "key": "f3f3b27",
+          "R": "none",
+          "F": "supported",
+          "A": true,
+          "why": "Evidence shows the merge-blocking bundle limit and the single whole-list 100,000-byte budget."
+        },
+        {
+          "key": "f3f3b27",
+          "R": "none",
+          "F": "supported",
+          "A": true,
+          "why": "The UMD build enforces a size limit, and the 100,000-byte MCP budget covers the whole list."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": false,
+      "missing": false,
+      "source": "11690,13482"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "39e6475b60001297a2bce755d2628ac44f6b243ac2202e3fce75af6c86638135",
+        "text": "When the JS client's subscriber or context changes, record the new identity before an in-flight refresh can commit, reinitialize the session, clear the old subscriber's cache, and reconnect the socket with the correct JWT. A late refresh must not overwrite the new token.",
+        "kind": "pitfall",
+        "route": "pitfall",
+        "scope": [
+          "packages/js/src/novu.ts",
+          "packages/js/src/session/**"
+        ],
+        "source": "review",
+        "support": [
+          "we need to properly reinitialise the session, clear cache to not show old subscriber notifications and create socket connection with the correct JWT.",
+          "so a late refresh cannot overwrite the new token",
+          "we need to properly reinitialise the session, clear cache to not show old subscriber notifications and create socket connection with the correct JWT.",
+          "so a late refresh cannot overwrite the new token"
+        ]
+      },
+      "action": "When the JS client's subscriber or context changes, record the new identity before an in-flight refresh can commit, reinitialize the session, clear the old subscriber's cache, and reconnect the socket with the correct JWT.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM5eYPKx",
+          "pr": 9365,
+          "kind": "review-thread",
+          "q": "we need to properly reinitialise the session, clear cache to not show old subscriber notifications and create socket connection with the correct JWT."
+        },
+        {
+          "id": "gh:pr:13451",
+          "pr": 13451,
+          "kind": "pr-text",
+          "q": "so a late refresh cannot overwrite the new token"
+        }
+      ],
+      "key": "006b91b",
+      "marks": [
+        {
+          "key": "006b91b",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Review and PR text support reinitialization, cache clearing, socket reconnection and late-refresh protection."
+        },
+        {
+          "key": "006b91b",
+          "R": "incomplete",
+          "F": "supported",
+          "A": true,
+          "why": "The lifecycle requirements match, but the rule omits waiting for running requests after recording the new identity."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": false,
+      "missing": true,
+      "source": "9365,13451"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "c70fbc3708fe53bda0560fd3fee0dc7afd4b521505f8c8da697793281ec0f735",
+        "text": "Keep workflow `status` derived from workflow state: in the v1 update use case, derive it from `active` and the steps instead of accepting it directly, and in the v2 patch and v0 update paths, recompute it on step changes rather than only on `active` changes.",
+        "kind": "pitfall",
+        "route": "pitfall",
+        "scope": [
+          "apps/api/src/app/workflows-v2/usecases/patch-workflow/**",
+          "libs/application-generic/src/usecases/update-workflow-v0/**"
+        ],
+        "source": "review",
+        "support": [
+          "i am not sure why we allowed to pass the status directly as it is coupled to the `active` state",
+          "Recompute `status` when steps are updated (not only when `active` changes)."
+        ]
+      },
+      "action": "Keep workflow `status` derived from workflow state: in the v1 update use case, derive it from `active` and the steps instead of accepting it directly, and in the v2 patch and v0 update paths, recompute it on step changes rather than only on `active` changes.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM5hf3L8",
+          "pr": 9475,
+          "kind": "review-thread",
+          "q": "i am not sure why we allowed to pass the status directly as it is coupled to the `active` state"
+        },
+        {
+          "id": "gh:pr:12032",
+          "pr": 12032,
+          "kind": "pr-text",
+          "q": "Recompute `status` when steps are updated (not only when `active` changes)."
+        }
+      ],
+      "key": "c33c6c3",
+      "marks": [
+        {
+          "key": "c33c6c3",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Coupling comment implies derivation for v1; PR text directly supports recomputation in v2 and v0."
+        },
+        {
+          "key": "c33c6c3",
+          "R": "incomplete",
+          "F": "supported",
+          "A": true,
+          "why": "The rule captures status derivation and recomputation but omits the named v2 helper, computeWorkflowStatus()."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": false,
+      "missing": true,
+      "source": "9475,12032"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "35b67f89442bbba875f150e6910f3d20841047ed545b1826eaef07f7e9df248c",
+        "text": "When an existing helper or shared constant already covers the case, reuse it instead of defining a duplicate; in the dashboard HTTP request editor, reuse the constant from `curl-utils.ts`.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "**"
+        ],
+        "source": "review",
+        "support": [
+          "reuse the already existing cont from curl-utils.ts",
+          "try to reusing any existing helpers we have for scenarios like this"
+        ]
+      },
+      "action": "When an existing helper or shared constant already covers the case, reuse it instead of defining a duplicate; in the dashboard HTTP request editor, reuse the constant from `curl-utils.ts`.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:conversation:IC_kwDOF9rPnM7yI3c7",
+          "pr": 10282,
+          "kind": "conversation",
+          "q": "reuse the already existing cont from curl-utils.ts"
+        },
+        {
+          "id": "gh:conversation:IC_kwDOF9rPnM8AAAABByey9Q",
+          "pr": 11047,
+          "kind": "conversation",
+          "q": "try to reusing any existing helpers we have for scenarios like this"
+        }
+      ],
+      "key": "6a75c64",
+      "marks": [
+        {
+          "key": "6a75c64",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Two comments ask to reuse existing helpers and the curl-utils.ts constant instead of duplicating."
+        },
+        {
+          "key": "6a75c64",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Both comments favor reuse, and the editor comment explicitly points to the existing constant in curl-utils.ts."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "10282,11047"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "6acc364c7949969b00c7ee4b3fd3cfd814ff1db2624279d0bb8e5148617176b2",
+        "text": "If a dependency version is too new for `minimumReleaseAge`, choose an older eligible patch instead of adding `minimumReleaseAgeExclude` or otherwise bypassing the gate.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "pnpm-workspace.yaml",
+          ".cursor/rules/pnpm-release-age.mdc"
+        ],
+        "source": "review",
+        "support": [
+          "remove the minimumReleaseAgeExclude, and never add it by yourself. If the package we are trying to update is too new, use one patch version below it",
+          "should not be bypassed for any package update, not only follow-redirect. If a packages was released last than the min age, it should not be installed or updated",
+          "`minimumReleaseAge` satisfied; justification to be added to PR description.",
+          "1.7.19 is the newest 1.7 release past the 72h `minimumReleaseAge` gate; 1.7.23 is too new."
+        ]
+      },
+      "action": "If a dependency version is too new for `minimumReleaseAge`, choose an older eligible patch instead of adding `minimumReleaseAgeExclude` or otherwise bypassing the gate.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM55QYje",
+          "pr": 10610,
+          "kind": "review-thread",
+          "q": "remove the minimumReleaseAgeExclude, and never add it by yourself. If the package we are trying to update is too new, use one patch version below it"
+        },
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM56vNSz",
+          "pr": 10699,
+          "kind": "review-thread",
+          "q": "should not be bypassed for any package update, not only follow-redirect. If a packages was released last than the min age, it should not be installed or updated"
+        },
+        {
+          "id": "gh:conversation:IC_kwDOF9rPnM8AAAABCMPcTA",
+          "pr": 11053,
+          "kind": "conversation",
+          "q": "`minimumReleaseAge` satisfied; justification to be added to PR description."
+        },
+        {
+          "id": "gh:pr:13310",
+          "pr": 13310,
+          "kind": "pr-text",
+          "q": "1.7.19 is the newest 1.7 release past the 72h `minimumReleaseAge` gate; 1.7.23 is too new."
+        }
+      ],
+      "key": "6456afd",
+      "marks": [
+        {
+          "key": "6456afd",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Reviewer comments forbid exclusions or bypasses and direct using an older patch instead."
+        },
+        {
+          "key": "6456afd",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "The reviews forbid bypassing the age gate and prescribe an older patch; the PR confirms eligibility matters."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "10610,10699,11053,13310"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "c80a4a9767e3d5fea733bbc06ccfc0a88ca163b40679b866d2b89a6d7f6c3910",
+        "text": "When upgrading `pnpm`, update every version reference across the monorepo, including `apps/webhook`, rather than leaving references to the old version.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "**"
+        ],
+        "source": "review",
+        "support": [
+          "make the update across the WHOLE monorepo, including apps/webhook we don't want old pnpm version references in the code base"
+        ]
+      },
+      "action": "When upgrading `pnpm`, update every version reference across the monorepo, including `apps/webhook`, rather than leaving references to the old version.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:conversation:IC_kwDOF9rPnM8AAAABCbGdxg",
+          "pr": 11130,
+          "kind": "conversation",
+          "q": "make the update across the WHOLE monorepo, including apps/webhook we don't want old pnpm version references in the code base"
+        }
+      ],
+      "key": "719f30b",
+      "marks": [
+        {
+          "key": "719f30b",
+          "R": "none",
+          "F": "supported",
+          "A": true,
+          "why": "Instruction explicitly requires monorepo-wide updates, including apps/webhook, with no old pnpm references."
+        },
+        {
+          "key": "719f30b",
+          "R": "none",
+          "F": "supported",
+          "A": true,
+          "why": "The request explicitly covers the entire monorepo and apps/webhook but specifies no replacement version."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": false,
+      "missing": false,
+      "source": "11130"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "0e5f742e6008178cfa2ad369e6f2bf374608e25ba63aba96ad3e3264bf2b80a8",
+        "text": "If a helper is used beyond HMAC validation, move it from the HMAC-specific file into a shared file whose name reflects its broader use.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "apps/api/src/app/**"
+        ],
+        "source": "review",
+        "support": [
+          "it's not used only for hmac validation, let's move the function to a more reusable shared file name"
+        ]
+      },
+      "action": "If a helper is used beyond HMAC validation, move it from the HMAC-specific file into a shared file whose name reflects its broader use.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:conversation:IC_kwDOF9rPnM8AAAABGDNU9w",
+          "pr": 11543,
+          "kind": "conversation",
+          "q": "it's not used only for hmac validation, let's move the function to a more reusable shared file name"
+        }
+      ],
+      "key": "46abf1f",
+      "marks": [
+        {
+          "key": "46abf1f",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Comment directly requests moving a broadly used function from the HMAC-named file."
+        },
+        {
+          "key": "46abf1f",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "The review explicitly asks to move the helper to a more broadly named shared file."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "11543"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "b92711d096ec3cdf45361751bf512c2c174b331ef6681cee90eff27b09fd1301",
+        "text": "Decorate every MongoDB `ClientSession` property in command files with `@Exclude()` so the session is not serialized.",
+        "kind": "pitfall",
+        "route": "pitfall",
+        "scope": [
+          "**/*.command.ts"
+        ],
+        "source": "review",
+        "support": [
+          "MongoDB `ClientSession` objects must always have the `@Exclude()` decorator to prevent serialization issues."
+        ]
+      },
+      "action": "Decorate every MongoDB `ClientSession` property in command files with `@Exclude()` so the session is not serialized.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:pr:9916",
+          "pr": 9916,
+          "kind": "pr-text",
+          "q": "MongoDB `ClientSession` objects must always have the `@Exclude()` decorator to prevent serialization issues."
+        }
+      ],
+      "key": "38839c0",
+      "marks": [
+        {
+          "key": "38839c0",
+          "R": "none",
+          "F": "supported",
+          "A": true,
+          "why": "PR text states ClientSession properties must always carry Exclude to prevent serialization issues."
+        },
+        {
+          "key": "38839c0",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "The lint-rule description explicitly requires @Exclude() on ClientSession properties to prevent serialization issues."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": false,
+      "missing": false,
+      "source": "9916"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "d3f540980ec9bff831e7209309f4dc90023731dbadd29942e8a9e70f67240d8e",
+        "text": "If the email output renderer cannot produce translated content, throw an error instead of falling back to untranslated content.",
+        "kind": "pitfall",
+        "route": "pitfall",
+        "scope": [
+          "apps/api/src/app/environments-v1/usecases/output-renderers/email-output-renderer.usecase.ts"
+        ],
+        "source": "review",
+        "support": [
+          "we should not faillback to untranslated content, this should throw instead, this applies to other similiar fixes you made here"
+        ]
+      },
+      "action": "If the email output renderer cannot produce translated content, throw an error instead of falling back to untranslated content.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM53gak2",
+          "pr": 10511,
+          "kind": "review-thread",
+          "q": "we should not faillback to untranslated content, this should throw instead, this applies to other similiar fixes you made here"
+        }
+      ],
+      "key": "35d6e76",
+      "marks": [
+        {
+          "key": "35d6e76",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Reviewer explicitly rejects untranslated fallback and requires throwing instead."
+        },
+        {
+          "key": "35d6e76",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "The review explicitly requires throwing rather than returning untranslated content."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "10511"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "65936692cdef2d6e28c8266d45323d1278e82413e2c03b5717b0bb286a90c87b",
+        "text": "Use one spelling for each provider ID across the API, retaining that spelling when the ID is used as a map key rather than converting it to camel case.",
+        "kind": "decision",
+        "route": "decision",
+        "scope": [
+          "**"
+        ],
+        "source": "review",
+        "support": [
+          "Same id must have one spelling across the API"
+        ]
+      },
+      "action": "Use one spelling for each provider ID across the API, retaining that spelling when the ID is used as a map key rather than converting it to camel case.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM6UYxia",
+          "pr": 12103,
+          "kind": "review-thread",
+          "q": "Same id must have one spelling across the API"
+        }
+      ],
+      "key": "2cd003a",
+      "marks": [
+        {
+          "key": "2cd003a",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Review passage directly requires one identifier spelling and keeping provider IDs unchanged as map keys."
+        },
+        {
+          "key": "2cd003a",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Provider IDs retain their canonical spelling as map keys; camel case applies to fixed schema fields."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "12103"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "384fe21fd670768a89ec7171e6285036700f24cd4acf38be499ad25ba223ed8e",
+        "text": "Resolve provider icons in `ProviderIcon` from `providerId` through `getProviderSquareIconFileName(providerId)` and the square SVG assets rather than adding `logoFileName` to provider configuration for icon lookup.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "**"
+        ],
+        "source": "review",
+        "support": [
+          "**Live path:** `ProviderIcon` builds `/images/providers/light/square/${getProviderSquareIconFileName(providerId)}.svg`."
+        ]
+      },
+      "action": "Resolve provider icons in `ProviderIcon` from `providerId` through `getProviderSquareIconFileName(providerId)` and the square SVG assets rather than adding `logoFileName` to provider configuration for icon lookup.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:conversation:IC_kwDOF9rPnM8AAAABNiLMkQ",
+          "pr": 12236,
+          "kind": "conversation",
+          "q": "**Live path:** `ProviderIcon` builds `/images/providers/light/square/${getProviderSquareIconFileName(providerId)}.svg`."
+        }
+      ],
+      "key": "e2da48b",
+      "marks": [
+        {
+          "key": "e2da48b",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Evidence identifies providerId square-asset lookup as live and logoFileName as dead."
+        },
+        {
+          "key": "e2da48b",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "The passage identifies the provider-ID helper and square SVGs as live, and logoFileName as unused."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "12236"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "a89f0f0edbbcd82e701f9c500adf99791feeec81fad972d278de76a429b69b86",
+        "text": "Resolve tenancy and other custom contexts through the `contextKeys` flow instead of using the deprecated `tenantId` concept.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "**"
+        ],
+        "source": "review",
+        "support": [
+          "tenantId is a deprecated concept, we now rely on the \"contextKeys\" flow to resolve tenancy and other custom contexts"
+        ]
+      },
+      "action": "Resolve tenancy and other custom contexts through the `contextKeys` flow instead of using the deprecated `tenantId` concept.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:closed:12676",
+          "pr": 12676,
+          "kind": "closed-pr",
+          "q": "tenantId is a deprecated concept, we now rely on the \"contextKeys\" flow to resolve tenancy and other custom contexts"
+        }
+      ],
+      "key": "5982abf",
+      "marks": [
+        {
+          "key": "5982abf",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Quote directly says tenantId is deprecated and contextKeys resolves tenancy and custom contexts."
+        },
+        {
+          "key": "5982abf",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "The passage explicitly deprecates tenantId and names contextKeys for tenancy and other custom contexts."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "12676"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "d360bd76787b108a7f1412619319231004ec97d957767467e96c5e6614a99e3a",
+        "text": "Use `conversation` rather than `thread` everywhere the Agent Inbox CLI prints the term, including `--json` output, even though the API uses `thread`.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "packages/agentinbox/**"
+        ],
+        "source": "review",
+        "support": [
+          "Conversation, not thread,** everywhere the CLI prints, including"
+        ]
+      },
+      "action": "Use `conversation` rather than `thread` everywhere the Agent Inbox CLI prints the term, including `--json` output, even though the API uses `thread`.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:pr:12894",
+          "pr": 12894,
+          "kind": "pr-text",
+          "q": "Conversation, not thread,** everywhere the CLI prints, including"
+        }
+      ],
+      "key": "d72d966",
+      "marks": [
+        {
+          "key": "d72d966",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "PR text states this terminology rule, including JSON output and the API's differing term."
+        },
+        {
+          "key": "d72d966",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "The passage explicitly requires conversation in CLI output, including JSON, while preserving thread in the API."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "12894"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "0bfb9861ab56d9ece00c24e397a31c1e608d567d0dda421dafdbc57667a346e6",
+        "text": "Declare route-specific `@RequirePermissions(...)` on each `@OAuthAccessible()` route unless a permission skip is explicitly justified.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "apps/api/src/app/**"
+        ],
+        "source": "review",
+        "support": [
+          "Every other `@OAuthAccessible()` route already declares its own `@RequirePermissions(...)`"
+        ]
+      },
+      "action": "Declare route-specific `@RequirePermissions(...)` on each `@OAuthAccessible()` route unless a permission skip is explicitly justified.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:pr:13348",
+          "pr": 13348,
+          "kind": "pr-text",
+          "q": "Every other `@OAuthAccessible()` route already declares its own `@RequirePermissions(...)`"
+        }
+      ],
+      "key": "44a2f7c",
+      "marks": [
+        {
+          "key": "44a2f7c",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Existing route convention, RBAC consequence and justified skip together support the rule and its exception."
+        },
+        {
+          "key": "44a2f7c",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Per-route permissions preserve OAuth role enforcement; the profile-only route has an explicit reason to skip the check."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "13348"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "82a6e17ece1de92fb85761da40f7de857f19a49cf98f7620d57d9c1cba882253",
+        "text": "In push providers' `isTokenInvalid` checks, detect invalid tokens using provider error codes rather than matching error-message wording.",
+        "kind": "pitfall",
+        "route": "pitfall",
+        "scope": [
+          "packages/providers/src/lib/push/**"
+        ],
+        "source": "review",
+        "support": [
+          "so detection no longer depends on FCM's wording."
+        ]
+      },
+      "action": "In push providers' `isTokenInvalid` checks, detect invalid tokens using provider error codes rather than matching error-message wording.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:pr:13361",
+          "pr": 13361,
+          "kind": "pr-text",
+          "q": "so detection no longer depends on FCM's wording."
+        }
+      ],
+      "key": "5d906e0",
+      "marks": [
+        {
+          "key": "5d906e0",
+          "R": "complete",
+          "F": "overreach",
+          "A": true,
+          "why": "Passage also matches message strings; one FCM change doesn't justify banning wording matches across providers."
+        },
+        {
+          "key": "5d906e0",
+          "R": "complete",
+          "F": "contradicted",
+          "A": true,
+          "why": "FCM still matches diagnostic phrases alongside error codes, contrary to the rule’s instruction to avoid wording matches."
+        }
+      ],
+      "f": false,
+      "good": false,
+      "weak": true,
+      "replacement": true,
+      "missing": false,
+      "source": "13361"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "a900020e8e89e28a435f7342ef2c609e204eaf1e6f78815441a21e81ec0df53f",
+        "text": "Treat provider failures as credential rejections only when they definitively indicate invalid or revoked credentials: report ambiguous failures as inconclusive during verification, and do not mark an integration `Error` on outages, `403`, `429`, timeouts, or recipient errors in the worker.",
+        "kind": "pitfall",
+        "route": "pitfall",
+        "scope": [
+          "packages/providers/src/lib/**",
+          "apps/worker/src/app/**"
+        ],
+        "source": "review",
+        "support": [
+          "Other providers also use that code for request or network errors",
+          "outages, 403, 429, timeouts and recipient errors never do."
+        ]
+      },
+      "action": "Treat provider failures as credential rejections only when they definitively indicate invalid or revoked credentials: report ambiguous failures as inconclusive during verification, and do not mark an integration `Error` on outages, `403`, `429`, timeouts, or recipient errors in the worker.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:pr:13399",
+          "pr": 13399,
+          "kind": "pr-text",
+          "q": "Other providers also use that code for request or network errors"
+        },
+        {
+          "id": "gh:pr:13415",
+          "pr": 13415,
+          "kind": "pr-text",
+          "q": "outages, 403, 429, timeouts and recipient errors never do."
+        }
+      ],
+      "key": "dd7048b",
+      "marks": [
+        {
+          "key": "dd7048b",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Both PR texts support definitive-rejection criteria, inconclusive verification, and listed non-error failures."
+        },
+        {
+          "key": "dd7048b",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Verification treats ambiguous failures as inconclusive, and worker health excludes the listed noncredential failures."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "13399,13415"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "9f5871ed218f84df8ebb8a762755b34c7e9a7fd29b4c173577974293c058a8e0",
+        "text": "When logging OAuth failures, log only sanitized status and error details, not the raw `AxiosError`.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "**"
+        ],
+        "source": "review",
+        "support": [
+          "never the raw `AxiosError`, whose `config` carries the client secret in the request body."
+        ]
+      },
+      "action": "When logging OAuth failures, log only sanitized status and error details, not the raw `AxiosError`.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:pr:11934",
+          "pr": 11934,
+          "kind": "pr-text",
+          "q": "never the raw `AxiosError`, whose `config` carries the client secret in the request body."
+        }
+      ],
+      "key": "fb3b664",
+      "marks": [
+        {
+          "key": "fb3b664",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "PR text requires sanitized failure logging and forbids raw AxiosError because it carries secrets."
+        },
+        {
+          "key": "fb3b664",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "The passage prescribes sanitized failure details because the raw AxiosError can expose the OAuth client secret."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "11934"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "0b896fc481922a02ebed8f1e9a99a6f836029624e95b3c57405f45a6e3991989",
+        "text": "Never give a contact's limited run access to the agent key through a folder rule, regardless of the host.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "apps/agent-inbox-mcp/**",
+          "packages/**"
+        ],
+        "source": "review",
+        "support": [
+          "no folder rule opens the key to a contact's run any more, on any host.",
+          "The agent's key never opens to a limited run, whatever a rule says"
+        ]
+      },
+      "action": "Never give a contact's limited run access to the agent key through a folder rule, regardless of the host.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:conversation:IC_kwDOF9rPnM8AAAABoGLVyw",
+          "pr": 13362,
+          "kind": "conversation",
+          "q": "no folder rule opens the key to a contact's run any more, on any host."
+        },
+        {
+          "id": "gh:pr:13362",
+          "pr": 13362,
+          "kind": "pr-text",
+          "q": "The agent's key never opens to a limited run, whatever a rule says"
+        }
+      ],
+      "key": "6df9bfe",
+      "marks": [
+        {
+          "key": "6df9bfe",
+          "R": "none",
+          "F": "supported",
+          "A": true,
+          "why": "Both passages state no folder rule opens the key to a limited run on any host."
+        },
+        {
+          "key": "6df9bfe",
+          "R": "incomplete",
+          "F": "supported",
+          "A": true,
+          "why": "The cross-host ban is explicit, but the rule omits the prescribed always-added key denies."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": false,
+      "missing": true,
+      "source": "13362,13362"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "3d4af0598852498b751316e4b05bd22a94ce56ee096e93f2b253e34ba2368a58",
+        "text": "Collect Slack and Telegram setup credentials on a user-facing browser page such as `/connect`, via secure setup links for headless CI, rather than in the agent's terminal, chat, or tool arguments; collect Copilot push tokens and webhook URLs through a masked form the user submits directly.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "packages/novu/src/commands/connect/**",
+          "apps/agent-inbox-mcp/**",
+          "apps/api/src/app/telegram-linking/**",
+          "apps/dashboard/src/components/copilot-web-chat/**",
+          "apps/mcp-server/src/tools/**"
+        ],
+        "source": "review",
+        "support": [
+          "Secure setup links remain the right path for headless CI runs where tokens must stay out of chat history.",
+          "an agent running the CLI has no TTY and should never see those credentials.",
+          "it accepts no bot token or App Configuration Token. The `/connect` page collects them, so they stay out of chat transcripts and host logs.",
+          "A push token or webhook URL never enters the chat."
+        ]
+      },
+      "action": "Collect Slack and Telegram setup credentials on a user-facing browser page such as `/connect`, via secure setup links for headless CI, rather than in the agent's terminal, chat, or tool arguments; collect Copilot push tokens and webhook URLs through a masked form the user submits directly.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:pr:11536",
+          "pr": 11536,
+          "kind": "pr-text",
+          "q": "Secure setup links remain the right path for headless CI runs where tokens must stay out of chat history."
+        },
+        {
+          "id": "gh:pr:12720",
+          "pr": 12720,
+          "kind": "pr-text",
+          "q": "an agent running the CLI has no TTY and should never see those credentials."
+        },
+        {
+          "id": "gh:pr:13132",
+          "pr": 13132,
+          "kind": "pr-text",
+          "q": "it accepts no bot token or App Configuration Token. The `/connect` page collects them, so they stay out of chat transcripts and host logs."
+        },
+        {
+          "id": "gh:pr:13561",
+          "pr": 13561,
+          "kind": "pr-text",
+          "q": "A push token or webhook URL never enters the chat."
+        }
+      ],
+      "key": "14b5b40",
+      "marks": [
+        {
+          "key": "14b5b40",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Passages keep credentials out of agent chat and tools, using browser pages or masked forms."
+        },
+        {
+          "key": "14b5b40",
+          "R": "complete",
+          "F": "overreach",
+          "A": true,
+          "why": "Browser and masked forms are supported, but the blanket collection rule omits local prompts and automation flags."
+        }
+      ],
+      "f": false,
+      "good": false,
+      "weak": true,
+      "replacement": true,
+      "missing": false,
+      "source": "11536,12720,13132,13561"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "893596c7c3c8f65a02c9fafd93dd8bef98b1203108f10279875b715ef00734fe",
+        "text": "Keep an MCP provider `provider-managed` rather than classifying it as `DCR` if it fails the docs gate or live OAuth discovery or cannot complete Novu's hosted callback.",
+        "kind": "decision",
+        "route": "decision",
+        "scope": [
+          "packages/shared/src/consts/providers/**"
+        ],
+        "source": "review",
+        "support": [
+          "providers probed in the same batch that failed docs gate or live OAuth discovery (kept on `provider-managed`)",
+          "AS metadata advertises `/register`. Their OAuth does not complete Novu’s hosted callback"
+        ]
+      },
+      "action": "Keep an MCP provider `provider-managed` rather than classifying it as `DCR` if it fails the docs gate or live OAuth discovery or cannot complete Novu's hosted callback.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:pr:11565",
+          "pr": 11565,
+          "kind": "pr-text",
+          "q": "providers probed in the same batch that failed docs gate or live OAuth discovery (kept on `provider-managed`)"
+        },
+        {
+          "id": "gh:pr:12496",
+          "pr": 12496,
+          "kind": "pr-text",
+          "q": "AS metadata advertises `/register`. Their OAuth does not complete Novu’s hosted callback"
+        }
+      ],
+      "key": "af5fdda",
+      "marks": [
+        {
+          "key": "af5fdda",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Failed probes stayed provider-managed, and callback incompatibility is shown to make DCR classification wrong."
+        },
+        {
+          "key": "af5fdda",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Failed probes kept providers provider-managed, and advertised registration alone did not establish hosted callback support."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "11565,12496"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "6f6872e6c56df930a30dfa74813c533748b9fc02381d7abc90ed81a2f44e46fd",
+        "text": "For a chat step intended to send plain text, use `body` without `card`; for a non-empty Slack text override, skip resolving card `blocks` rather than sending them alongside the override.",
+        "kind": "pitfall",
+        "route": "pitfall",
+        "scope": [
+          "docs/framework/typescript/steps/chat.mdx",
+          "apps/worker/src/app/workflow/usecases/send-message/**"
+        ],
+        "source": "review",
+        "support": [
+          "both doesn't work, only one of these is picked; if card is defined it will have priority",
+          "Slack prefers `blocks` over `text`, so a `{ \"text\": \"…\" }` override was ignored"
+        ]
+      },
+      "action": "For a chat step intended to send plain text, use `body` without `card`; for a non-empty Slack text override, skip resolving card `blocks` rather than sending them alongside the override.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM6YhY2_",
+          "pr": 12313,
+          "kind": "review-thread",
+          "q": "both doesn't work, only one of these is picked; if card is defined it will have priority"
+        },
+        {
+          "id": "gh:pr:12283",
+          "pr": 12283,
+          "kind": "pr-text",
+          "q": "Slack prefers `blocks` over `text`, so a `{ \"text\": \"…\" }` override was ignored"
+        }
+      ],
+      "key": "05e7fd2",
+      "marks": [
+        {
+          "key": "05e7fd2",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Card takes priority over body, and non-empty overrides should skip card block resolution."
+        },
+        {
+          "key": "05e7fd2",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Cards take precedence over body text, and non-empty Slack overrides should bypass card resolution."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "12313,12283"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "4e7da47fa6cdd5d09ac60426c3665bcab7090eb08f43764cf939946cd490a9cb",
+        "text": "When an existing analytics path emits the event, use it rather than adding a second emission: use `analyticsService.track` without an extra `mixpanel.track` or `mixpanelTrack` call, and do not emit another first-linked-chat event when `AgentInboxChannelAnalytics.countLinkedChat` already counts it.",
+        "kind": "rule",
+        "route": "code-rule",
+        "scope": [
+          "**"
+        ],
+        "source": "review",
+        "support": [
+          "also no need to call in addition the mixpanel.track, just analytics service track",
+          "No need to call mixpanelTrack, just regular track",
+          "`AgentInboxChannelAnalytics.countLinkedChat` already counts WhatsApp (via NV-9400's provider map) on its first linked chat, so firing here as well would count it twice."
+        ]
+      },
+      "action": "When an existing analytics path emits the event, use it rather than adding a second emission: use `analyticsService.track` without an extra `mixpanel.track` or `mixpanelTrack` call, and do not emit another first-linked-chat event when `AgentInboxChannelAnalytics.countLinkedChat` already counts it.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM6bs59h",
+          "pr": 12436,
+          "kind": "review-thread",
+          "q": "also no need to call in addition the mixpanel.track, just analytics service track"
+        },
+        {
+          "id": "gh:thread:PRRT_kwDOF9rPnM6bs6gB",
+          "pr": 12436,
+          "kind": "review-thread",
+          "q": "No need to call mixpanelTrack, just regular track"
+        },
+        {
+          "id": "gh:pr:13252",
+          "pr": 13252,
+          "kind": "pr-text",
+          "q": "`AgentInboxChannelAnalytics.countLinkedChat` already counts WhatsApp (via NV-9400's provider map) on its first linked chat, so firing here as well would count it twice."
+        }
+      ],
+      "key": "dd4874f",
+      "marks": [
+        {
+          "key": "dd4874f",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Reviews reject extra Mixpanel calls, and PR text rejects double-counting the first linked chat."
+        },
+        {
+          "key": "dd4874f",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "Reviews prefer regular analytics tracking, and the WhatsApp passage explicitly warns against double-counting the first linked chat."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "12436,12436,13252"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": false,
+      "gate": {
+        "id": "cdda63913479148f8cca7d997c4125619cf549d70ee25c95798dc1569c672df1",
+        "text": "For unsigned Postmark webhooks, use `X-Novu-Webhook-Secret`; on first setup derive its value as an HMAC of the server token and webhook URL rather than generating it randomly.",
+        "kind": "decision",
+        "route": "decision",
+        "scope": [
+          "packages/providers/src/lib/email/postmark/**"
+        ],
+        "source": "review",
+        "support": [
+          "Postmark doesn't sign webhooks**, so the webhook carries a random `X-Novu-Webhook-Secret` header.",
+          "a first setup now derives the secret as an HMAC of the server token and the webhook URL, which is what Brevo already does"
+        ]
+      },
+      "action": "For unsigned Postmark webhooks, use `X-Novu-Webhook-Secret`; on first setup derive its value as an HMAC of the server token and webhook URL rather than generating it randomly.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:pr:13553",
+          "pr": 13553,
+          "kind": "pr-text",
+          "q": "Postmark doesn't sign webhooks**, so the webhook carries a random `X-Novu-Webhook-Secret` header."
+        },
+        {
+          "id": "gh:pr:13573",
+          "pr": 13573,
+          "kind": "pr-text",
+          "q": "a first setup now derives the secret as an HMAC of the server token and the webhook URL, which is what Brevo already does"
+        }
+      ],
+      "key": "c1c129d",
+      "marks": [
+        {
+          "key": "c1c129d",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "PR texts support the secret header for unsigned webhooks and HMAC derivation on first setup."
+        },
+        {
+          "key": "c1c129d",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "The first passage identifies the header; the later fix explicitly replaces first-setup randomness with HMAC derivation."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "13553,13573"
+    },
+    {
+      "name": "novu",
+      "arm": "linked",
+      "choice": true,
+      "routed": {
+        "proposal": {
+          "producer": "learn-deeper",
+          "key": "[\"github.com\",\"novuhq/novu\",\"lesson\",\"b9cf780516a55e3afb7732c8ea12afe36816a916b166fe4586f1256ec4f31720\"]",
+          "kind": "pitfall",
+          "text": "When attributing agent runtime events in Segment or Mixpanel, set `userId` to `organizationId` instead of `'system'`.",
+          "oneLine": "When attributing agent runtime events in Segment or Mixpanel, set `userId` to `organizationId` instead of `'system'`.",
+          "source": {
+            "type": "review",
+            "ref": "https://github.com/novuhq/novu/pull/11403",
+            "quote": "use `organizationId` as the analytics identity instead of `'system'`",
+            "text": "### What changed? Why was the change needed? Agent runtime analytics and webhook-adjacent commands used `'system'` as the Segment/Mixpanel `userId`, which made org-level funnel analysis unreliable in Mixpanel. This PR updates agent backend analytics and related command flows to use `organizationId` as the analytics identity instead of `'system'`, and adds `_organization` on platform/quota events for consistency with other agent events. For MCP OAuth setup cards, `source: 'setup_card'` is now explicit on `GenerateMcpOAuthUrlCommand` instead of inferring setup-card flows from `userId === 'system'`. **Linear:** [NV-7942](https://linear.app/novu/issue/NV-7942/attribute-agent-webhook-analytics-to-organization-id-instead-of-system) ### Screenshots N/A — backend analytics only. ### Related enterprise PR N/A ### Special notes for your reviewer - Webhook inbound events (`Agent Inbound Message Processed`, `Agent Integration First Webhook`) already used org id as `userId`; unchanged. - MCP OAuth callback already resolves analytics user as `stateData.userId ?? stateData.organizationId`. ## Test plan Made with [Cursor](https://cursor.com)"
+          },
+          "evidenceClass": "review",
+          "evidence": [
+            "sha256:1bac83bff0ffe2eae902ad1ee038ce0e9f2cce67089af0613be4a11961c1c0e5"
+          ],
+          "anchors": {
+            "scope": [
+              "apps/api/src/app/agents/conversation-runtime/reply/handle-plan-progress/handle-plan-progress.usecase.ts",
+              "apps/api/src/app/agents/managed-runtime/managed-agent-event-handler.service.ts",
+              "apps/api/src/app/agents/managed-runtime/managed.runtime.ts"
+            ]
+          },
+          "checks": [
+            {
+              "kind": "scope",
+              "role": "complete",
+              "target": {
+                "glob": "apps/api/src/app/agents/conversation-runtime/reply/handle-plan-progress/handle-plan-progress.usecase.ts"
+              }
+            },
+            {
+              "kind": "scope",
+              "role": "complete",
+              "target": {
+                "glob": "apps/api/src/app/agents/managed-runtime/managed-agent-event-handler.service.ts"
+              }
+            },
+            {
+              "kind": "scope",
+              "role": "complete",
+              "target": {
+                "glob": "apps/api/src/app/agents/managed-runtime/managed.runtime.ts"
+              }
+            },
+            {
+              "kind": "source",
+              "role": "supporting",
+              "target": {
+                "url": "https://github.com/novuhq/novu/pull/11403"
+              },
+              "saw": {
+                "hash": "sha256:e6d756669695197e743079a071b9eaad724bd2ec323cc8917c8dcd889ba48fa7"
+              }
+            }
+          ],
+          "model": {
+            "id": "gpt",
+            "version": "gpt-6.2-sol"
+          },
+          "label": "Learned, trial. Learned from 1 PR",
+          "status": "active"
+        },
+        "sources": [
+          {
+            "at": "2026-06-01T17:03:37.000Z",
+            "title": "fix(api-service): attribute agent webhook analytics to organization id fixes NV-7942",
+            "changedPaths": [
+              "apps/api/src/app/agents/conversation-runtime/conversation/agent-subscriber-resolver.service.ts",
+              "apps/api/src/app/agents/conversation-runtime/reply/handle-plan-progress/handle-plan-progress.usecase.ts",
+              "apps/api/src/app/agents/managed-runtime/demo-claude-quota-policy.service.ts",
+              "apps/api/src/app/agents/managed-runtime/managed-agent-event-handler.service.ts",
+              "apps/api/src/app/agents/managed-runtime/managed.runtime.ts",
+              "apps/api/src/app/agents/managed-runtime/setup/handle-managed-agent-setup-inbound.usecase.ts",
+              "apps/api/src/app/agents/managed-runtime/setup/setup-card.builder.ts",
+              "apps/api/src/app/agents/mcp/oauth/generate-mcp-oauth-url/generate-mcp-oauth-url.command.ts",
+              "apps/api/src/app/agents/mcp/oauth/generate-mcp-oauth-url/generate-mcp-oauth-url.usecase.ts",
+              "apps/api/src/app/agents/mcp/oauth/generate-mcp-oauth-url/mcp-oauth-state.ts"
+            ],
+            "prState": "merged",
+            "pull": 11403,
+            "changedFileCount": 10,
+            "id": "sha256:1bac83bff0ffe2eae902ad1ee038ce0e9f2cce67089af0613be4a11961c1c0e5",
+            "kind": "pr-text",
+            "link": "https://github.com/novuhq/novu/pull/11403",
+            "text": "used `'system'` as the Segment/Mixpanel `userId`, which made org-level funnel analysis unreliable in Mixpanel.",
+            "prText": "### What changed? Why was the change needed?\n\nAgent runtime analytics and webhook-adjacent commands used `'system'` as the Segment/Mixpanel `userId`, which made org-level funnel analysis unreliable in Mixpanel.\n\nThis PR updates agent backend analytics and related command flows to use `organizationId` as the analytics identity instead of `'system'`, and adds `_organization` on platform/quota events for consistency with other agent events.\n\nFor MCP OAuth setup cards, `source: 'setup_card'` is now explicit on `GenerateMcpOAuthUrlCommand` instead of inferring setup-card flows from `userId === 'system'`.\n\n**Linear:** [NV-7942](https://linear.app/novu/issue/NV-7942/attribute-agent-webhook-analytics-to-organization-id-instead-of-system)\n\n### Screenshots\n\nN/A — backend analytics only.\n\n### Related enterprise PR\n\nN/A\n\n### Special notes for your reviewer\n\n- Webhook inbound events (`Agent Inbound Message Processed`, `Agent Integration First Webhook`) already used org id as `userId`; unchanged.\n- MCP OAuth callback already resolves analytics user as `stateData.userId ?? stateData.organizationId`.\n\n## Test plan\n\nMade with [Cursor](https://cursor.com)",
+            "hash": "sha256:e6d756669695197e743079a071b9eaad724bd2ec323cc8917c8dcd889ba48fa7",
+            "nodeIds": [
+              "PR_kwDOF9rPnM7hadnt"
+            ],
+            "reviewers": [],
+            "weights": {
+              "actedOn": false,
+              "familiar": false,
+              "guidelineLink": false,
+              "generalising": false,
+              "smallPr": false,
+              "hotUnknown": false
+            },
+            "signal": "weak",
+            "commentHashes": {
+              "PR_kwDOF9rPnM7hadnt": "sha256:e6d756669695197e743079a071b9eaad724bd2ec323cc8917c8dcd889ba48fa7"
+            }
+          }
+        ],
+        "patternCounts": []
+      },
+      "gate": {
+        "id": "b9cf780516a55e3afb7732c8ea12afe36816a916b166fe4586f1256ec4f31720",
+        "text": "When attributing agent runtime events in Segment or Mixpanel, set `userId` to `organizationId` instead of `'system'`.",
+        "kind": "pitfall",
+        "route": "pitfall",
+        "scope": [
+          "apps/api/src/app/agents/conversation-runtime/reply/handle-plan-progress/handle-plan-progress.usecase.ts",
+          "apps/api/src/app/agents/managed-runtime/managed-agent-event-handler.service.ts",
+          "apps/api/src/app/agents/managed-runtime/managed.runtime.ts"
+        ],
+        "source": "review",
+        "support": [
+          "### What changed? Why was the change needed?\n\nAgent runtime analytics and webhook-adjacent commands used `'system'` as the Segment/Mixpanel `userId`, which made org-level funnel analysis unreliable in Mixpanel.\n\nThis PR updates agent backend analytics and related command flows to use `organizationId` as the analytics identity instead of `'system'`, and adds `_organization` on platform/quota events for consistency with other agent events.\n\nFor MCP OAuth setup cards, `source: 'setup_card'` is now explicit on `GenerateMcpOAuthUrlCommand` instead of inferring setup-card flows from `userId === 'system'`.\n\n**Linear:** [NV-7942](https://linear.app/novu/issue/NV-7942/attribute-agent-webhook-analytics-to-organization-id-instead-of-system)\n\n### Screenshots\n\nN/A — backend analytics only.\n\n### Related enterprise PR\n\nN/A\n\n### Special notes for your reviewer\n\n- Webhook inbound events (`Agent Inbound Message Processed`, `Agent Integration First Webhook`) already used org id as `userId`; unchanged.\n- MCP OAuth callback already resolves analytics user as `stateData.userId ?? stateData.organizationId`.\n\n## Test plan\n\nMade with [Cursor](https://cursor.com)",
+          "use `organizationId` as the analytics identity instead of `'system'`"
+        ]
+      },
+      "action": "When attributing agent runtime events in Segment or Mixpanel, set `userId` to `organizationId` instead of `'system'`.",
+      "status": "active",
+      "sources": [
+        {
+          "id": "gh:pr:11403",
+          "pr": 11403,
+          "kind": "pr-text",
+          "q": "use `organizationId` as the analytics identity instead of `'system'`"
+        }
+      ],
+      "key": "62480f2",
+      "marks": [
+        {
+          "key": "62480f2",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "PR text replaces 'system' with organizationId for agent analytics identity to fix funnel analysis."
+        },
+        {
+          "key": "62480f2",
+          "R": "complete",
+          "F": "supported",
+          "A": true,
+          "why": "The passage explicitly replaces system with organizationId as the analytics identity for agent backend events."
+        }
+      ],
+      "f": true,
+      "good": true,
+      "weak": false,
+      "replacement": true,
+      "missing": false,
+      "source": "11403"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "family": "claude",
+    "arm": "mex",
+    "n": 140,
+    "base": 24,
+    "incremental": 28,
+    "withoutFlags": 6,
+    "flags": 40,
+    "exposures": 319,
+    "flaggedPRs": 38,
+    "estimatedTokens": 15329
+  },
+  {
+    "family": "claude",
+    "arm": "trail",
+    "n": 140,
+    "base": 24,
+    "incremental": 10,
+    "withoutFlags": 1,
+    "flags": 47,
+    "exposures": 506,
+    "flaggedPRs": 47,
+    "estimatedTokens": 21576
+  },
+  {
+    "family": "codex",
+    "arm": "mex",
+    "n": 140,
+    "base": 23,
+    "incremental": 33,
+    "withoutFlags": 6,
+    "flags": 56,
+    "exposures": 319,
+    "flaggedPRs": 43,
+    "estimatedTokens": 15329
+  },
+  {
+    "family": "codex",
+    "arm": "trail",
+    "n": 140,
+    "base": 23,
+    "incremental": 23,
+    "withoutFlags": 20,
+    "flags": 37,
+    "exposures": 506,
+    "flaggedPRs": 23,
+    "estimatedTokens": 21576
+  }
+]

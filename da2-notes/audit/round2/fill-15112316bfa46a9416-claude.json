@@ -1,0 +1,46 @@
+{
+  "fingerprint": "3ec406e53578e5fe69c614d297aa00660667a001659aa8322c88ddd585b86f9e",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 6757,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6915,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 211,
+    "output_tokens_details": {
+      "thinking_tokens": 129
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 6915,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 211,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6915,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 6915
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.059548000000000004,
+  "response": "{\"wrong\":[{\"id\":\"W1\",\"wrong\":false,\"reason\":\"In SQLFluff, FileSegment handles statement delimiters, and statement segments conventionally do not consume semicolons, so the rule matches the parser design.\"}]}"
+}

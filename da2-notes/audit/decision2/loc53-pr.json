@@ -1,0 +1,45 @@
+{
+  "rev": "0a65bd1295ac681017b8ae8fc06b4401ba58df8a",
+  "binary": "99d88da17060fb17ed2a7e10f3e06a3ba3f8c87baabb0d3c45db55edf9c393cb",
+  "cli": "bf3a4ad91a4c8c77ce0fa1276a2a5c0dc70729cde288f96b3769df72632d8dde",
+  "base": "c89544601e28422a74daa19e279a99c2cf002d83",
+  "calls": [
+    "2c0f6ee0de1a57d85e3fbea5ffa65b822b724f03f7b15aa68459acaf52e9ac29",
+    "dd585a2c6c6442e21fc1d9dcd44ee2dc83df456e9589197f519550edfad305a3"
+  ],
+  "inventories": [
+    "4a78248f8573eba79af344b327e1b6426a2af79187082c18f3ce3738620102ff",
+    "01350c8271d5538b8b8ea7873c4ae889d62328a4f778eb5d0727059947451bbc"
+  ],
+  "diffs": [
+    4,
+    7,
+    13
+  ],
+  "firstWrite": 8,
+  "notice": 4,
+  "read": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+  "tokens": [
+    1205,
+    1237
+  ],
+  "moved": [
+    {
+      "line": "[learned, trial] Add `from __future__ import annotations` where new annotations use built-in generics or `| None`. (mx_deep9ccccc2f102f21d9250b69e383e041f0)",
+      "from": 4,
+      "to": 7
+    },
+    {
+      "line": "[learned, trial] Log a warning when `util/opentelemetry-util-genai` receives an invalid content-capture setting. (mx_deep97ec82651b9c7a4951e787c7fb6a68aa)",
+      "from": 7,
+      "to": 13
+    }
+  ],
+  "lost": [],
+  "added": [
+    {
+      "line": "[learned, trial] Package guidance · util/opentelemetry-util-genai/README.rst#L4-L8 (mx_deepc85e7d05c29444407e6bd44b9701ad9d)",
+      "seq": 4
+    }
+  ]
+}

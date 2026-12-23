@@ -1,0 +1,29 @@
+{
+  "task": "novu-chat-mutations",
+  "arm": "baseline",
+  "accepted": true,
+  "agentUsage": {
+    "input": 63936,
+    "cacheWrite": 0,
+    "cacheRead": 1627564,
+    "output": 12419,
+    "reasoning": 4357,
+    "unpricedModels": [],
+    "dollars": 0.4148183999999999
+  },
+  "mexCalls": [],
+  "firstAccepted": true,
+  "turns": 2,
+  "wallMs": 312491,
+  "resources": {
+    "samples": 319,
+    "peakRss": 1873686528,
+    "minAvailableRam": 9312243712,
+    "minFreeDisk": 978756296704,
+    "peakAgentRss": 1873686528,
+    "peakBackgroundRss": 0,
+    "peakHookRss": 0,
+    "code": 0,
+    "error": "(node:19059) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+  }
+}

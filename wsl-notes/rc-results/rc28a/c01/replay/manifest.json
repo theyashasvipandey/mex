@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "subjects": [
+    {
+      "repo": "honojs/node-server",
+      "commit": "977a242557d03b59112ea77d70124996679c53ef",
+      "files": {}
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "claude-code",
+      "file": "sessions/claude-baseline-node-server-383.jsonl",
+      "repo": "honojs/node-server",
+      "commit": "977a242557d03b59112ea77d70124996679c53ef",
+      "arm": "baseline",
+      "task": "node-server-383",
+      "entries": []
+    },
+    {
+      "agent": "claude-code",
+      "file": "sessions/claude-mex-node-server-383.jsonl",
+      "repo": "honojs/node-server",
+      "commit": "977a242557d03b59112ea77d70124996679c53ef",
+      "arm": "mex",
+      "task": "node-server-383",
+      "entries": []
+    }
+  ],
+  "files": {
+    "sessions/claude-baseline-node-server-383.jsonl": "e85d52aa9b24f76b9ec84347bf6d98c7f504836ffdd08b64170e1a8c295d3a76",
+    "sessions/claude-mex-node-server-383.jsonl": "c6660f9e2c9c2daccf37a84107e82b65589cdf86056e225009677eb4c2bd5c84"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "commit": "0c998ca5092d7e8e403284373f8e5f429d62c6d4",
+  "version": "0.9.0-beta.2",
+  "hash": "64eafde429125669223b330180c61ad4568e8a3f97aaac908b9334758382c09d",
+  "bytes": 11918336,
+  "opts": [
+    "build",
+    "-p",
+    "1",
+    "-trimpath",
+    "-tags=",
+    "-mod=readonly",
+    "-buildvcs=false",
+    "-ldflags",
+    "-s -w -X github.com/mex-memory/mex/native/internal/hook.Version=0.9.0-beta.2",
+    "-o",
+    "C:\\mex-test-tmp\\da2\\audit\\startup-16\\beta.exe",
+    "./cmd/mex-hook"
+  ],
+  "go": "go version go1.27.0 windows/amd64"
+}

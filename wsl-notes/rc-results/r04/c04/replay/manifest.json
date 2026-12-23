@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "subjects": [
+    {
+      "repo": "honojs/hono",
+      "commit": "192768fbaf9aa99a45404dc2f171541227c11d20",
+      "files": {}
+    },
+    {
+      "repo": "honojs/hono",
+      "commit": "ef0739d5f6e83242ba2b64c1365c9f96738933a1",
+      "files": {}
+    },
+    {
+      "repo": "honojs/hono",
+      "commit": "48e360fcaa107c7706fcf8adccb93505876791dc",
+      "files": {}
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "codex",
+      "file": "sessions/codex-mex-hono-5189.jsonl",
+      "repo": "honojs/hono",
+      "commit": "192768fbaf9aa99a45404dc2f171541227c11d20",
+      "arm": "mex",
+      "task": "hono-5189",
+      "entries": []
+    },
+    {
+      "agent": "codex",
+      "file": "sessions/codex-baseline-hono-5189.jsonl",
+      "repo": "honojs/hono",
+      "commit": "192768fbaf9aa99a45404dc2f171541227c11d20",
+      "arm": "baseline",
+      "task": "hono-5189",
+      "entries": []
+    },
+    {
+      "agent": "codex",
+      "file": "sessions/codex-baseline-hono-5236.jsonl",
+      "repo": "honojs/hono",
+      "commit": "ef0739d5f6e83242ba2b64c1365c9f96738933a1",
+      "arm": "baseline",
+      "task": "hono-5236",
+      "entries": []
+    },
+    {
+      "agent": "codex",
+      "file": "sessions/codex-mex-hono-5236.jsonl",
+      "repo": "honojs/hono",
+      "commit": "ef0739d5f6e83242ba2b64c1365c9f96738933a1",
+      "arm": "mex",
+      "task": "hono-5236",
+      "entries": []
+    },
+    {
+      "agent": "codex",
+      "file": "sessions/codex-mex-hono-5266.jsonl",
+      "repo": "honojs/hono",
+      "commit": "48e360fcaa107c7706fcf8adccb93505876791dc",
+      "arm": "mex",
+      "task": "hono-5266",
+      "entries": []
+    },
+    {
+      "agent": "codex",
+      "file": "sessions/codex-baseline-hono-5266.jsonl",
+      "repo": "honojs/hono",
+      "commit": "48e360fcaa107c7706fcf8adccb93505876791dc",
+      "arm": "baseline",
+      "task": "hono-5266",
+      "entries": []
+    }
+  ],
+  "files": {
+    "sessions/codex-mex-hono-5189.jsonl": "26502565912b59201530754f51237f8607beb42da3cdafcc213b908721037c13",
+    "sessions/codex-baseline-hono-5189.jsonl": "28a2fef09e2b34c8034cb5da020f8507348eeb3d8016ec038bbc988c6c1b9d73",
+    "sessions/codex-baseline-hono-5236.jsonl": "71da396fb8df203aef3e7b17ef2c157a519c31b46f37f7acf19b044bac9ec53c",
+    "sessions/codex-mex-hono-5236.jsonl": "b5de9c688e20006e0ab347a931b27f41325b714b196e50fc159e890f9ef20922",
+    "sessions/codex-mex-hono-5266.jsonl": "64d3d44915832f02421319802f7d235fbaa4a794540fce8bdc20a455528a2740",
+    "sessions/codex-baseline-hono-5266.jsonl": "cba1f9466db8cb27928021f77abe42d9b586d4b6c1927e81ff968014ab4355f3"
+  }
+}

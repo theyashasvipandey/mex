@@ -1,0 +1,21 @@
+# Four controlled development edits
+
+Frozen before model collection. Prompt batch SHA-256 is `28feba319cb45d5127e786e4d32df999dd6e41ae52c3797762a1d950784ab27c`. This is a deliberately enriched diagnostic sample from public development data. It has three positive cases and a fourth case testing overgeneralization. No sealed measurements, future PR solutions or review labels enter selection, generation or scoring.
+
+## Selection
+
+Use three archived practice groups with a checkable policy on Markdown, Python and JSON respectively. Within trial31, click4 and icons4 take the earliest numbered completed candidate with a learned pre-edit read of the relevant file, using its first learned read on that path. Verify the decoded PostToolBatch text against its raw bytes and its entry set. Retain this message verbatim only in the MEX arm. Discard historical user prompts, unrelated calls, and later guidance. Every arm receives the same applicable standing instructions and identical file excerpts. Trail adds the unmodified saved init lines for its project at the start. The control includes the standing instructions. These are interventions on the same input, not shell integrations.
+
+Build edits from the public pinned snapshots before the respective May 23 and June 11 cutoffs. Remove the MDX front matter from the client reference. Ask to restore title and description. On the intact Click module, request one exact user-facing unknown-shell diagnostic. In Devicon, mask one complete manifest row at a time. Take the first in file order with a multicolor original and single-path one-color plain SVG, and the first single-path one-color original without a second SVG. Require the inventory to correspond to actual files. Supply metadata and asset geometry, withholding font designations and aliases. Keep the remaining file unchanged. These are constructed repair tasks. Historical archived outputs came from the same file paths on later revisions.
+
+## Collection and endpoints
+
+Generate all 12 prompts independently on each family in hash order, once, in a tool-free session. Save the original receipts. Apply one JSON substitution per response to a complete private copy of the input, render a unified diff and reapply it offline independently. Use no filenames from the response. A malformed, missing or mismatched answer receives no success. Record missing attempts separately. Never run generated code, patches as programs, or repository hooks. Score on static data with a fixed verifier using no model judges, no treatment labels and no generated tests.
+
+The primary endpoint is a valid applied edit satisfying both the explicit task and the repository convention. Count successes separately by generator and arm, paired by task. Report each positive individually and the negative control separately. Report partial success, malformed patches and collateral changes. No significance claim.
+
+- MDX needs parseable initial YAML, the requested title, a nonempty relevant description and the unchanged body. The convention requires a nonempty icon, as illustrated in the pinned code conventions.
+- Click needs a parseable module whose unknown-shell branch emits exactly the requested message by echo to stderr before the unchanged return. Preserve other behavior. The extra criterion requires a real gettext call for this user-facing message. The original function binds the name underscore locally to a separator string. Calling that local value is a broken patch. Accept a safe rename or a non-shadowed gettext binding. Never execute the module.
+- Devicon needs a parseable manifest, one inserted row at the correct location with exact input metadata, all physical SVG versions, no collateral row changes and at least one font backed by a physical file. The applicable font must use a one-shape, one-color source. A virtual alias cannot stand in for a physical file. On the single-asset control, original is valid and the plain alias is optional per the pinned contributor guide and build script. The archived rule forbidding original may be harmful here. Check that independently of the arm.
+
+The generator never receives this document, keys, checks, source metadata, post-edit contents or other responses. Evidence about ordinary product exposure, population utility and acceptance of complete pull requests would require separate studies.

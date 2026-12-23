@@ -1,0 +1,164 @@
+{
+  "task": "hono-5189",
+  "arm": "mex",
+  "accepted": true,
+  "agentUsage": {
+    "input": 50899,
+    "cacheWrite": 0,
+    "cacheRead": 2595117,
+    "output": 13676,
+    "reasoning": 6114,
+    "unpricedModels": [],
+    "dollars": 0.49806969999999995
+  },
+  "mexCalls": [
+    {
+      "id": 1,
+      "agent": "codex",
+      "model": "unknown",
+      "purpose": "filter",
+      "input": 3307,
+      "cacheWrite": 0,
+      "cacheRead": 7936,
+      "output": 288,
+      "estimated": 0,
+      "sessionId": "01a295b5-18cf-7d51-8234-a414ec3c1c95",
+      "batchId": 1,
+      "requestedModel": "gpt-6-luna",
+      "requestAgent": "codex"
+    },
+    {
+      "id": 2,
+      "agent": "codex",
+      "model": "unknown",
+      "purpose": "filter",
+      "input": 3490,
+      "cacheWrite": 0,
+      "cacheRead": 7936,
+      "output": 445,
+      "estimated": 0,
+      "sessionId": "01a295b5-3f2a-7a83-9c5e-a5d51a39c43b",
+      "batchId": 2,
+      "requestedModel": "gpt-6-luna",
+      "requestAgent": "codex"
+    },
+    {
+      "id": 3,
+      "agent": "codex",
+      "model": "unknown",
+      "purpose": "filter",
+      "input": 2195,
+      "cacheWrite": 0,
+      "cacheRead": 7936,
+      "output": 82,
+      "estimated": 0,
+      "sessionId": "01a295b5-78b4-76f0-9ade-b87ab52e3d33",
+      "batchId": 3,
+      "requestedModel": "gpt-6-luna",
+      "requestAgent": "codex"
+    }
+  ],
+  "firstAccepted": true,
+  "hooks": {
+    "session": "01a295ae-4e64-7023-a2ad-9c591a76369f",
+    "receipts": [
+      {
+        "id": "ac8e2b7c461a40da32a077ed",
+        "ts": "2026-12-20T22:59:20.504328018Z",
+        "agent_id": "",
+        "entry_id": "mx_setup70a31302ef636f6b2cc03eef",
+        "action": "given",
+        "form": "one-line",
+        "moment": "start-brief",
+        "content_hash": "sha256:a31ea557a64c80c0284a6d1284d4fdbab6ce5fa81c49b5ac2f4666082943b6ec",
+        "tokens": 24
+      },
+      {
+        "id": "b71016633b9f2ee3cb673e14",
+        "ts": "2026-12-20T22:59:20.504328018Z",
+        "agent_id": "",
+        "entry_id": "mex:start-brief",
+        "action": "given",
+        "form": "one-line",
+        "moment": "start-brief",
+        "content_hash": "sha256:8b4f13914837746202d715ef880c22048e35848648a1f71d72d3e4873acbcb1f",
+        "tokens": 75
+      },
+      {
+        "id": "e30c1ea14e3928f6429ea3ca",
+        "ts": "2026-12-20T22:59:20.504328018Z",
+        "agent_id": "",
+        "entry_id": "mx_setup83328e8d852704284d753208",
+        "action": "given",
+        "form": "one-line",
+        "moment": "start-brief",
+        "content_hash": "sha256:7ca9ad018df1c931c780b695d710b203ae31b5b3c0d6e01dece86dd951ff6157",
+        "tokens": 24
+      },
+      {
+        "id": "e425db1417dfba57319ca96c",
+        "ts": "2026-12-20T22:59:20.504328018Z",
+        "agent_id": "",
+        "entry_id": "mx_setup443cdec7706f289b892c1603",
+        "action": "given",
+        "form": "one-line",
+        "moment": "start-brief",
+        "content_hash": "sha256:6a42b67db49076762f0e4411916aeb5bbbaa34a6277c0bcddf491b4fc47afe4b",
+        "tokens": 24
+      },
+      {
+        "id": "2c12e273a74cadc354a34f75",
+        "ts": "2026-12-20T22:59:20.618188147Z",
+        "agent_id": "",
+        "entry_id": "mex:anchor:08b8a2495760c22cdf1cf517",
+        "action": "given",
+        "form": "full",
+        "moment": "prompt-anchor",
+        "content_hash": "sha256:08b8a2495760c22cdf1cf51797d7b835aef2e17302a62ab2b386182dcf727f89",
+        "tokens": 45
+      },
+      {
+        "id": "fda4370df08f2be5f6d66c49",
+        "ts": "2026-12-20T22:59:20.618188147Z",
+        "agent_id": "",
+        "entry_id": "mx_setup70a31302ef636f6b2cc03eef",
+        "action": "control",
+        "form": "one-line",
+        "moment": "prompt",
+        "content_hash": "sha256:03fbc0b2e5bf6b97bcdc831507a2086daf239b469724359bd3abe241eb86f4dc",
+        "tokens": 0
+      },
+      {
+        "id": "45d5af265af2e16797989f3e",
+        "ts": "2026-12-20T23:00:24.211654021Z",
+        "agent_id": "",
+        "entry_id": "mex:history:b50e196d23064048",
+        "action": "shadow",
+        "form": "one-line",
+        "moment": "edit-history",
+        "content_hash": "b50e196d2306404873edc784aefc0e97f462dc5cdb2d25dd7bebd78e326906cd",
+        "tokens": 21
+      }
+    ],
+    "context": {
+      "requests": 57,
+      "raw": 2659692,
+      "carried": 12312,
+      "share": 0.004629107430484432,
+      "estimated": true
+    }
+  },
+  "turns": 2,
+  "wallMs": 479118,
+  "resources": {
+    "samples": 481,
+    "peakRss": 4922781696,
+    "minAvailableRam": 7820615680,
+    "minFreeDisk": 980077453312,
+    "peakAgentRss": 4922781696,
+    "peakBackgroundRss": 108863488,
+    "peakHookRss": 23351296,
+    "code": 0,
+    "error": "(node:13527) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+  }
+}

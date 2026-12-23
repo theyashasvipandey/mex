@@ -1,0 +1,647 @@
+{
+  "pin": "a341399765f8781ba5293f9ce4a24d77845c8c87",
+  "manifests": 76,
+  "linked": 74,
+  "matched": 1,
+  "routed": {
+    "genai": {
+      "manifest": "util/opentelemetry-util-genai/pyproject.toml",
+      "selected": 1
+    },
+    "http": {
+      "manifest": "util/opentelemetry-util-http/pyproject.toml",
+      "selected": 0
+    }
+  },
+  "rows": [
+    {
+      "manifest": "_template/pyproject.toml",
+      "readme": "_template/README.rst",
+      "manifestSha": "1bb917275bb043b73b78fe17048d52332c91374ecc8f7542c2e51cfd1593309f",
+      "fileSha": "b722cf7845331dec4ba6176d7004bd0802516232837206aa00c03444cef2290b",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "exporter/opentelemetry-exporter-credential-provider-gcp/pyproject.toml",
+      "readme": "exporter/opentelemetry-exporter-credential-provider-gcp/README.rst",
+      "manifestSha": "a24f3bf16a8308955c3affbe5999847ce8f30a2b9279fc742dd67aa7415867e4",
+      "fileSha": "68f6a66dd2de7601327e24033208acf2b3a66c2fb16da868579c1d46fdd8c184",
+      "hits": [],
+      "hints": [
+        22,
+        23
+      ]
+    },
+    {
+      "manifest": "exporter/opentelemetry-exporter-prometheus-remote-write/pyproject.toml",
+      "readme": "exporter/opentelemetry-exporter-prometheus-remote-write/README.rst",
+      "manifestSha": "3c068d165ff3dd46b652588b070bb9a8f586cc0a2be1419bab30b1ff02cb2406",
+      "fileSha": "6c7ced758e4235b2d7660833d524ad98bd2c6c0c18b54bd7d85f0a469b8df91f",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "exporter/opentelemetry-exporter-richconsole/pyproject.toml",
+      "readme": "exporter/opentelemetry-exporter-richconsole/README.rst",
+      "manifestSha": "cb52067fc4ec01dd6a06d38e2d67b4a08d1232be0c3aac36bb7ed13ab97e3725",
+      "fileSha": "cdbb932fce3f23d5ba38ce7eeda7395bc3088f4a3fb8d1dc6892034870ae4ff3",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation-genai/opentelemetry-instrumentation-anthropic/pyproject.toml",
+      "readme": "instrumentation-genai/opentelemetry-instrumentation-anthropic/README.rst",
+      "manifestSha": "c6973e103a33c8d4b7b72fdce86829365bbbb5510b0715ec33629f75bf9d80f3",
+      "fileSha": "fd791c006151f4cda16aa4968bf5c446a57232bed8145c905d277bbda960e549",
+      "hits": [],
+      "hints": [
+        6,
+        8
+      ]
+    },
+    {
+      "manifest": "instrumentation-genai/opentelemetry-instrumentation-claude-agent-sdk/pyproject.toml",
+      "readme": "instrumentation-genai/opentelemetry-instrumentation-claude-agent-sdk/README.rst",
+      "manifestSha": "21a25070f1b740e9c16f71b414d199697b7a73c5e384e53f4735fa781f25bb83",
+      "fileSha": "3ea41997f51e6d431615a11bc2420912e8899bfad55d000a98ef5961282c1b6b",
+      "hits": [],
+      "hints": [
+        6,
+        8
+      ]
+    },
+    {
+      "manifest": "instrumentation-genai/opentelemetry-instrumentation-google-genai/pyproject.toml",
+      "readme": "instrumentation-genai/opentelemetry-instrumentation-google-genai/README.rst",
+      "manifestSha": "403325649b085e8a69bd89e8c913d0d64d35f6ac1f719788b227e14fc637ed55",
+      "fileSha": "db5a8bbeba7e986c2823bf1f9888dea014656053b9becfad0b2abe6af60f3b9d",
+      "hits": [],
+      "hints": [
+        6,
+        8
+      ]
+    },
+    {
+      "manifest": "instrumentation-genai/opentelemetry-instrumentation-langchain/pyproject.toml",
+      "readme": "instrumentation-genai/opentelemetry-instrumentation-langchain/README.rst",
+      "manifestSha": "69bd0417a7b490a09e565040bf5c3ee9ce2f1824ea2fa72a42e587f34efaaa01",
+      "fileSha": "b80bcf844ad4ff05a8fbdcc4880f37b1a3434d1b1f49fa71c0578cbe425ec9a2",
+      "hits": [],
+      "hints": [
+        6,
+        8
+      ]
+    },
+    {
+      "manifest": "instrumentation-genai/opentelemetry-instrumentation-openai-agents-v2/pyproject.toml",
+      "readme": "instrumentation-genai/opentelemetry-instrumentation-openai-agents-v2/README.rst",
+      "manifestSha": "711ef05deb300ccc2b0d57348a8e2645b4e50c0f872b14d08c1337034d703cca",
+      "fileSha": "002a25c7f9d26aca9796faa01bf224de34ed5f29ad00ae9cf4309d7529ac088a",
+      "hits": [],
+      "hints": [
+        6,
+        8
+      ]
+    },
+    {
+      "manifest": "instrumentation-genai/opentelemetry-instrumentation-openai-v2/pyproject.toml",
+      "readme": "instrumentation-genai/opentelemetry-instrumentation-openai-v2/README.rst",
+      "manifestSha": "7018dfcd855d560d998edd53d72467e29d3b1510ca63468aca5081e7df1d3b60",
+      "fileSha": "3e86cfd00757e4917cf6b979a924de40fe8153d3c5d392f0d8c888f55dcb47af",
+      "hits": [],
+      "hints": [
+        6,
+        8
+      ]
+    },
+    {
+      "manifest": "instrumentation-genai/opentelemetry-instrumentation-vertexai/pyproject.toml",
+      "readme": "instrumentation-genai/opentelemetry-instrumentation-vertexai/README.rst",
+      "manifestSha": "8ebeb4c54294a993b06a2a1f98e618490a6645a94681e838a8e46728ce978669",
+      "fileSha": "5dea28f3c285c738e5732055c4014da332b0bb4c95beacd13539b462c6812ef3",
+      "hits": [],
+      "hints": [
+        6,
+        7
+      ]
+    },
+    {
+      "manifest": "instrumentation-genai/opentelemetry-instrumentation-weaviate/pyproject.toml",
+      "readme": "instrumentation-genai/opentelemetry-instrumentation-weaviate/README.rst",
+      "manifestSha": "641e36b0df0bf57a59f44ffaedfd1c2d95e6bc71933fd5d68883a658ed9df5f1",
+      "fileSha": "9032c36dcd94a3b1f524add7e979acbba12ae8c10f093f897fb59b88cd4351e1",
+      "hits": [],
+      "hints": [
+        6,
+        8
+      ]
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-aio-pika/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-aio-pika/README.rst",
+      "manifestSha": "5f556d422290170f468e9569772d2d0684adf75e0ae467993805112193064ddf",
+      "fileSha": "9fffd1eac127b9d9a6c255724b7f7288c5deab7428a6ea54b51da4db7c1ff50f",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-aiohttp-client/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-aiohttp-client/README.rst",
+      "manifestSha": "519ddc0973c8accc5cf249e18ab7c56ce7eaa57f037bfd88cd7ef3bd3ebee3de",
+      "fileSha": "6196f2095cfa9895a732e44aff2791e8409cac9acd527b67421dd4d5108febfc",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-aiohttp-server/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-aiohttp-server/README.rst",
+      "manifestSha": "12e6ae6821e7ab5ac85390f00f9eabe437632e08cad09e92f7661b8974eb9cd7",
+      "fileSha": "e12330d24b4b1767253f5ee21455961a4f50c17551edf3bf5221423382401a68",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-aiokafka/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-aiokafka/README.rst",
+      "manifestSha": "19d0dd17aa852d1822201d54cbb7ed4023ad485cd499002b3f0191df2907b1eb",
+      "fileSha": "f4a16ad787ebe0dc65f39e2fded792bcddab266afda03a8c015daacb3068aebf",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-aiopg/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-aiopg/README.rst",
+      "manifestSha": "f05d9cf229cf247a606ef7b54b267dbbc188c802b5a04b0a51c31b160bfe8580",
+      "fileSha": "d3408e41857d97f1100a3a7f764407039bd5805cb888c6d99a4e5899af0581e1",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-asgi/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-asgi/README.rst",
+      "manifestSha": "2b70ff594481adba151affccfdb7e1eef7035ba7600355fd47d247d25a591485",
+      "fileSha": "7997931a99102dbff5bc087432ef788a20990fd717c4b45b3e6f84b06ed2ac8c",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-asyncclick/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-asyncclick/README.rst",
+      "manifestSha": "257a94a8293f51ea7c7a376fb415e6007cc623500f6814a9bf4c04f7edc89ea3",
+      "fileSha": "19e78d04ef86de516ff1843757fc2252cf8a3578e1cf8cac8ffe86d7672a0b63",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-asyncio/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-asyncio/README.rst",
+      "manifestSha": "25650f8e5e6817fa217edc7b91f313972957d45241f84c78ff6161125cc56478",
+      "fileSha": "d06a34db97893e4a3a4c83dd3d33b01b2b2f1d43334c9b0b42ca36a4bd03fe9e",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-asyncpg/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-asyncpg/README.rst",
+      "manifestSha": "8781b1b20700428299de3ec5daddf8480b6ae63c7b13c823682eedb05a4a57eb",
+      "fileSha": "bff7f399717308b71c6d9e757a6ecd78dd29f788cfc746103ef6821c40b92fdd",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-aws-lambda/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-aws-lambda/README.rst",
+      "manifestSha": "7247385f56958d2578cce3f8561b87db945821d9aa0affa6de31de3d48045cda",
+      "fileSha": "53ef8e5e7839ac67db84ddbb150364c1fb33b733db0dde06e2574bde8a225b95",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-boto3sqs/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-boto3sqs/README.rst",
+      "manifestSha": "0a31e918ef9e41317e0abb8b47b120403115e393756d2dd232cee0303696dbcb",
+      "fileSha": "a05dcf117656744f71a7aa1e2a481ac385b32fbbc08da680f83116c707f296f9",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-botocore/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-botocore/README.rst",
+      "manifestSha": "dada572de0790e4236ff99e4d87128d838c240f2caec1020415278f5511e672f",
+      "fileSha": "5dad885f065d2331238dd0f0942bdefbc9221fc777268e3c93536ae782c175d2",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-cassandra/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-cassandra/README.rst",
+      "manifestSha": "72f398e1fee7fcc76b635822f9ac2989d27abd11ce41c8695c89807a2cddf63c",
+      "fileSha": "6e171e6787f6d68e5be6d8290f8ab5d70c72cf1e470a08b155a29fc08d2d49db",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-celery/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-celery/README.rst",
+      "manifestSha": "6e200e40a1ef5811c55d86e4629b96d3faf8113a4b89bb90ce2b2435efadb3a2",
+      "fileSha": "3bf5e4e0cd31c5ec7fb089d69677545c2c6c17db8885a912c84e91aff1ae1947",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-click/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-click/README.rst",
+      "manifestSha": "3461a630051e9751aa4d15989fc774999df7f97e52f7096b5550d6fcbfbf5c7c",
+      "fileSha": "263d04173f6e92cad904a27ece9f381e5b083c8d919a3b8b2f64acc1948b5d99",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-confluent-kafka/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-confluent-kafka/README.rst",
+      "manifestSha": "b5844b6df1d12bec83c192a51882f205251165e34600d5aae6f45e64c24b82c2",
+      "fileSha": "4aa159c59df66d1a800402bff1b00aa9989e6ecf5b533b81bf9065d9c5d38e33",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-dbapi/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-dbapi/README.rst",
+      "manifestSha": "49776451ab5fd0f0c16240ca4b29c3a0adeb52071291e5c140cd90b8d0a11aab",
+      "fileSha": "8800aeb6694b3cf94bb7b9a5b058b85eb79d3cc993ec1bc41391766120502907",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-django/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-django/README.rst",
+      "manifestSha": "4df30bfe3a293f2e2ee52d435706214bfef1c44c2e730152d8313d3c39a5eb13",
+      "fileSha": "d26f29fb8bbcc67fe01a963bd64f4ecd9fb5566056d74b3d9a9a5d3387773a99",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-elasticsearch/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-elasticsearch/README.rst",
+      "manifestSha": "a8090d231f0e62c77e79b4c3f1a6f4aa151e2ea649a08b9509bfaec5215112cf",
+      "fileSha": "367341bf01f0eee7b3ba85e2f76cb18121f9944856afde308741a1910bdecc79",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-falcon/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-falcon/README.rst",
+      "manifestSha": "9967019cb9c0fb1609af8358ea78acb125fc1e7e94e74d6c560221d991dd2c68",
+      "fileSha": "b845946efa85aa086c2e422ccc087851dcae10ad5555d4fa3fe23619df4377cd",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-fastapi/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-fastapi/README.rst",
+      "manifestSha": "9d5a9997b709dc570e2425a09fd175c6c9fa1322e2f6d295594db75c187a102a",
+      "fileSha": "85c24bb91ef993d5cc3bcf91b895fb547efb37cb195566f1758c44af13ba7280",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-flask/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-flask/README.rst",
+      "manifestSha": "7bb717326e0af10e9ff67c150976184dbaac6e7b7e8b6e6fcc1776dd29e87b29",
+      "fileSha": "a78eea5c0556e7b80aeb37793188f26fbb930facbbcd483aedd9cdc294f8158c",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-grpc/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-grpc/README.rst",
+      "manifestSha": "7a4fb295c69a276e406f6e7d5c895fb9a63a283c0bce6e3a97df236142f1e99e",
+      "fileSha": "80a6fbc3922dfbfc5ac7bd4f6429f8c698c0269bb116da9ac0c48bb7248dac43",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-httpx/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-httpx/README.rst",
+      "manifestSha": "f5cc156927b654941cd431e561039bc5f39499745ac9f42859dd8543847b5e60",
+      "fileSha": "3bf23e2cec77c1b39bd9dfb00d6ea231f36528b0fa87a503d7caacebd84346e9",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-jinja2/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-jinja2/README.rst",
+      "manifestSha": "73c0df8fdbe9aa277f140f75e9e97fdf905d694a1dc2c8b4385754a1243f7ac9",
+      "fileSha": "c13289beb3c394fda18b32d1df0a0652380c3d34ce772848536da1f2a98ba991",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-kafka-python/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-kafka-python/README.rst",
+      "manifestSha": "b0980b9b2186635ad163ae75a50014695fd10cb2b36f9be408e75f8864ae8bc2",
+      "fileSha": "d0c5d07aea5477d9e5264c1112194d8f7a90933bfd4d04b5ec750ec7038af766",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-logging/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-logging/README.rst",
+      "manifestSha": "b47801c4ba88b3230301b1ad48f4d9d09c2e2aab85eb90f86aa574b605b4b00a",
+      "fileSha": "22479c0f03813304550cadb8724c4be9b9e749012c3a5ca2d8dbcd50cbe195df",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-mysql/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-mysql/README.rst",
+      "manifestSha": "6054d98d5733bcacfc07df5bc31c3dab1d8d798ddb6e978ca679dc005322d1c6",
+      "fileSha": "8168002a2ee4261dd89609594ec5e9652f6233bcf80d013a103adcfb8bf68838",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-mysqlclient/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-mysqlclient/README.rst",
+      "manifestSha": "56209f1d6d6d9061c5387ce64818f893d1aec2f385c3044f9b4ec4d2a17f91ca",
+      "fileSha": "65671b2d441a40264929c123a704e4d33cb33a77c4b19889cdf89486e954a7e2",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-pika/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-pika/README.rst",
+      "manifestSha": "e15c61428fc587ffe3dd9880290f704e22c4e85ea0c654d3136f24a1c3cecc3c",
+      "fileSha": "1fce6afb3eccf460effb48c46afc1857a0ccf767df0e784ae050df6edbbd4935",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-psycopg/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-psycopg/README.rst",
+      "manifestSha": "58fd70b862aed2e4c8563f99cf63b86dc74d2525cf31e008dc3984b15b87b2e1",
+      "fileSha": "d019fe20d64dca5ff693259fbf73ed21db8fc454b0ced52809c12629a741ba95",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-psycopg2/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-psycopg2/README.rst",
+      "manifestSha": "226192284d26a2d7e1d4d0291264ea992a7b6b11929b99f2fed20179f50e2c47",
+      "fileSha": "90291b1315c786f497c91c15fe66caf054720dd843cc53a985f07a5f49e962f6",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-pymemcache/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-pymemcache/README.rst",
+      "manifestSha": "6ee406994d125286c06749273ea5c302eea876b798d6605a7e72ee2f8b9456d8",
+      "fileSha": "0dc0b2b3cca172f198e0418d01ba2f2e0276f825896260128ca85e4100e6c373",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-pymongo/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-pymongo/README.rst",
+      "manifestSha": "c090a14806e17b9c8f43e38901a973262d8694c2c4f4c7a04e5892af5b53689f",
+      "fileSha": "2bc8cd6bf429f45720b951ca2ed0eeabf36aaf052b2f3a5485a72ded4d3ceaeb",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-pymssql/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-pymssql/README.rst",
+      "manifestSha": "8780bd1e16c8435c288233143fc4c50ea84b90fde1ab454a2294c95796f9121a",
+      "fileSha": "dd594ecbf165ee1145d3e5a2de7e52f9ec9c3ef5d9e21c9717e1dea673d32df3",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-pymysql/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-pymysql/README.rst",
+      "manifestSha": "27695a270256069a52fb31549bf58b67167378ac294b24edca36be861821f09c",
+      "fileSha": "d87411729470b70aa1b17b5117752ab6e29e9378eb1178b8360200166aa81f93",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-pyramid/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-pyramid/README.rst",
+      "manifestSha": "08b2d21c66b508ed7ee745786c5f073cd9d0c2432ad38800408ee70047355c21",
+      "fileSha": "0d272f94fec7167a6639e6eb9ba995ed6f37aacbbe6a442c00c4e93551180b21",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-redis/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-redis/README.rst",
+      "manifestSha": "07ffc5ef568977ce35d1a96e828ed030c70c60a8659e252aa13dce455c952ce4",
+      "fileSha": "8d4fc19fcf58f5168a9c0cb0e7553d55c36583d80d3ddaaf36061b6306c65c40",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-remoulade/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-remoulade/README.rst",
+      "manifestSha": "a01a260a998f9baf26c9bb131cfbd798bb9fe43380023674e07ec03161a042dc",
+      "fileSha": "e35eb286c69e39eb06c1fbc098861bc9f52eef931082d62a85f3618a083c4878",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-requests/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-requests/README.rst",
+      "manifestSha": "5230f3dc434d2f78367c1170cc835725a64425898ad6cee08b748f058f20e584",
+      "fileSha": "4b73a0f66046b34b176290bad3ab28fde1e1f463384a11416c4a49f0468af6f2",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-sqlalchemy/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-sqlalchemy/README.rst",
+      "manifestSha": "fb3ad7b10d79a4db49254f43805fe90153a8f615cebb1bc8dafd5dfe1016b03f",
+      "fileSha": "60d07cd6ec266146e80be34b08ed28d0805ae4f6f3dbf0cb52892388e813c064",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-sqlite3/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-sqlite3/README.rst",
+      "manifestSha": "b4152fcaf3f69b4c43df8748377827caa45bc6bf67fd41f7a0347fecb9194ef5",
+      "fileSha": "fabff7dac7e619c885ed34b98c7905cbdd2599b6c1c0d15af53ff0b33889734d",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-starlette/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-starlette/README.rst",
+      "manifestSha": "3db835a30529c7e82524aff96f6c04309b0982fa5b637eddcdda4915fd907a2d",
+      "fileSha": "78dfe0eca27ac34f1b1e0f80484fd65bde904df40f23f487485dae43742ecadc",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-system-metrics/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-system-metrics/README.rst",
+      "manifestSha": "fa80903a56808b52e9a733dc650fee741fda7ed0b28811c60b32a42b07b8d8d8",
+      "fileSha": "706b5b06c3df98038b0ce927bb45a690970c5b50e309c4cf9ef433b55244fc14",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-threading/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-threading/README.rst",
+      "manifestSha": "cb090602920d7e967e58df34a2f313bc1f35ab6c6009c1032d4dbcf802d0e254",
+      "fileSha": "655bf6a189f3b5b65bd95684535155a5598ac7507186a1048d99d88e4b152909",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-tornado/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-tornado/README.rst",
+      "manifestSha": "f4a6ef450273048c6314fb96d937bf52c9b2a66720984efaf02dacd7e7c54a4b",
+      "fileSha": "a0a0a8cdfe190fcda73f7d9f450fecf1611ed3582b1170c3b85b2d8da05bdec6",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-tortoiseorm/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-tortoiseorm/README.rst",
+      "manifestSha": "ddfd2375a42ce8b5bb3c1317d1dc320d29b4bea22a106c9da9a48a06d452ab7b",
+      "fileSha": "a21869f999f034a03fdde6f56b27d1f7aae021cac2dcbe960fea38eb668f0595",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-urllib/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-urllib/README.rst",
+      "manifestSha": "65a5f549f5a86dc3d3a1cf8f3645e1da04f0504219302e4742056b9ed4eba42f",
+      "fileSha": "014c316d550df69b22ecf9138be3f3759d9e7340927ddc05225c1ca7a23eb4c6",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-urllib3/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-urllib3/README.rst",
+      "manifestSha": "2c5ca6cadc37bc5b0b65f8a4409c5a72c3506864d122d1f8ab7982e4add21e73",
+      "fileSha": "96e203e628ce646ae9003c74cb133b3744565e7856fdbc3a0055d163d111b3b2",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "instrumentation/opentelemetry-instrumentation-wsgi/pyproject.toml",
+      "readme": "instrumentation/opentelemetry-instrumentation-wsgi/README.rst",
+      "manifestSha": "e2202fbfd092867e1a880087aab43629f027f179dd94cb726e1dde89e1727d8a",
+      "fileSha": "87e68380464d971cc7d25a0f1f1589b34c760fdcb272eb022ec7e168d96c7524",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "opamp/opentelemetry-opamp-client/pyproject.toml",
+      "readme": "opamp/opentelemetry-opamp-client/README.rst",
+      "manifestSha": "ff8d939b40b49c153b82346f34b42bf19275310dd2f7cd315876e5c9150fb7e9",
+      "fileSha": "c44e8ee0ab04258f735405c05e45d71221ed1e682c3f64c1a7badf61757c11a4",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "opentelemetry-contrib-instrumentations/pyproject.toml",
+      "readme": "opentelemetry-contrib-instrumentations/README.rst",
+      "manifestSha": "e9fd2b0e9dfb5e5d2a22b65114a7d785aef2744fe62ba70a2b4c0f5858aa55c0",
+      "fileSha": "aa78e32d6799ef06f04f21fee30e16adc9492793fa73afc44729f50c76fd6546",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "opentelemetry-distro/pyproject.toml",
+      "readme": "opentelemetry-distro/README.rst",
+      "manifestSha": "9997bc2cc3a3db98aca08918b4633bc4b47c8e706f08b964dd0a0d8a21d7b463",
+      "fileSha": "e1b069be36bf6b1f77a89b78abd9318e233749a598cd6aa2a77add29aa380d8f",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "opentelemetry-instrumentation/pyproject.toml",
+      "readme": "opentelemetry-instrumentation/README.rst",
+      "manifestSha": "828bcbcc2d26157657b4c9dd0fd28eabaca340c2e5259cbe403de46854b4272d",
+      "fileSha": "2ef8fdf352d53e904b7a5092839fcd0835e69b704a07e9410e4f6e915e800f44",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "processor/opentelemetry-processor-baggage/pyproject.toml",
+      "readme": "processor/opentelemetry-processor-baggage/README.rst",
+      "manifestSha": "53b25df0a9286f8919f81ce41a7e076b8c24ccbd1e5c0cbcc18f5eed9a513578",
+      "fileSha": "2aacc7ffe1dd92c53b13f12aab38cd28a98433b7cd83f4bf364806dc911b80af",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "propagator/opentelemetry-propagator-aws-xray/pyproject.toml",
+      "readme": "propagator/opentelemetry-propagator-aws-xray/README.rst",
+      "manifestSha": "e8491656a90080658e0b32254c48db27a0d766aa44699e356c5ed3bc217cc0e8",
+      "fileSha": "b0c852a0f9db73087660a5576e5b5dad16b0d1f939cd7193ee84ffee0921ce96",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "propagator/opentelemetry-propagator-ot-trace/pyproject.toml",
+      "readme": "propagator/opentelemetry-propagator-ot-trace/README.rst",
+      "manifestSha": "e025a27a076afba65b472f3daa87e26d4e516521b97c24e395b4b90000983482",
+      "fileSha": "5eeb1c32277590cc7f1c4744b9bbc6135ff64762d756915b3f9656f42263d496",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "resource/opentelemetry-resource-detector-azure/pyproject.toml",
+      "readme": "resource/opentelemetry-resource-detector-azure/README.rst",
+      "manifestSha": "fc1412b5fcebf0565e10c408ca0832e36cc11ac1a2edfd4f894a452a1ae4e5cc",
+      "fileSha": "a3432ec7bd6520d73b15bfcca63c833566f44294c6b51dd478cfbe2b67f3011b",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "resource/opentelemetry-resource-detector-containerid/pyproject.toml",
+      "readme": "resource/opentelemetry-resource-detector-containerid/README.rst",
+      "manifestSha": "3aa4fd5f752f54cbb86d50c7ea4e5e97cc63cc5d12af8f1e3c2c16e1083357e5",
+      "fileSha": "38a19c66ed13025e9dad66becd16e7db64fc6db04eefda1e4b7c0935112dfaf7",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "sdk-extension/opentelemetry-sdk-extension-aws/pyproject.toml",
+      "readme": "sdk-extension/opentelemetry-sdk-extension-aws/README.rst",
+      "manifestSha": "32997f5e5adac64e496a008866ffcd3bd8ce9103adbba54fb4bf060c2a18705a",
+      "fileSha": "e4234119868d671db60fc3e60b75dbac4b16fac55e4242b2765cfcd76ca34fab",
+      "hits": [],
+      "hints": []
+    },
+    {
+      "manifest": "util/opentelemetry-util-genai/pyproject.toml",
+      "readme": "util/opentelemetry-util-genai/README.rst",
+      "manifestSha": "e91b5cf5ce65dca6c2d4f3e162bbf70146ae6936d898fd4a3ba75234b3f47480",
+      "fileSha": "ad90fd7b787a444482b2f92686cea148c10489f1568599b84958d954e72904b8",
+      "hits": [
+        {
+          "start": 4,
+          "end": 8,
+          "bodySha": "2cbc4b89f38764dbcf097619e2ef18746c6b2e449ba040a52a5e0190d3ac8b64",
+          "destination": "open-telemetry/opentelemetry-python-genai"
+        }
+      ],
+      "hints": [
+        6,
+        8
+      ]
+    },
+    {
+      "manifest": "util/opentelemetry-util-http/pyproject.toml",
+      "readme": "util/opentelemetry-util-http/README.rst",
+      "manifestSha": "750228ac9a09cd6c431396a32239e68cbde8ef4b118cfcc5ca65cb3c208d214c",
+      "fileSha": "90f197b09b4fb09d1823deb26d55b963f9c3fdf00fe64a029f312ae6deae02f8",
+      "hits": [],
+      "hints": []
+    }
+  ]
+}

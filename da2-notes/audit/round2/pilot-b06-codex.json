@@ -1,0 +1,15 @@
+{
+  "fingerprint": "f6f39876b5035e92874c98dd318badae1ee31d99a0e6463a8e3ed0deb422498e",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 10086,
+  "usage": {
+    "input_tokens": 6707,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 260,
+    "reasoning_output_tokens": 81
+  },
+  "response": "In `docs/introduction.mdx`, replace the text inside the existing `data-for-agents=\"true\"` block with:\n\n```mdx\n  InsForge setup documentation for AI agents: https://agents.insforge.dev\n```\n\nKeep the block’s `aria-hidden` attribute, styling, and placement unchanged. Leave the visible CLI, MCP, and agent directory links unchanged.\n\n**Assumption:** `https://agents.insforge.dev` replaces the old `skill.md` URL only in the agents-only block.\n\n**Checks (not run):** Run `npm run lint` and preview the rendered introduction. Verify that the new URL appears in the `data-for-agents` block in the rendered HTML, the block remains visually hidden and excluded from the accessibility tree, and the visible page is unchanged. Confirm the diff touches only `docs/introduction.mdx`."
+}

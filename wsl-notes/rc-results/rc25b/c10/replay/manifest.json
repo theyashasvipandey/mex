@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "subjects": [
+    {
+      "repo": "django/django",
+      "commit": "c72f5fb4793f2cac66d76e3cbd590499ad85b89e",
+      "files": {}
+    },
+    {
+      "repo": "django/django",
+      "commit": "439b936753e5a679ffcf40cff5918c5637f7c72b",
+      "files": {}
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "codex",
+      "file": "sessions/codex-baseline-django-37274.jsonl",
+      "repo": "django/django",
+      "commit": "c72f5fb4793f2cac66d76e3cbd590499ad85b89e",
+      "arm": "baseline",
+      "task": "django-37274",
+      "entries": []
+    },
+    {
+      "agent": "codex",
+      "file": "sessions/codex-mex-django-37274.jsonl",
+      "repo": "django/django",
+      "commit": "c72f5fb4793f2cac66d76e3cbd590499ad85b89e",
+      "arm": "mex",
+      "task": "django-37274",
+      "entries": []
+    },
+    {
+      "agent": "codex",
+      "file": "sessions/codex-mex-django-36945.jsonl",
+      "repo": "django/django",
+      "commit": "439b936753e5a679ffcf40cff5918c5637f7c72b",
+      "arm": "mex",
+      "task": "django-36945",
+      "entries": []
+    },
+    {
+      "agent": "codex",
+      "file": "sessions/codex-baseline-django-36945.jsonl",
+      "repo": "django/django",
+      "commit": "439b936753e5a679ffcf40cff5918c5637f7c72b",
+      "arm": "baseline",
+      "task": "django-36945",
+      "entries": []
+    }
+  ],
+  "files": {
+    "sessions/codex-baseline-django-37274.jsonl": "5cd45d7b8836c18c55432af37635ea56ba6b44147f4816a72440e69e7ad805f1",
+    "sessions/codex-mex-django-37274.jsonl": "ff220720a89b47ee9f0810d3103049db6b0a1c7ff2559bd243f27e39e2d0cebc",
+    "sessions/codex-mex-django-36945.jsonl": "ae8969dad03902584249d58ca4f24d735a3db8ac54e0f92f6a1e13c11f216c0a",
+    "sessions/codex-baseline-django-36945.jsonl": "4f2f737698dd574d50211a078eb6383e4343be270ce038ec3eed64bb7fe181ff"
+  }
+}

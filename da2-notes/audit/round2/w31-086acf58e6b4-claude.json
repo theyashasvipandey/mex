@@ -1,0 +1,46 @@
+{
+  "fingerprint": "b93a1f1f554654af97c65d36ce2bb916fdcd72165e534472c3f2b99da9490e50",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 23136,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5530,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2338,
+    "output_tokens_details": {
+      "thinking_tokens": 739
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 5530,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2338,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5530,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 5530
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.091008,
+  "response": "{\"policies\":[{\"policy\":\"Documentation fixes target the stable branch so readers see them immediately\",\"support\":[\"o4\",\"o6\",\"o11\",\"o16\",\"o13\"],\"prs\":5},{\"policy\":\"Bug fixes and docs go to stable for patch releases; features go to main\",\"support\":[\"o13\",\"o26\"],\"prs\":2},{\"policy\":\"Typing-only changes that keep API and behavior unchanged may target stable\",\"support\":[\"o25\",\"o26\"],\"prs\":1},{\"policy\":\"The UNSET sentinel stays internal and is hidden at user-facing boundaries such as to_info_dict() and callbacks\",\"support\":[\"o7\",\"o15\"],\"prs\":2},{\"policy\":\"No changelog entry for test-suite-only changes\",\"support\":[\"o23\",\"o24\"],\"prs\":1},{\"policy\":\"Changelog entries are concise; usage information goes in the main docstring\",\"support\":[\"o8\"],\"prs\":1},{\"policy\":\"Use a currentmodule directive instead of click./click.sub. prefixes in docs references\",\"support\":[\"o3\"],\"prs\":1},{\"policy\":\"Groups keep allow_interspersed_args disabled to avoid ambiguous token ownership\",\"support\":[\"o12\"],\"prs\":1},{\"policy\":\"shell=True was eliminated from Click and must not be reintroduced\",\"support\":[\"o17\"],\"prs\":1},{\"policy\":\"Open PRs from a fork under your own account\",\"support\":[\"o2\"],\"prs\":1}],\"norms\":[{\"text\":\"Base documentation-only fixes (changes under docs/) on the `stable` branch, not `main`; rebase onto `stable` if the PR was opened elsewhere. Maintainers put docs fixes on stable so they are visible to users immediately.\",\"kind\":\"compatibility\",\"scope\":[\"docs/**\"],\"support\":[\"o4\",\"o6\",\"o11\",\"o16\",\"o13\"],\"patternable\":false,\"check\":{\"type\":\"base-branch\",\"base\":{\"anyOf\":[\"stable\"]}},\"appliesWhen\":{\"paths\":[\"docs/**\"]}},{\"text\":\"Target bug fixes for patch releases at `stable` and new features at `main`; do not apply the same patch independently to both branches, because stable is merged forward into main. Stable is for docs and bug-fix releases, main for feature releases, and duplicating patches forced manual reconciliation.\",\"kind\":\"compatibility\",\"scope\":\"repo\",\"support\":[\"o13\",\"o26\"],\"patternable\":false},{\"text\":\"Typing-only changes (annotations, type fixes) may target `stable` only when they leave the public API and runtime behavior unchanged; anything that changes behavior goes to `main`. Maintainers accept type changes on stable precisely because they do not change behavior.\",\"kind\":\"compatibility\",\"scope\":\"repo\",\"support\":[\"o25\",\"o26\"],\"patternable\":false},{\"text\":\"Never let the internal `UNSET` sentinel reach users: do not accept it as a user-passed value and hide it from external-facing outputs such as `to_info_dict()` and parameter callbacks. It is an implementation detail for internal tracking, and users should never be passing or receiving it.\",\"kind\":\"api-design\",\"scope\":[\"src/click/**\"],\"support\":[\"o7\",\"o15\"],\"patternable\":false},{\"text\":\"Do not add a changelog entry (CHANGES.rst / CHANGES.md) for changes that only touch the test suite. Maintainers explicitly exclude test-suite-only changes from the changelog.\",\"kind\":\"process\",\"scope\":[\"CHANGES.rst\",\"CHANGES.md\",\"tests/**\"],\"support\":[\"o23\",\"o24\"],\"patternable\":false},{\"text\":\"Keep changelog entries in CHANGES.rst / CHANGES.md short and put usage explanation in the main docstring of the changed API instead. Maintainers want change entries to have less explanation, with usage information living in the docstring.\",\"kind\":\"docs-comments\",\"scope\":[\"CHANGES.rst\",\"CHANGES.md\"],\"support\":[\"o8\"],\"patternable\":false},{\"text\":\"In docs/, add a `currentmodule` directive rather than prefixing cross-references with `click.` or `click.sub.`. Prefixed references look verbose or redundant.\",\"kind\":\"docs-comments\",\"scope\":[\"docs/**\"],\"support\":[\"o3\"],\"patternable\":true},{\"text\":\"Do not enable `allow_interspersed_args` for groups; groups disable it intentionally. Otherwise it becomes ambiguous which tokens belong to the group's parse versus the subsequent command's parse.\",\"kind\":\"api-design\",\"scope\":[\"src/click/**\"],\"support\":[\"o12\"],\"patternable\":true},{\"text\":\"Never use `shell=True` (e.g. in `subprocess` calls) anywhere in Click code. It was eliminated entirely from the code base, so there is no reason to reintroduce it.\",\"kind\":\"security\",\"scope\":[\"src/click/**\"],\"support\":[\"o17\"],\"patternable\":true}]}"
+}

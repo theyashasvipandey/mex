@@ -1,0 +1,15 @@
+{
+  "fingerprint": "744f9815be33759d2cc172e545e07a44d31bd055bbee245c9e6231de5848a64f",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 6112,
+  "usage": {
+    "input_tokens": 5635,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 64,
+    "reasoning_output_tokens": 0
+  },
+  "response": "{\n  \"coverage\": [\n    {\n      \"id\": \"SQL79\",\n      \"rules\": [],\n      \"contradicts\": [],\n      \"reason\": \"R1 governs statement terminators, not whether MySQL owns its GROUP BY grammar or derives it from ANSI.\"\n    }\n  ]\n}"
+}

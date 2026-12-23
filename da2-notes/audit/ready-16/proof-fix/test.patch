@@ -1,0 +1,58 @@
+--- a/src/learn-deeper/__tests__/practice-derive.test.ts
++++ b/src/learn-deeper/__tests__/practice-derive.test.ts
+@@ -10,6 +10,8 @@
+ import { recentInput, parseRecent, type RecentPull } from "../recent-decisions.js";
+ import { recentProposal } from "../recent-publication.js";
+ import { parseDocs, parseNorms, type Draft } from "../norm-writer.js";
++import { approvedCoverage, learningProof, makeNoteProof, noteKey } from "../coverage.js";
++import { sourceDigest } from "../source.js";
+ import { derivePracticeCheck, towncrierDirectory } from "../practice-derive.js";
+ import { refreshLearnedPractice, rescorePracticeNotes, storedLearningUntil } from "../practice-refresh.js";
+ import { handInProcessRule, practiceFollows, uncheckedPractice, type MergedPull, type PracticeCheck } from "../practice.js";
+@@ -295,6 +297,46 @@
+     expect(parseEntry(scored.files.get(sdk)!).mex.practice).toEqual({ verdict: "unchecked" });
+     const again = rescorePracticeNotes(scored.files, [merged(1, "development", early)], until, at);
+     expect(again.files.get(sdk)).toBe(scored.files.get(sdk));
++  });
++
++  it("carries only the exact proof and producer receipt through a practice-only change", async () => {
++    const root = mkdtempSync(join(tmpdir(), "mex-practice-proof-"));
++    const writer = openRecord({ home: join(root, "mex"), isNetwork: () => false });
++    try {
++      const project = writer.register(projectIdentity(root)).id;
++      const origin = { host: "github.com" as const, slug: "acme/app" };
++      const plan = { origin, source: origin, visibility: "public" } as LearningPlan;
++      const link = "https://github.com/acme/app/pull/1";
++      const refs = [{ id: "gh:pr:1", link, hash: sourceDigest("open against development") }];
++      const id = "mx_deepowned01", stale = "mx_deepedited1", missing = "mx_deepabsent1";
++      const raw = (key: string) => saved(key, development, { practice: { verdict: "unchecked" } });
++      const gate = (key: string) => "knowledge.gate." + key;
++      const put = writer.db.prepare("INSERT INTO settings VALUES(?,?,?)");
++      const files = new Map([id, stale, missing].map(key => [key, raw(key)]));
++      publishNotes(writer, project, snapshotNotes(writer, project), files, () => {
++        for (const key of [id, stale]) {
++          const original = key === stale ? saved(key, branchName) : raw(key);
++          put.run(project, noteKey(key), makeNoteProof(plan, original, refs));
++          put.run(project, gate(key), JSON.stringify({ hash: sourceDigest(original), evidence: ["source"] }));
++        }
++      });
++      const staleProof = writer.setting(project, noteKey(stale)), staleGate = writer.setting(project, gate(stale));
++      await refreshLearnedPractice({ writer, project, until, at, gaps: new Set() });
++      const after = snapshotNotes(writer, project).files;
++      for (const [key, original] of files) expect(after.get(key)).not.toBe(original);
++      const updated = after.get(id)!;
++      const receipt = writer.setting(project, noteKey(id));
++      expect(learningProof(plan, updated, receipt)?.sources).toEqual(refs);
++      expect(approvedCoverage(parseEntry(updated), updated, receipt, origin).sources).toEqual(refs);
++      expect(JSON.parse(writer.setting(project, gate(id))!)).toEqual({ hash: sourceDigest(updated), evidence: ["source"] });
++      expect(writer.setting(project, noteKey(stale))).toBe(staleProof);
++      expect(writer.setting(project, gate(stale))).toBe(staleGate);
++      expect(writer.setting(project, noteKey(missing))).toBeUndefined();
++      expect(writer.setting(project, gate(missing))).toBeUndefined();
++    } finally {
++      writer.close();
++      rmSync(root, { recursive: true, force: true });
++    }
+   });
+ 
+   it("reads the learn job's stored window and asks for merges without calling a model", async () => {

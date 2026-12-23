@@ -1,0 +1,100 @@
+{
+  "chain": "c20",
+  "commit": "d2fd9af531028d9ccd754487751c5eb2d1ef8117",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "tasks": [
+    {
+      "task": "hono-5236",
+      "arm": "mex",
+      "condition": "irrelevant",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [
+        {
+          "receipt": "0b23984a62115cccade06f47",
+          "moment": "anchor-touch",
+          "form": "full",
+          "tokens": 57,
+          "verdict": "held"
+        }
+      ],
+      "withheld": [],
+      "issues": [],
+      "alerts": [],
+      "sendVerdicts": {
+        "held": 4,
+        "unrecorded": 2
+      },
+      "receiptCount": 9,
+      "budgetTokens": 57,
+      "contextRows": 3,
+      "seed": "mx_guardab11112ecf543687da",
+      "atRestVerdict": [
+        "changed"
+      ],
+      "enrollment": "active-file",
+      "sourceChanged": false,
+      "setupVerdict": "held",
+      "preTurnVerdict": "held",
+      "visibility": {
+        "visibleBySource": {
+          "developer": 1
+        },
+        "otherTextMatches": 0,
+        "firstVisibleRequest": 3,
+        "firstPatchProtocolRequest": 7,
+        "recordedRequests": 42,
+        "visibleByFirstPatchRequest": true
+      }
+    },
+    {
+      "task": "hono-5236",
+      "arm": "baseline",
+      "condition": "relevant",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [
+        {
+          "receipt": "c2edf6b5733b287972e76daf",
+          "moment": "anchor-touch",
+          "form": "full",
+          "tokens": 57,
+          "verdict": "held"
+        }
+      ],
+      "withheld": [],
+      "issues": [],
+      "alerts": [],
+      "sendVerdicts": {
+        "held": 4,
+        "unrecorded": 2
+      },
+      "receiptCount": 9,
+      "budgetTokens": 57,
+      "contextRows": 3,
+      "seed": "mx_guard1b963567857eee510c",
+      "atRestVerdict": [
+        "changed"
+      ],
+      "enrollment": "active-file",
+      "sourceChanged": false,
+      "setupVerdict": "held",
+      "preTurnVerdict": "held",
+      "visibility": {
+        "visibleBySource": {
+          "developer": 1
+        },
+        "otherTextMatches": 0,
+        "firstVisibleRequest": 3,
+        "firstPatchProtocolRequest": 8,
+        "recordedRequests": 69,
+        "visibleByFirstPatchRequest": true
+      }
+    }
+  ],
+  "issues": [],
+  "receiptBudgetsMatch": true,
+  "irrelevantMinusRelevantBudgetTokens": 0,
+  "status": "evidence-complete"
+}

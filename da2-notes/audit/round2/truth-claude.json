@@ -1,0 +1,46 @@
+{
+  "fingerprint": "595c5bcb43dca5c927a95fefcc73a5f2bd6aa3be09142c7eafd2e027297d39a6",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 31243,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3937,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2882,
+    "output_tokens_details": {
+      "thinking_tokens": 1095
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 3937,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2882,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 3937,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3937
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.089144,
+  "response": "```json\n{\"results\":[{\"id\":\"10f4a1f7a6950ea4bf91260e\",\"grade\":\"unknown\",\"reason\":\"The quote is a checklist item about running the tests. It does not mention recording the run in a 'Test plan' field or the template path.\"},{\"id\":\"2423fe02c5ceb138d5647ae4\",\"grade\":\"unknown\",\"reason\":\"The quote supports the format but does not list the allowed types.\"},{\"id\":\"287c21ec1a324e4f950f5aac\",\"grade\":\"supported\",\"reason\":\"The quote states that /functions holds serverless edge functions for custom business logic.\"},{\"id\":\"2d275b9dacfd141d98d417e4\",\"grade\":\"unknown\",\"reason\":\"The quote prefers language idioms over spec API names. Conforming to functionality and behavior, and Python specifically, are not stated.\"},{\"id\":\"3178c58d57b67cab19b4c13a\",\"grade\":\"supported\",\"reason\":\"The quote says the nested OneOf can be removed and its contents placed directly in Delimited.\"},{\"id\":\"36c9aaa8bc77be173cc9fb7f\",\"grade\":\"supported\",\"reason\":\"The quote says to use constants from the semconv package for standard keys.\"},{\"id\":\"388c66fe2954c6195fd3ec00\",\"grade\":\"supported\",\"reason\":\"Direct match.\"},{\"id\":\"3cde1afe3043bad32cc8843f\",\"grade\":\"unknown\",\"reason\":\"The quote is a specific review suggestion about dict. Generalizing it to new annotations and '| None' is not evidenced.\"},{\"id\":\"579275327a5ae93bc3939442\",\"grade\":\"supported\",\"reason\":\"The quote lists the same steps: classifiers, tox.ini and generate-workflows.\"},{\"id\":\"5ada209e0ca4c705f11ba35d\",\"grade\":\"unknown\",\"reason\":\"The quote is a specific, truncated review comment. The general rule is not established.\"},{\"id\":\"6b1f08289f1f4b1757bca489\",\"grade\":\"supported\",\"reason\":\"The quote asks readers to read the Contributor Guide at that link.\"},{\"id\":\"6bec39e0e3c9a3e8087107e7\",\"grade\":\"supported\",\"reason\":\"The quote says groups intentionally disable this setting to avoid ambiguity.\"},{\"id\":\"91e9d3452b6336344d46a9bd\",\"grade\":\"unknown\",\"reason\":\"The fragment does not state any rule about propagating exceptions through wrappers or hooks.\"},{\"id\":\"93fd4d1998abe15eb163aefd\",\"grade\":\"unknown\",\"reason\":\"The quote prefers native instrumentation. The maintainer condition, direct API use and 'over contrib package' details are not stated.\"},{\"id\":\"9e9ba50e52bdb19a890c2f9e\",\"grade\":\"supported\",\"reason\":\"The quote says type changes may target stable if behavior is unchanged.\"},{\"id\":\"a09b0614012a6882cf8417c9\",\"grade\":\"supported\",\"reason\":\"The quote says docs fixes go onto stable so people can see them immediately.\"},{\"id\":\"ad2c19391eec57d970d72337\",\"grade\":\"supported\",\"reason\":\"The quote's Affected Packages section says to list all modified packages and directories.\"},{\"id\":\"aeaeea2322e17e3ac9e12dba\",\"grade\":\"supported\",\"reason\":\"The quote says not to open PRs from a fork owned by another organization.\"},{\"id\":\"bdf6231138c410d0fa3cdefb\",\"grade\":\"supported\",\"reason\":\"The quote says usage information belongs in the main docstring and change entries need less explanation.\"},{\"id\":\"c445c21c2f631894c44e7ac5\",\"grade\":\"supported\",\"reason\":\"The quote says attributes require named arguments and so do not follow the constructor backward-compatibility rules.\"},{\"id\":\"cdacab2f418572e78f62c731\",\"grade\":\"supported\",\"reason\":\"The quote says shell=True was eliminated and there is no reason to reintroduce it.\"},{\"id\":\"d2f77c1a818a4c2674ad1088\",\"grade\":\"unknown\",\"reason\":\"The quote supports appropriate tests and unit tests for new features. The test README reference is not shown.\"},{\"id\":\"d6628f16d8c4023f83231b0a\",\"grade\":\"unknown\",\"reason\":\"No quote was provided.\"},{\"id\":\"e299b6a91ba785020d914bbc\",\"grade\":\"supported\",\"reason\":\"The quote says library maintainers should instrument directly in their library rather than add a package here.\"},{\"id\":\"ed8125299255c3c70194e95e\",\"grade\":\"unknown\",\"reason\":\"The quote requires parsing by the database engine. The CLI and pgsql-parser alternative and the directory path are not stated.\"},{\"id\":\"ede1d66872b1a2851e012cf2\",\"grade\":\"overreach\",\"reason\":\"The quote allows either a functional test in tests/Functional or a unit test. The instruction excludes the top-level suite.\"},{\"id\":\"f896ee83cfd99da00867e586\",\"grade\":\"overreach\",\"reason\":\"The quote's hedged 'in general, prefer' becomes an unconditional requirement.\"},{\"id\":\"f947bfc22469a380717edebb\",\"grade\":\"unknown\",\"reason\":\"The quote says users should never pass or receive UNSET. The specific examples (to_info_dict, callbacks) are not stated.\"},{\"id\":\"fc772b42de7401c3a4d800b4\",\"grade\":\"supported\",\"reason\":\"The quote says no changelog for test suite changes.\"}]}\n```"
+}

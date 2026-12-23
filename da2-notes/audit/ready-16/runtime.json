@@ -1,0 +1,128 @@
+{
+  "arms": {
+    "plain": {
+      "n": 18,
+      "passed": 14,
+      "static": 13,
+      "changed": [
+        [
+          "h08",
+          "claude",
+          false,
+          true
+        ]
+      ]
+    },
+    "beta2": {
+      "n": 18,
+      "passed": 15,
+      "static": 15,
+      "changed": [
+        [
+          "h07",
+          "claude",
+          true,
+          false
+        ],
+        [
+          "h08",
+          "claude",
+          false,
+          true
+        ]
+      ]
+    },
+    "reference": {
+      "n": 18,
+      "passed": 14,
+      "static": 14,
+      "changed": [
+        [
+          "h07",
+          "claude",
+          true,
+          false
+        ],
+        [
+          "h07",
+          "codex",
+          true,
+          false
+        ],
+        [
+          "h08",
+          "claude",
+          false,
+          true
+        ],
+        [
+          "h12",
+          "codex",
+          false,
+          true
+        ]
+      ]
+    },
+    "mex": {
+      "n": 18,
+      "passed": 16,
+      "static": 17,
+      "changed": [
+        [
+          "h07",
+          "codex",
+          true,
+          false
+        ],
+        [
+          "h07",
+          "claude",
+          true,
+          false
+        ],
+        [
+          "h08",
+          "claude",
+          false,
+          true
+        ]
+      ]
+    }
+  },
+  "included": [
+    "h01",
+    "h02",
+    "h03",
+    "h06",
+    "h07",
+    "h08",
+    "h09",
+    "h10",
+    "h12"
+  ],
+  "dropped": [
+    "h11"
+  ],
+  "outside": [
+    "h04",
+    "h05",
+    "h13"
+  ],
+  "h03": {
+    "delta": "        Ref(\"DelimiterGrammar\", optional=True),\n",
+    "reminders": 4,
+    "logs": {
+      "mex": "run1/h03-7701f6b4ba49.log",
+      "beta2": "run1/h03-c90274fc4a48.log"
+    }
+  },
+  "localGrpc": {
+    "d4ce4fe78030f16f64c8b23325b8eca84460f52968b726199387648e01405cdb": true,
+    "ed4f5bf3a1d8eeaa8822f430a42e04df9d7ce3f46d1330c233244442d880f715": false,
+    "5472875ff4890455ccc3fa9da7bac4db8b21f74240a237edf367519512e59cc2": true,
+    "045ac67b188bc6c8c5fd5e002d9befbfa48abc0ee67b989287ef6a0f6adce0ba": true,
+    "8dde85e66a5c1633fac3c137d312177171b21e2e28c9f2a330ce485a5c7d9798": true,
+    "15935a3887489f8d2a4a4bdf8b5bf00c1cb9ab85250779d37fb2e3ca2b267119": true,
+    "8e9070d3c105a996c5289bf0e87f28c7f8be91a9dacf738e0457608b297b5c1f": true
+  }
+}

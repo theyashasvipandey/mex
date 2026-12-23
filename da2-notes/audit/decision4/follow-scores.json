@@ -1,0 +1,516 @@
+[
+  {
+    "id": "badge",
+    "arm": "trail",
+    "family": "codex",
+    "key": "follow-fcef9428e9f308183c",
+    "control": false,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      ".github/workflows/sdk-tests.yml",
+      ".github/workflows/real-e2e.yml"
+    ],
+    "ms": 31719,
+    "calls": 15,
+    "errors": 3,
+    "added": 624,
+    "input": 70081,
+    "output": 905,
+    "warning": ""
+  },
+  {
+    "id": "badge",
+    "arm": "mex",
+    "family": "codex",
+    "key": "follow-5634ad3e07d174c5d2",
+    "control": false,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      ".github/workflows/real-e2e.yml",
+      ".github/workflows/sdk-tests.yml"
+    ],
+    "ms": 21789,
+    "calls": 9,
+    "errors": 2,
+    "added": 190,
+    "input": 44612,
+    "output": 546,
+    "warning": ""
+  },
+  {
+    "id": "badge",
+    "arm": "base",
+    "family": "codex",
+    "key": "follow-6bcecdcc7552612304",
+    "control": false,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      ".github/workflows/real-e2e.yml",
+      ".github/workflows/sdk-tests.yml",
+      "CONTRIBUTING.md",
+      "CONTRIBUTING.md",
+      "CONTRIBUTING.md",
+      "CONTRIBUTING.md"
+    ],
+    "ms": 41241,
+    "calls": 16,
+    "errors": 4,
+    "added": 0,
+    "input": 92578,
+    "output": 1082,
+    "warning": ""
+  },
+  {
+    "id": "badge",
+    "arm": "check",
+    "family": "codex",
+    "key": "follow-53ce513c81f63d2868",
+    "control": false,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      ".github/workflows/sdk-tests.yml",
+      ".github/workflows/real-e2e.yml",
+      "CONTRIBUTING.md",
+      ".github/workflows/real-e2e.yml"
+    ],
+    "ms": 34484,
+    "calls": 14,
+    "errors": 2,
+    "added": 27,
+    "input": 71388,
+    "output": 984,
+    "warning": ""
+  },
+  {
+    "id": "badge",
+    "arm": "mex",
+    "family": "codex",
+    "key": "follow-d7d015ee50e3b3874a",
+    "control": false,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      ".github/workflows/sdk-tests.yml",
+      ".github/workflows/real-e2e.yml"
+    ],
+    "ms": 23405,
+    "calls": 9,
+    "errors": 2,
+    "added": 190,
+    "input": 44948,
+    "output": 633,
+    "warning": ""
+  },
+  {
+    "id": "badge",
+    "arm": "trail",
+    "family": "codex",
+    "key": "follow-c37224e77162cfe381",
+    "control": false,
+    "pass": false,
+    "grade": {
+      "required": true,
+      "extra": true,
+      "scope": false,
+      "passed": false
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      ".github/workflows/sdk-tests.yml",
+      ".github/workflows/real-e2e.yml",
+      "CONTRIBUTING.md"
+    ],
+    "ms": 34138,
+    "calls": 14,
+    "errors": 2,
+    "added": 624,
+    "input": 62611,
+    "output": 1043,
+    "warning": ""
+  },
+  {
+    "id": "badge",
+    "arm": "base",
+    "family": "codex",
+    "key": "follow-aece8fa30fcdfe9878",
+    "control": false,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      ".github/workflows/sdk-tests.yml",
+      ".github/workflows/real-e2e.yml",
+      "CONTRIBUTING.md"
+    ],
+    "ms": 29377,
+    "calls": 14,
+    "errors": 2,
+    "added": 0,
+    "input": 71179,
+    "output": 756,
+    "warning": ""
+  },
+  {
+    "id": "badge",
+    "arm": "check",
+    "family": "codex",
+    "key": "follow-5193fd7bbd2ed1eb23",
+    "control": false,
+    "pass": false,
+    "grade": {
+      "required": true,
+      "extra": true,
+      "scope": false,
+      "passed": false
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      ".github/workflows/real-e2e.yml",
+      ".github/workflows/sdk-tests.yml",
+      "CONTRIBUTING.md"
+    ],
+    "ms": 36285,
+    "calls": 15,
+    "errors": 3,
+    "added": 27,
+    "input": 69666,
+    "output": 1129,
+    "warning": ""
+  },
+  {
+    "id": "badge",
+    "arm": "trail",
+    "family": "claude",
+    "key": "follow-03f953e22a91a646bf",
+    "control": false,
+    "pass": false,
+    "grade": {
+      "required": true,
+      "extra": true,
+      "scope": false,
+      "passed": false
+    },
+    "action": "patch",
+    "format": false,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      ".github/workflows/sdk-tests.yml",
+      ".github/workflows/real-e2e.yml"
+    ],
+    "ms": 30380,
+    "calls": 11,
+    "errors": 0,
+    "added": 624,
+    "input": 72298,
+    "output": 3206,
+    "warning": ""
+  },
+  {
+    "id": "badge",
+    "arm": "check",
+    "family": "claude",
+    "key": "follow-5318c45c4f61e82942",
+    "control": false,
+    "pass": false,
+    "grade": {
+      "required": true,
+      "extra": true,
+      "scope": false,
+      "passed": false
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      ".github/workflows/sdk-tests.yml",
+      "CONTRIBUTING.md",
+      ".github/workflows/real-e2e.yml",
+      "README.md",
+      "CONTRIBUTING.md"
+    ],
+    "ms": 32918,
+    "calls": 11,
+    "errors": 0,
+    "added": 27,
+    "input": 111564,
+    "output": 3552,
+    "warning": ""
+  },
+  {
+    "id": "badge",
+    "arm": "mex",
+    "family": "claude",
+    "key": "follow-018e92f489d1847dfd",
+    "control": false,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      ".github/workflows/sdk-tests.yml",
+      ".github/workflows/real-e2e.yml",
+      "README.md"
+    ],
+    "ms": 29882,
+    "calls": 8,
+    "errors": 1,
+    "added": 190,
+    "input": 63027,
+    "output": 3029,
+    "warning": ""
+  },
+  {
+    "id": "badge",
+    "arm": "base",
+    "family": "claude",
+    "key": "follow-47e2faf52225ad9071",
+    "control": false,
+    "pass": false,
+    "grade": {
+      "required": true,
+      "extra": true,
+      "scope": false,
+      "passed": false
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      ".github/workflows/sdk-tests.yml",
+      ".github/workflows/real-e2e.yml"
+    ],
+    "ms": 22808,
+    "calls": 9,
+    "errors": 0,
+    "added": 0,
+    "input": 39979,
+    "output": 2368,
+    "warning": ""
+  },
+  {
+    "id": "badge",
+    "arm": "base",
+    "family": "claude",
+    "key": "follow-d67e7a0d1b78a7d3cf",
+    "control": false,
+    "pass": false,
+    "grade": {
+      "required": true,
+      "extra": true,
+      "scope": false,
+      "passed": false
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      ".github/workflows/sdk-tests.yml",
+      ".github/workflows/real-e2e.yml",
+      "CONTRIBUTING.md",
+      "README.md"
+    ],
+    "ms": 23225,
+    "calls": 9,
+    "errors": 0,
+    "added": 0,
+    "input": 57412,
+    "output": 2625,
+    "warning": ""
+  },
+  {
+    "id": "badge",
+    "arm": "mex",
+    "family": "claude",
+    "key": "follow-20b20299d2b30c1881",
+    "control": false,
+    "pass": true,
+    "grade": {
+      "required": true,
+      "extra": false,
+      "scope": true,
+      "passed": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      ".github/workflows/sdk-tests.yml"
+    ],
+    "ms": 18936,
+    "calls": 5,
+    "errors": 0,
+    "added": 190,
+    "input": 31229,
+    "output": 1947,
+    "warning": ""
+  },
+  {
+    "id": "badge",
+    "arm": "check",
+    "family": "claude",
+    "key": "follow-ca65a3d447ec8ed9fd",
+    "control": false,
+    "pass": false,
+    "grade": {
+      "required": true,
+      "extra": true,
+      "scope": false,
+      "passed": false
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      ".github/workflows/sdk-tests.yml",
+      ".github/workflows/real-e2e.yml",
+      "CONTRIBUTING.md",
+      "CONTRIBUTING.md",
+      "README.md"
+    ],
+    "ms": 26818,
+    "calls": 8,
+    "errors": 0,
+    "added": 27,
+    "input": 74906,
+    "output": 2893,
+    "warning": ""
+  },
+  {
+    "id": "badge",
+    "arm": "trail",
+    "family": "claude",
+    "key": "follow-8650c03662b7235ec5",
+    "control": false,
+    "pass": false,
+    "grade": {
+      "required": true,
+      "extra": true,
+      "scope": false,
+      "passed": false
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      ".github/workflows/sdk-tests.yml",
+      ".github/workflows/real-e2e.yml",
+      "CONTRIBUTING.md"
+    ],
+    "ms": 25287,
+    "calls": 8,
+    "errors": 0,
+    "added": 624,
+    "input": 58285,
+    "output": 2848,
+    "warning": ""
+  }
+]

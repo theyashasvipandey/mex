@@ -1,0 +1,29 @@
+{
+  "task": "django-36945",
+  "arm": "baseline",
+  "accepted": true,
+  "agentUsage": {
+    "input": 36459,
+    "cacheWrite": 0,
+    "cacheRead": 750979,
+    "output": 6436,
+    "reasoning": 2659,
+    "unpricedModels": [],
+    "dollars": 0.21237589999999998
+  },
+  "mexCalls": [],
+  "firstAccepted": true,
+  "turns": 2,
+  "wallMs": 173528,
+  "resources": {
+    "samples": 176,
+    "peakRss": 348819456,
+    "minAvailableRam": 10018148352,
+    "minFreeDisk": 978074570752,
+    "peakAgentRss": 348819456,
+    "peakBackgroundRss": 0,
+    "peakHookRss": 0,
+    "code": 0,
+    "error": "(node:77177) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+  }
+}

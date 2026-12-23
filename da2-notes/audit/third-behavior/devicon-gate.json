@@ -1,0 +1,56 @@
+[
+  {
+    "id": "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+    "text": "List only plain or line variants in the font versions in `devicon.json`, not `original` or `original-wordmark` directly.",
+    "kind": "rule",
+    "route": "code-rule",
+    "scope": [
+      "devicon.json"
+    ],
+    "source": "review",
+    "support": [
+      "font can not use the original versions"
+    ]
+  },
+  {
+    "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+    "text": "Represent `plain` or `plain-wordmark` as an alias in `devicon.json` when the corresponding original SVG has one path and one fill color.",
+    "kind": "rule",
+    "route": "code-rule",
+    "scope": [
+      "devicon.json",
+      "icons/**"
+    ],
+    "source": "review",
+    "support": [
+      "The orginal svgs can be optimized to be 1 path allowing us to not need the plain svgs anymore."
+    ]
+  },
+  {
+    "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+    "text": "Use only single-path, single-color SVG artwork for font versions in `devicon.json`.",
+    "kind": "rule",
+    "route": "code-rule",
+    "scope": [
+      "devicon.json",
+      "icons/**"
+    ],
+    "source": "review",
+    "support": [
+      "Because the icon has more than 1 path and 1 color it can not be used a font version of the icon."
+    ]
+  },
+  {
+    "id": "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+    "text": "Provide a `plain-wordmark` variant when adding an icon with a wordmark.",
+    "kind": "rule",
+    "route": "code-rule",
+    "scope": [
+      "**"
+    ],
+    "source": "review",
+    "support": [
+      "The orginal wordmark has 2 paths and 2 different fill colors. Can you create a new icon plain-wordmark using this svg."
+    ]
+  }
+]

@@ -1,0 +1,1659 @@
+[
+  {
+    "name": "hono",
+    "arm": "v33",
+    "drops": {
+      "decision-evidence": 14,
+      "unnamed": 7,
+      "support": 2,
+      "invalid-claim-or-scope": 2
+    },
+    "costs": [
+      {
+        "id": "0b8c1be13156bf28",
+        "family": "codex",
+        "ms": 361579,
+        "usage": {
+          "input_tokens": 23386,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 17836,
+          "reasoning_output_tokens": 12110
+        }
+      }
+    ],
+    "parsed": 24,
+    "count": 24,
+    "out": [
+      {
+        "name": "hono",
+        "arm": "v33",
+        "gate": {
+          "id": "ec48b27e45ced69c22382cf5c09e6fdfe6f313b734c2342df95062c7ab358b28",
+          "text": "Make extensions to existing defaults opt-in so callers that configure nothing keep the default behavior.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "If the user wants to add additional code, using the ` cacheableStatusCodes` option is good.",
+            "exporting this function, such as `defaultIsContentTypeBinary`, for users who want to add additional content types",
+            "Users must have the default behavior if they do not set anything."
+          ]
+        },
+        "action": "Make extensions to existing defaults opt-in so callers that configure nothing keep the default behavior.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM6gUypW",
+            "pr": 3943,
+            "kind": "conversation",
+            "q": "If the user wants to add additional code, using the ` cacheableStatusCodes` option is good."
+          },
+          {
+            "id": "gh:thread:PRRT_kwDOGiE5WM5UA1UZ",
+            "pr": 4250,
+            "kind": "review-thread",
+            "q": "exporting this function, such as `defaultIsContentTypeBinary`, for users who want to add additional content types"
+          },
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM7BwQpY",
+            "pr": 4394,
+            "kind": "conversation",
+            "q": "Users must have the default behavior if they do not set anything."
+          }
+        ],
+        "key": "1d4775e"
+      },
+      {
+        "name": "hono",
+        "arm": "v33",
+        "gate": {
+          "id": "c30e76111cad05ee7de68f254b3217462aec6140274adeccf0a04769d66357a7",
+          "text": "Prefer keeping internal utility types in `src/types.ts` out of public exports. Maintainers may change these types without notice.",
+          "kind": "decision",
+          "route": "decision",
+          "scope": [
+            "src/types.ts"
+          ],
+          "source": "review",
+          "support": [
+            "we don't want to export them as much as possible. They are used as utilities and may be changed without announcement.",
+            "we don't want to export them as much as possible. They are used as utilities and may be changed without announcement."
+          ]
+        },
+        "action": "Prefer keeping internal utility types in `src/types.ts` out of public exports.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:closed:4202",
+            "pr": 4202,
+            "kind": "closed-pr",
+            "q": "we don't want to export them as much as possible. They are used as utilities and may be changed without announcement."
+          }
+        ],
+        "key": "3df8c7c"
+      },
+      {
+        "name": "hono",
+        "arm": "v33",
+        "gate": {
+          "id": "7313a00448ac817ff90b526ba1271eb2332cbda82e753098affcc626cbde2e37",
+          "text": "Keep platform-specific types and code out of Hono core, including `src/types.ts` and `src/context.ts`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "src/types.ts",
+            "src/context.ts"
+          ],
+          "source": "review",
+          "support": [
+            "We don’t have to make it platform-specific in the core.",
+            "We must not add platform-specific code to `context.ts`."
+          ]
+        },
+        "action": "Keep platform-specific types and code out of Hono core, including `src/types.ts` and `src/context.ts`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOGiE5WM5u0JzH",
+            "pr": 4719,
+            "kind": "review-thread",
+            "q": "We don’t have to make it platform-specific in the core."
+          },
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABO-f3Cg",
+            "pr": 5233,
+            "kind": "conversation",
+            "q": "We must not add platform-specific code to `context.ts`."
+          }
+        ],
+        "key": "5f597aa"
+      },
+      {
+        "name": "hono",
+        "arm": "v33",
+        "gate": {
+          "id": "05e17c340afd3e00badc24679dcf938502931d7dec02895922a2ebb7f3d89798",
+          "text": "Keep bundler-specific directives such as `@vite-ignore` out of implementation code, including `src/utils/color.ts`. The implementation should not carry vocabulary specific to one bundler.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "because the implementation should not have these bundler-specific words like `@vite-ignore`",
+            "because the implementation should not have these bundler-specific words like `@vite-ignore`"
+          ]
+        },
+        "action": "Keep bundler-specific directives such as `@vite-ignore` out of implementation code, including `src/utils/color.ts`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM6yK5Ln",
+            "pr": 4234,
+            "kind": "conversation",
+            "q": "because the implementation should not have these bundler-specific words like `@vite-ignore`"
+          }
+        ],
+        "key": "f06a2fc"
+      },
+      {
+        "name": "hono",
+        "arm": "v33",
+        "gate": {
+          "id": "f4cad77894e678732e65804e3f8c1c489a27e89fb163c3a901ea353aca080c63",
+          "text": "Keep v5 runtime adapters in separate `@hono/<name>` packages rather than bundling them into `hono`.",
+          "kind": "decision",
+          "route": "decision",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "we separate adapters from the core package `hono`",
+            "It would create a cycle (`hono` => `@hono/bun` => peer `hono`)"
+          ]
+        },
+        "action": "Keep v5 runtime adapters in separate `@hono/<name>` packages rather than bundling them into `hono`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABUWc8yA",
+            "pr": 5393,
+            "kind": "conversation",
+            "q": "we separate adapters from the core package `hono`"
+          },
+          {
+            "id": "gh:thread:PRRT_kwDOGiE5WM6l8Pp-",
+            "pr": 5447,
+            "kind": "review-thread",
+            "q": "It would create a cycle (`hono` => `@hono/bun` => peer `hono`)"
+          }
+        ],
+        "key": "f9c4d4f"
+      },
+      {
+        "name": "hono",
+        "arm": "v33",
+        "gate": {
+          "id": "f6811af00f1444f01ee965568e6c1efa1d2cb33c1098e822998bba8d7dc51b1d",
+          "text": "Keep the smaller implementation in `src/router/trie-router/` when the alternative grows the bundle only to speed up route registration. File size reduction is TrieRouter's first priority.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "src/router/trie-router/**"
+          ],
+          "source": "review",
+          "support": [
+            "Hono should be as small as possible.",
+            "File size reduction is the No.1 priority for TrieRouter.",
+            "Hono should be as small as possible.",
+            "File size reduction is the No.1 priority for TrieRouter."
+          ]
+        },
+        "action": "Keep the smaller implementation in `src/router/trie-router/` when the alternative grows the bundle only to speed up route registration.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:pr:4733",
+            "pr": 4733,
+            "kind": "pr-text",
+            "q": "Hono should be as small as possible."
+          },
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABPF5T-A",
+            "pr": 5238,
+            "kind": "conversation",
+            "q": "File size reduction is the No.1 priority for TrieRouter."
+          }
+        ],
+        "key": "251ebd7"
+      },
+      {
+        "name": "hono",
+        "arm": "v33",
+        "gate": {
+          "id": "045290d03cfb20b6dc6dfff2487a43ca4c321a4a993a6c14381a2b054ec887d9",
+          "text": "Throw `UnsupportedPathError` from a router's `add()` when it cannot support a path.",
+          "kind": "pitfall",
+          "route": "pitfall",
+          "scope": [
+            "src/router/**"
+          ],
+          "source": "review",
+          "support": [
+            "The behavior of throwing errors during the registration phase is ideal.",
+            "Since `add()` did not throw, SmartRouter could not fall back, and the handler was silently omitted."
+          ]
+        },
+        "action": "Throw `UnsupportedPathError` from a router's `add()` when it cannot support a path.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABMzyN-A",
+            "pr": 5171,
+            "kind": "conversation",
+            "q": "The behavior of throwing errors during the registration phase is ideal."
+          },
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABVfCD4A",
+            "pr": 5243,
+            "kind": "conversation",
+            "q": "Since `add()` did not throw, SmartRouter could not fall back, and the handler was silently omitted."
+          }
+        ],
+        "key": "20ad349"
+      },
+      {
+        "name": "hono",
+        "arm": "v33",
+        "gate": {
+          "id": "04f76c0e9d3ce6fb5d74c465f20d898ef26482d2798bf7c168e7938319e11a82",
+          "text": "Apply v5 wildcard and unsupported-path rules consistently across implementations in `src/router/`.",
+          "kind": "pitfall",
+          "route": "pitfall",
+          "scope": [
+            "src/router/**"
+          ],
+          "source": "review",
+          "support": [
+            "I would prefer to align the routers by treating `*` as a wildcard only when it appears at the end of a segment.",
+            "Rejecting it in every router is better for v5."
+          ]
+        },
+        "action": "Apply v5 wildcard and unsupported-path rules consistently across implementations in `src/router/`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABRL--dQ",
+            "pr": 5243,
+            "kind": "conversation",
+            "q": "I would prefer to align the routers by treating `*` as a wildcard only when it appears at the end of a segment."
+          },
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABt6iXTg",
+            "pr": 5558,
+            "kind": "conversation",
+            "q": "Rejecting it in every router is better for v5."
+          }
+        ],
+        "key": "f0243f1"
+      },
+      {
+        "name": "hono",
+        "arm": "v33",
+        "gate": {
+          "id": "c73a5e0dec7f66c1855659b1b6f6bdba700c684395488b6f5d2e476a6674c170",
+          "text": "Use braces around `if` bodies throughout Hono, including single-return branches in `build/` and `src/middleware/serve-static/`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "Until now, at hono, we have always used `{` with `if`, so I think it would be better to use it here as well.",
+            "we don't write `if (true) return` on a single line."
+          ]
+        },
+        "action": "Use braces around `if` bodies throughout Hono, including single-return branches in `build/` and `src/middleware/serve-static/`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOGiE5WM5VvH1G",
+            "pr": 4291,
+            "kind": "review-thread",
+            "q": "Until now, at hono, we have always used `{` with `if`, so I think it would be better to use it here as well."
+          },
+          {
+            "id": "gh:thread:PRRT_kwDOGiE5WM5herE9",
+            "pr": 4513,
+            "kind": "review-thread",
+            "q": "we don't write `if (true) return` on a single line."
+          }
+        ],
+        "key": "a323132"
+      },
+      {
+        "name": "hono",
+        "arm": "v33",
+        "gate": {
+          "id": "97baf144d29e0a43c5c64c6f44a0a14ae8c57cc8160fb94c8eaadb76bebc4e3c",
+          "text": "Do not detect `Request` types with `constructor.name`. Minification can change constructor names.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "because constructor names can change during minification",
+            "because constructor names can change during minification"
+          ]
+        },
+        "action": "Do not detect `Request` types with `constructor.name`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABIgoo1Q",
+            "pr": 5071,
+            "kind": "conversation",
+            "q": "because constructor names can change during minification"
+          }
+        ],
+        "key": "36d87ef"
+      },
+      {
+        "name": "hono",
+        "arm": "v33",
+        "gate": {
+          "id": "fef2bdf6ea3f9c9fa445f5d16f0376b443e3052e8105286a647d417b6c968211",
+          "text": "Do not add `pnpm-lock.yaml` or `package-lock.json` as extra lockfiles alongside Hono's existing lockfile.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "Remove this file.",
+            "It seems package-lock.json was added by mistake, so please delete it."
+          ]
+        },
+        "action": "Do not add `pnpm-lock.yaml` or `package-lock.json` as extra lockfiles alongside Hono's existing lockfile.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOGiE5WM5UhM_d",
+            "pr": 4279,
+            "kind": "review-thread",
+            "q": "Remove this file."
+          },
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM7l6u96",
+            "pr": 4662,
+            "kind": "conversation",
+            "q": "It seems package-lock.json was added by mistake, so please delete it."
+          }
+        ],
+        "key": "b42ce78"
+      },
+      {
+        "name": "hono",
+        "arm": "v33",
+        "gate": {
+          "id": "4d8db69654cb72b079a9b8d768b3674cc9570b3b4f007082072bdcb3ecc010c4",
+          "text": "Place reusable URL and URI helpers such as `safeEncodeURI` in `src/utils/url.ts`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "src/utils/url.ts"
+          ],
+          "source": "review",
+          "support": [
+            "it would be better to move `safeEncodeURI` to `src/utils/url.ts`."
+          ]
+        },
+        "action": "Place reusable URL and URI helpers such as `safeEncodeURI` in `src/utils/url.ts`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOGiE5WM5VgGfE",
+            "pr": 4297,
+            "kind": "review-thread",
+            "q": "it would be better to move `safeEncodeURI` to `src/utils/url.ts`."
+          }
+        ],
+        "key": "7c9aba6"
+      },
+      {
+        "name": "hono",
+        "arm": "v33",
+        "gate": {
+          "id": "4f32109cf1111a43f8e64a515b08ea985598a2e89032a712993545c9aee9a02d",
+          "text": "For v5 builds, emit each `.d.ts` next to its corresponding `.js` in `dist/`, not in `dist/types/`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "For v5, I decided to flatten `dist/` as well, dropping `dist/types/` and emitting `.d.ts` next to each `.js`"
+          ]
+        },
+        "action": "For v5 builds, emit each `.d.ts` next to its corresponding `.js` in `dist/`, not in `dist/types/`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABYqFlaA",
+            "pr": 5114,
+            "kind": "conversation",
+            "q": "For v5, I decided to flatten `dist/` as well, dropping `dist/types/` and emitting `.d.ts` next to each `.js`"
+          }
+        ],
+        "key": "e15e0bb"
+      },
+      {
+        "name": "hono",
+        "arm": "v33",
+        "gate": {
+          "id": "f2228f1d5966ea91fb7253cd8a20dcd4d253acb2f700570e588fb31ee3fc66bd",
+          "text": "Put detailed user-facing explanations, such as middleware usage or SSG plugin ordering, on the Hono website rather than expanding JSDoc.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "instead of adding a lot of description to JSDoc",
+            "I think it's good to add a description about it on our website."
+          ]
+        },
+        "action": "Put detailed user-facing explanations, such as middleware usage or SSG plugin ordering, on the Hono website rather than expanding JSDoc.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:closed:4545",
+            "pr": 4545,
+            "kind": "closed-pr",
+            "q": "instead of adding a lot of description to JSDoc"
+          },
+          {
+            "id": "gh:thread:PRRT_kwDOGiE5WM5n-Tjc",
+            "pr": 4599,
+            "kind": "review-thread",
+            "q": "I think it's good to add a description about it on our website."
+          }
+        ],
+        "key": "dc349ef"
+      },
+      {
+        "name": "hono",
+        "arm": "v33",
+        "gate": {
+          "id": "34c6d22e0835abc0f74286bd45aeae36b4c81a6d324c4793f89cec1866ae5331",
+          "text": "Do not add comments that narrate low-level processing in `src/router/trie-router/`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "src/router/trie-router/**"
+          ],
+          "source": "review",
+          "support": [
+            "Since Hono doesn't include code comments for this level of processing, I think you should just delete that part."
+          ]
+        },
+        "action": "Do not add comments that narrate low-level processing in `src/router/trie-router/`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABNQZaQg",
+            "pr": 5189,
+            "kind": "conversation",
+            "q": "Since Hono doesn't include code comments for this level of processing, I think you should just delete that part."
+          }
+        ],
+        "key": "3da19db"
+      },
+      {
+        "name": "hono",
+        "arm": "v33",
+        "gate": {
+          "id": "ecbe7d20e746f62f2be63605a6ed5e92a5f8b903a557ef8aa3d09df2a4f17201",
+          "text": "For a rendering fix in `src/jsx/` or `src/helper/css/`, add a regression test using the input that triggered the bug. For example, verify that generated CSS is appended when `<Style>` contains a multiline comment.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "src/jsx/**",
+            "src/helper/css/**"
+          ],
+          "source": "review",
+          "support": [
+            "Can you add a test? There is no rush.",
+            "Can you write a test and confirm this PR fixes it?",
+            "Please also add a regression test confirming that generated CSS is appended when `<Style>` contains a multiline comment.",
+            "Can you add a test? There is no rush.",
+            "Can you write a test and confirm this PR fixes it?",
+            "Please also add a regression test confirming that generated CSS is appended when `<Style>` contains a multiline comment."
+          ]
+        },
+        "action": "For a rendering fix in `src/jsx/` or `src/helper/css/`, add a regression test using the input that triggered the bug.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM6yaQNT",
+            "pr": 4236,
+            "kind": "conversation",
+            "q": "Can you add a test? There is no rush."
+          },
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM7p6OxZ",
+            "pr": 4723,
+            "kind": "conversation",
+            "q": "Can you write a test and confirm this PR fixes it?"
+          },
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABVQ8e7Q",
+            "pr": 5405,
+            "kind": "conversation",
+            "q": "Please also add a regression test confirming that generated CSS is appended when `<Style>` contains a multiline comment."
+          }
+        ],
+        "key": "7fb34b4"
+      },
+      {
+        "name": "hono",
+        "arm": "v33",
+        "gate": {
+          "id": "7cb27b1aa12e9725882147ff38cb01204e7b360a90330d2603dda791945ba471",
+          "text": "Prefer putting new SSG test cases in a separate test file when they would make `ssg.test.tsx` larger.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "src/helper/ssg/ssg.test.tsx"
+          ],
+          "source": "review",
+          "support": [
+            "The `ssg.test.tsx` became fat. So separating it is a good idea."
+          ]
+        },
+        "action": "Prefer putting new SSG test cases in a separate test file when they would make `ssg.test.tsx` larger.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOGiE5WM5q9RUE",
+            "pr": 4599,
+            "kind": "review-thread",
+            "q": "The `ssg.test.tsx` became fat. So separating it is a good idea."
+          }
+        ],
+        "key": "46d2316"
+      },
+      {
+        "name": "hono",
+        "arm": "v33",
+        "gate": {
+          "id": "7be83b0aaf716f212089fc18cb9d4368b55ee8c24a837d5f9cb02d022babbf86",
+          "text": "Verify a reported runtime bug on a supported runtime before submitting a Hono fix. A minimal reproduction or a test that fails on `main` can demonstrate the problem.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "A minimal reproduction or a test that fails on `main` would be helpful.",
+            "Please investigate the actual behavior of supported runtimes and verify the issue before submitting a fix.",
+            "A minimal reproduction or a test that fails on `main` would be helpful.",
+            "Please investigate the actual behavior of supported runtimes and verify the issue before submitting a fix."
+          ]
+        },
+        "action": "Verify a reported runtime bug on a supported runtime before submitting a Hono fix.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:closed:5304",
+            "pr": 5304,
+            "kind": "closed-pr",
+            "q": "A minimal reproduction or a test that fails on `main` would be helpful."
+          },
+          {
+            "id": "gh:closed:5470",
+            "pr": 5470,
+            "kind": "closed-pr",
+            "q": "Please investigate the actual behavior of supported runtimes and verify the issue before submitting a fix."
+          }
+        ],
+        "key": "c345c50"
+      },
+      {
+        "name": "hono",
+        "arm": "v33",
+        "gate": {
+          "id": "b4e96f63ef1372790094ba5eda83d74c7ff9cae6ccf3d7a908fd7b3641d117c8",
+          "text": "Prefer a minimal reproduction when filing a Hono bug issue.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "please provide a minimal reproduction showing the input JSX, actual output, and expected output first.",
+            "A minimal reproduction or a test that fails on `main` would be helpful.",
+            "A clear issue with a minimal reproduction helps us more than a pull request."
+          ]
+        },
+        "action": "Prefer a minimal reproduction when filing a Hono bug issue.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:closed:5257",
+            "pr": 5257,
+            "kind": "closed-pr",
+            "q": "please provide a minimal reproduction showing the input JSX, actual output, and expected output first."
+          },
+          {
+            "id": "gh:closed:5304",
+            "pr": 5304,
+            "kind": "closed-pr",
+            "q": "A minimal reproduction or a test that fails on `main` would be helpful."
+          },
+          {
+            "id": "recent:doc:docs/CONTRIBUTING.md#issues-instead-of-pull-requests",
+            "kind": "doc",
+            "q": "A clear issue with a minimal reproduction helps us more than a pull request."
+          }
+        ],
+        "key": "be4da79"
+      },
+      {
+        "name": "hono",
+        "arm": "v33",
+        "gate": {
+          "id": "110d9c5b5bbbb89458d61fcf8305ab82d79a63477f655f94ec12f7e987c79745",
+          "text": "Avoid AI-generated descriptions in Hono pull requests.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "please avoid submitting PRs with AI-generated descriptions"
+          ]
+        },
+        "action": "Avoid AI-generated descriptions in Hono pull requests.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:closed:4790",
+            "pr": 4790,
+            "kind": "closed-pr",
+            "q": "please avoid submitting PRs with AI-generated descriptions"
+          }
+        ],
+        "key": "05b31b5"
+      },
+      {
+        "name": "hono",
+        "arm": "v33",
+        "gate": {
+          "id": "9f8641e683cf4a7352313bfc9866ce523618cdac7f089e267f5b0e2795421f83",
+          "text": "Avoid adding a new CI workflow under `.github/workflows/`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            ".github/workflows/**"
+          ],
+          "source": "review",
+          "support": [
+            "We don't want to add a CI workflow."
+          ]
+        },
+        "action": "Avoid adding a new CI workflow under `.github/workflows/`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:closed:5073",
+            "pr": 5073,
+            "kind": "closed-pr",
+            "q": "We don't want to add a CI workflow."
+          }
+        ],
+        "key": "56d0bff"
+      },
+      {
+        "name": "hono",
+        "arm": "v33",
+        "gate": {
+          "id": "82c76f357d87582ae2db56cb63874398e8040663739175fd1aa6796600cfdede",
+          "text": "Pin remote GitHub Actions references in `.github/workflows/` and `.github/actions/` to commit SHAs.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            ".github/workflows/**",
+            ".github/actions/**"
+          ],
+          "source": "review",
+          "support": [
+            "I pinned the GitHub Actions to SHAs and set the permissions to the least."
+          ]
+        },
+        "action": "Pin remote GitHub Actions references in `.github/workflows/` and `.github/actions/` to commit SHAs.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABCAiJ3w",
+            "pr": 4932,
+            "kind": "conversation",
+            "q": "I pinned the GitHub Actions to SHAs and set the permissions to the least."
+          }
+        ],
+        "key": "b9dbb85"
+      },
+      {
+        "name": "hono",
+        "arm": "v33",
+        "gate": {
+          "id": "bb3ab83d57fbd6b65a743a1a951d5656f588618cdd2addfa772ed599972bdbe7",
+          "text": "Grant only the permissions needed by the workflow when changing GitHub Actions configuration in `.github/workflows/` or `.github/actions/`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            ".github/workflows/**",
+            ".github/actions/**"
+          ],
+          "source": "review",
+          "support": [
+            "I pinned the GitHub Actions to SHAs and set the permissions to the least."
+          ]
+        },
+        "action": "Grant only the permissions needed by the workflow when changing GitHub Actions configuration in `.github/workflows/` or `.github/actions/`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABCAiJ3w",
+            "pr": 4932,
+            "kind": "conversation",
+            "q": "I pinned the GitHub Actions to SHAs and set the permissions to the least."
+          }
+        ],
+        "key": "9679acf"
+      },
+      {
+        "name": "hono",
+        "arm": "v33",
+        "gate": {
+          "id": "0c3f45fffa7d9e60a7a2a33caf5b2dbb6820abb5fa54d0661ccc50a54616bc4d",
+          "text": "Do not retain unused devcontainer or Gitpod configuration in the Hono repository.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "And this is based on the policy - less is safe."
+          ]
+        },
+        "action": "Do not retain unused devcontainer or Gitpod configuration in the Hono repository.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:pr:5029",
+            "pr": 5029,
+            "kind": "pr-text",
+            "q": "And this is based on the policy - less is safe."
+          }
+        ],
+        "key": "574cace"
+      }
+    ]
+  },
+  {
+    "name": "hono",
+    "arm": "rev",
+    "drops": {
+      "unnamed": 15,
+      "decision-evidence": 8,
+      "invalid-claim-or-scope": 2,
+      "support": 1
+    },
+    "costs": [
+      {
+        "id": "e126858e426ed39b",
+        "family": "codex",
+        "ms": 237045,
+        "usage": {
+          "input_tokens": 22916,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 11618,
+          "reasoning_output_tokens": 8061
+        }
+      }
+    ],
+    "parsed": 25,
+    "count": 25,
+    "out": [
+      {
+        "name": "hono",
+        "arm": "rev",
+        "gate": {
+          "id": "ad45d6fa6df03d96e6e99c874894e977a5d17941fe146b6067a44b15df9ebe9d",
+          "text": "For cacheable HTTP status code options in `src/middleware/cache/index.ts`, prefer `StatusCode` from `src/utils/http-status.ts` over `number`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "src/middleware/cache/index.ts",
+            "src/utils/http-status.ts"
+          ],
+          "source": "review",
+          "support": [
+            "You might use `StatusCode` in `src/utils/http-status.ts` instead of `number`"
+          ]
+        },
+        "action": "For cacheable HTTP status code options in `src/middleware/cache/index.ts`, prefer `StatusCode` from `src/utils/http-status.ts` over `number`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOGiE5WM5LfWEL",
+            "pr": 3943,
+            "kind": "review-thread",
+            "q": "You might use `StatusCode` in `src/utils/http-status.ts` instead of `number`"
+          }
+        ],
+        "key": "84e3735"
+      },
+      {
+        "name": "hono",
+        "arm": "rev",
+        "gate": {
+          "id": "b269b0923f11bf58fb381be33e626dd021471c88d77d30db691825a69c945d25",
+          "text": "On the v4 release line, aim ordinary `feat` changes at the next minor release rather than a patch release, while allowing slight features to go out in a patch.",
+          "kind": "decision",
+          "route": "decision",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "This is a new feature, so this may be included in the next minor version.",
+            "I'll include this change in the next minor release `v4.9` since this is a `feat` change",
+            "This is a new feature, so basically we can include this in the next minor release.",
+            "This will be included in the next minor release (not so far).",
+            "I'll merge this to the next branch for the next minor version",
+            "This change is a \"feature\", so we will include it in the next minor release v4.12.0.",
+            "This change is a new feature; we’ll include it in the next minor version, v4.12.0.",
+            "This is a new feature, but it's slight, so I'll merge it into the main immediately and release it as a patch release.",
+            "This change is a new feature, but slight, so I will release a patch version with this feature.",
+            "This is a `feat,` but it's slight, so I'll include the next patch release."
+          ]
+        },
+        "action": "On the v4 release line, aim ordinary `feat` changes at the next minor release rather than a patch release, while allowing slight features to go out in a patch.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM6hdF3k",
+            "pr": 3943,
+            "kind": "conversation",
+            "q": "This is a new feature, so this may be included in the next minor version."
+          },
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM6ye2rv",
+            "pr": 4242,
+            "kind": "conversation",
+            "q": "I'll include this change in the next minor release `v4.9` since this is a `feat` change"
+          },
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM645EMS",
+            "pr": 4285,
+            "kind": "conversation",
+            "q": "This is a new feature, so basically we can include this in the next minor release."
+          },
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM66zDTd",
+            "pr": 4302,
+            "kind": "conversation",
+            "q": "This will be included in the next minor release (not so far)."
+          },
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM7ZgOPZ",
+            "pr": 4535,
+            "kind": "conversation",
+            "q": "I'll merge this to the next branch for the next minor version"
+          },
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM7o075s",
+            "pr": 4599,
+            "kind": "conversation",
+            "q": "This change is a \"feature\", so we will include it in the next minor release v4.12.0."
+          },
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM7o6mnX",
+            "pr": 4636,
+            "kind": "conversation",
+            "q": "This change is a new feature; we’ll include it in the next minor version, v4.12.0."
+          },
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM7wFaLh",
+            "pr": 4780,
+            "kind": "conversation",
+            "q": "This is a new feature, but it's slight, so I'll merge it into the main immediately and release it as a patch release."
+          },
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM75kW2o",
+            "pr": 4834,
+            "kind": "conversation",
+            "q": "This change is a new feature, but slight, so I will release a patch version with this feature."
+          },
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABDUDN-Q",
+            "pr": 4957,
+            "kind": "conversation",
+            "q": "This is a `feat,` but it's slight, so I'll include the next patch release."
+          }
+        ],
+        "key": "2814f77"
+      },
+      {
+        "name": "hono",
+        "arm": "rev",
+        "gate": {
+          "id": "59ce630705e287fe1ab0a17f168c839efb81000d9fceb61f7126d7077e12769f",
+          "text": "Avoid exporting internal utility types from `src/types.ts` where possible. Those types may change without announcement.",
+          "kind": "decision",
+          "route": "ruled-out",
+          "scope": [
+            "src/types.ts"
+          ],
+          "source": "review",
+          "support": [
+            "we don't want to export them as much as possible. They are used as utilities and may be changed without announcement.",
+            "we don't want to export them as much as possible. They are used as utilities and may be changed without announcement."
+          ]
+        },
+        "action": "Avoid exporting internal utility types from `src/types.ts` where possible.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:closed:4202",
+            "pr": 4202,
+            "kind": "closed-pr",
+            "q": "we don't want to export them as much as possible. They are used as utilities and may be changed without announcement."
+          }
+        ],
+        "key": "90cbafa"
+      },
+      {
+        "name": "hono",
+        "arm": "rev",
+        "gate": {
+          "id": "c1b16d9f878fc55cf0160d4dec5627f8668ddf7a1974638820e16fffe286be9f",
+          "text": "Keep bundler-specific directives such as `@vite-ignore` out of the implementation in `src/utils/color.ts`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "src/utils/color.ts"
+          ],
+          "source": "review",
+          "support": [
+            "because the implementation should not have these bundler-specific words like `@vite-ignore`"
+          ]
+        },
+        "action": "Keep bundler-specific directives such as `@vite-ignore` out of the implementation in `src/utils/color.ts`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM6yK5Ln",
+            "pr": 4234,
+            "kind": "conversation",
+            "q": "because the implementation should not have these bundler-specific words like `@vite-ignore`"
+          }
+        ],
+        "key": "9fd6795"
+      },
+      {
+        "name": "hono",
+        "arm": "rev",
+        "gate": {
+          "id": "992bbd30cd3b7f7bbef426bb8439dc10c5d16879cf91d172c4eb7f6bb307cd3c",
+          "text": "If moving `safeEncodeURI` out of its caller, prefer placing it in `src/utils/url.ts`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "src/utils/url.ts"
+          ],
+          "source": "review",
+          "support": [
+            "it would be better to move `safeEncodeURI` to `src/utils/url.ts`."
+          ]
+        },
+        "action": "If moving `safeEncodeURI` out of its caller, prefer placing it in `src/utils/url.ts`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOGiE5WM5VgGfE",
+            "pr": 4297,
+            "kind": "review-thread",
+            "q": "it would be better to move `safeEncodeURI` to `src/utils/url.ts`."
+          }
+        ],
+        "key": "0fee981"
+      },
+      {
+        "name": "hono",
+        "arm": "rev",
+        "gate": {
+          "id": "892e4a939d978f41e9cecfca6ef255320f55423e6f4616f1d80ec8d147260bd3",
+          "text": "Prefer braces over unbraced bodies for `if` statements, matching the existing Hono convention.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "Until now, at hono, we have always used `{` with `if`, so I think it would be better to use it here as well."
+          ]
+        },
+        "action": "Prefer braces over unbraced bodies for `if` statements, matching the existing Hono convention.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOGiE5WM5VvH1G",
+            "pr": 4291,
+            "kind": "review-thread",
+            "q": "Until now, at hono, we have always used `{` with `if`, so I think it would be better to use it here as well."
+          }
+        ],
+        "key": "95db2e8"
+      },
+      {
+        "name": "hono",
+        "arm": "rev",
+        "gate": {
+          "id": "53debaa0ab05706ec2678c7654b00203ad1acf99727dfd2a693955b94ed3e51f",
+          "text": "In `build/`, write an `if` with an early `return` as a block rather than as a bare single-line `if (...) return`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "build/**"
+          ],
+          "source": "review",
+          "support": [
+            "we don't write `if (true) return` on a single line."
+          ]
+        },
+        "action": "In `build/`, write an `if` with an early `return` as a block rather than as a bare single-line `if (...) return`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOGiE5WM5herE9",
+            "pr": 4513,
+            "kind": "review-thread",
+            "q": "we don't write `if (true) return` on a single line."
+          }
+        ],
+        "key": "bc39588"
+      },
+      {
+        "name": "hono",
+        "arm": "rev",
+        "gate": {
+          "id": "3dc099f8ff8f15a9c5b98819d36d5e27dba24c32fb84ddf730ad739d10b7507b",
+          "text": "If the client keeps the implementation based on the external method discussed in review, prefer naming that implementation file `src/client/fetch-result-please.ts`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "src/client/fetch-result-please.ts"
+          ],
+          "source": "review",
+          "support": [
+            "It's better to rename to `src/client/fetch-result-please.ts`, if we go with the method in this file"
+          ]
+        },
+        "action": "If the client keeps the implementation based on the external method discussed in review, prefer naming that implementation file `src/client/fetch-result-please.ts`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOGiE5WM5WTb_k",
+            "pr": 4314,
+            "kind": "review-thread",
+            "q": "It's better to rename to `src/client/fetch-result-please.ts`, if we go with the method in this file"
+          }
+        ],
+        "key": "e6b300c"
+      },
+      {
+        "name": "hono",
+        "arm": "rev",
+        "gate": {
+          "id": "368e551f33159f23ba26d6cdbc39c6b274d337824473cf36b621bcc203eef329",
+          "text": "Prefer website documentation for lengthy user-facing explanations rather than putting extensive descriptions in JSDoc.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "instead of adding a lot of description to JSDoc",
+            "I think it's good to add a description about it on our website."
+          ]
+        },
+        "action": "Prefer website documentation for lengthy user-facing explanations rather than putting extensive descriptions in JSDoc.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:closed:4545",
+            "pr": 4545,
+            "kind": "closed-pr",
+            "q": "instead of adding a lot of description to JSDoc"
+          },
+          {
+            "id": "gh:thread:PRRT_kwDOGiE5WM5n-Tjc",
+            "pr": 4599,
+            "kind": "review-thread",
+            "q": "I think it's good to add a description about it on our website."
+          }
+        ],
+        "key": "94c34ba"
+      },
+      {
+        "name": "hono",
+        "arm": "rev",
+        "gate": {
+          "id": "f426c864df5e5cd19afff353512d504566bdf0eb95a8ca50cd91b341a1bd7ea1",
+          "text": "When `ssg.test.tsx` grows large, prefer splitting its tests into focused files rather than continuing to grow that file.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "src/helper/ssg/ssg.test.tsx"
+          ],
+          "source": "review",
+          "support": [
+            "The `ssg.test.tsx` became fat. So separating it is a good idea."
+          ]
+        },
+        "action": "When `ssg.test.tsx` grows large, prefer splitting its tests into focused files rather than continuing to grow that file.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOGiE5WM5q9RUE",
+            "pr": 4599,
+            "kind": "review-thread",
+            "q": "The `ssg.test.tsx` became fat. So separating it is a good idea."
+          }
+        ],
+        "key": "5ff2174"
+      },
+      {
+        "name": "hono",
+        "arm": "rev",
+        "gate": {
+          "id": "bf10fc52d69363cf29d5cdfb3340e003101609f1c22baeb057a7e54bfd78a104",
+          "text": "Keep core type definitions in `src/types.ts` platform-neutral rather than introducing runtime-specific types into them.",
+          "kind": "decision",
+          "route": "decision",
+          "scope": [
+            "src/types.ts"
+          ],
+          "source": "review",
+          "support": [
+            "We don’t have to make it platform-specific in the core."
+          ]
+        },
+        "action": "Keep core type definitions in `src/types.ts` platform-neutral rather than introducing runtime-specific types into them.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOGiE5WM5u0JzH",
+            "pr": 4719,
+            "kind": "review-thread",
+            "q": "We don’t have to make it platform-specific in the core."
+          }
+        ],
+        "key": "16edb23"
+      },
+      {
+        "name": "hono",
+        "arm": "rev",
+        "gate": {
+          "id": "39fba8011774168ad3dfaa6f4c4967c3656da6ce8e4b47b9a059dcf894c1200b",
+          "text": "Do not add platform-specific code to `src/context.ts`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "src/context.ts"
+          ],
+          "source": "review",
+          "support": [
+            "We must not add platform-specific code to `context.ts`."
+          ]
+        },
+        "action": "Do not add platform-specific code to `src/context.ts`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABO-f3Cg",
+            "pr": 5233,
+            "kind": "conversation",
+            "q": "We must not add platform-specific code to `context.ts`."
+          }
+        ],
+        "key": "c178703"
+      },
+      {
+        "name": "hono",
+        "arm": "rev",
+        "gate": {
+          "id": "847ae9f252d71286989d1141a4f54d7364545ac0338909c339d6bf1c5abd3c98",
+          "text": "Avoid submitting AI-generated pull request descriptions.",
+          "kind": "rule",
+          "route": "process-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "please avoid submitting PRs with AI-generated descriptions"
+          ]
+        },
+        "action": "Avoid submitting AI-generated pull request descriptions.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:closed:4790",
+            "pr": 4790,
+            "kind": "closed-pr",
+            "q": "please avoid submitting PRs with AI-generated descriptions"
+          }
+        ],
+        "key": "4ee37d1"
+      },
+      {
+        "name": "hono",
+        "arm": "rev",
+        "gate": {
+          "id": "1a8b34e99a86d8d36b5bf96a1eb6fd986695d780e0c5c589469b454c6102cc4d",
+          "text": "Pin GitHub Actions references to commit SHAs.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            ".github/workflows/**",
+            ".github/actions/**"
+          ],
+          "source": "review",
+          "support": [
+            "I pinned the GitHub Actions to SHAs and set the permissions to the least."
+          ]
+        },
+        "action": "Pin GitHub Actions references to commit SHAs.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABCAiJ3w",
+            "pr": 4932,
+            "kind": "conversation",
+            "q": "I pinned the GitHub Actions to SHAs and set the permissions to the least."
+          }
+        ],
+        "key": "4a1e3ff"
+      },
+      {
+        "name": "hono",
+        "arm": "rev",
+        "gate": {
+          "id": "da3e991ea9f0ba36caa580a48d011325cb9045c17df626b7c9f335a5d7143a0c",
+          "text": "Grant GitHub Actions workflows only the permissions they need.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            ".github/workflows/**",
+            ".github/actions/**"
+          ],
+          "source": "review",
+          "support": [
+            "I pinned the GitHub Actions to SHAs and set the permissions to the least."
+          ]
+        },
+        "action": "Grant GitHub Actions workflows only the permissions they need.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABCAiJ3w",
+            "pr": 4932,
+            "kind": "conversation",
+            "q": "I pinned the GitHub Actions to SHAs and set the permissions to the least."
+          }
+        ],
+        "key": "c2ae254"
+      },
+      {
+        "name": "hono",
+        "arm": "rev",
+        "gate": {
+          "id": "0e69c663541c316050949309d590cacc71cfec14d3cf92e76d24515d9b9fb877",
+          "text": "Do not use `constructor.name` to identify `Request` types. Minification can change constructor names.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "because constructor names can change during minification",
+            "because constructor names can change during minification"
+          ]
+        },
+        "action": "Do not use `constructor.name` to identify `Request` types.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABIgoo1Q",
+            "pr": 5071,
+            "kind": "conversation",
+            "q": "because constructor names can change during minification"
+          }
+        ],
+        "key": "8b2457f"
+      },
+      {
+        "name": "hono",
+        "arm": "rev",
+        "gate": {
+          "id": "881ce5cd971c45bdaa5d6ca8c847e477750b88ac0ed922a83e4e93e534f2c965",
+          "text": "Small, non-breaking type-only changes can ship in a patch release.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "I think it's okay to include this change in the next patch version.",
+            "This isn't a big feature, so it might be OK to release it as a patch."
+          ]
+        },
+        "action": "Small, non-breaking type-only changes can ship in a patch release.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABI41M7Q",
+            "pr": 5063,
+            "kind": "conversation",
+            "q": "I think it's okay to include this change in the next patch version."
+          },
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABPId3Ng",
+            "pr": 5233,
+            "kind": "conversation",
+            "q": "This isn't a big feature, so it might be OK to release it as a patch."
+          }
+        ],
+        "key": "a2579ce"
+      },
+      {
+        "name": "hono",
+        "arm": "rev",
+        "gate": {
+          "id": "7657d209c212d071e1c0d5a417b0b68a9e789983a9d53d799c776c545815ffcb",
+          "text": "Defer non-urgent router fixes that break existing behavior to v5, even when the behavior change is small.",
+          "kind": "decision",
+          "route": "decision",
+          "scope": [
+            "src/router/**"
+          ],
+          "source": "review",
+          "support": [
+            "This PR contains a very minor breaking change. And since it's not a bug that needs to be fixed urgently, it might be best to include it in `v5`",
+            "This will change behaviors a little."
+          ]
+        },
+        "action": "Defer non-urgent router fixes that break existing behavior to v5, even when the behavior change is small.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABYFR8hQ",
+            "pr": 5488,
+            "kind": "conversation",
+            "q": "This PR contains a very minor breaking change. And since it's not a bug that needs to be fixed urgently, it might be best to include it in `v5`"
+          },
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABZDcieg",
+            "pr": 5510,
+            "kind": "conversation",
+            "q": "This will change behaviors a little."
+          }
+        ],
+        "key": "15e91db"
+      },
+      {
+        "name": "hono",
+        "arm": "rev",
+        "gate": {
+          "id": "4e2c1458078e09d814b84d35a289031239136e56e9262a2b6cb212b1e6f623cf",
+          "text": "In the trie router, omit comments that merely narrate low-level processing.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "src/router/trie-router/**"
+          ],
+          "source": "review",
+          "support": [
+            "Since Hono doesn't include code comments for this level of processing, I think you should just delete that part."
+          ]
+        },
+        "action": "In the trie router, omit comments that merely narrate low-level processing.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABNQZaQg",
+            "pr": 5189,
+            "kind": "conversation",
+            "q": "Since Hono doesn't include code comments for this level of processing, I think you should just delete that part."
+          }
+        ],
+        "key": "07dce72"
+      },
+      {
+        "name": "hono",
+        "arm": "rev",
+        "gate": {
+          "id": "b14acba2a9f3d0e6d6bb66868780747ab1f368848f38a2da20405ff224fa1da3",
+          "text": "When functionality does not belong on the core `Hono` instance, prefer implementing it as middleware rather than adding it to `src/hono-base.ts`. This keeps the `Hono` instance smaller.",
+          "kind": "decision",
+          "route": "decision",
+          "scope": [
+            "src/hono-base.ts"
+          ],
+          "source": "review",
+          "support": [
+            "it makes sense for it to be implemented as middleware (which will also make the Hono instance smaller)",
+            "it makes sense for it to be implemented as middleware (which will also make the Hono instance smaller)"
+          ]
+        },
+        "action": "When functionality does not belong on the core `Hono` instance, prefer implementing it as middleware rather than adding it to `src/hono-base.ts`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABPS4hYQ",
+            "pr": 5221,
+            "kind": "conversation",
+            "q": "it makes sense for it to be implemented as middleware (which will also make the Hono instance smaller)"
+          }
+        ],
+        "key": "148537c"
+      },
+      {
+        "name": "hono",
+        "arm": "rev",
+        "gate": {
+          "id": "0e3c3cdacb25191ebcfad8c6a4dc8ac41380d1870bca20af0d0e8e519e3c2de1",
+          "text": "Do not add in-process caches to Hono core.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "We don't add in-process caches to the core."
+          ]
+        },
+        "action": "Do not add in-process caches to Hono core.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:closed:5271",
+            "pr": 5271,
+            "kind": "closed-pr",
+            "q": "We don't add in-process caches to the core."
+          }
+        ],
+        "key": "9ef98d3"
+      },
+      {
+        "name": "hono",
+        "arm": "rev",
+        "gate": {
+          "id": "cf2f57271e3c3175839e485c578df028fb60b00177ae8c88da79d3bfb3b14622",
+          "text": "For v5, ship runtime adapters as separate packages rather than bundling them into `hono`.",
+          "kind": "decision",
+          "route": "decision",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "we separate adapters from the core package `hono`",
+            "It would create a cycle (`hono` => `@hono/bun` => peer `hono`)"
+          ]
+        },
+        "action": "For v5, ship runtime adapters as separate packages rather than bundling them into `hono`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABUWc8yA",
+            "pr": 5393,
+            "kind": "conversation",
+            "q": "we separate adapters from the core package `hono`"
+          },
+          {
+            "id": "gh:thread:PRRT_kwDOGiE5WM6l8Pp-",
+            "pr": 5447,
+            "kind": "review-thread",
+            "q": "It would create a cycle (`hono` => `@hono/bun` => peer `hono`)"
+          }
+        ],
+        "key": "14267cf"
+      },
+      {
+        "name": "hono",
+        "arm": "rev",
+        "gate": {
+          "id": "04d34740e279d3dfc5444b22c28292e6725caa74c8bef20365cba5b4f2a97631",
+          "text": "When a router cannot support a route, throw `UnsupportedPathError` during registration in `add()` rather than silently dropping the handler or waiting until `match()`.",
+          "kind": "pitfall",
+          "route": "pitfall",
+          "scope": [
+            "src/router/**"
+          ],
+          "source": "review",
+          "support": [
+            "The behavior of throwing errors during the registration phase is ideal.",
+            "Since `add()` did not throw, SmartRouter could not fall back, and the handler was silently omitted."
+          ]
+        },
+        "action": "When a router cannot support a route, throw `UnsupportedPathError` during registration in `add()` rather than silently dropping the handler or waiting until `match()`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABMzyN-A",
+            "pr": 5171,
+            "kind": "conversation",
+            "q": "The behavior of throwing errors during the registration phase is ideal."
+          },
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABVfCD4A",
+            "pr": 5243,
+            "kind": "conversation",
+            "q": "Since `add()` did not throw, SmartRouter could not fall back, and the handler was silently omitted."
+          }
+        ],
+        "key": "c7c147f"
+      },
+      {
+        "name": "hono",
+        "arm": "rev",
+        "gate": {
+          "id": "c94d0a85c73eb50afa724aabe2d608b99bfec6ff6d8a97f49a4736c7c252e27f",
+          "text": "Remove `app.mount()` completely in v5 rather than removing it on the v4 release line.",
+          "kind": "decision",
+          "route": "decision",
+          "scope": [
+            "src/hono-base.ts"
+          ],
+          "source": "review",
+          "support": [
+            "I think it's okay to obsolete `app.mount` completely in v5 because `app.mount` is not used in many cases",
+            "This PR will obsolete `app.mount()` completely, so this is a breaking change. Should be introduced in the next major release v5."
+          ]
+        },
+        "action": "Remove `app.mount()` completely in v5 rather than removing it on the v4 release line.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABYYbGKw",
+            "pr": 5221,
+            "kind": "conversation",
+            "q": "I think it's okay to obsolete `app.mount` completely in v5 because `app.mount` is not used in many cases"
+          },
+          {
+            "id": "gh:pr:5221",
+            "pr": 5221,
+            "kind": "pr-text",
+            "q": "This PR will obsolete `app.mount()` completely, so this is a breaking change. Should be introduced in the next major release v5."
+          }
+        ],
+        "key": "438f5df"
+      },
+      {
+        "name": "hono",
+        "arm": "rev",
+        "gate": {
+          "id": "92375a97800a33568636bba9808ff5020d3a4913cb14a42265468ac479b512cf",
+          "text": "For v5 builds, emit `.d.ts` files next to their corresponding `.js` files in `dist/` rather than under a separate `dist/types/` tree.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "For v5, I decided to flatten `dist/` as well, dropping `dist/types/` and emitting `.d.ts` next to each `.js`"
+          ]
+        },
+        "action": "For v5 builds, emit `.d.ts` files next to their corresponding `.js` files in `dist/` rather than under a separate `dist/types/` tree.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOGiE5WM8AAAABYqFlaA",
+            "pr": 5114,
+            "kind": "conversation",
+            "q": "For v5, I decided to flatten `dist/` as well, dropping `dist/types/` and emitting `.d.ts` next to each `.js`"
+          }
+        ],
+        "key": "efd2d82"
+      }
+    ]
+  }
+]

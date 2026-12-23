@@ -1,0 +1,448 @@
+{
+  "insforge/1971": {
+    "anchors": [
+      {
+        "file": "CONTRIBUTING.md",
+        "line": 26,
+        "lineSha": "7e7efe8791cd3a8f11fa5253e14ff592741b1d67dc7fd0a62c95e2a29858f25e"
+      },
+      {
+        "file": "CONTRIBUTING.md",
+        "line": 27,
+        "lineSha": "0a1f5a08234f46e949d5eae0b6a91853f424beed57b482f0ca35c54c1bb5f166"
+      },
+      {
+        "file": "CONTRIBUTING.md",
+        "line": 104,
+        "lineSha": "663547236c1e07aca5dc6bb474de63372ae0abe0d59637cab6ffd23068317ed6"
+      }
+    ],
+    "byKind": {
+      "closed-pr": 12,
+      "conversation": 47,
+      "doc": 4,
+      "pr-text": 4,
+      "review-summary": 72,
+      "review-thread": 96
+    },
+    "delivered": [
+      {
+        "id": "mx_deepeed0f74e2be3345d4ea56121cd9d69f4",
+        "ref": "CONTRIBUTING.md",
+        "scope": [
+          "**"
+        ]
+      },
+      {
+        "id": "mx_deepef080c4954bea1e10e3cb0ad875d7af6",
+        "ref": "CONTRIBUTING.md",
+        "scope": [
+          "**"
+        ]
+      }
+    ],
+    "entries": 45,
+    "entrySha": "7aa2f394114a2fb134e8d2f19da103db17601123eed3425e88a8e3f4c7d3e17d",
+    "localePaths": [
+      "docs/introduction.mdx"
+    ],
+    "matchedEntryIds": 29,
+    "observationHits": [
+      {
+        "explicit": false,
+        "id": "sha256:0de5007f982660873c833939a8f5af6c8e8d8c353f94d3439dbdce007047e165",
+        "kind": "conversation",
+        "linked": null,
+        "pull": 428,
+        "scope": [
+          "README.md",
+          "i18n"
+        ],
+        "status": "changed"
+      },
+      {
+        "explicit": false,
+        "id": "sha256:ac2740018a1338c05d65abc8fa8ced0db45749a9501b9621e131c2c0e72b2d9d",
+        "kind": "review-thread",
+        "linked": null,
+        "pull": 428,
+        "scope": [
+          "i18n/README.zh-CN.md"
+        ],
+        "status": "disputed"
+      }
+    ],
+    "observationPattern": "translat|introduct|locali[sz]|locale|docs/(es|zh)|agents\\.insforge\\.dev",
+    "observations": 235,
+    "observationsSha": "033af1894a2d585229e80032b5d3d1c26f7c50146f5b6e40cc279425c5685472",
+    "pin": "dbc0f6377284d873ac0aaa276821c3e4fc74bdff",
+    "searches": [
+      {
+        "files": [
+          "*"
+        ],
+        "matches": [],
+        "pattern": "agents\\.insforge\\.dev"
+      }
+    ],
+    "when": "2026-05-22T16:32:46-07:00"
+  },
+  "opensandbox/2152": {
+    "anchors": [
+      {
+        "file": "oseps/README.md",
+        "line": 17,
+        "lineSha": "58b1f1c3ebb873b91946d9aa4983f593d24f82fe2451c6878c5c73f1d5f0c58e"
+      },
+      {
+        "file": "oseps/0009-auto-renew-sandbox-on-ingress-access.md",
+        "line": 61,
+        "lineSha": "cdf34733f00c8df022fdf8b42d3fe340b01b1b353ac9fffdee31cef980acd4a8"
+      },
+      {
+        "file": "oseps/0009-auto-renew-sandbox-on-ingress-access.md",
+        "line": 139,
+        "lineSha": "0552efcf4b67b67d10c938cfe48252701647481e7d87ea4e0de826c1c0d5aebf"
+      },
+      {
+        "file": "oseps/0009-auto-renew-sandbox-on-ingress-access.md",
+        "line": 152,
+        "lineSha": "2b76189fb22755ce5dd3a2223f5fc481f1eff998355280f159cc3bb32d2f08f9"
+      },
+      {
+        "file": "oseps/0009-auto-renew-sandbox-on-ingress-access.md",
+        "line": 364,
+        "lineSha": "b650c095fdf3e547dd294477a6cd5c1accfa78b7741801bb950afe3473307a59"
+      },
+      {
+        "file": "server/opensandbox_server/integrations/renew_intent/controller.py",
+        "line": 72,
+        "lineSha": "92e2b7a1cecd63e99ab1e88a2b2b799f583571c9d1bb2186881b892b89cc10fd"
+      },
+      {
+        "file": "server/opensandbox_server/integrations/renew_intent/controller.py",
+        "line": 73,
+        "lineSha": "03ab439d4a465d2728a90b94e81cf0a159419905e6bd5e26418f27576f22d3d6"
+      },
+      {
+        "file": "server/opensandbox_server/integrations/renew_intent/controller.py",
+        "line": 74,
+        "lineSha": "2bb72f3cc19a27eaa692feca99ce2b21406aaa4a869d62b6c1ba00e55d8f80ea"
+      }
+    ],
+    "byKind": {},
+    "delivered": [
+      {
+        "id": "mx_deepcbd5fcc45e38c1f5f9a3e11b52729fcd",
+        "ref": "https://github.com/opensandbox-group/OpenSandbox/pull/177",
+        "scope": [
+          "oseps/**"
+        ]
+      }
+    ],
+    "entries": 34,
+    "entrySha": "772661f9a029402f50e0469d28d847afe1d3f6b4d856788725397fe55c8014e3",
+    "matchedEntryIds": 0,
+    "observationHits": [],
+    "observationPattern": "replay|backward|retri(es|ed)|retry|resume|idempoten|opt-in",
+    "observations": 0,
+    "observationsSha": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "pin": "f4a000d68917e64ce6394134c4935189deabca6c",
+    "searches": [
+      {
+        "files": [
+          "*.md",
+          "*.go",
+          "*.py",
+          "*.ts"
+        ],
+        "matches": [
+          "kubernetes/internal/controller/batchsandbox_pause_resume.go:490",
+          "sdks/sandbox/csharp/README.md:371",
+          "sdks/sandbox/go/config.go:59",
+          "sdks/sandbox/go/retry.go:193",
+          "server/opensandbox_server/services/k8s/batchsandbox_provider.py:557",
+          "tests/python/tests/test_code_interpreter_e2e_sync.py:898"
+        ],
+        "pattern": "(retry|replay).{0,65}(request|idempoten|upstream|once)|(idempotent|forwarded|upstream|duplicate).{0,65}(retry|replay)"
+      },
+      {
+        "files": [
+          "oseps",
+          "AGENTS.md",
+          "CONTRIBUTING.md",
+          ".github"
+        ],
+        "matches": [
+          ".github/pull_request_template.md:19",
+          "AGENTS.md:47",
+          "CONTRIBUTING.md:554",
+          "oseps/0001-fqdn-based-egress-control.md:1294",
+          "oseps/0002-kubernetes-sigs-agent-sandbox-support.md:220",
+          "oseps/0003-volume-and-volumebinding-support.md:65",
+          "oseps/0004-secure-container-runtime.md:773",
+          "oseps/0005-client-side-sandbox-pool.md:896",
+          "oseps/0006-developer-console.md:70",
+          "oseps/0006-developer-console.md:135",
+          "oseps/0006-developer-console.md:442",
+          "oseps/0007-fast-sandbox-runtime-support.md:745",
+          "oseps/0009-auto-renew-sandbox-on-ingress-access.md:63",
+          "oseps/0009-auto-renew-sandbox-on-ingress-access.md:364",
+          "oseps/0010-opentelemetry-instrumentation.md:333"
+        ],
+        "pattern": "backward.{0,10}compatib"
+      }
+    ],
+    "v4IdsPresent": 32,
+    "when": "2026-05-22T11:20:23+08:00"
+  },
+  "otel-python-contrib/4864": {
+    "anchors": [
+      {
+        "file": "instrumentation/opentelemetry-instrumentation-system-metrics/src/opentelemetry/instrumentation/system_metrics/__init__.py",
+        "line": 986,
+        "lineSha": "2b1a3d553c421a2de9cb58e55d1f8025bd779992519435799087522207c22919"
+      },
+      {
+        "file": "instrumentation/opentelemetry-instrumentation-system-metrics/src/opentelemetry/instrumentation/system_metrics/__init__.py",
+        "line": 1000,
+        "lineSha": "2b1a3d553c421a2de9cb58e55d1f8025bd779992519435799087522207c22919"
+      },
+      {
+        "file": "instrumentation/opentelemetry-instrumentation-system-metrics/src/opentelemetry/instrumentation/system_metrics/__init__.py",
+        "line": 1017,
+        "lineSha": "2b1a3d553c421a2de9cb58e55d1f8025bd779992519435799087522207c22919"
+      }
+    ],
+    "byKind": {
+      "closed-pr": 30,
+      "conversation": 67,
+      "pr-text": 4,
+      "review-summary": 46,
+      "review-thread": 282
+    },
+    "delivered": [
+      {
+        "id": "mx_deepaf78efca7090c58a6a51e81868c28700",
+        "ref": "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/4142",
+        "scope": [
+          "**"
+        ]
+      },
+      {
+        "id": "mx_deep9ccccc2f102f21d9250b69e383e041f0",
+        "ref": "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/3448",
+        "scope": [
+          "**"
+        ]
+      },
+      {
+        "id": "mx_deep29a6df7e1072bc1a0969577983ce0d5d",
+        "ref": "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/4459",
+        "scope": [
+          "**"
+        ]
+      }
+    ],
+    "entries": 96,
+    "entrySha": "4a78248f8573eba79af344b327e1b6426a2af79187082c18f3ce3738620102ff",
+    "matchedEntryIds": 53,
+    "observationHits": [
+      {
+        "explicit": false,
+        "id": "sha256:0414b1d5fcfa6bf9b2cf9d3e2e225324a3be92e957857d5f80fa0ab43a0610df",
+        "kind": "review-thread",
+        "linked": null,
+        "pull": 3498,
+        "scope": [
+          "instrumentation/opentelemetry-instrumentation-tornado"
+        ],
+        "status": "changed"
+      },
+      {
+        "explicit": false,
+        "id": "sha256:0bbc13e8ad4e46e4522df6b1462b3a00c5ac16e695dfbcd0739ef61f21c0a55b",
+        "kind": "review-thread",
+        "linked": null,
+        "pull": 3716,
+        "scope": [
+          "opentelemetry-instrumentation"
+        ],
+        "status": "agreed"
+      },
+      {
+        "explicit": false,
+        "id": "sha256:1a335cab98c75c7fcc6b3ec42beb70cb2503c4690c71227433139faa58861445",
+        "kind": "review-thread",
+        "linked": null,
+        "pull": 4181,
+        "scope": [
+          "instrumentation-genai/opentelemetry-instrumentation-google-genai/tests"
+        ],
+        "status": "unknown"
+      },
+      {
+        "explicit": false,
+        "id": "sha256:2eefe4e076b4a444a505b9f6c9cf4b988854a51dad6ad093da30907e70a84d4c",
+        "kind": "conversation",
+        "linked": null,
+        "pull": 3617,
+        "scope": "repo",
+        "status": "unknown"
+      },
+      {
+        "explicit": true,
+        "id": "sha256:30785d8d631f073a217b7c9333025aaee04e810e20011f25e565072ce8d038a8",
+        "kind": "review-thread",
+        "linked": "mx_deep2546b23977b40c8231a9aef7729b5fd7",
+        "pull": 3667,
+        "scope": "repo",
+        "status": "agreed"
+      },
+      {
+        "explicit": false,
+        "id": "sha256:571318ec119bcbbead7bed7367ad55141c95772d9181ccdcac611b3eeafc9d09",
+        "kind": "closed-pr",
+        "linked": null,
+        "pull": 4610,
+        "scope": [
+          "instrumentation-genai/"
+        ],
+        "status": "unknown"
+      },
+      {
+        "explicit": false,
+        "id": "sha256:5a8af418d82f1859375dc7949dfa18e7d7afcdf8fbfd34fbd8ac87e51809353f",
+        "kind": "review-thread",
+        "linked": null,
+        "pull": 3298,
+        "scope": [
+          "instrumentation-genai/opentelemetry-instrumentation-google-genai/TODOS.md"
+        ],
+        "status": "disputed"
+      },
+      {
+        "explicit": false,
+        "id": "sha256:647a642703921ec1224e0cc3c5d0595a5ce0674b7e8a03a63f1ce463361f3f90",
+        "kind": "review-thread",
+        "linked": null,
+        "pull": 3716,
+        "scope": [
+          "opentelemetry-instrumentation/tests/test_semconv.py"
+        ],
+        "status": "changed"
+      },
+      {
+        "explicit": false,
+        "id": "sha256:78d99ff275a0f37edee0ee4329daa8b13ad6976497c195a7eb672871546ff757",
+        "kind": "review-thread",
+        "linked": null,
+        "pull": 4280,
+        "scope": "repo",
+        "status": "unknown"
+      },
+      {
+        "explicit": false,
+        "id": "sha256:8d375ed3a58393061d581854f55528a3ee209d1620d7228e5ea8761acc31780a",
+        "kind": "review-thread",
+        "linked": null,
+        "pull": 3891,
+        "scope": [
+          "util/opentelemetry-util-genai"
+        ],
+        "status": "changed"
+      },
+      {
+        "explicit": false,
+        "id": "sha256:8dc182bde87bc5575a2dbbddb3f7d7f0d28b671e99830a5d2807e3ec244dfebd",
+        "kind": "closed-pr",
+        "linked": null,
+        "pull": 4570,
+        "scope": [
+          "util/opentelemetry-util-genai"
+        ],
+        "status": "unknown"
+      },
+      {
+        "explicit": false,
+        "id": "sha256:9456e625f34954a62489df75995843cd2d6de759ae05100ca4eb28fdb5c7f1ca",
+        "kind": "conversation",
+        "linked": null,
+        "pull": 3617,
+        "scope": [
+          "instrumentation/opentelemetry-instrumentation-system-metrics"
+        ],
+        "status": "unknown"
+      },
+      {
+        "explicit": false,
+        "id": "sha256:adc2c07ef2ca65704bbafee02c3bb96fc4948ac23133caaefd36092e7acb7b9e",
+        "kind": "review-thread",
+        "linked": null,
+        "pull": 3624,
+        "scope": [
+          "instrumentation/opentelemetry-instrumentation-botocore"
+        ],
+        "status": "changed"
+      },
+      {
+        "explicit": false,
+        "id": "sha256:b094d98e5dbd7986b66c1d22834f342095b23095e515182d7416626340a4fde6",
+        "kind": "review-thread",
+        "linked": null,
+        "pull": 4391,
+        "scope": [
+          "util/opentelemetry-util-genai"
+        ],
+        "status": "unknown"
+      },
+      {
+        "explicit": false,
+        "id": "sha256:cb5fbc0b50bce2587dfebc71687e7c5e6a4c15e0276a3f498d587c2d0c3fc38a",
+        "kind": "review-thread",
+        "linked": null,
+        "pull": 4210,
+        "scope": [
+          "opentelemetry-instrumentation-logging"
+        ],
+        "status": "unknown"
+      }
+    ],
+    "observationPattern": "before stable|stabili|before .*1\\.0|deprecat|remove.*stable|before.*stable|TODO|compatibility (code|branch)",
+    "observations": 429,
+    "observationsSha": "8a98ce96d9581a5ca286f474d9454af965ba962b668563442adab68f8aad38df",
+    "pin": "a341399765f8781ba5293f9ce4a24d77845c8c87",
+    "searches": [
+      {
+        "files": [
+          "*.py",
+          "AGENTS.md",
+          "CONTRIBUTING*",
+          ".github"
+        ],
+        "matches": [
+          "instrumentation/opentelemetry-instrumentation-aio-pika/src/opentelemetry/instrumentation/aio_pika/span_builder.py:45",
+          "instrumentation/opentelemetry-instrumentation-aio-pika/src/opentelemetry/instrumentation/aio_pika/span_builder.py:84",
+          "instrumentation/opentelemetry-instrumentation-dbapi/tests/test_dbapi_integration.py:153",
+          "instrumentation/opentelemetry-instrumentation-dbapi/tests/test_dbapi_integration.py:374",
+          "instrumentation/opentelemetry-instrumentation-httpx/src/opentelemetry/instrumentation/httpx/__init__.py:593",
+          "instrumentation/opentelemetry-instrumentation-system-metrics/src/opentelemetry/instrumentation/system_metrics/__init__.py:986",
+          "instrumentation/opentelemetry-instrumentation-system-metrics/src/opentelemetry/instrumentation/system_metrics/__init__.py:1000",
+          "instrumentation/opentelemetry-instrumentation-system-metrics/src/opentelemetry/instrumentation/system_metrics/__init__.py:1017"
+        ],
+        "pattern": "(TODO|remove|delete|drop).{0,90}(stabil|stable|1\\.0(\\.0)?\\b)|(TODO|remove|delete|drop).{0,70}(legacy|deprecated|compatibility)|(TODO|stabil|stable).{0,60}(remove|delete|drop|compatibility|deprecation)"
+      },
+      {
+        "files": [
+          "instrumentation/opentelemetry-instrumentation-logging/src/*"
+        ],
+        "matches": [
+          "instrumentation/opentelemetry-instrumentation-logging/src/opentelemetry/instrumentation/logging/__init__.py:234",
+          "instrumentation/opentelemetry-instrumentation-logging/src/opentelemetry/instrumentation/logging/constants.py:14"
+        ],
+        "pattern": "TODO|stabili|deprecat"
+      }
+    ],
+    "when": "2026-05-22T19:15:46+00:00"
+  }
+}

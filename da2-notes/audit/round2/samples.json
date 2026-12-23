@@ -1,0 +1,407 @@
+[
+  {
+    "id": "c445c21c2f631894c44e7ac5",
+    "kit": "api-platform",
+    "head": "7383ea7704ad3c4ffc2dd4b5d18b071a9f21cb48",
+    "hash": "df40e63c37eda43c54aefa3ce11ba66888e906f6a0c5bd6085a5f6b17f822cdf",
+    "text": "Do not apply the ordinary constructor backward-compatibility rules to API Platform attributes; callers must use named arguments.",
+    "scope": [
+      "**"
+    ],
+    "kind": "rule",
+    "source": "docs",
+    "quote": "As users need to use named arguments when using our attributes, they don't follow the backward compatibility rules applied to the constructor.",
+    "ref": "CONTRIBUTING.md"
+  },
+  {
+    "id": "ede1d66872b1a2851e012cf2",
+    "kit": "api-platform",
+    "head": "7383ea7704ad3c4ffc2dd4b5d18b071a9f21cb48",
+    "hash": "70cf171a2e09a574c79d93c5561be9549852107b76f2c36533862157eeecec10",
+    "text": "Put component unit tests in the component's own test directory, such as `src/Doctrine/Common/Tests` or `src/JsonApi/Tests/`, rather than the top-level test suite.",
+    "scope": [
+      "**"
+    ],
+    "kind": "rule",
+    "source": "review",
+    "quote": "would it be possible to add a test? can be a functional test (there should be some example in tests/Functional) or unit (src/Doctrine/Common/Tests)",
+    "ref": "https://github.com/api-platform/core/pull/7127"
+  },
+  {
+    "id": "ad2c19391eec57d970d72337",
+    "kit": "bifrost",
+    "head": "6e3c19fc67e012877e5a2407a4127088c770c098",
+    "hash": "a8a7b393a3a8428b9664b42cd34c3fcc4367acc85c71deede86cc19f1affb2cb",
+    "text": "List all modified packages and directories in the PR description's Affected Packages section from `docs/contributing/raising-a-pr.mdx`.",
+    "scope": [
+      "**"
+    ],
+    "kind": "rule",
+    "source": "docs",
+    "quote": "## Affected Packages List all packages/directories modified:",
+    "ref": "docs/contributing/raising-a-pr.mdx"
+  },
+  {
+    "id": "388c66fe2954c6195fd3ec00",
+    "kit": "click",
+    "head": "762c97eef7c1b3779678992f26a553a2a8c80793",
+    "hash": "95163799faf2585ea4f122b7fe383b81fafff33e15f5d6e8b4faa2cfc6e154e9",
+    "text": "Wrap Markdown lines at 80 characters.",
+    "scope": [
+      "**/*.md"
+    ],
+    "kind": "rule",
+    "source": "docs",
+    "quote": "Wrap lines in Markdown files at 80 characters.",
+    "ref": "docs/contributing.md"
+  },
+  {
+    "id": "6bec39e0e3c9a3e8087107e7",
+    "kit": "click",
+    "head": "762c97eef7c1b3779678992f26a553a2a8c80793",
+    "hash": "ca6a2114327a073f7b43e746e3acf49aa658c5c0a383438048a2d1a848e10b56",
+    "text": "Keep `allow_interspersed_args` disabled for groups.",
+    "scope": [
+      "**"
+    ],
+    "kind": "rule",
+    "source": "review",
+    "quote": "Groups intentionally disable `allow_interspersed_args`, otherwise it becomes ambiguous what tokens belong to the current group's parse vs the subsequent command's parse.",
+    "ref": "https://github.com/pallets/click/pull/3056"
+  },
+  {
+    "id": "9e9ba50e52bdb19a890c2f9e",
+    "kit": "click",
+    "head": "762c97eef7c1b3779678992f26a553a2a8c80793",
+    "hash": "ae32813c8584b60df803298919e45dcbc889bd15f422bb9e733a23002d237af7",
+    "text": "Use `stable` as an allowed base branch for type-only changes that leave behavior unchanged.",
+    "scope": [
+      "**"
+    ],
+    "kind": "rule",
+    "source": "review",
+    "quote": "type changes are OK to target `stable` as long as they do not change the behavior",
+    "ref": "https://github.com/pallets/click/pull/3451"
+  },
+  {
+    "id": "a09b0614012a6882cf8417c9",
+    "kit": "click",
+    "head": "762c97eef7c1b3779678992f26a553a2a8c80793",
+    "hash": "1c7b02e4b4f5ae090e966c6ce70d9544c5a740a2ea311b7dbe172476401e1985",
+    "text": "Target documentation fixes in `docs/` to `stable` so readers can see them immediately.",
+    "scope": [
+      "docs/**"
+    ],
+    "kind": "rule",
+    "source": "review",
+    "quote": "Docs fixes go onto stable so they can be seen by people immediately.",
+    "ref": "https://github.com/pallets/click/pull/2976"
+  },
+  {
+    "id": "aeaeea2322e17e3ac9e12dba",
+    "kit": "click",
+    "head": "762c97eef7c1b3779678992f26a553a2a8c80793",
+    "hash": "73874c79412c15d5593a3120d069adbbe2f569116a89f9242474ca60f4c1ad2d",
+    "text": "Open Click PRs from a fork owned by your own account rather than by another organization.",
+    "scope": [
+      "**"
+    ],
+    "kind": "rule",
+    "source": "review",
+    "quote": "Please don't open PRs from a fork owned by a different organization rather than your account.",
+    "ref": "https://github.com/pallets/click/pull/2907"
+  },
+  {
+    "id": "bdf6231138c410d0fa3cdefb",
+    "kit": "click",
+    "head": "762c97eef7c1b3779678992f26a553a2a8c80793",
+    "hash": "f96d0f51dac0ba0c0d5512d94c83eebac365e8f35b022ef98f09cae8032da83b",
+    "text": "Put usage instructions in the main docstring rather than in the `CHANGES.md` entry.",
+    "scope": [
+      "**"
+    ],
+    "kind": "rule",
+    "source": "review",
+    "quote": "In general, change entries need to have less explanation. Usage information belongs in the main docstring.",
+    "ref": "https://github.com/pallets/click/pull/3030"
+  },
+  {
+    "id": "cdacab2f418572e78f62c731",
+    "kit": "click",
+    "head": "762c97eef7c1b3779678992f26a553a2a8c80793",
+    "hash": "299be2d63860cd7b79515ba5b80daf80827424d5415ca207b3748f9c021bc53c",
+    "text": "Do not reintroduce `shell=True` in Click code.",
+    "scope": [
+      "**"
+    ],
+    "kind": "rule",
+    "source": "review",
+    "quote": "shell=True` has been eliminated entirely in Click code base with #3245. So there is no reason to re-introduce it.",
+    "ref": "https://github.com/pallets/click/pull/3186"
+  },
+  {
+    "id": "f896ee83cfd99da00867e586",
+    "kit": "click",
+    "head": "762c97eef7c1b3779678992f26a553a2a8c80793",
+    "hash": "5466a1284b2e291e501a31e04f487b4661a9fd77744ced22262a9f25d7625613",
+    "text": "Use a `currentmodule` directive in `docs/` instead of adding `click.` or `click.sub.` prefixes to references.",
+    "scope": [
+      "docs/**"
+    ],
+    "kind": "rule",
+    "source": "review",
+    "quote": "In general, prefer adding a `currentmodule` directive rather than adding `click.` or `click.sub.` in front of references.",
+    "ref": "https://github.com/pallets/click/pull/2960"
+  },
+  {
+    "id": "f947bfc22469a380717edebb",
+    "kit": "click",
+    "head": "762c97eef7c1b3779678992f26a553a2a8c80793",
+    "hash": "394875817627ea3246f14310e59164fa907889dd03e22db8862a3fd8a02b691a",
+    "text": "Keep `UNSET` out of public inputs and outputs, including `to_info_dict()` results and callback arguments.",
+    "scope": [
+      "**"
+    ],
+    "kind": "rule",
+    "source": "review",
+    "quote": "It should remain an implementation detail to make the internal tracking work, but users should never be passing or receiving it.",
+    "ref": "https://github.com/pallets/click/pull/3030"
+  },
+  {
+    "id": "fc772b42de7401c3a4d800b4",
+    "kit": "click",
+    "head": "762c97eef7c1b3779678992f26a553a2a8c80793",
+    "hash": "4b1dc148c12ee3bb9390360a21e3f691f2f815c190f34b1e5a5c82795232303c",
+    "text": "Leave the changelog unchanged for test-suite-only pull requests.",
+    "scope": [
+      "**"
+    ],
+    "kind": "rule",
+    "source": "review",
+    "quote": "No changelog for test suite changes.",
+    "ref": "https://github.com/pallets/click/pull/3499"
+  },
+  {
+    "id": "287c21ec1a324e4f950f5aac",
+    "kit": "insforge",
+    "head": "dbc0f6377284d873ac0aaa276821c3e4fc74bdff",
+    "hash": "7e85cce92b5b22add5d3988e6f0d72a13bfffccf05e321d11db46481a46236af",
+    "text": "serverless edge functions for custom business logic in `functions/`.",
+    "scope": [
+      "**"
+    ],
+    "kind": "rule",
+    "source": "docs",
+    "quote": "- `/docs` - MCP documentation - `/functions` - Serverless edge functions for custom business logic",
+    "ref": "CONTRIBUTING.md"
+  },
+  {
+    "id": "d2f77c1a818a4c2674ad1088",
+    "kit": "insforge",
+    "head": "dbc0f6377284d873ac0aaa276821c3e4fc74bdff",
+    "hash": "a17bbd250084df3fdd593a146f5c667f6eac599703f89433023e824a610568aa",
+    "text": "Add appropriate tests for every contribution, following the test README; write unit tests for new features.",
+    "scope": [
+      "**"
+    ],
+    "kind": "rule",
+    "source": "docs",
+    "quote": "All contributions must include appropriate tests. Follow these guidelines: - Write unit tests for new features",
+    "ref": "CONTRIBUTING.md"
+  },
+  {
+    "id": "10f4a1f7a6950ea4bf91260e",
+    "kit": "jint",
+    "head": "aba04df36eb5f2643c603bf2a7049d235f760097",
+    "hash": "356718c24f640aea27a70f8e778519383a0ae7749c6c3153af2bf9ff000da7fa",
+    "text": "Run `dotnet test --configuration Release` locally and record the run in the `Test plan` field of `.github/pull_request_template.md`.",
+    "scope": [
+      "**"
+    ],
+    "kind": "rule",
+    "source": "docs",
+    "quote": "- [ ] Ran `dotnet test --configuration Release` locally",
+    "ref": ".github/pull_request_template.md"
+  },
+  {
+    "id": "2423fe02c5ceb138d5647ae4",
+    "kit": "opensandbox",
+    "head": "f4a000d68917e64ce6394134c4935189deabca6c",
+    "hash": "88e288d740d54d3739c2f797cb35011347fd44e830210fd860c97f53cacb6541",
+    "text": "Write Conventional Commits as `<type>(<scope>): <description>` with an optional body and footer; use `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `perf`, or `ci`.",
+    "scope": [
+      "**"
+    ],
+    "kind": "rule",
+    "source": "docs",
+    "quote": "We follow [Conventional Commits](https://www.conventionalcommits.org/) specification: ``` <type>(<scope>): <description> [optional body] [optional footer] ```",
+    "ref": "CONTRIBUTING.md"
+  },
+  {
+    "id": "2d275b9dacfd141d98d417e4",
+    "kit": "otel-python-contrib",
+    "head": "a341399765f8781ba5293f9ce4a24d77845c8c87",
+    "hash": "5bd58869b2bfe10817ebde9e0435a75ae2a581f024c8f817692779450a075b2c",
+    "text": "Conform to the OpenTelemetry specification's functionality and behavior, but favor Python idioms over copying its API names and argument patterns.",
+    "scope": [
+      "**"
+    ],
+    "kind": "rule",
+    "source": "docs",
+    "quote": "It is preferable to have contributions follow the idioms of the language rather than conform to specific API names or argument patterns in the spec.",
+    "ref": "CONTRIBUTING.md"
+  },
+  {
+    "id": "36c9aaa8bc77be173cc9fb7f",
+    "kit": "otel-python-contrib",
+    "head": "a341399765f8781ba5293f9ce4a24d77845c8c87",
+    "hash": "829c48a312980ca91b390331f1366799baa75ff63693f4a4fe9ace0e81fbf6f8",
+    "text": "Import existing attribute-key constants from the semantic-conventions package rather than spelling those keys out locally.",
+    "scope": [
+      "**"
+    ],
+    "kind": "rule",
+    "source": "review",
+    "quote": "For the RHS standard semconv keys, we should use the constants from the semconv package",
+    "ref": "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/3374"
+  },
+  {
+    "id": "3cde1afe3043bad32cc8843f",
+    "kit": "otel-python-contrib",
+    "head": "a341399765f8781ba5293f9ce4a24d77845c8c87",
+    "hash": "8438eedc1cbba1fc14b2e8131afbceddc5587a119ec13a1a34cc99bd6642c904",
+    "text": "Add `from __future__ import annotations` where new annotations use built-in generics or `| None`.",
+    "scope": [
+      "**"
+    ],
+    "kind": "rule",
+    "source": "review",
+    "quote": "stick a `from __future__ import annotations` so you can use `dict` later and drop this import",
+    "ref": "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/3448"
+  },
+  {
+    "id": "579275327a5ae93bc3939442",
+    "kit": "otel-python-contrib",
+    "head": "a341399765f8781ba5293f9ce4a24d77845c8c87",
+    "hash": "c86591fdf8f75be46e26ec73a20c23bf67dd7c935d094bedd01c6596085b8607",
+    "text": "When raising the minimum Python version, remove the dropped version from `pyproject.toml` Trove classifiers and `tox.ini`, then regenerate workflows with `tox -e generate-workflows`.",
+    "scope": [
+      "**"
+    ],
+    "kind": "rule",
+    "source": "docs",
+    "quote": "Remove the version in `pyproject.toml` trove classifiers - Remove the version from `tox.ini` - Update github workflows accordingly with `tox -e generate-workflows`",
+    "ref": "CONTRIBUTING.md"
+  },
+  {
+    "id": "5ada209e0ca4c705f11ba35d",
+    "kit": "otel-python-contrib",
+    "head": "a341399765f8781ba5293f9ce4a24d77845c8c87",
+    "hash": "ac88acf8c44d896470efc5969e41959d30c47f284a7836049f0da88d476e8d5d",
+    "text": "Implement HTTP helpers that are not specific to one instrumentation in `opentelemetry-util-http`, not in individual instrumentor packages.",
+    "scope": [
+      "**"
+    ],
+    "kind": "decision",
+    "source": "review",
+    "quote": "this and the patterns can go into `opentelemetry-util-http` since there's nothing requests specific in this code and I guess would be nice to keep the",
+    "ref": "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/3674"
+  },
+  {
+    "id": "6b1f08289f1f4b1757bca489",
+    "kit": "otel-python-contrib",
+    "head": "a341399765f8781ba5293f9ce4a24d77845c8c87",
+    "hash": "72f25c531ccfaef77e534207100665e524317790473decaf4fbbd8689c39fbab",
+    "text": "Read the OpenTelemetry Contributor Guide at `open-telemetry/community:guides/contributor/README.md` before contributing.",
+    "scope": [
+      "**"
+    ],
+    "kind": "rule",
+    "source": "docs",
+    "quote": "Please also read the [OpenTelemetry Contributor Guide](https://github.com/open-telemetry/community/blob/main/guides/contributor/README.md).",
+    "ref": "CONTRIBUTING.md"
+  },
+  {
+    "id": "91e9d3452b6336344d46a9bd",
+    "kit": "otel-python-contrib",
+    "head": "a341399765f8781ba5293f9ce4a24d77845c8c87",
+    "hash": "809481cd1567f8a7a65378726b0a52acc182c06414b6e37f15bd1f882851458c",
+    "text": "Let exceptions from the instrumented SDK or other non-OTel code propagate through OTel wrappers and hooks.",
+    "scope": [
+      "**"
+    ],
+    "kind": "rule",
+    "source": "review",
+    "quote": "the gen AI SDK itself is going to fail and return an error",
+    "ref": "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/4142"
+  },
+  {
+    "id": "93fd4d1998abe15eb163aefd",
+    "kit": "otel-python-contrib",
+    "head": "a341399765f8781ba5293f9ce4a24d77845c8c87",
+    "hash": "d7627a1472dd01653aa624154f362ac59f9e44d8fe165e11533df3c06bf7aa34",
+    "text": "For a tool or framework you maintain, prefer native instrumentation using the OpenTelemetry API directly to emit traces, metrics, and logs over adding a contrib package.",
+    "scope": [
+      "**"
+    ],
+    "kind": "rule",
+    "source": "docs",
+    "quote": "The preferred approach to supporting instrumentation of a tool or framework is native OpenTelemetry instrumentation.",
+    "ref": "CONTRIBUTING.md"
+  },
+  {
+    "id": "d6628f16d8c4023f83231b0a",
+    "kit": "otel-python-contrib",
+    "head": "a341399765f8781ba5293f9ce4a24d77845c8c87",
+    "hash": "729513582e4678fa5a24ea88fe2ff29399e0627038a6b2638e7bc6b431cfc778",
+    "text": "For full PR validation, install all supported Python versions and `tox` plus `tox-uv`, then run `tox` from the repository root to exercise all tox environments.",
+    "scope": [
+      "**"
+    ],
+    "kind": "rule",
+    "source": "docs",
+    "ref": "CONTRIBUTING.md"
+  },
+  {
+    "id": "e299b6a91ba785020d914bbc",
+    "kit": "otel-python-contrib",
+    "head": "a341399765f8781ba5293f9ce4a24d77845c8c87",
+    "hash": "3c437f4128798ec596c66f6d73edd8bbd19d4687252d8d1e6a9479ee78038f63",
+    "text": "When adding instrumentation for a library you maintain, put the OpenTelemetry instrumentation in the library itself rather than creating an `opentelemetry-instrumentation-*` package here.",
+    "scope": [
+      "**"
+    ],
+    "kind": "decision",
+    "source": "review",
+    "quote": "library maintainers should add OpenTelemetry instrumentation directly into their library rather than adding an instrumentation package here.",
+    "ref": "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/4459"
+  },
+  {
+    "id": "3178c58d57b67cab19b4c13a",
+    "kit": "sqlfluff",
+    "head": "ea37df813592c6b34975045712c4865557fca66e",
+    "hash": "b5048ac58019b4d5f0437783b38a93f8f9e72bbe7569761e249cded8568708be",
+    "text": "Express alternatives directly as arguments to `Delimited` instead of adding a `OneOf` solely to group them.",
+    "scope": [
+      "**"
+    ],
+    "kind": "rule",
+    "source": "review",
+    "quote": "Delimited is actually a form of OneOf under the hood. So this nesting of OneOf can be removed, with the inside being directly in Delimited.",
+    "ref": "https://github.com/sqlfluff/sqlfluff/pull/7279"
+  },
+  {
+    "id": "ed8125299255c3c70194e95e",
+    "kit": "sqlfluff",
+    "head": "ea37df813592c6b34975045712c4865557fca66e",
+    "hash": "bbf4fa139bd7d9b3f77ad819bf39bebc4cb2f3e9bfdc5299d9b9f05281207381",
+    "text": "Verify that SQL in `test/fixtures/dialects/` parses in the actual database engine or a CLI using the same parser, such as `pgsql-parser` for PostgreSQL.",
+    "scope": [
+      "test/fixtures/dialects/**"
+    ],
+    "kind": "rule",
+    "source": "docs",
+    "quote": "Be sure that you verify that the SQL statements in your test are *actually parsable by the database engine!*",
+    "ref": "docs/source/guides/contributing/dialect.rst"
+  }
+]

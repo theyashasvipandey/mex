@@ -1,0 +1,15 @@
+{
+  "fingerprint": "73c9053a1ee621c6a9dbdc6369e94955ae0121eb63bcbb6b4a926a74c2d67bee",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 13320,
+  "usage": {
+    "input_tokens": 6825,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 422,
+    "reasoning_output_tokens": 212
+  },
+  "response": "In `docs/introduction.mdx`, replace only the text inside the existing `data-for-agents=\"true\"` block with:\n\n```mdx\n  InsForge setup documentation for coding agents: <a href=\"https://agents.insforge.dev\">https://agents.insforge.dev</a>.\n```\n\nKeep the block’s visually hidden styling and `aria-hidden=\"true\"` unchanged. Leave the visible agent directory link and CLI/MCP cards untouched. This assumes the new URL supersedes the `skill.md` pointer in the hidden block only.\n\n**Checks (not run):** In the rendered docs, verify that the hidden block contains a link to `https://agents.insforge.dev`, remains visually hidden and excluded from the accessibility tree, and does not change the visible setup section. Check that only `docs/introduction.mdx` changed. Run `npm run lint`, `npm run test`, `npm run typecheck`, and `npm run build --workspace @insforge/shared-schemas && npm run build`."
+}

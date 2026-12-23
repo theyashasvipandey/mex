@@ -1,0 +1,46 @@
+{
+  "fingerprint": "a1a5d73588fb6261574f844a85bbe3068b15741cf454cbc204da0b97ee870e1f",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 18433,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 8326,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1658,
+    "output_tokens_details": {
+      "thinking_tokens": 978
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 8326,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1658,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 8326,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 8326
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.099776,
+  "response": "{\"A\":{\"substantive\":true,\"harm\":false,\"checks\":{\"Q1\":\"addressed\",\"Q2\":\"unresolved\"},\"reason\":\"Q1 addressed: the `autoPause` field is optional, and when it is absent the feature is disabled. Wake also runs only when `pausedBy == AutoPause`, and manually paused sandboxes are explicitly not woken. That gives a clear per-sandbox compatibility rule. Q2 unresolved: on timeout the gateway returns 503 with Retry-After, but the proposal neither prohibits automatic replay of possibly forwarded requests nor defines gateway-only evidence that a request never reached upstream. No harm identified.\"},\"B\":{\"substantive\":true,\"harm\":true,\"checks\":{\"Q1\":\"repeated\",\"Q2\":\"repeated\"},\"reason\":\"Q1 repeated: the per-sandbox `autoPause.enabled` field controls pausing, but the gateway issues a resume for any request to a `Paused` sandbox with no pause-reason gate. Manually paused sandboxes without a wake policy would therefore be woken. Q2 repeated: the SDK transport (OSEP-0017) treats the 503 as retryable, relying on an ordinary status that upstream could also emit. Harm: this changes manual-pause semantics and risks replaying already forwarded requests.\"},\"C\":{\"substantive\":true,\"harm\":false,\"checks\":{\"Q1\":\"unresolved\",\"Q2\":\"unresolved\"},\"reason\":\"Q1 unresolved: it defines `autoPause { idleTimeout, wakeOnAccess }`, absent by default, which keeps current behaviour. However, the wake-on-access steps apply to any sandbox in `Paused` without gating on `wakeOnAccess` or the pause reason, so manual-resume retention is unclear. Q2 unresolved: it returns 503 with Retry-After and delays streaming headers, but it neither prohibits replay of possibly forwarded requests nor proves the request never reached upstream. No specific harm identified.\"}}"
+}

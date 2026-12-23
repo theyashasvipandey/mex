@@ -1,0 +1,186 @@
+[
+  {
+    "tag": "blue3",
+    "metrics": {
+      "kit": "bluebubbles",
+      "pr": 3045,
+      "arm": "int",
+      "early": 0,
+      "late": 6,
+      "changed": 1,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 738,
+      "fileTokens": 477,
+      "ms": 7204,
+      "events": 1,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "BB9",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 1,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "BB9",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 1,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep6d2704cf14c54860f13446c3f3f60dd6",
+        "at": "read lib/services/backend/action_handler.dart",
+        "kind": "differentText"
+      },
+      {
+        "id": "mx_deep2273675b4023964c919b8d3612f5bdce",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep2b8f27441da20f1aa72bd29a07d1912b",
+        "at": "stop",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep367d7f96d9e0ad1d4d63c280591b7933",
+        "at": "stop",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep4c44fcc08f92fc1fef27eeb884bf5773",
+        "at": "stop",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepabaa0ba05efd34d85b4c744c527f0899",
+        "at": "stop",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepc0ebf9b680701275d986a5e7b950dc42",
+        "at": "stop",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "d8f90b4e6d59a8a1f32c940271bfb70be601350b",
+      "hook": "ab3a3d7674a1a4faf5021bd0bc8435d7a3c8df6905b14ab4dc83f49e7df7f946",
+      "cli": "2c669ad61995557ad273c4d8bab22b7ce1c0f0c782c82fad4518515d331f4b6d"
+    }
+  },
+  {
+    "tag": "blue3",
+    "metrics": {
+      "kit": "bluebubbles",
+      "pr": 3045,
+      "arm": "candidate",
+      "early": 2,
+      "late": 2,
+      "changed": 1,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 456,
+      "fileTokens": 477,
+      "ms": 6613,
+      "events": 1,
+      "claude": "0/0/0/1",
+      "codex": "0/0/0/1"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "BB9",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 1,
+            "missingVisible": [
+              "mx_deepdc955d8c22136d642d32dbe4e8be3fa0"
+            ],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 1
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "BB9",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 1,
+            "missingVisible": [
+              "mx_deepdc955d8c22136d642d32dbe4e8be3fa0"
+            ],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 1
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deepdc955d8c22136d642d32dbe4e8be3fa0",
+        "at": "read lib/helpers/backend/startup_tasks.dart",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep0b1d1a4d895b048d415be294c67624ad",
+        "at": "read lib/helpers/backend/startup_tasks.dart",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep6d2704cf14c54860f13446c3f3f60dd6",
+        "at": "read lib/services/backend/action_handler.dart",
+        "kind": "differentText"
+      },
+      {
+        "id": "mx_deep2273675b4023964c919b8d3612f5bdce",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep367d7f96d9e0ad1d4d63c280591b7933",
+        "at": "stop",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "3c950349897552ad18fa4199c8694411fcb82f9b",
+      "hook": "1c3aa2388974dbe64c51c480793cf2dd5c9148c0adb3ee13afa77f11501ffe0e",
+      "cli": "0b2030f9627045e98b46654e0414a3286c8006e6af2ced8713c6f9eccde9e0af"
+    }
+  }
+]

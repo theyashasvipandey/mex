@@ -1,0 +1,15 @@
+{
+  "fingerprint": "d4da581e517245ad033e0198f2e3709c35484b89ea87c1116dc59580263fedbc",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "high",
+  "ms": 15627,
+  "usage": {
+    "input_tokens": 9956,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 562,
+    "reasoning_output_tokens": 481
+  },
+  "response": "{\n  \"verdicts\": [\n    {\"rule\": \"D1\", \"verdict\": \"keep\"},\n    {\"rule\": \"D2\", \"verdict\": \"drop-overreach\"},\n    {\"rule\": \"D3\", \"verdict\": \"keep\"},\n    {\"rule\": \"D4\", \"verdict\": \"drop-overreach\"}\n  ]\n}"
+}

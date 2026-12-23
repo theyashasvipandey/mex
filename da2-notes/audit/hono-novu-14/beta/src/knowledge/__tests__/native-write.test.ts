@@ -1,0 +1,215 @@
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { planNative } from "../native-plan.js";
+import type { Candidate } from "../native-select.js";
+import { excludeFile, writeNative } from "../native-write.js";
+import { entry } from "./fixtures.js";
+import { fileHash } from "../sections.js";
+
+vi.mock("node:child_process", async importOriginal => {
+  const actual = await importOriginal<typeof import("node:child_process")>();
+  return { ...actual, execFileSync: vi.fn(actual.execFileSync) };
+});
+
+const dirs: string[] = [];
+afterAll(() => { for (const d of dirs) rmSync(d, { recursive: true, force: true }); });
+function setup(): { root: string; project: string } {
+  const base = mkdtempSync(join(tmpdir(), "mex-native-"));
+  dirs.push(base);
+  const root = join(base, "repo"), project = join(base, "home", "projects", "g-x");
+  mkdirSync(project, { recursive: true });
+  execFileSync("git", ["init", "-q", "repo"], { cwd: base });
+  writeFileSync(join(root, "CLAUDE.md"), "# Ours\n");
+  return { root, project };
+}
+const team = (id: string, scope = "**"): Candidate => ({ level: "team", entry: entry(id, { scope: [scope] }, `Rule ${id}.`) });
+const mine = (id: string): Candidate => ({ level: "personal", entry: entry(id, {}, `Note ${id}.`) });
+const read = (root: string, path: string) => readFileSync(join(root, path), "utf8");
+const status = (root: string) => execFileSync("git", ["-C", root, "status", "--porcelain", "--untracked-files=all"], { encoding: "utf8" });
+
+describe("writing native files", () => {
+  beforeEach(() => vi.stubEnv("MEX_EARLY_AGENTS", "1"));
+  afterEach(() => vi.unstubAllEnvs());
+  it("writes Copilot's path-scoped instructions alongside Claude Code's rules", () => {
+    const { root, project } = setup();
+    const result = writeNative(planNative(root, ["claude-code", "copilot"], [team("mx_root01"), team("mx_api001", "apps/api/**"), mine("mx_note01")]), { root, projectDirectory: project });
+    expect(result.written).toEqual(expect.arrayContaining([".github/instructions/mex.instructions.md"]));
+    expect(read(root, ".github/instructions/mex.instructions.md")).toContain("Rule mx_root01.");
+    // A rebuild reads its own manifest back, Copilot's paths included.
+    expect(() => writeNative(planNative(root, ["claude-code", "copilot"], [team("mx_root01")]), { root, projectDirectory: project })).not.toThrow();
+  });
+
+  it("refuses a manifest path outside the checkout without removing its target", () => {
+    const { root, project } = setup();
+    const outside = join(root, "..", "AGENTS.md"), text = "<!-- mex:generated -->\nOutside rule.\n";
+    writeFileSync(outside, text);
+    mkdirSync(join(root, ".mex"));
+    writeFileSync(join(root, ".mex/native.json"), JSON.stringify({ version: 1, files: { "../AGENTS.md": fileHash(text) } }));
+    expect(() => writeNative({ files: [], notes: [] }, { root, projectDirectory: project })).toThrow();
+    expect(readFileSync(outside, "utf8")).toBe(text);
+  });
+
+  it("refuses cleanup through a linked parent", () => {
+    const { root, project } = setup();
+    const outside = join(root, "..", "outside"), text = "<!-- mex:generated -->\nOutside rule.\n";
+    mkdirSync(outside); writeFileSync(join(outside, "AGENTS.md"), text);
+    try { symlinkSync(outside, join(root, "api"), process.platform === "win32" ? "junction" : "dir"); } catch { return; }
+    mkdirSync(join(root, ".mex"));
+    writeFileSync(join(root, ".mex/native.json"), JSON.stringify({ version: 1, files: { "api/AGENTS.md": fileHash(text) } }));
+    expect(() => writeNative({ files: [], notes: [] }, { root, projectDirectory: project })).toThrow();
+    expect(readFileSync(join(outside, "AGENTS.md"), "utf8")).toBe(text);
+  });
+
+  it("keeps an edited generated file when its ownership manifest is missing", () => {
+    const { root, project } = setup();
+    const text = "<!-- mex:generated -->\nMy edited rule.\n";
+    writeFileSync(join(root, "AGENTS.md"), text);
+    const result = writeNative(planNative(root, ["codex"], [team("mx_rule01")]), { root, projectDirectory: project });
+    expect(read(root, "AGENTS.md")).toBe(text);
+    expect(result.kept).toContain("AGENTS.md");
+  });
+
+  it("never writes personal content into a tracked generated file", () => {
+    const { root, project } = setup();
+    writeNative(planNative(root, ["claude-code"], [mine("mx_note01")]), { root, projectDirectory: project });
+    const path = ".claude/rules/mex-local.md", before = read(root, path);
+    execFileSync("git", ["-C", root, "add", "-f", "--", path]);
+    const result = writeNative(planNative(root, ["claude-code"], [mine("mx_note02")]), { root, projectDirectory: project });
+    expect(read(root, path)).toBe(before);
+    expect(result.kept).toContain(path);
+    expect(result.written).toEqual([]);
+  });
+
+  it("removes a tracked copy moved with its vanished scope and keeps an edited copy", () => {
+    const { root, project } = setup();
+    const options = { root, projectDirectory: project };
+    const note = { ...mine("mx_moved01"), entry: entry("mx_moved01", { scope: ["src/generated/**"] }, "Keep generated files untouched.") };
+    writeNative(planNative(root, ["codex"], [note]), options);
+    renameSync(join(root, "src/generated"), join(root, "src/gen"));
+    execFileSync("git", ["-C", root, "add", "--", "src/gen/AGENTS.md"]);
+    mkdirSync(join(root, "src/other"));
+    const edited = read(root, "src/gen/AGENTS.md") + "\nAn authored instruction.\n";
+    writeFileSync(join(root, "src/other/AGENTS.md"), edited);
+
+    const git = vi.mocked(execFileSync);
+    const run = git.getMockImplementation()!;
+    git.mockImplementation(((file: string, args: readonly string[], opts: Parameters<typeof execFileSync>[2]) => {
+      if (args.includes(":(glob)**/AGENTS.md")) throw new Error("Git temporarily unavailable");
+      return run(file, args, opts);
+    }) as typeof execFileSync);
+    try { writeNative(planNative(root, ["codex"], []), options); }
+    finally { git.mockImplementation(run); }
+    expect(existsSync(join(root, "src/gen/AGENTS.md"))).toBe(true);
+
+    const rebuilt = writeNative(planNative(root, ["codex"], []), options);
+
+    expect(rebuilt.removed).toContain("src/gen/AGENTS.md");
+    expect(existsSync(join(root, "src/gen/AGENTS.md"))).toBe(false);
+    expect(read(root, "src/other/AGENTS.md")).toBe(edited);
+  });
+
+  it("checks planned and obsolete local paths in one Git call", () => {
+    const { root, project } = setup();
+    const plan = (areas: string[], text: string) => planNative(root, ["codex"], areas.map(area => ({
+      level: "personal", entry: entry(`mx_note0${area}`, { scope: [`${area}/**`] }, text),
+    })));
+    const options = { root, projectDirectory: project };
+    writeNative(plan(["a", "b", "c", "d"], "Original note."), options);
+    execFileSync("git", ["-C", root, "add", "-f", "--", "a/AGENTS.md", "b/AGENTS.md"]);
+    vi.mocked(execFileSync).mockClear();
+
+    const result = writeNative(plan(["a", "c"], "Revised note."), options);
+
+    expect(result.written).toEqual(["c/AGENTS.md"]);
+    expect(result.removed).toEqual(["d/AGENTS.md"]);
+    expect(result.kept).toEqual(["a/AGENTS.md", "b/AGENTS.md"]);
+    expect(read(root, "a/AGENTS.md")).toContain("Original note.");
+    expect(read(root, "b/AGENTS.md")).toContain("Original note.");
+    expect(read(root, "c/AGENTS.md")).toContain("Revised note.");
+    expect(vi.mocked(execFileSync).mock.calls.filter(([, args]) => Array.isArray(args) && args.includes("ls-files"))).toHaveLength(1);
+  });
+
+  it("keeps a local rule that was staged after Git listed the tracked paths", () => {
+    const { root, project } = setup();
+    const options = { root, projectDirectory: project };
+    const plan = (id: string) => planNative(root, ["claude-code"], [mine(id)]);
+    const path = ".claude/rules/mex-local.md";
+    writeNative(plan("mx_note01"), options);
+    const before = read(root, path);
+    const git = vi.mocked(execFileSync);
+    const run = git.getMockImplementation()!;
+    const argsForStage = ["-C", root, "add", "-f", "--", path];
+    const stageAfterListing = vi.fn();
+    git.mockImplementation(((file: string, args: readonly string[], opts: Parameters<typeof execFileSync>[2]) => {
+      const output = run(file, args, opts);
+      if (args.includes("ls-files") && args.includes("-z")) {
+        run("git", argsForStage, { stdio: "ignore" });
+        stageAfterListing();
+      }
+      return output;
+    }) as typeof execFileSync);
+    try {
+      expect(writeNative(plan("mx_note02"), options).kept).toEqual([path]);
+      expect(stageAfterListing).toHaveBeenCalledOnce();
+      expect(read(root, path)).toBe(before);
+    } finally { git.mockImplementation(run); }
+  });
+
+  it("does not publish personal rules when its exclude file cannot be safely updated", () => {
+    const { root, project } = setup();
+    const outside = join(root, "..", "outside-exclude.txt");
+    writeFileSync(outside, "Keep this file.\n");
+    unlinkSync(excludeFile(root)!);
+    try { symlinkSync(outside, excludeFile(root)!); } catch { return; }
+    expect(() => writeNative(planNative(root, ["claude-code"], [mine("mx_note01")]), { root, projectDirectory: project })).toThrow();
+    expect(existsSync(join(root, ".claude/rules/mex-local.md"))).toBe(false);
+    expect(readFileSync(outside, "utf8")).toBe("Keep this file.\n");
+  });
+  it("writes, reuses, then removes its own files when entries go", () => {
+    const { root, project } = setup();
+    let out = writeNative(planNative(root, ["claude-code"], [team("mx_a00001"), team("mx_b00001", "apps/api/**")]), { root, projectDirectory: project });
+    expect(out.written.sort()).toEqual([".claude/rules/mex-area-apps-api-b3013059e312.md", ".claude/rules/mex.md"]);
+    expect(JSON.parse(read(root, ".mex/native.json")).files).toHaveProperty([".claude/rules/mex.md"]);
+    out = writeNative(planNative(root, ["claude-code"], [team("mx_a00001"), team("mx_b00001", "apps/api/**")]), { root, projectDirectory: project });
+    expect(out.unchanged.length).toBe(2);
+    out = writeNative(planNative(root, ["claude-code"], [team("mx_a00001")]), { root, projectDirectory: project });
+    expect(out.removed).toEqual([".claude/rules/mex-area-apps-api-b3013059e312.md"]);
+    expect(existsSync(join(root, ".claude/rules/mex-area-apps-api-b3013059e312.md"))).toBe(false);
+    expect(existsSync(join(root, "CLAUDE.md"))).toBe(true);
+  });
+
+  it("never overwrites or deletes a generated file a person edited", () => {
+    const { root, project } = setup();
+    writeNative(planNative(root, ["claude-code"], [team("mx_a00001")]), { root, projectDirectory: project });
+    writeFileSync(join(root, ".claude/rules/mex.md"), `${read(root, ".claude/rules/mex.md")}- My own line.\n`);
+    let out = writeNative(planNative(root, ["claude-code"], [team("mx_a00001"), team("mx_c00001")]), { root, projectDirectory: project });
+    expect(out.kept).toEqual([".claude/rules/mex.md"]);
+    expect(read(root, ".claude/rules/mex.md")).toContain("My own line.");
+    out = writeNative(planNative(root, ["claude-code"], []), { root, projectDirectory: project });
+    expect(out.kept).toEqual([".claude/rules/mex.md"]);
+    expect(existsSync(join(root, ".claude/rules/mex.md"))).toBe(true);
+  });
+
+  it("solo: local files are written and hidden from git, and unhidden when they go", () => {
+    const { root, project } = setup();
+    writeNative(planNative(root, ["claude-code"], [mine("mx_n00001")]), { root, projectDirectory: project });
+    expect(read(root, ".claude/rules/mex-local.md")).toContain("Note mx_n00001.");
+    expect(readFileSync(excludeFile(root)!, "utf8")).toContain("/.claude/rules/mex-local.md");
+    expect(status(root)).not.toContain("mex-local");
+    expect(existsSync(join(root, ".mex/native.json"))).toBe(false);
+    writeNative(planNative(root, ["claude-code"], []), { root, projectDirectory: project });
+    expect(existsSync(join(root, ".claude/rules/mex-local.md"))).toBe(false);
+    expect(readFileSync(excludeFile(root)!, "utf8")).not.toContain("mex-local");
+  });
+
+  it("keeps the person's own exclude lines", () => {
+    const { root, project } = setup();
+    writeFileSync(excludeFile(root)!, "# mine\n*.log\n");
+    writeNative(planNative(root, ["claude-code"], [mine("mx_n00001")]), { root, projectDirectory: project });
+    writeNative(planNative(root, ["claude-code"], []), { root, projectDirectory: project });
+    expect(readFileSync(excludeFile(root)!, "utf8")).toBe("# mine\n*.log\n");
+  });
+});

@@ -1,0 +1,3 @@
+# OpenSandbox replication
+
+The original Claude answer with MEX was the only one of the four arms to omit an extra badge and make both required changes. Codex had already passed a screening default on this task. Run a separate diagnostic to test response variability with all of the original inputs and the same rubric. For each client run two more complete blocks of all four conditions of the original mixed task, each in random order. No after-the-fact substitutions. Freeze all 16 starts before the first one. Keep these numbers separate from the screen and confirmation. The case is selected for its observed contrast. No estimate of other tasks or projects.

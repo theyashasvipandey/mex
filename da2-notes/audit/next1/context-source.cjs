@@ -1,0 +1,8 @@
+const fs=require('fs'),path=require('path')
+process.chdir(__dirname)
+let s=fs.readFileSync('resume.mjs','utf8').replace('const hook=path.resolve(import.meta.dirname,\'../decision2/ordered.exe\')','const hook=path.resolve(import.meta.dirname,process.argv[4])')
+s=s.replaceAll("'result.json'","'package-'+process.argv[5]+'.json'")
+s=s.slice(0,s.indexOf('  const config = read'))+'const actual=hook\n'+s.slice(s.indexOf("const clock='already set"))
+s=s.replace("const sid='early-'+fixture.id","const sid='ready-'+process.argv[5]+'-'+fixture.id").replace("fixture.id+'-trace.jsonl'","fixture.id+'-'+process.argv[5]+'-trace.jsonl'")
+s=s.replace("const results=names.map(n=>trial(actual,task(n)))","assert.equal(code,'otel');const data=task('genai');const follow={...data,id:'maint',task:data.task+' The release maintainer has explicitly requested this local maintenance backport. The upstream change is already handled. Supply the local edit.'};const results=[data,follow].map(x=>({...trial(actual,x),task:x.task}))")
+fs.writeFileSync('context.mjs',s,{flag:'wx'})

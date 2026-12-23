@@ -1,0 +1,191 @@
+package delivery
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"github.com/mex-memory/mex/native/capture"
+	"github.com/mex-memory/mex/native/delivery/entries"
+	"github.com/mex-memory/mex/native/delivery/rank"
+	"github.com/mex-memory/mex/native/index"
+	"github.com/mex-memory/mex/native/internal/adapter/claude"
+	"github.com/mex-memory/mex/native/internal/adapter/codex"
+	"github.com/mex-memory/mex/native/internal/contract"
+	"os"
+	"path/filepath"
+	"sort"
+	"testing"
+)
+
+type retainedEvent struct {
+	Ev      string
+	Payload json.RawMessage
+}
+type retainedRow struct{ Calls []retainedEvent }
+type retainedInput struct {
+	Key, Host, File string
+	N, Prompt, Read int
+}
+type retainedResult struct {
+	Key                               string
+	Focus                             []byte
+	Active, Verified, Matched, Prefix bool
+	IDs                               []string
+}
+
+func TestArchivedRetention(t *testing.T) {
+	base := os.Getenv("RETENTION_ROOT")
+	if base == "" {
+		t.Fatal("missing private folder")
+	}
+	errcheck := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	read := func(file string) []byte { t.Helper(); b, err := os.ReadFile(file); errcheck(err); return b }
+	data := func(file string, v any) { t.Helper(); errcheck(json.Unmarshal(read(file), v)) }
+	var paths []string
+	data(filepath.Join(base, "suite.json"), &paths)
+	results := []retainedResult{}
+	itemCache := map[string]entries.Item{}
+	for _, trace := range paths {
+		folder := filepath.Dir(trace)
+		home := filepath.Join(folder, "home", ".mex")
+		var rows []retainedRow
+		data(trace, &rows)
+		meta := map[string][]retainedInput{}
+		data(filepath.Join(base, "sources.json"), &meta)
+		anyFile := func(s string) string {
+			t.Helper()
+			files, err := filepath.Glob(filepath.Join(home, s, "*.json"))
+			errcheck(err)
+			if len(files) != 1 {
+				t.Fatal(files)
+			}
+			return files[0]
+		}
+		var reg struct {
+			Project string `json:"project_id"`
+			Root    string
+		}
+		data(anyFile("index-checkouts"), &reg)
+		var cache struct {
+			Files map[string]struct {
+				Hash  string
+				Entry *entries.Entry
+			}
+		}
+		data(anyFile("delivery-entries"), &cache)
+		names := []string{}
+		for key, entry := range cache.Files {
+			if entry.Entry != nil && entry.Entry.Status == "active" {
+				names = append(names, key)
+			}
+		}
+		sort.Strings(names)
+		items := make([]entries.Item, 0, len(names))
+		for _, key := range names {
+			saved := cache.Files[key]
+			file := filepath.Join(home, "projects", reg.Project, "notes", saved.Entry.ID+".md")
+			b := read(file)
+			s := sha256.Sum256(b)
+			if "sha256:"+hex.EncodeToString(s[:]) != saved.Hash {
+				t.Fatal("note hash mismatch", file)
+			}
+			it, ok := itemCache[saved.Hash]
+			if !ok {
+				got, err := entries.ItemFromFile(b, "personal")
+				errcheck(err)
+				it = *got
+				it.Hash = saved.Hash
+				itemCache[saved.Hash] = it
+			}
+			if it.Entry.ID != saved.Entry.ID {
+				t.Fatal("ID mismatch", file)
+			}
+			items = append(items, it)
+		}
+		snap := &entries.Snapshot{Items: items}
+		env := Environment{RecordDirectory: home, Home: home}
+		indexes := fileIndexCache{}
+		env.fileIndexes = &indexes
+		ix, err := index.Open(home, reg.Project, reg.Root)
+		errcheck(err)
+		indexed, err := ix.IndexedPaths()
+		errcheck(err)
+		ix.Close()
+		if len(indexed) == 0 {
+			t.Fatal("absent paths")
+		}
+		broad := entries.BroadLearned(func() []string { return indexed })
+		for _, q := range meta[trace] {
+			calls := rows[q.N].Calls
+			parse := func(n int) contract.Event {
+				t.Helper()
+				parser := claude.Profile{}.Parse
+				if q.Host == "codex" {
+					parser = codex.Profile{}.Parse
+				}
+				event, err := parser(calls[n].Ev, calls[n].Payload)
+				errcheck(err)
+				event.ProjectID = reg.Project
+				event.Checkout = reg.Root
+				return event
+			}
+			prompt, post := parse(q.Prompt), parse(q.Read)
+			if prompt.Prompt == nil || prompt.SessionID != post.SessionID {
+				t.Fatal("different session", q.Key)
+			}
+			text := rank.PromptText(prompt.Prompt.Text)
+			prompt.Prompt.Text = text
+			result := retainedResult{Key: q.Key}
+			var f readFocus
+			if prompt.Prompt.Typed && !capture.Pasted(text) && !rank.Machine(text) {
+				f = focusNotes(text, items, VerifyAnchors(prompt, env)...)
+			}
+			original, err := os.ReadFile(focusFile(prompt, env))
+			if err == nil {
+				pos := len(items) + 8
+				if len(original) != pos+32 || !bytes.Equal(focusDigest(items, original[:pos]), original[pos:]) {
+					t.Fatal("archived focus integrity", q.Key, len(original), len(items))
+				}
+				result.Verified = true
+				result.Matched = bytes.Equal(f, original[8:pos])
+			} else if os.IsNotExist(err) {
+				result.Matched = len(f) == 0
+			} else {
+				errcheck(err)
+			}
+			result.Focus = f
+			for _, v := range views(post, nil) {
+				if v.name != contract.ToolRead {
+					continue
+				}
+				if result.Active || v.rel != q.File || v.failed || v.unconfirmedShell || v.output == nil || !v.output.OK || v.output.Interrupted || v.output.Text == "" {
+					t.Fatal("invalid window", q.Key, v.rel, q.File)
+				}
+				result.Active = true
+				result.Prefix = v.readFromStart
+				v.focus = f
+				for _, c := range moments(v, snap, nil, func(string, string) bool { return false }, broad) {
+					result.IDs = append(result.IDs, c.item.Entry.ID)
+				}
+			}
+			if !result.Active {
+				t.Fatal("no read", q.Key)
+			}
+			results = append(results, result)
+		}
+		indexes.close()
+	}
+	blob, err := json.Marshal(results)
+	errcheck(err)
+	file, err := os.OpenFile(filepath.Join(base, os.Getenv("RETENTION_TAG")+".json"), os.O_CREATE|os.O_WRONLY|os.O_EXCL, 0600)
+	errcheck(err)
+	_, err = file.Write(blob)
+	errcheck(err)
+	errcheck(file.Close())
+}

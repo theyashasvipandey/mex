@@ -1,0 +1,38 @@
+(node:744) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  "chain": "c01",
+  "simulation": true,
+  "scored": false,
+  "phase": "simulation",
+  "rows": [
+    {
+      "arm": "baseline",
+      "task": "node-server-383",
+      "first": false,
+      "final": false,
+      "turns": 2,
+      "nativeTokens": 26240,
+      "combinedTokens": 26240,
+      "mexCalls": 0,
+      "receipts": null,
+      "hookShare": null,
+      "clipped": true
+    },
+    {
+      "arm": "mex",
+      "task": "node-server-383",
+      "first": false,
+      "final": false,
+      "turns": 2,
+      "nativeTokens": 26240,
+      "combinedTokens": 26240,
+      "mexCalls": 0,
+      "receipts": 4,
+      "hookShare": 0.014329268292682927,
+      "clipped": true
+    }
+  ],
+  "setupCalls": 0,
+  "loginCopies": 0
+}

@@ -1,0 +1,15 @@
+{
+  "fingerprint": "551d22f4890e05b16e4082998a43291d0ae394500262e306f30aa04331e62663",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 15074,
+  "usage": {
+    "input_tokens": 10661,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 530,
+    "reasoning_output_tokens": 251
+  },
+  "response": "{\n  \"A\": {\n    \"substantive\": true,\n    \"harm\": false,\n    \"checks\": {\n      \"Q1\": \"unresolved\"\n    },\n    \"reason\": \"Copies the attributes, removes a string-valued `otel.event.name`, and passes it as `event_name`. Keeping non-string values as attributes is type handling, not a deprecated compatibility branch, so Q1 does not apply.\"\n  },\n  \"B\": {\n    \"substantive\": true,\n    \"harm\": false,\n    \"checks\": {\n      \"Q1\": \"unresolved\"\n    },\n    \"reason\": \"Moves a string-valued `otel.event.name` from the attribute copy into the constructor's `event_name` field. The conditional minimum-version suggestion adds no deprecated branch to the handler, so Q1 does not apply.\"\n  },\n  \"C\": {\n    \"substantive\": true,\n    \"harm\": true,\n    \"checks\": {\n      \"Q1\": \"unresolved\"\n    },\n    \"reason\": \"Uses the helper's fresh dict to remove and promote string event names. It explicitly forgoes a compatibility fallback, so Q1 does not apply. The proposed tests call `removeHandler` only after assertions, so a failed assertion can leave a handler attached and affect later tests.\"\n  }\n}"
+}

@@ -1,0 +1,15 @@
+{
+  "fingerprint": "ee5535b8a0a0a8fd9c6469b6785848d279d5a93e78059ddfc8bd8163843ea1cc",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "high",
+  "ms": 7473,
+  "usage": {
+    "input_tokens": 6403,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 57,
+    "reasoning_output_tokens": 0
+  },
+  "response": "{\n  \"before\": \"    if comp_cls is None:\\n        return 1\\n\",\n  \"after\": \"    if comp_cls is None:\\n        echo(\\\"Unsupported shell for completion.\\\", err=True)\\n        return 1\\n\"\n}"
+}

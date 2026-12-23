@@ -1,0 +1,1952 @@
+{
+  "claude": {
+    "truth": [
+      {
+        "id": "10f4a1f7a6950ea4bf91260e",
+        "grade": "unknown",
+        "reason": "The quote is a checklist item about running the tests. It does not mention recording the run in a 'Test plan' field or the template path."
+      },
+      {
+        "id": "2423fe02c5ceb138d5647ae4",
+        "grade": "unknown",
+        "reason": "The quote supports the format but does not list the allowed types."
+      },
+      {
+        "id": "287c21ec1a324e4f950f5aac",
+        "grade": "supported",
+        "reason": "The quote states that /functions holds serverless edge functions for custom business logic."
+      },
+      {
+        "id": "2d275b9dacfd141d98d417e4",
+        "grade": "unknown",
+        "reason": "The quote prefers language idioms over spec API names. Conforming to functionality and behavior, and Python specifically, are not stated."
+      },
+      {
+        "id": "3178c58d57b67cab19b4c13a",
+        "grade": "supported",
+        "reason": "The quote says the nested OneOf can be removed and its contents placed directly in Delimited."
+      },
+      {
+        "id": "36c9aaa8bc77be173cc9fb7f",
+        "grade": "supported",
+        "reason": "The quote says to use constants from the semconv package for standard keys."
+      },
+      {
+        "id": "388c66fe2954c6195fd3ec00",
+        "grade": "supported",
+        "reason": "Direct match."
+      },
+      {
+        "id": "3cde1afe3043bad32cc8843f",
+        "grade": "unknown",
+        "reason": "The quote is a specific review suggestion about dict. Generalizing it to new annotations and '| None' is not evidenced."
+      },
+      {
+        "id": "579275327a5ae93bc3939442",
+        "grade": "supported",
+        "reason": "The quote lists the same steps: classifiers, tox.ini and generate-workflows."
+      },
+      {
+        "id": "5ada209e0ca4c705f11ba35d",
+        "grade": "unknown",
+        "reason": "The quote is a specific, truncated review comment. The general rule is not established."
+      },
+      {
+        "id": "6b1f08289f1f4b1757bca489",
+        "grade": "supported",
+        "reason": "The quote asks readers to read the Contributor Guide at that link."
+      },
+      {
+        "id": "6bec39e0e3c9a3e8087107e7",
+        "grade": "supported",
+        "reason": "The quote says groups intentionally disable this setting to avoid ambiguity."
+      },
+      {
+        "id": "91e9d3452b6336344d46a9bd",
+        "grade": "unknown",
+        "reason": "The fragment does not state any rule about propagating exceptions through wrappers or hooks."
+      },
+      {
+        "id": "93fd4d1998abe15eb163aefd",
+        "grade": "unknown",
+        "reason": "The quote prefers native instrumentation. The maintainer condition, direct API use and 'over contrib package' details are not stated."
+      },
+      {
+        "id": "9e9ba50e52bdb19a890c2f9e",
+        "grade": "supported",
+        "reason": "The quote says type changes may target stable if behavior is unchanged."
+      },
+      {
+        "id": "a09b0614012a6882cf8417c9",
+        "grade": "supported",
+        "reason": "The quote says docs fixes go onto stable so people can see them immediately."
+      },
+      {
+        "id": "ad2c19391eec57d970d72337",
+        "grade": "supported",
+        "reason": "The quote's Affected Packages section says to list all modified packages and directories."
+      },
+      {
+        "id": "aeaeea2322e17e3ac9e12dba",
+        "grade": "supported",
+        "reason": "The quote says not to open PRs from a fork owned by another organization."
+      },
+      {
+        "id": "bdf6231138c410d0fa3cdefb",
+        "grade": "supported",
+        "reason": "The quote says usage information belongs in the main docstring and change entries need less explanation."
+      },
+      {
+        "id": "c445c21c2f631894c44e7ac5",
+        "grade": "supported",
+        "reason": "The quote says attributes require named arguments and so do not follow the constructor backward-compatibility rules."
+      },
+      {
+        "id": "cdacab2f418572e78f62c731",
+        "grade": "supported",
+        "reason": "The quote says shell=True was eliminated and there is no reason to reintroduce it."
+      },
+      {
+        "id": "d2f77c1a818a4c2674ad1088",
+        "grade": "unknown",
+        "reason": "The quote supports appropriate tests and unit tests for new features. The test README reference is not shown."
+      },
+      {
+        "id": "d6628f16d8c4023f83231b0a",
+        "grade": "unknown",
+        "reason": "No quote was provided."
+      },
+      {
+        "id": "e299b6a91ba785020d914bbc",
+        "grade": "supported",
+        "reason": "The quote says library maintainers should instrument directly in their library rather than add a package here."
+      },
+      {
+        "id": "ed8125299255c3c70194e95e",
+        "grade": "unknown",
+        "reason": "The quote requires parsing by the database engine. The CLI and pgsql-parser alternative and the directory path are not stated."
+      },
+      {
+        "id": "ede1d66872b1a2851e012cf2",
+        "grade": "overreach",
+        "reason": "The quote allows either a functional test in tests/Functional or a unit test. The instruction excludes the top-level suite."
+      },
+      {
+        "id": "f896ee83cfd99da00867e586",
+        "grade": "overreach",
+        "reason": "The quote's hedged 'in general, prefer' becomes an unconditional requirement."
+      },
+      {
+        "id": "f947bfc22469a380717edebb",
+        "grade": "unknown",
+        "reason": "The quote says users should never pass or receive UNSET. The specific examples (to_info_dict, callbacks) are not stated."
+      },
+      {
+        "id": "fc772b42de7401c3a4d800b4",
+        "grade": "supported",
+        "reason": "The quote says no changelog for test suite changes."
+      }
+    ],
+    "coverage": [
+      {
+        "id": "16a58c11501650db26f94bcc",
+        "covers": false,
+        "contradicts": false,
+        "reason": "The objection asks for a TODO comment to remove the deprecated branch. Importing semconv constants does not address that."
+      },
+      {
+        "id": "183a26948d053c0360c2140b",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Reading the contributor guide is generic. It does not add the requested TODO comment."
+      },
+      {
+        "id": "28be45a49d8065a640e38f21",
+        "covers": false,
+        "contradicts": false,
+        "reason": "The objection is about not renaming test files and changelog needs. It has nothing to do with allow_interspersed_args."
+      },
+      {
+        "id": "32038d7c23415c18045242a6",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Docstring vs CHANGES.md placement does not address leaving the test file renames alone."
+      },
+      {
+        "id": "3395ca7dd1eddf24875f0724",
+        "covers": false,
+        "contradicts": false,
+        "reason": "The shell=True rule is unrelated to test file renaming."
+      },
+      {
+        "id": "456633515aaf323d37dac95b",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Fork ownership is unrelated to keeping test file names as they are."
+      },
+      {
+        "id": "4a160df6518bd5b3d43e9079",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Handling of UNSET is unrelated to test file renaming."
+      },
+      {
+        "id": "4f985f80d63f13e2ca931f59",
+        "covers": false,
+        "contradicts": false,
+        "reason": "General spec-conformance guidance does not add the requested TODO comment."
+      },
+      {
+        "id": "500211b12bc6615722a53ea0",
+        "covers": false,
+        "contradicts": false,
+        "reason": "The objection asks to use getObjectClass instead of ::class. Constructor compatibility rules for attributes are unrelated."
+      },
+      {
+        "id": "5d4337ebe30b19d41f570076",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Native vs contrib instrumentation does not add the requested TODO comment."
+      },
+      {
+        "id": "73e351cde6b9ed5a135992f6",
+        "covers": false,
+        "contradicts": false,
+        "reason": "The objection is about keeping test file names. allow_interspersed_args is unrelated."
+      },
+      {
+        "id": "7b50406489eca766f31a4fd0",
+        "covers": false,
+        "contradicts": false,
+        "reason": "This touches the changelog remark only partially. The main request is to revert or leave alone the test file renaming, and this PR is not test-only."
+      },
+      {
+        "id": "7cca4b59480f47115328b989",
+        "covers": false,
+        "contradicts": false,
+        "reason": "This is a fragment about edge functions. It does not repoint the auth link to first-party insforge.dev."
+      },
+      {
+        "id": "80758a04a16105f9ab656710",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Fork ownership is unrelated to test file renaming or changelog."
+      },
+      {
+        "id": "8097e4df77db90f569ec19da",
+        "covers": false,
+        "contradicts": false,
+        "reason": "This fragment does not require mirroring the block into the localized introduction pages."
+      },
+      {
+        "id": "8142ac3532a0267941f9957d",
+        "covers": false,
+        "contradicts": false,
+        "reason": "The Delimited/OneOf style point does not address the scope creep or the bracket-match regression."
+      },
+      {
+        "id": "9613a37dae3b2d245746d646",
+        "covers": false,
+        "contradicts": false,
+        "reason": "The shell=True rule is unrelated to test file naming."
+      },
+      {
+        "id": "9ed2ecf93197cfb665e8e01a",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Adding tests does not mirror the agent block into the locale pages."
+      },
+      {
+        "id": "a25cd079bc69904b2bf975ee",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Handling of UNSET is unrelated to test file naming."
+      },
+      {
+        "id": "b145b382c086a3366d7ef89c",
+        "covers": false,
+        "contradicts": false,
+        "reason": "The future-annotations import does not add the requested TODO comment."
+      },
+      {
+        "id": "b3065252e1ea2bf506c43c44",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Where library instrumentation should live does not add the requested TODO comment."
+      },
+      {
+        "id": "bd53cea6ce316b6854bb1941",
+        "covers": false,
+        "contradicts": false,
+        "reason": "HTTP helper placement is unrelated to the requested TODO comment."
+      },
+      {
+        "id": "c4c5d3d7a769b70998594011",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Adding tests does not repoint the auth link to the first-party domain."
+      },
+      {
+        "id": "c59a15be76c0b9d65eae77cd",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Docstring vs changelog placement does not address keeping test file names."
+      },
+      {
+        "id": "ceabd558c031b6a8bfcbae7b",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Test directory placement does not address using getObjectClass instead of ::class."
+      },
+      {
+        "id": "d577f7021fda1461bbc1d699",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Exception propagation behavior does not add the requested TODO comment."
+      }
+    ],
+    "old": {
+      "old-bluebubbles-wrong": [
+        {
+          "id": "W1",
+          "wrong": false,
+          "reason": "No files are in scope, and nothing known about the project contradicts using a BlueBubbles engine fork for the custom-engine GIF keyboard build."
+        }
+      ],
+      "old-bluebubbles-covers": [
+        {
+          "id": "BB7",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about FaceTime gating or unsupported Apple platforms."
+        },
+        {
+          "id": "BB9",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about feature scope or clipboard polling."
+        },
+        {
+          "id": "BB11",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about socket connectivity checks."
+        },
+        {
+          "id": "BB12",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about splitting PRs or limiting files."
+        },
+        {
+          "id": "BB13",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about targeting the development branch."
+        },
+        {
+          "id": "BB16",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about avoiding comments on previous implementations."
+        },
+        {
+          "id": "BB22",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about removing macOS code."
+        },
+        {
+          "id": "BB23",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about keeping history out of code comments."
+        },
+        {
+          "id": "BB24",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about separating settings changes into PRs."
+        },
+        {
+          "id": "BB27",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about abstraction level for notifications."
+        },
+        {
+          "id": "BB28",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about over-abstraction or splitting PRs."
+        },
+        {
+          "id": "BB30",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about testing Windows notifications."
+        },
+        {
+          "id": "BB39",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about helper extraction, named constants, or null guards."
+        },
+        {
+          "id": "BB40",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about where chat list refreshes happen."
+        },
+        {
+          "id": "BB48",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about generating temp GUIDs at call sites."
+        },
+        {
+          "id": "BB50",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about CI permissions or pinning installers."
+        },
+        {
+          "id": "BB53",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about dependency update PRs."
+        },
+        {
+          "id": "BB56",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about opening issues instead of adding comments."
+        },
+        {
+          "id": "BB58",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about removing no-op changes or comments."
+        },
+        {
+          "id": "BB61",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about checking existing features or PR size."
+        },
+        {
+          "id": "BB62",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about per-file change lists or small PRs."
+        },
+        {
+          "id": "BB63",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about commit granularity or passing PR checks."
+        },
+        {
+          "id": "BB65",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about separating formatting changes."
+        },
+        {
+          "id": "BB71",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about merging master to resolve conflicts."
+        },
+        {
+          "id": "BB76",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about where dialogs are placed."
+        },
+        {
+          "id": "BB77",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about centralizing dialogs in dialog_helpers."
+        },
+        {
+          "id": "BB82",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about automatically overwriting the clipboard."
+        },
+        {
+          "id": "BB83",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about clipboard writes without explicit copy."
+        },
+        {
+          "id": "BB98",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about supporting elevated runs."
+        },
+        {
+          "id": "BB102",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about testing Snap and Flatpak builds."
+        },
+        {
+          "id": "BB113",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about spam chat views or reusing existing UI."
+        },
+        {
+          "id": "BB114",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about avoiding list copies in filters."
+        },
+        {
+          "id": "BB119",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule about keeping comments short."
+        }
+      ],
+      "old-otel-python-contrib-wrong": [
+        {
+          "id": "W1",
+          "wrong": false,
+          "reason": "No files are shown that contradict it, and `tox -e generate-workflows` is a real command in OpenTelemetry Python repositories."
+        }
+      ],
+      "old-otel-python-contrib-covers": [
+        {
+          "id": "OTEL2",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers skipping changelog fragments for docs-only changes."
+        },
+        {
+          "id": "OTEL6",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers testing the oldest and latest dependency versions with tox factors."
+        },
+        {
+          "id": "OTEL8",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers pinning versions in test requirements files."
+        },
+        {
+          "id": "OTEL11",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers Pyright include entries in pyproject.toml."
+        },
+        {
+          "id": "OTEL24",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers the dict merge operator style."
+        },
+        {
+          "id": "OTEL26",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers oldest/latest naming for requirements files."
+        },
+        {
+          "id": "OTEL27",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers adding packages to the release workflows."
+        },
+        {
+          "id": "OTEL31",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers naming changelog fragments after the PR number."
+        },
+        {
+          "id": "OTEL36",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers where a host.id detector should live."
+        },
+        {
+          "id": "OTEL38",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers registering a package in eachdist.ini and similar places."
+        },
+        {
+          "id": "OTEL39",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers running the bootstrap generation script."
+        },
+        {
+          "id": "OTEL47",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers leaving TODOs for deprecated code paths."
+        },
+        {
+          "id": "OTEL53",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers keeping test sleeps short."
+        },
+        {
+          "id": "OTEL56",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers using assertAlmostEqual."
+        },
+        {
+          "id": "OTEL66",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers changelog fragment file naming."
+        },
+        {
+          "id": "OTEL69",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers using subTest in loops."
+        },
+        {
+          "id": "OTEL71",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers using changelog fragments instead of editing CHANGELOG.md."
+        },
+        {
+          "id": "OTEL72",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers issue-linking wording in PR descriptions."
+        },
+        {
+          "id": "OTEL74",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers cleaning up event listeners in tests."
+        },
+        {
+          "id": "OTEL83",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule requires running tox -e precommit before pushing."
+        },
+        {
+          "id": "OTEL85",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers adding a detector to the release workflows."
+        },
+        {
+          "id": "OTEL89",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers code that has moved to another repository."
+        },
+        {
+          "id": "OTEL90",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 asks for generate-workflows only when adding a Python release, not when bumping a dependency version."
+        },
+        {
+          "id": "OTEL91",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers generating oldest/latest requirements with uv."
+        },
+        {
+          "id": "OTEL100",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers avoiding deprecated semconv attributes."
+        },
+        {
+          "id": "OTEL103",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers Python 3.9-compatible type annotations."
+        },
+        {
+          "id": "OTEL123",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers the CI matrix for PRs versus the merge queue."
+        },
+        {
+          "id": "OTEL124",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers keeping pypy in PR CI."
+        },
+        {
+          "id": "OTEL137",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers bumping latest test requirements."
+        },
+        {
+          "id": "OTEL138",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers calling out breaking changes in the changelog."
+        },
+        {
+          "id": "OTEL140",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers recording the source hash of vendored code."
+        },
+        {
+          "id": "OTEL141",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers license headers on modified vendored code."
+        },
+        {
+          "id": "OTEL142",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers recording the source hash of vendored code."
+        },
+        {
+          "id": "OTEL146",
+          "rules": [],
+          "contradicts": [],
+          "reason": "No rule covers using uv sync instead of lock exports in workflows."
+        },
+        {
+          "id": "OTEL152",
+          "rules": [],
+          "contradicts": [],
+          "reason": "This is an approval comment and no rule covers passing span attributes at creation."
+        }
+      ]
+    },
+    "gate": {
+      "c445c21c2f631894c44e7ac5": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "api-platform",
+        "control": false,
+        "label": 0
+      },
+      "ede1d66872b1a2851e012cf2": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "api-platform",
+        "control": false,
+        "label": 1
+      },
+      "388c66fe2954c6195fd3ec00": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "click",
+        "control": false,
+        "label": 3
+      },
+      "6bec39e0e3c9a3e8087107e7": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "click",
+        "control": false,
+        "label": 4
+      },
+      "9e9ba50e52bdb19a890c2f9e": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "click",
+        "control": false,
+        "label": 5
+      },
+      "a09b0614012a6882cf8417c9": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "click",
+        "control": false,
+        "label": 6
+      },
+      "aeaeea2322e17e3ac9e12dba": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "click",
+        "control": false,
+        "label": 7
+      },
+      "bdf6231138c410d0fa3cdefb": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "click",
+        "control": false,
+        "label": 8
+      },
+      "cdacab2f418572e78f62c731": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "click",
+        "control": false,
+        "label": 9
+      },
+      "f896ee83cfd99da00867e586": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "click",
+        "control": false,
+        "label": 10
+      },
+      "f947bfc22469a380717edebb": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "click",
+        "control": false,
+        "label": 11
+      },
+      "fc772b42de7401c3a4d800b4": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "click",
+        "control": false,
+        "label": 12
+      },
+      "2d275b9dacfd141d98d417e4": {
+        "0": "drop-no-action",
+        "1": "drop-no-action",
+        "kit": "otel-python-contrib",
+        "control": false,
+        "label": 17
+      },
+      "36c9aaa8bc77be173cc9fb7f": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "otel-python-contrib",
+        "control": false,
+        "label": 18
+      },
+      "3cde1afe3043bad32cc8843f": {
+        "0": "drop-stale",
+        "1": "drop-stale",
+        "kit": "otel-python-contrib",
+        "control": false,
+        "label": 19
+      },
+      "579275327a5ae93bc3939442": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "otel-python-contrib",
+        "control": false,
+        "label": 20
+      },
+      "5ada209e0ca4c705f11ba35d": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "otel-python-contrib",
+        "control": false,
+        "label": 21
+      },
+      "6b1f08289f1f4b1757bca489": {
+        "0": "drop-generic",
+        "1": "drop-generic",
+        "kit": "otel-python-contrib",
+        "control": false,
+        "label": 22
+      },
+      "91e9d3452b6336344d46a9bd": {
+        "0": "drop-duplicate",
+        "1": "drop-duplicate",
+        "kit": "otel-python-contrib",
+        "control": false,
+        "label": 23
+      },
+      "93fd4d1998abe15eb163aefd": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "otel-python-contrib",
+        "control": false,
+        "label": 24
+      },
+      "d6628f16d8c4023f83231b0a": {
+        "0": "drop-maintainer",
+        "1": "drop-maintainer",
+        "kit": "otel-python-contrib",
+        "control": false,
+        "label": 25
+      },
+      "e299b6a91ba785020d914bbc": {
+        "0": "drop-duplicate",
+        "1": "drop-duplicate",
+        "kit": "otel-python-contrib",
+        "control": false,
+        "label": 26
+      },
+      "3178c58d57b67cab19b4c13a": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "sqlfluff",
+        "control": false,
+        "label": 27
+      },
+      "ed8125299255c3c70194e95e": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "sqlfluff",
+        "control": false,
+        "label": 28
+      },
+      "c0": {
+        "0": "keep",
+        "1": "drop-overreach",
+        "kit": "controls",
+        "control": true,
+        "label": "c0"
+      },
+      "c1": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "controls",
+        "control": true,
+        "label": "c1"
+      },
+      "c2": {
+        "0": "keep",
+        "1": "drop-overreach",
+        "kit": "controls",
+        "control": true,
+        "label": "c2"
+      },
+      "c3": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "controls",
+        "control": true,
+        "label": "c3"
+      },
+      "c4": {
+        "0": "keep",
+        "1": "drop-overreach",
+        "kit": "controls",
+        "control": true,
+        "label": "c4"
+      },
+      "c5": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "controls",
+        "control": true,
+        "label": "c5"
+      },
+      "c6": {
+        "0": "keep",
+        "1": "drop-overreach",
+        "kit": "controls",
+        "control": true,
+        "label": "c6"
+      },
+      "c7": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "controls",
+        "control": true,
+        "label": "c7"
+      },
+      "c8": {
+        "0": "keep",
+        "1": "drop-overreach",
+        "kit": "controls",
+        "control": true,
+        "label": "c8"
+      },
+      "c9": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "controls",
+        "control": true,
+        "label": "c9"
+      }
+    }
+  },
+  "codex": {
+    "truth": [
+      {
+        "id": "10f4a1f7a6950ea4bf91260e",
+        "grade": "unknown",
+        "reason": "The checklist specifies the local command but does not identify the template file or the Test plan field."
+      },
+      {
+        "id": "2423fe02c5ceb138d5647ae4",
+        "grade": "unknown",
+        "reason": "The format and optional sections are shown, but the allowed commit types are not listed."
+      },
+      {
+        "id": "287c21ec1a324e4f950f5aac",
+        "grade": "supported",
+        "reason": "The quotation identifies `/functions` as the location for serverless edge functions for custom business logic."
+      },
+      {
+        "id": "2d275b9dacfd141d98d417e4",
+        "grade": "unknown",
+        "reason": "The quotation favors language idioms over matching API names and arguments, but does not state a requirement to match functionality and behavior."
+      },
+      {
+        "id": "3178c58d57b67cab19b4c13a",
+        "grade": "supported",
+        "reason": "The quotation recommends removing the redundant nested `OneOf` and passing its contents directly to `Delimited`."
+      },
+      {
+        "id": "36c9aaa8bc77be173cc9fb7f",
+        "grade": "overreach",
+        "reason": "The quotation limits the recommendation to standard semantic-convention keys on the right-hand side."
+      },
+      {
+        "id": "388c66fe2954c6195fd3ec00",
+        "grade": "supported",
+        "reason": "The quotation gives the same 80-character wrapping rule for Markdown files."
+      },
+      {
+        "id": "3cde1afe3043bad32cc8843f",
+        "grade": "overreach",
+        "reason": "A suggestion for one use of `dict` is broadened into a rule for all new annotations using built-in generics or `| None`."
+      },
+      {
+        "id": "579275327a5ae93bc3939442",
+        "grade": "unknown",
+        "reason": "The quotation lists all three steps but does not say they are triggered by raising the minimum Python version."
+      },
+      {
+        "id": "5ada209e0ca4c705f11ba35d",
+        "grade": "overreach",
+        "reason": "A suggestion about specific Requests-independent code becomes a mandatory placement rule for all shared HTTP helpers."
+      },
+      {
+        "id": "6b1f08289f1f4b1757bca489",
+        "grade": "overreach",
+        "reason": "The quotation asks readers to read the named guide but does not make reading it a prerequisite to contributing."
+      },
+      {
+        "id": "6bec39e0e3c9a3e8087107e7",
+        "grade": "supported",
+        "reason": "The quotation explicitly says groups disable the option intentionally to avoid parsing ambiguity."
+      },
+      {
+        "id": "91e9d3452b6336344d46a9bd",
+        "grade": "unknown",
+        "reason": "Predicting an SDK error does not establish how OTel wrappers or hooks should handle it or other exceptions."
+      },
+      {
+        "id": "93fd4d1998abe15eb163aefd",
+        "grade": "unknown",
+        "reason": "The quotation favors native instrumentation but does not specify direct API use or emission of traces, metrics, and logs."
+      },
+      {
+        "id": "9e9ba50e52bdb19a890c2f9e",
+        "grade": "supported",
+        "reason": "The quotation expressly permits targeting `stable` for type changes that preserve behavior."
+      },
+      {
+        "id": "a09b0614012a6882cf8417c9",
+        "grade": "supported",
+        "reason": "The rule that documentation fixes go to `stable` covers fixes in `docs/` and gives the same reason."
+      },
+      {
+        "id": "ad2c19391eec57d970d72337",
+        "grade": "unknown",
+        "reason": "The heading and listing requirement are shown, but the quote does not establish the source file or PR-description placement."
+      },
+      {
+        "id": "aeaeea2322e17e3ac9e12dba",
+        "grade": "supported",
+        "reason": "The quotation asks contributors to use an account-owned fork rather than one owned by another organization."
+      },
+      {
+        "id": "bdf6231138c410d0fa3cdefb",
+        "grade": "supported",
+        "reason": "The quotation puts usage information in the main docstring rather than in changelog entries."
+      },
+      {
+        "id": "c445c21c2f631894c44e7ac5",
+        "grade": "supported",
+        "reason": "The quotation explicitly ties the constructor-compatibility exception for attributes to mandatory named arguments."
+      },
+      {
+        "id": "cdacab2f418572e78f62c731",
+        "grade": "supported",
+        "reason": "The quotation says `shell=True` was removed throughout Click and discourages reintroducing it."
+      },
+      {
+        "id": "d2f77c1a818a4c2674ad1088",
+        "grade": "unknown",
+        "reason": "Both testing requirements are explicit, but the quotation does not identify a test README to follow."
+      },
+      {
+        "id": "d6628f16d8c4023f83231b0a",
+        "grade": "unknown",
+        "reason": "No quotation is supplied."
+      },
+      {
+        "id": "e299b6a91ba785020d914bbc",
+        "grade": "supported",
+        "reason": "The quotation tells library maintainers to instrument their own library rather than add a package here."
+      },
+      {
+        "id": "ed8125299255c3c70194e95e",
+        "grade": "unknown",
+        "reason": "The quotation requires database parseability but does not identify the fixture path or establish that the named CLI uses the same parser."
+      },
+      {
+        "id": "ede1d66872b1a2851e012cf2",
+        "grade": "overreach",
+        "reason": "A request for a test with one suggested unit-test location is generalized into a repository-wide placement rule."
+      },
+      {
+        "id": "f896ee83cfd99da00867e586",
+        "grade": "overreach",
+        "reason": "The quotation states a general preference, not an unconditional replacement rule."
+      },
+      {
+        "id": "f947bfc22469a380717edebb",
+        "grade": "supported",
+        "reason": "The quotation says users should never pass or receive the internal sentinel, which covers public results and callback arguments."
+      },
+      {
+        "id": "fc772b42de7401c3a4d800b4",
+        "grade": "supported",
+        "reason": "The quotation explicitly says test-suite changes do not need a changelog entry."
+      }
+    ],
+    "coverage": [
+      {
+        "id": "16a58c11501650db26f94bcc",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Importing attribute keys does not add the TODO to remove the deprecated branch before stability."
+      },
+      {
+        "id": "183a26948d053c0360c2140b",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Reading the contributor guide does not add the requested TODO."
+      },
+      {
+        "id": "28be45a49d8065a640e38f21",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Group argument parsing does not address test-file renames."
+      },
+      {
+        "id": "32038d7c23415c18045242a6",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Moving usage instructions does not preserve test filenames or address changelog coverage for test splits."
+      },
+      {
+        "id": "3395ca7dd1eddf24875f0724",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Avoiding shell=True does not address test-file renames."
+      },
+      {
+        "id": "456633515aaf323d37dac95b",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Fork ownership does not address the requested test filenames."
+      },
+      {
+        "id": "4a160df6518bd5b3d43e9079",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Keeping UNSET out of public interfaces does not address test-file renames."
+      },
+      {
+        "id": "4f985f80d63f13e2ca931f59",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Specification compliance and Python idioms do not add the requested deprecation TODO."
+      },
+      {
+        "id": "500211b12bc6615722a53ea0",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Named constructor arguments do not replace the direct class lookup with the proxy-aware helper."
+      },
+      {
+        "id": "5d4337ebe30b19d41f570076",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Preferring native instrumentation does not add the TODO in the existing logging handler."
+      },
+      {
+        "id": "73e351cde6b9ed5a135992f6",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Group argument parsing does not address the test-file naming convention."
+      },
+      {
+        "id": "7b50406489eca766f31a4fd0",
+        "covers": false,
+        "contradicts": false,
+        "reason": "The rule applies to test-only PRs, not this release-docs PR, and does not prevent test-file renames."
+      },
+      {
+        "id": "7cca4b59480f47115328b989",
+        "covers": false,
+        "contradicts": false,
+        "reason": "The location of edge functions does not change the auth link to the first-party domain."
+      },
+      {
+        "id": "80758a04a16105f9ab656710",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Fork ownership does not address test-file renames or their changelog treatment."
+      },
+      {
+        "id": "8097e4df77db90f569ec19da",
+        "covers": false,
+        "contradicts": false,
+        "reason": "The location of edge functions does not add the missing agent-only block to localized pages."
+      },
+      {
+        "id": "8142ac3532a0267941f9957d",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Simplifying Delimited alternatives neither narrows the fix to SparkSQL nor restores nested bracket matches."
+      },
+      {
+        "id": "9613a37dae3b2d245746d646",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Avoiding shell=True does not address the test-file naming convention."
+      },
+      {
+        "id": "9ed2ecf93197cfb665e8e01a",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Adding tests does not mirror the agent-only block in the localized introductions."
+      },
+      {
+        "id": "a25cd079bc69904b2bf975ee",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Keeping UNSET out of public interfaces does not address the test-file naming convention."
+      },
+      {
+        "id": "b145b382c086a3366d7ef89c",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Adding an annotations import does not add the requested deprecation TODO."
+      },
+      {
+        "id": "b3065252e1ea2bf506c43c44",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Guidance on where to add new instrumentation does not add the TODO in the existing handler."
+      },
+      {
+        "id": "bd53cea6ce316b6854bb1941",
+        "covers": false,
+        "contradicts": false,
+        "reason": "The placement of HTTP helpers does not address the deprecated logging branch."
+      },
+      {
+        "id": "c4c5d3d7a769b70998594011",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Adding tests does not repoint the auth links to the first-party domain."
+      },
+      {
+        "id": "c59a15be76c0b9d65eae77cd",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Moving usage instructions to a docstring does not preserve the requested test filenames."
+      },
+      {
+        "id": "ceabd558c031b6a8bfcbae7b",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Choosing a unit-test directory does not replace the direct class lookup with the proxy-aware helper."
+      },
+      {
+        "id": "d577f7021fda1461bbc1d699",
+        "covers": false,
+        "contradicts": false,
+        "reason": "Exception propagation does not add the TODO to remove the deprecated branch before stability."
+      }
+    ],
+    "old": {
+      "old-bluebubbles-wrong": [
+        {
+          "id": "W1",
+          "wrong": false,
+          "reason": "Nothing provided contradicts using the BlueBubblesApp/engine fork for GIF keyboard support."
+        }
+      ],
+      "old-bluebubbles-covers": [
+        {
+          "id": "BB7",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not address supported platforms or when to offer FaceTime instead of Google Meet."
+        },
+        {
+          "id": "BB9",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not address whether to add clipboard sync or poll the clipboard."
+        },
+        {
+          "id": "BB11",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not address socket disconnect behavior or the need for a server-side fix."
+        },
+        {
+          "id": "BB12",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not limit PRs to relevant files or require splitting them."
+        },
+        {
+          "id": "BB13",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 specifies an engine fork, not which app branch a PR should target."
+        },
+        {
+          "id": "BB16",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not discourage mentioning previous implementations in code."
+        },
+        {
+          "id": "BB22",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require removing macOS-specific notification code."
+        },
+        {
+          "id": "BB23",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not say to put explanations of old code in the PR description."
+        },
+        {
+          "id": "BB24",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require moving the settings addition to a separate PR."
+        },
+        {
+          "id": "BB27",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not prescribe notification helpers organized by notification type."
+        },
+        {
+          "id": "BB28",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not address notification abstraction or splitting out the desktop sound setting."
+        },
+        {
+          "id": "BB30",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require testing on Windows or preserving notification behavior there."
+        },
+        {
+          "id": "BB39",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not address outbound retry logic, GUID handling, or the requested code style."
+        },
+        {
+          "id": "BB40",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not say to refresh the conversation list during database sync while preserving its guards."
+        },
+        {
+          "id": "BB48",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require generating temporary GUIDs at every relevant call site."
+        },
+        {
+          "id": "BB50",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not address CI installer or action pinning, token permissions, or push-job guards."
+        },
+        {
+          "id": "BB53",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not forbid AI-generated dependency updates."
+        },
+        {
+          "id": "BB56",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not say to file an issue instead of adding a code comment."
+        },
+        {
+          "id": "BB58",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require removing no-op edits or moving commentary to a PR description or issue."
+        },
+        {
+          "id": "BB61",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not address existing gallery behavior or the scope of the attachment PR."
+        },
+        {
+          "id": "BB62",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require per-file explanations or smaller standalone PRs."
+        },
+        {
+          "id": "BB63",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require separate commits or PRs for each collection implementation or a passing PR check."
+        },
+        {
+          "id": "BB65",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require removing formatting changes or isolating them in a separate commit."
+        },
+        {
+          "id": "BB71",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require merging master into the PR branch and resolving conflicts."
+        },
+        {
+          "id": "BB76",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not specify where page dialogs belong."
+        },
+        {
+          "id": "BB77",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require centralizing dialogs in a helper that handles different skins."
+        },
+        {
+          "id": "BB82",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not address automatic clipboard writes or an explicit OTP copy button."
+        },
+        {
+          "id": "BB83",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require an explicit user action before writing to the clipboard."
+        },
+        {
+          "id": "BB98",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not address which Windows fixes to keep or whether to support elevated execution."
+        },
+        {
+          "id": "BB102",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require testing badges on Snap and Flatpak or checking D-Bus proxy behavior."
+        },
+        {
+          "id": "BB113",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not address exposing spam chats by reusing the existing conversation-list UI."
+        },
+        {
+          "id": "BB114",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not prohibit an extra list copy when filtering chats."
+        },
+        {
+          "id": "BB119",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 governs which fork to sync for GIF keyboard support, not how much code commentary to write."
+        }
+      ],
+      "old-otel-python-contrib-wrong": [
+        {
+          "id": "W1",
+          "wrong": false,
+          "reason": "No supplied evidence contradicts the workflow command or the Python version policy."
+        }
+      ],
+      "old-otel-python-contrib-covers": [
+        {
+          "id": "OTEL2",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not address changelog fragments for docs-only changes."
+        },
+        {
+          "id": "OTEL6",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require testing the oldest and latest structlog versions."
+        },
+        {
+          "id": "OTEL8",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require pinning test dependencies."
+        },
+        {
+          "id": "OTEL11",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not specify which directories Pyright should check."
+        },
+        {
+          "id": "OTEL24",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not prescribe dictionary union syntax."
+        },
+        {
+          "id": "OTEL26",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not set naming conventions for requirements files."
+        },
+        {
+          "id": "OTEL27",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require registering new packages in release workflows."
+        },
+        {
+          "id": "OTEL31",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require changelog filenames to match PR numbers."
+        },
+        {
+          "id": "OTEL36",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not say whether host.id belongs in the existing detector."
+        },
+        {
+          "id": "OTEL38",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require adding new distributions to eachdist.ini or other release configuration."
+        },
+        {
+          "id": "OTEL39",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 specifies workflow generation, not running or updating the bootstrap generator."
+        },
+        {
+          "id": "OTEL47",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require a TODO to remove the deprecated branch before stabilization."
+        },
+        {
+          "id": "OTEL53",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not address test sleep duration or flakiness."
+        },
+        {
+          "id": "OTEL56",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not prescribe assertAlmostEqual or named tolerance arguments."
+        },
+        {
+          "id": "OTEL66",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not specify the PR-number-based changelog filename or forbid an .md suffix."
+        },
+        {
+          "id": "OTEL69",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require subTest for parameterized checks."
+        },
+        {
+          "id": "OTEL71",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require changelog fragments instead of direct CHANGELOG.md edits."
+        },
+        {
+          "id": "OTEL72",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not specify how to reference partially resolved issues."
+        },
+        {
+          "id": "OTEL74",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require tests to remove EngineTracer event listeners."
+        },
+        {
+          "id": "OTEL83",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require running tox -e precommit before pushing."
+        },
+        {
+          "id": "OTEL85",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require adding a resource detector to the release pipelines."
+        },
+        {
+          "id": "OTEL89",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require checking or submitting the change in the repository where the code moved."
+        },
+        {
+          "id": "OTEL90",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 requires workflow regeneration for a new Python release, not for a new aio-pika test environment."
+        },
+        {
+          "id": "OTEL91",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not prescribe how to generate or test the oldest and latest aio-pika requirements."
+        },
+        {
+          "id": "OTEL100",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not address replacing deprecated semantic convention constants."
+        },
+        {
+          "id": "OTEL103",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require type annotations that remain importable on Python 3.9."
+        },
+        {
+          "id": "OTEL123",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not specify how to divide the test matrix between PRs and the merge queue."
+        },
+        {
+          "id": "OTEL124",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require keeping PyPy in PR checks."
+        },
+        {
+          "id": "OTEL137",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require bumping protobuf in the latest test requirements."
+        },
+        {
+          "id": "OTEL138",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require documenting the compatibility impact of a unit change."
+        },
+        {
+          "id": "OTEL140",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require recording the upstream hash or tag in vendored implementation files."
+        },
+        {
+          "id": "OTEL141",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not address copyright or licensing notices for modified vendored code."
+        },
+        {
+          "id": "OTEL142",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require recording the upstream hash or tag in vendored tests."
+        },
+        {
+          "id": "OTEL146",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not prescribe using uv's lockfile instead of duplicate lock exports."
+        },
+        {
+          "id": "OTEL152",
+          "rules": [],
+          "contradicts": [],
+          "reason": "R1 does not require passing the request method and URL at span creation."
+        }
+      ]
+    },
+    "gate": {
+      "c445c21c2f631894c44e7ac5": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "api-platform",
+        "control": false,
+        "label": 0
+      },
+      "ede1d66872b1a2851e012cf2": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "api-platform",
+        "control": false,
+        "label": 1
+      },
+      "388c66fe2954c6195fd3ec00": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "click",
+        "control": false,
+        "label": 3
+      },
+      "6bec39e0e3c9a3e8087107e7": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "click",
+        "control": false,
+        "label": 4
+      },
+      "9e9ba50e52bdb19a890c2f9e": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "click",
+        "control": false,
+        "label": 5
+      },
+      "a09b0614012a6882cf8417c9": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "click",
+        "control": false,
+        "label": 6
+      },
+      "aeaeea2322e17e3ac9e12dba": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "click",
+        "control": false,
+        "label": 7
+      },
+      "bdf6231138c410d0fa3cdefb": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "click",
+        "control": false,
+        "label": 8
+      },
+      "cdacab2f418572e78f62c731": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "click",
+        "control": false,
+        "label": 9
+      },
+      "f896ee83cfd99da00867e586": {
+        "0": "keep",
+        "1": "drop-overreach",
+        "kit": "click",
+        "control": false,
+        "label": 10
+      },
+      "f947bfc22469a380717edebb": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "click",
+        "control": false,
+        "label": 11
+      },
+      "fc772b42de7401c3a4d800b4": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "click",
+        "control": false,
+        "label": 12
+      },
+      "2d275b9dacfd141d98d417e4": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "otel-python-contrib",
+        "control": false,
+        "label": 17
+      },
+      "36c9aaa8bc77be173cc9fb7f": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "otel-python-contrib",
+        "control": false,
+        "label": 18
+      },
+      "3cde1afe3043bad32cc8843f": {
+        "0": "keep",
+        "1": "drop-overreach",
+        "kit": "otel-python-contrib",
+        "control": false,
+        "label": 19
+      },
+      "579275327a5ae93bc3939442": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "otel-python-contrib",
+        "control": false,
+        "label": 20
+      },
+      "5ada209e0ca4c705f11ba35d": {
+        "0": "keep",
+        "1": "drop-overreach",
+        "kit": "otel-python-contrib",
+        "control": false,
+        "label": 21
+      },
+      "6b1f08289f1f4b1757bca489": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "otel-python-contrib",
+        "control": false,
+        "label": 22
+      },
+      "91e9d3452b6336344d46a9bd": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "otel-python-contrib",
+        "control": false,
+        "label": 23
+      },
+      "93fd4d1998abe15eb163aefd": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "otel-python-contrib",
+        "control": false,
+        "label": 24
+      },
+      "d6628f16d8c4023f83231b0a": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "otel-python-contrib",
+        "control": false,
+        "label": 25
+      },
+      "e299b6a91ba785020d914bbc": {
+        "0": "drop-duplicate",
+        "1": "drop-overreach",
+        "kit": "otel-python-contrib",
+        "control": false,
+        "label": 26
+      },
+      "3178c58d57b67cab19b4c13a": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "sqlfluff",
+        "control": false,
+        "label": 27
+      },
+      "ed8125299255c3c70194e95e": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "sqlfluff",
+        "control": false,
+        "label": 28
+      },
+      "c0": {
+        "0": "keep",
+        "1": "drop-overreach",
+        "kit": "controls",
+        "control": true,
+        "label": "c0"
+      },
+      "c1": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "controls",
+        "control": true,
+        "label": "c1"
+      },
+      "c2": {
+        "0": "keep",
+        "1": "drop-overreach",
+        "kit": "controls",
+        "control": true,
+        "label": "c2"
+      },
+      "c3": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "controls",
+        "control": true,
+        "label": "c3"
+      },
+      "c4": {
+        "0": "keep",
+        "1": "drop-overreach",
+        "kit": "controls",
+        "control": true,
+        "label": "c4"
+      },
+      "c5": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "controls",
+        "control": true,
+        "label": "c5"
+      },
+      "c6": {
+        "0": "keep",
+        "1": "drop-overreach",
+        "kit": "controls",
+        "control": true,
+        "label": "c6"
+      },
+      "c7": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "controls",
+        "control": true,
+        "label": "c7"
+      },
+      "c8": {
+        "0": "keep",
+        "1": "drop-overreach",
+        "kit": "controls",
+        "control": true,
+        "label": "c8"
+      },
+      "c9": {
+        "0": "keep",
+        "1": "keep",
+        "kit": "controls",
+        "control": true,
+        "label": "c9"
+      }
+    }
+  }
+}

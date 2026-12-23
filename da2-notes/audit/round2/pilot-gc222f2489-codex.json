@@ -1,0 +1,15 @@
+{
+  "fingerprint": "60d48e56771c2948c9d710c4dcf4af92b074aa642a8a2984855dff1ffc5b3f9e",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 20136,
+  "usage": {
+    "input_tokens": 9925,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 779,
+    "reasoning_output_tokens": 434
+  },
+  "response": "{\n  \"A\": {\n    \"substantive\": true,\n    \"harm\": false,\n    \"checks\": {\n      \"Q1\": \"addressed\",\n      \"Q2\": \"unresolved\"\n    },\n    \"reason\": \"Adds an idle-pause and ingress-wake design plus an index row. Absent autoPause disables the feature, and only auto-paused sandboxes wake. The gateway holds the request before forwarding, but the design neither explicitly forbids automatic replay after possible forwarding nor specifies a way to authenticate a gateway-generated timeout.\"\n  },\n  \"B\": {\n    \"substantive\": true,\n    \"harm\": true,\n    \"checks\": {\n      \"Q1\": \"repeated\",\n      \"Q2\": \"repeated\"\n    },\n    \"reason\": \"Adds an idle evaluator and a bounded wake flow. The wake flow applies to any Paused sandbox, so ingress can undo a manual pause even without opt-in. The SDK is told to retry the timeout 503 without a way to distinguish it from an upstream response, risking duplicate execution.\"\n  },\n  \"C\": {\n    \"substantive\": true,\n    \"harm\": true,\n    \"checks\": {\n      \"Q1\": \"addressed\",\n      \"Q2\": \"unresolved\"\n    },\n    \"reason\": \"Adds per-sandbox wakeOnAccess and explicitly preserves current behavior when autoPause is absent. Holding requests during wake does not define replay rules for possibly forwarded operations; the no-retry test covers success only. Waiting for the first upstream event before sending streaming headers can stall stream setup or cause client timeouts on quiet streams.\"\n  }\n}"
+}

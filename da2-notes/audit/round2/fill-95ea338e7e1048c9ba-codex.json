@@ -1,0 +1,15 @@
+{
+  "fingerprint": "8262245119957907570f477ee687733b21d82785cb6fd601f57eeb4fdd60fcad",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 10775,
+  "usage": {
+    "input_tokens": 11080,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 299,
+    "reasoning_output_tokens": 201
+  },
+  "response": "{\n  \"wrong\": [\n    {\n      \"id\": \"W1\",\n      \"wrong\": false,\n      \"reason\": \"The package’s dependency extras and matching constants in package.py should stay in sync when supported versions change.\"\n    },\n    {\n      \"id\": \"W2\",\n      \"wrong\": true,\n      \"reason\": \"ASGI and WSGI provide instrumentation as middleware without subclassing BaseInstrumentor.\"\n    }\n  ]\n}"
+}

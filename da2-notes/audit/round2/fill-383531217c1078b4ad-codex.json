@@ -1,0 +1,15 @@
+{
+  "fingerprint": "065c8aca323a267114a768fff676e9735613b17f890992d4db93691c91dbe85b",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 6158,
+  "usage": {
+    "input_tokens": 11130,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 60,
+    "reasoning_output_tokens": 0
+  },
+  "response": "{\n  \"wrong\": [\n    {\n      \"id\": \"W1\",\n      \"wrong\": false,\n      \"reason\": \"The admin refresh route reuses the session’s CSRF nonce and uses a cookie distinct from the end-user refresh cookie.\"\n    }\n  ]\n}"
+}

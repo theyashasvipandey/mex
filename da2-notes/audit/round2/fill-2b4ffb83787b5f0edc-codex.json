@@ -1,0 +1,15 @@
+{
+  "fingerprint": "e1d39b2073dae9c9b33b836ce604b2f19db8cbd6057646c1a43e22bd6ee55677",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 5552,
+  "usage": {
+    "input_tokens": 12093,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 54,
+    "reasoning_output_tokens": 0
+  },
+  "response": "{\n  \"wrong\": [\n    {\n      \"id\": \"W1\",\n      \"wrong\": false,\n      \"reason\": \"BaseInstrumentor.instrument handles the shared lifecycle and delegates instrumentor-specific setup to _instrument.\"\n    }\n  ]\n}"
+}

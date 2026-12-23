@@ -1,0 +1,62 @@
+{
+  "kind": "core",
+  "tasks": [
+    {
+      "task": "django-37274",
+      "arm": "baseline",
+      "condition": "native",
+      "accepted": true,
+      "firstAccepted": true,
+      "issues": [],
+      "alerts": [],
+      "receiptCount": 0
+    },
+    {
+      "task": "django-37274",
+      "arm": "mex",
+      "condition": "default",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [],
+      "alerts": [],
+      "sendVerdicts": {
+        "unrecorded": 2,
+        "held": 2
+      },
+      "receiptCount": 5,
+      "budgetTokens": 0,
+      "contextRows": 2
+    },
+    {
+      "task": "django-36945",
+      "arm": "mex",
+      "condition": "default",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [],
+      "alerts": [],
+      "sendVerdicts": {
+        "unrecorded": 2,
+        "held": 2,
+        "unknown": 1
+      },
+      "receiptCount": 6,
+      "budgetTokens": 0,
+      "contextRows": 2
+    },
+    {
+      "task": "django-36945",
+      "arm": "baseline",
+      "condition": "native",
+      "accepted": true,
+      "firstAccepted": true,
+      "issues": [],
+      "alerts": [],
+      "receiptCount": 0
+    }
+  ]
+}

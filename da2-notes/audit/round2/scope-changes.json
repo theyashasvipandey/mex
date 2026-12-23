@@ -1,0 +1,60 @@
+[
+  {
+    "family": "claude",
+    "kit": "otel-python-contrib",
+    "verdict": "drop-overreach",
+    "prior": "keep",
+    "grades": [
+      "overreach",
+      "overreach"
+    ],
+    "text": "In new or changed Python code, add `from __future__ import annotations` and write `Foo | None` and built-in generics such as `dict[k, v]`."
+  },
+  {
+    "family": "claude",
+    "kit": "otel-python-contrib",
+    "verdict": "drop-duplicate",
+    "prior": "keep",
+    "grades": [
+      "supported",
+      "supported"
+    ],
+    "text": "For standard semantic-convention attribute keys, import the constants from the OpenTelemetry semantic-conventions package."
+  },
+  {
+    "family": "claude",
+    "kit": "otel-python-contrib",
+    "verdict": "keep",
+    "prior": "drop-tooling",
+    "text": "Do not hand-format `instrumentation/README.md`."
+  },
+  {
+    "family": "claude",
+    "kit": "insforge",
+    "verdict": "keep",
+    "prior": "drop-generic",
+    "text": "Do not commit changes to package-lock.json unless the pull request actually changes packages."
+  },
+  {
+    "family": "codex",
+    "kit": "otel-python-contrib",
+    "verdict": "drop-overreach",
+    "prior": "keep",
+    "grades": [
+      "supported",
+      "overreach"
+    ],
+    "text": "When the semantic-conventions package already defines an attribute key, import its constant instead of writing the key as a local string or defining another constant."
+  },
+  {
+    "family": "codex",
+    "kit": "api-platform",
+    "verdict": "drop-overreach",
+    "prior": "keep",
+    "grades": [
+      "overreach",
+      "overreach"
+    ],
+    "text": "Put component-level tests in the component's own test directory, such as `src/Doctrine/Common/Tests`, `src/Doctrine/Odm/Tests/Extension/`, or `src/JsonApi/Tests/`."
+  }
+]

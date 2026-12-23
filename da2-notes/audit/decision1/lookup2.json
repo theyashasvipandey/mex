@@ -1,0 +1,215 @@
+{
+  "matches": 8,
+  "rows": [
+    {
+      "manifest": "exporter/opentelemetry-exporter-credential-provider-gcp/pyproject.toml",
+      "readme": "exporter/opentelemetry-exporter-credential-provider-gcp/README.rst",
+      "manifestSha": "a24f3bf16a8308955c3affbe5999847ce8f30a2b9279fc742dd67aa7415867e4",
+      "fileSha": "68f6a66dd2de7601327e24033208acf2b3a66c2fb16da868579c1d46fdd8c184",
+      "hits": [],
+      "hints": [
+        22,
+        23
+      ],
+      "baseline": 0
+    },
+    {
+      "manifest": "instrumentation-genai/opentelemetry-instrumentation-anthropic/pyproject.toml",
+      "readme": "instrumentation-genai/opentelemetry-instrumentation-anthropic/README.rst",
+      "manifestSha": "c6973e103a33c8d4b7b72fdce86829365bbbb5510b0715ec33629f75bf9d80f3",
+      "fileSha": "fd791c006151f4cda16aa4968bf5c446a57232bed8145c905d277bbda960e549",
+      "hits": [
+        {
+          "start": 4,
+          "end": 8,
+          "bodySha": "542670a4db64eddc5a29b42048ae788fc1c1e99efd5620467106ed355e5805ba",
+          "destination": "open-telemetry/opentelemetry-python-genai"
+        }
+      ],
+      "hints": [
+        6,
+        8
+      ],
+      "baseline": 0
+    },
+    {
+      "manifest": "instrumentation-genai/opentelemetry-instrumentation-claude-agent-sdk/pyproject.toml",
+      "readme": "instrumentation-genai/opentelemetry-instrumentation-claude-agent-sdk/README.rst",
+      "manifestSha": "21a25070f1b740e9c16f71b414d199697b7a73c5e384e53f4735fa781f25bb83",
+      "fileSha": "3ea41997f51e6d431615a11bc2420912e8899bfad55d000a98ef5961282c1b6b",
+      "hits": [
+        {
+          "start": 4,
+          "end": 8,
+          "bodySha": "af57f2b5fb57cc22ab2683352e32903fbcf437c1b98a3f77133008c89f34cf17",
+          "destination": "open-telemetry/opentelemetry-python-genai"
+        }
+      ],
+      "hints": [
+        6,
+        8
+      ],
+      "baseline": 0
+    },
+    {
+      "manifest": "instrumentation-genai/opentelemetry-instrumentation-google-genai/pyproject.toml",
+      "readme": "instrumentation-genai/opentelemetry-instrumentation-google-genai/README.rst",
+      "manifestSha": "403325649b085e8a69bd89e8c913d0d64d35f6ac1f719788b227e14fc637ed55",
+      "fileSha": "db5a8bbeba7e986c2823bf1f9888dea014656053b9becfad0b2abe6af60f3b9d",
+      "hits": [
+        {
+          "start": 4,
+          "end": 8,
+          "bodySha": "2784747c05a75eff40a9613e29c4f9e4d62dd09bc3d1ad8c99b99692ab3ebce6",
+          "destination": "open-telemetry/opentelemetry-python-genai"
+        }
+      ],
+      "hints": [
+        6,
+        8
+      ],
+      "baseline": 0
+    },
+    {
+      "manifest": "instrumentation-genai/opentelemetry-instrumentation-langchain/pyproject.toml",
+      "readme": "instrumentation-genai/opentelemetry-instrumentation-langchain/README.rst",
+      "manifestSha": "69bd0417a7b490a09e565040bf5c3ee9ce2f1824ea2fa72a42e587f34efaaa01",
+      "fileSha": "b80bcf844ad4ff05a8fbdcc4880f37b1a3434d1b1f49fa71c0578cbe425ec9a2",
+      "hits": [
+        {
+          "start": 4,
+          "end": 8,
+          "bodySha": "cae15cf2a4763ab2c3d606794be4851ae74ffa91edebcfece1f56bb96dda3d5c",
+          "destination": "open-telemetry/opentelemetry-python-genai"
+        }
+      ],
+      "hints": [
+        6,
+        8
+      ],
+      "baseline": 0
+    },
+    {
+      "manifest": "instrumentation-genai/opentelemetry-instrumentation-openai-agents-v2/pyproject.toml",
+      "readme": "instrumentation-genai/opentelemetry-instrumentation-openai-agents-v2/README.rst",
+      "manifestSha": "711ef05deb300ccc2b0d57348a8e2645b4e50c0f872b14d08c1337034d703cca",
+      "fileSha": "002a25c7f9d26aca9796faa01bf224de34ed5f29ad00ae9cf4309d7529ac088a",
+      "hits": [
+        {
+          "start": 4,
+          "end": 8,
+          "bodySha": "dd301619765b0156937e6cbd65a1fe557a348541c86b5e451f1e988e36f0ae66",
+          "destination": "open-telemetry/opentelemetry-python-genai"
+        }
+      ],
+      "hints": [
+        6,
+        8
+      ],
+      "baseline": 0
+    },
+    {
+      "manifest": "instrumentation-genai/opentelemetry-instrumentation-openai-v2/pyproject.toml",
+      "readme": "instrumentation-genai/opentelemetry-instrumentation-openai-v2/README.rst",
+      "manifestSha": "7018dfcd855d560d998edd53d72467e29d3b1510ca63468aca5081e7df1d3b60",
+      "fileSha": "3e86cfd00757e4917cf6b979a924de40fe8153d3c5d392f0d8c888f55dcb47af",
+      "hits": [
+        {
+          "start": 4,
+          "end": 8,
+          "bodySha": "fcefbce8db60035e972773525634fa5d9c90ef89c16b27f933cf08acaefac27e",
+          "destination": "open-telemetry/opentelemetry-python-genai"
+        }
+      ],
+      "hints": [
+        6,
+        8
+      ],
+      "baseline": 0
+    },
+    {
+      "manifest": "instrumentation-genai/opentelemetry-instrumentation-vertexai/pyproject.toml",
+      "readme": "instrumentation-genai/opentelemetry-instrumentation-vertexai/README.rst",
+      "manifestSha": "8ebeb4c54294a993b06a2a1f98e618490a6645a94681e838a8e46728ce978669",
+      "fileSha": "5dea28f3c285c738e5732055c4014da332b0bb4c95beacd13539b462c6812ef3",
+      "hits": [],
+      "hints": [
+        6,
+        7
+      ],
+      "baseline": 0
+    },
+    {
+      "manifest": "instrumentation-genai/opentelemetry-instrumentation-weaviate/pyproject.toml",
+      "readme": "instrumentation-genai/opentelemetry-instrumentation-weaviate/README.rst",
+      "manifestSha": "641e36b0df0bf57a59f44ffaedfd1c2d95e6bc71933fd5d68883a658ed9df5f1",
+      "fileSha": "9032c36dcd94a3b1f524add7e979acbba12ae8c10f093f897fb59b88cd4351e1",
+      "hits": [
+        {
+          "start": 4,
+          "end": 8,
+          "bodySha": "6a823513da2073d63a6fe2a186751718fecbcfb6a34e8038a6d5541e35cb9bc7",
+          "destination": "open-telemetry/opentelemetry-python-genai"
+        }
+      ],
+      "hints": [
+        6,
+        8
+      ],
+      "baseline": 0
+    },
+    {
+      "manifest": "util/opentelemetry-util-genai/pyproject.toml",
+      "readme": "util/opentelemetry-util-genai/README.rst",
+      "manifestSha": "e91b5cf5ce65dca6c2d4f3e162bbf70146ae6936d898fd4a3ba75234b3f47480",
+      "fileSha": "ad90fd7b787a444482b2f92686cea148c10489f1568599b84958d954e72904b8",
+      "hits": [
+        {
+          "start": 4,
+          "end": 8,
+          "bodySha": "2cbc4b89f38764dbcf097619e2ef18746c6b2e449ba040a52a5e0190d3ac8b64",
+          "destination": "open-telemetry/opentelemetry-python-genai"
+        }
+      ],
+      "hints": [
+        6,
+        8
+      ],
+      "baseline": 1
+    }
+  ],
+  "gate": {
+    "ok": "locator",
+    "permitted": "unavailable",
+    "authorizedAtRead": "unavailable",
+    "deleted": "suppressed",
+    "revoked": "suppressed",
+    "rejected": "suppressed",
+    "current": "unverified",
+    "localVerified": "unverified",
+    "doc": "changed",
+    "project": "changed",
+    "alreadyVisible": "redundant",
+    "conflict": "uncertain",
+    "ambiguous": "uncertain",
+    "supported": "uncertain",
+    "owner": "outside",
+    "batchMutation": "late",
+    "successful": "late",
+    "nextTurn": "late"
+  },
+  "empty_and_duplicate": true,
+  "negative_text_checks": [
+    "user setup",
+    "proposal",
+    "negated",
+    "example only",
+    "exception",
+    "missing link",
+    "multiple destinations",
+    "wrong host",
+    "code quote",
+    "reversal"
+  ],
+  "known_counterexample": "A later correction outside the note is invisible to this scanner."
+}

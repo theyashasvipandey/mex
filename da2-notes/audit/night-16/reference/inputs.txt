@@ -1,0 +1,71 @@
+// The task list contains only keys, trusted ancestor pins and dates.
+// The support sets are expanded per PR, so cases sharing the same PR see exactly the same input.
+const scope='night-16/reference/'
+const locked=source('night-16/holdout/locked.json','c55af67e3aa6783aebfaa36991741f65e8e4aa0d2361051f62a963cc86d542d1')
+assert.equal(locked.count,6)
+pin('night-16/holdout/cases.json',locked.sources['cases.json'])
+for(const repo of ['click','sqlfluff','otel-python-contrib'])pin('night-16/holdout/inventory-'+repo+'.json',locked.sources['inventory-'+repo+'.json'])
+pin(scope+'anchors.py','42832f9fef718cfed52183e8988d0e24d29f91f630963aeb3f0bddee1f06bd70')
+pin('outcome-16/reference-study/reference.mjs','e78b70001180ce56d68435b65f1bc20ee53fe88fa80a6879a7492dc95011c3f8')
+const all=source(scope+'sources.json','8698a06fc63e66046412ba6ea3d635f17920d0096e524235108def42e40d3209')
+const cases=source(scope+'tasks.json','a72d8011f637a5113592e9803080af1fb254a7be5b1861b01e541d94d9396c19')
+const exact=source(scope+'public.json','9fa3293352654692c3e1e71b2d3f0bec208f7f1b3525f358ba760e2c86518919')
+const allowed={click:'pallets/click',sqlfluff:'sqlfluff/sqlfluff','otel-python-contrib':'open-telemetry/opentelemetry-python-contrib'}
+function historicalPR(repo,n,day){
+ const source=all[n],p=exact[n]
+ assert.equal(source.repo,allowed[repo])
+ assert.equal(source.pull,n)
+ assert.equal(p.url,'https://github.com/'+allowed[repo]+'/pull/'+n)
+ assert(p.merged)
+ assert.equal(p.merge,source.merge)
+ assert.equal(p.title+' (#'+n+')',source.title)
+ const at=new Date(p.at).toISOString()
+ assert(at.slice(0,10)<day)
+ const data={number:n,title:p.title,at,kind:'merged',comments:[]}
+ const kept=[],excluded=[]
+ assert.equal(p.comments.length,source.comments.length)
+ assert.equal(new Set(p.comments.map(c=>c.node)).size,p.comments.length)
+ for(const c of p.comments.toSorted((a,b)=>a.created_at.localeCompare(b.created_at)||a.node.localeCompare(b.node))){
+  const a=source.comments.find(x=>x.node===c.node)
+  assert(a&&a.url===c.url&&a.kind===c.kind)
+  assert.equal(c.reviewer,a.reviewer)
+  assert.equal('sha256:'+sha(c.body),a.hash)
+  const stamp=new Date(c.created_at).toISOString(),updated=new Date(c.updated_at).toISOString()
+  assert.equal(stamp,a.at)
+  const meta={node:c.node,url:c.url,kind:c.kind,at:stamp,updated,sourceHash:a.hash}
+  if(stamp>at||updated>at||stamp.slice(0,10)>=day||updated.slice(0,10)>=day){
+   excluded.push({...meta,reason:'late'});continue
+  }
+  if(c.body.trim().length<20){
+   excluded.push({...meta,reason:'length'});continue
+  }
+  const where=({'review-thread':'thread','conversation':'comment'})[c.kind]
+  assert.ok(where)
+  const text=c.body.trim().replace(/(^|\s)@[a-z\d][a-z\d-]{0,38}\b/giu,'$1[reviewer]').slice(0,800)
+  const comment={where,text}
+  if(where==='thread'){
+   assert.equal(c.source,'thread')
+   assert(c.path&&!c.path.startsWith('/')&&!c.path.includes('..'))
+   comment.path=c.path
+  }else assert.equal(c.source,'timeline')
+  data.comments.push(comment)
+  kept.push({...meta,where,chars:text.length,excerptHash:sha(text)})
+ }
+ assert.ok(kept.length>0)
+ return {data,proof:{number:n,hash:p.merge,at,kept,excluded}}
+}
+const tasks=cases.map(c=>{
+ const {repo,parent,day}=c
+ const records=c.support.map(n=>historicalPR(repo,n,day)).sort((a,b)=>b.data.at.localeCompare(a.data.at)||b.data.number-a.data.number)
+ const prs=records.map(r=>r.data)
+ const call=request(prs)
+ assert.equal(ref.scrub(call.input),call.input,'input needs review')
+ assert(!/mx_deep|learning\.deep\.|\b[a-z]:[\\/]|(?:^|\s)h0[1-6]\b/iu.test(call.input))
+ return {task:c.task,repo,parent,day,proof:records.map(r=>r.proof),prs,call,plan:sha(JSON.stringify(call))}
+})
+assert.deepEqual(tasks.map(t=>t.task),['h01','h02','h03','h04','h05','h06'])
+assert.deepEqual(tasks[1].call,tasks[2].call)
+assert.equal(new Set(tasks.map(t=>t.call.id)).size,5)
+assert.deepEqual([...new Set(tasks.flatMap(t=>t.prs.map(p=>String(p.number))))].sort(),Object.keys(all).sort())
+assert.equal(Object.keys(exact).length,10)
+const frozen={revision,model,pins,priorReplay:{calls:historic.length,retained:recovered},method:'Assisted public developer diagnostic, only earlier archived matched review comments supplied per supporting PR. Shared PR sets reuse the same extraction. Optional diff and acted-on omitted. No task prompts, no PR discovery, retrieval, CLI, installation, or product delivery.',tasks}

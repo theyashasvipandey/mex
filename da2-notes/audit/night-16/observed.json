@@ -1,0 +1,112 @@
+{
+  "learning": {
+    "hono": {
+      "sources": 917,
+      "metered": 553919,
+      "estimate": 601641,
+      "ceiling": 871150,
+      "reservation": 0,
+      "ledger": 553919,
+      "calls": 25,
+      "beta": {
+        "saved": 34,
+        "active": 34,
+        "accepted": 18,
+        "split": 6,
+        "rejected": 10,
+        "multiSource": 21,
+        "singlePRBody": {
+          "total": 2,
+          "passCount": 1,
+          "neither": 0
+        }
+      },
+      "v40": {
+        "saved": 40,
+        "active": 39,
+        "accepted": 29,
+        "split": 4,
+        "rejected": 6,
+        "multiSource": 5,
+        "singlePRBody": {
+          "total": 3,
+          "passCount": 2,
+          "neither": 0
+        }
+      }
+    },
+    "novu": {
+      "sources": 1178,
+      "metered": 1036853,
+      "estimate": 945141,
+      "ceiling": 1506355,
+      "reservation": 42935,
+      "ledger": 1079788,
+      "calls": 41,
+      "beta": {
+        "saved": 56,
+        "active": 56,
+        "accepted": 23,
+        "split": 25,
+        "rejected": 8,
+        "multiSource": 30,
+        "singlePRBody": {
+          "total": 8,
+          "passCount": 5,
+          "neither": 0
+        }
+      },
+      "v40": {
+        "saved": 138,
+        "active": 135,
+        "accepted": 104,
+        "split": 15,
+        "rejected": 16,
+        "multiSource": 13,
+        "singlePRBody": {
+          "total": 88,
+          "passCount": 67,
+          "neither": 12
+        }
+      }
+    }
+  },
+  "locks": {
+    "quiet-old": {
+      "first": 30,
+      "eventual": 36,
+      "errors": 6,
+      "noWriterMedianMs": {
+        "claude-code": 210,
+        "codex": 916
+      }
+    },
+    "quiet-final": {
+      "first": 30,
+      "eventual": 36,
+      "errors": 6,
+      "noWriterMedianMs": {
+        "claude-code": 200,
+        "codex": 228
+      }
+    },
+    "quiet-rc5": {
+      "first": 28,
+      "eventual": 34,
+      "errors": 9,
+      "noWriterMedianMs": {
+        "claude-code": 229,
+        "codex": 248
+      }
+    },
+    "quiet-rc6": {
+      "first": 30,
+      "eventual": 36,
+      "errors": 6,
+      "noWriterMedianMs": {
+        "claude-code": 210,
+        "codex": 209
+      }
+    }
+  }
+}

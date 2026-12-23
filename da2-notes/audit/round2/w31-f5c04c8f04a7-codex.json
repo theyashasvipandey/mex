@@ -1,0 +1,15 @@
+{
+  "fingerprint": "ea89481061eee25c5d494dce343e5fc33f02084ae749ea2ef910d4785aa49181",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 29761,
+  "usage": {
+    "input_tokens": 7355,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1236,
+    "reasoning_output_tokens": 803
+  },
+  "response": "{\n  \"policies\": [\n    {\n      \"policy\": \"Use the repository’s established test locations: extend an existing test case when it covers the behavior, keep component tests with their component, and put functional reproducers in the functional suite.\",\n      \"support\": [\"o1\", \"o4\", \"o7\", \"o9\", \"o10\"],\n      \"prs\": 4\n    },\n    {\n      \"policy\": \"Published API metadata must reflect the applicable configuration rather than assume a fixed value or shape.\",\n      \"support\": [\"o2\", \"o11\"],\n      \"prs\": 2\n    }\n  ],\n  \"norms\": [\n    {\n      \"text\": \"Put component tests in the component’s own test directory, such as `src/Doctrine/Common/Tests`, `src/Doctrine/Odm/Tests/Extension/`, or `src/JsonApi/Tests/`. Component tests live with the component they exercise.\",\n      \"kind\": \"tests\",\n      \"scope\": \"repo\",\n      \"support\": [\"o4\", \"o7\", \"o9\"],\n      \"patternable\": false\n    },\n    {\n      \"text\": \"Put functional reproducers under `tests/Functional`, using `tests/Functional/JsonApi` for JSON:API behavior. These belong in the functional suite rather than the component’s unit-test directory.\",\n      \"kind\": \"tests\",\n      \"scope\": \"repo\",\n      \"support\": [\"o4\", \"o10\"],\n      \"patternable\": false\n    },\n    {\n      \"text\": \"Derive configuration-dependent API metadata from its source of truth: use enabled formats for media types in LDP response headers and the `Parameter` definition for documented parameter shapes in `src/Doctrine/Orm/Filter/`. Fixed declarations can advertise a disabled format or describe a parameter as an array when the user configured it otherwise.\",\n      \"kind\": \"api-design\",\n      \"scope\": \"repo\",\n      \"support\": [\"o2\", \"o11\"],\n      \"patternable\": false\n    }\n  ]\n}"
+}

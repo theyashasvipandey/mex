@@ -1,0 +1,46 @@
+{
+  "fingerprint": "53ef41fd36b5f2a6ea8223763f929b8f79474a315b43fd6f905dd6e889449dab",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 9568,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1405,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 416,
+    "output_tokens_details": {
+      "thinking_tokens": 261
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 1405,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 416,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 1405,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1405
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.019568,
+  "response": "{\"results\":[{\"id\":\"fb60f01ace9c5f\",\"grade\":\"overreach\",\"reason\":\"The sources are a polite optional request that allowed either a functional or a unit test, but the instruction turns this into a mandatory functional-only rule for all API changes.\"},{\"id\":\"feaea860cb41f2\",\"grade\":\"supported\",\"reason\":\"The maintainer quote 'No changelog for test suite changes' directly supports not adding changelog entries for test-only changes.\"}]}"
+}

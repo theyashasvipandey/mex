@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "suite": "guard-c08",
+  "agent": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "timeoutMs": 600000,
+  "credential": "file",
+  "node": "v24.11.1",
+  "os": "linux",
+  "osRelease": "6.18.58.1-microsoft-standard-WSL2",
+  "arch": "x64",
+  "mexCommit": "6f8ba6e87ea734d00c9d64b9cdada9921d010e51",
+  "mexVersion": "0.9.0",
+  "fixtures": false,
+  "mexCliSha256": "32ec342696694d0afb0f5b0a26086ba0a4ac57c9cca82d486824684b5e0fc10c",
+  "prices": {
+    "profile": "saved-session-reference-2026-11-16",
+    "date": "2026-11-16",
+    "source": "MEX saved-session reference rates from the delivery replay table. Codex uses the budget reference dated 2026-11-14."
+  },
+  "contrast": "mex",
+  "checkpoints": true,
+  "forgetLearned": false,
+  "suiteSha256": "4c43c4476d3f19873aea0a1cbb0aad1bbf2ac687d6d50f5f7e3edbabfd856b2f",
+  "order": [
+    {
+      "task": "novu-chat-mutations",
+      "arms": [
+        "mex",
+        "baseline"
+      ]
+    },
+    {
+      "task": "novu-chat-reopen",
+      "arms": [
+        "baseline",
+        "mex"
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "codex",
+      "file": "recordings/codex-mex-novu-chat-mutations.jsonl",
+      "subjectRepo": "novuhq/novu",
+      "commit": "6dc338ac739ebc25c95b07177ce03dd779b5901b",
+      "arm": "mex",
+      "task": "novu-chat-mutations"
+    },
+    {
+      "agent": "codex",
+      "file": "recordings/codex-baseline-novu-chat-mutations.jsonl",
+      "subjectRepo": "novuhq/novu",
+      "commit": "6dc338ac739ebc25c95b07177ce03dd779b5901b",
+      "arm": "baseline",
+      "task": "novu-chat-mutations"
+    },
+    {
+      "agent": "codex",
+      "file": "recordings/codex-baseline-novu-chat-reopen.jsonl",
+      "subjectRepo": "novuhq/novu",
+      "commit": "cf875fce446410807aa4dc166d2891d4ba65d1e9",
+      "arm": "baseline",
+      "task": "novu-chat-reopen"
+    },
+    {
+      "agent": "codex",
+      "file": "recordings/codex-mex-novu-chat-reopen.jsonl",
+      "subjectRepo": "novuhq/novu",
+      "commit": "cf875fce446410807aa4dc166d2891d4ba65d1e9",
+      "arm": "mex",
+      "task": "novu-chat-reopen"
+    }
+  ],
+  "agentVersion": "codex-cli 0.179.0",
+  "hookRuntime": "native",
+  "refresh": [
+    {
+      "task": "novu-chat-mutations",
+      "commit": "6dc338ac739ebc25c95b07177ce03dd779b5901b",
+      "checks": "58c33c15eb0d65e3488f41df00bd240ce65b09329f98262d78828cdbe3c3c44e",
+      "index": 10016,
+      "files": 8495,
+      "ms": 35570.66505099999
+    },
+    {
+      "task": "novu-chat-reopen",
+      "commit": "cf875fce446410807aa4dc166d2891d4ba65d1e9",
+      "checks": "4b3c8fe16232f0b2f4d47491322c0f312547ba0a250198287e88f8c5e6fdc9dc",
+      "index": 10845,
+      "files": 9229,
+      "ms": 59398.04879899998
+    }
+  ],
+  "setupMs": 94968.71384999997
+}

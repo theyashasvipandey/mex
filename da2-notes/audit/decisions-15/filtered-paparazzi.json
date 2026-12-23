@@ -1,0 +1,42 @@
+[
+  {
+    "id": "a359b7fd50269ae8",
+    "arm": "both",
+    "i": 0,
+    "ids": [
+      "6ac4ae8374a08497cfb893b4680739065ee1fd48a8eb5e3eed2e221c0aadcd98",
+      "b000beeab5fc018b48bb3f14acce27696be0a4137ed7d7ef318ffd611aeff7d2",
+      "c1614254d36dc74b5b22d271f5813259f99eae6234286c140eb78ccb818a9c19"
+    ],
+    "drafts": [
+      {
+        "id": "6ac4ae8374a08497cfb893b4680739065ee1fd48a8eb5e3eed2e221c0aadcd98",
+        "claim": "When adding or renaming tests under `paparazzi-gradle-plugin/src/test`, follow the existing test naming structure rather than introducing a different one.",
+        "scope": [
+          "paparazzi-gradle-plugin/src/test/**"
+        ]
+      },
+      {
+        "id": "b000beeab5fc018b48bb3f14acce27696be0a4137ed7d7ef318ffd611aeff7d2",
+        "claim": "In `gradle/libs.versions.toml`, allow API dependencies to use separate version references rather than requiring them to share the Android tools version reference. API dependencies tend to update more often, so their versions need not move together.",
+        "scope": [
+          "gradle/libs.versions.toml"
+        ]
+      },
+      {
+        "id": "c1614254d36dc74b5b22d271f5813259f99eae6234286c140eb78ccb818a9c19",
+        "claim": "When enabling selected external test frameworks, avoid presenting those integrations in `README.md` or the Gradle plugin test projects as a commitment to full ongoing support.",
+        "scope": [
+          "README.md",
+          "paparazzi-gradle-plugin/src/test/projects/**"
+        ]
+      }
+    ],
+    "earlier": [],
+    "instructions": []
+  },
+  {
+    "alias": "both",
+    "arm": "engine"
+  }
+]

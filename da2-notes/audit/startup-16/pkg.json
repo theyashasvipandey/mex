@@ -1,0 +1,18 @@
+{
+  "opts": [
+    "build",
+    "-p",
+    "1",
+    "-trimpath",
+    "-tags=",
+    "-ldflags",
+    "-s -w -X github.com/mex-memory/mex/native/internal/hook.Version=0.9.0-beta.2.1",
+    "-o",
+    "C:\\mex-test-tmp\\da2\\audit\\startup-16\\pkg.exe",
+    "./cmd/mex-hook"
+  ],
+  "hash": "66c25dac9b6cfe3560718a1ce65bcb4a784746a42385b298af6f7d09df766479",
+  "bytes": 13555712,
+  "version": "0.9.0-beta.2.1",
+  "source": "0b7f6c097b1285e24018c4bfc6c17e029adb1df1fb758348d77ac1135a189a00"
+}

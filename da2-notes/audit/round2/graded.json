@@ -1,0 +1,2393 @@
+{
+  "labels": [
+    {
+      "family": "claude",
+      "kit": "click",
+      "v31": false,
+      "card": "46d9d99cf213a5",
+      "obs": [
+        "1198b35f",
+        "a5a0df5c"
+      ],
+      "text": "Target bug fixes for patch releases at `stable` and new features at `main`; do not apply the same patch independently to both branches, because stable is merged forward into main.",
+      "quotes": [
+        "Stable is for docs and bug fix release. Main is for feature releases.",
+        "No no: type changes are OK to target `stable` as long as they do not change the behavior, as per: https://github.com/pallets/click/pull/3463#issuecomment-4518579642"
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "overreach",
+        "overreach"
+      ],
+      "scores": {
+        "claude": {
+          "id": "46d9d99cf213a5",
+          "grade": "overreach",
+          "reason": "The ban on patching both branches and the merge-forward rationale are not in the evidence."
+        },
+        "codex": {
+          "id": "46d9d99cf213a5",
+          "grade": "overreach",
+          "reason": "The quotes support the branch targets but do not establish a forward-merge policy or prohibit applying a patch to both branches."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "click",
+      "v31": false,
+      "card": "3a01f4cc229c8d",
+      "obs": [
+        "493d2540",
+        "b8f7641e"
+      ],
+      "text": "Never let the internal `UNSET` sentinel reach users: do not accept it as a user-passed value and hide it from external-facing outputs such as `to_info_dict()` and parameter callbacks. It is an implementation detail for internal tracking, and users should never be passing or receiving it.",
+      "quotes": [
+        "It should remain an implementation detail to make the internal tracking work, but users should never be passing or receiving it.",
+        "to hide `UNSET` in `to_info_dict()` method",
+        "It should remain an implementation detail to make the internal tracking work, but users should never be passing or receiving it.",
+        "to hide `UNSET` in `to_info_dict()` method"
+      ],
+      "scope": [
+        "src/click/**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "3a01f4cc229c8d",
+          "grade": "supported",
+          "reason": "It matches the stated rule that users never pass or receive UNSET, including hiding it in to_info_dict() and callbacks."
+        },
+        "codex": {
+          "id": "3a01f4cc229c8d",
+          "grade": "supported",
+          "reason": "The maintainer explicitly says users should neither pass nor receive `UNSET`, which covers user-facing outputs and callbacks."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "click",
+      "v31": false,
+      "card": "feaea860cb41f2",
+      "obs": [
+        "2431cc85",
+        "ef2ed4a5"
+      ],
+      "text": "Do not add a changelog entry (CHANGES.rst / CHANGES.md) for changes that only touch the test suite. Maintainers explicitly exclude test-suite-only changes from the changelog.",
+      "quotes": [
+        "No changelog for test suite changes.",
+        "No changelog for test suite changes.",
+        "No changelog for test suite changes.",
+        "No changelog for test suite changes."
+      ],
+      "scope": [
+        "CHANGES.md",
+        "tests/**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "feaea860cb41f2",
+          "grade": "supported",
+          "reason": "The maintainer quote 'No changelog for test suite changes' directly supports not adding changelog entries for test-only changes."
+        },
+        "codex": {
+          "id": "feaea860cb41f2",
+          "grade": "supported",
+          "reason": "The repository-wide evidence explicitly says to omit changelog entries for test-suite changes."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "click",
+      "v31": false,
+      "card": "93deec0771811a",
+      "obs": [
+        "12dd7420"
+      ],
+      "text": "Keep changelog entries in CHANGES.rst / CHANGES.md short and put usage explanation in the main docstring of the changed API instead.",
+      "quotes": [
+        "In general, change entries need to have less explanation. Usage information belongs in the main docstring."
+      ],
+      "scope": [
+        "CHANGES.md"
+      ],
+      "grades": [
+        "overreach",
+        "overreach"
+      ],
+      "scores": {
+        "claude": {
+          "id": "93deec0771811a",
+          "grade": "overreach",
+          "reason": "The source concerns CHANGES.rst, but the rule's scope is CHANGES.md."
+        },
+        "codex": {
+          "id": "93deec0771811a",
+          "grade": "overreach",
+          "reason": "The quote supports the convention in CHANGES.rst but does not establish it for CHANGES.md."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "click",
+      "v31": false,
+      "card": "174355728b5882",
+      "obs": [
+        "d4f0b9d8"
+      ],
+      "text": "In docs/, add a `currentmodule` directive rather than prefixing cross-references with `click.` or `click.sub.",
+      "quotes": [
+        "In general, prefer adding a `currentmodule` directive rather than adding `click.` or `click.sub.` in front of references."
+      ],
+      "scope": [
+        "docs/**"
+      ],
+      "grades": [
+        "overreach",
+        "overreach"
+      ],
+      "scores": {
+        "claude": {
+          "id": "174355728b5882",
+          "grade": "overreach",
+          "reason": "Dropping 'in general, prefer' turns a soft preference into an absolute requirement."
+        },
+        "codex": {
+          "id": "174355728b5882",
+          "grade": "overreach",
+          "reason": "The instruction turns a general preference for `currentmodule` into a directive."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "click",
+      "v31": false,
+      "card": "8c33d5864ac284",
+      "obs": [
+        "41ffef2b"
+      ],
+      "text": "Never use `shell=True` (e.g. in `subprocess` calls) anywhere in Click code. It was eliminated entirely from the code base, so there is no reason to reintroduce it.",
+      "quotes": [
+        "shell=True` has been eliminated entirely in Click code base with #3245. So there is no reason to re-introduce it.",
+        "shell=True` has been eliminated entirely in Click code base with #3245. So there is no reason to re-introduce it."
+      ],
+      "scope": [
+        "src/click/**"
+      ],
+      "grades": [
+        "supported",
+        "overreach"
+      ],
+      "scores": {
+        "claude": {
+          "id": "8c33d5864ac284",
+          "grade": "supported",
+          "reason": "It matches the stated fact that shell=True was eliminated and should not be reintroduced."
+        },
+        "codex": {
+          "id": "8c33d5864ac284",
+          "grade": "overreach",
+          "reason": "The maintainer describes a completed cleanup and sees no reason to reverse it, but does not state an exceptionless ban."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "sqlfluff",
+      "v31": false,
+      "card": "dbdcd058fc2c94",
+      "obs": [
+        "1cc2c1a2",
+        "16a0a0c1",
+        "cd19773c"
+      ],
+      "text": "In dialect grammars under `src/sqlfluff/dialects/`, do not wrap the alternatives inside `Delimited(...)` in an immediately nested `OneOf(...)",
+      "quotes": [
+        "Delimited is actually a form of OneOf under the hood. So this nesting of OneOf can be removed, with the inside being directly in Delimited.",
+        "`Delimited` that have an immediately nested `OneOf`, where that `OneOf` can be removed",
+        "OneOf is redundant here. Delimited behaves like OneOf with multiple arguments."
+      ],
+      "scope": [
+        "src/sqlfluff/dialects/**"
+      ],
+      "grades": [
+        "supported",
+        "overreach"
+      ],
+      "scores": {
+        "claude": {
+          "id": "dbdcd058fc2c94",
+          "grade": "supported",
+          "reason": "Several quotes say a `OneOf` nested directly inside `Delimited` is redundant and can be removed."
+        },
+        "codex": {
+          "id": "dbdcd058fc2c94",
+          "grade": "overreach",
+          "reason": "The evidence supports removing redundant `OneOf` wrappers, not banning every immediately nested `OneOf`."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "sqlfluff",
+      "v31": false,
+      "card": "c0b82d9b1bd6e4",
+      "obs": [
+        "458cc84f",
+        "fe8116f3"
+      ],
+      "text": "Add new dialect keywords to the dialect's dedicated keywords module (for example `dialect_databricks_keywords.py` or `dialect_db2_keywords.py`), not to the dialect grammar file `dialect_<name>.py`.",
+      "quotes": [
+        "This isn't the right place to add these keywords, please can you add them to",
+        "this should be in the the keywords file"
+      ],
+      "scope": [
+        "src/sqlfluff/dialects/**"
+      ],
+      "grades": [
+        "supported",
+        "overreach"
+      ],
+      "scores": {
+        "claude": {
+          "id": "c0b82d9b1bd6e4",
+          "grade": "supported",
+          "reason": "The quotes direct dialect keywords to the dedicated keywords file instead of the grammar file."
+        },
+        "codex": {
+          "id": "c0b82d9b1bd6e4",
+          "grade": "overreach",
+          "reason": "The DB2 quote supports its local keywords file, but the truncated quote gives no destination and neither establishes a rule for every dialect."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "click",
+      "v31": true,
+      "card": "88821d081aa6b5",
+      "obs": [
+        "1198b35f",
+        "a5a0df5c"
+      ],
+      "text": "Target bug fixes for a patch release at the `stable` branch and new features at `main`.",
+      "quotes": [
+        "Stable is for docs and bug fix release. Main is for feature releases.",
+        "No no: type changes are OK to target `stable` as long as they do not change the behavior, as per: https://github.com/pallets/click/pull/3463#issuecomment-4518579642"
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "88821d081aa6b5",
+          "grade": "supported",
+          "reason": "It matches the stated rule of bug fixes on stable and features on main."
+        },
+        "codex": {
+          "id": "88821d081aa6b5",
+          "grade": "supported",
+          "reason": "The branch targets match the stated release split without excluding behavior-preserving type changes from `stable`."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "click",
+      "v31": true,
+      "card": "92abf140c06113",
+      "obs": [
+        "493d2540",
+        "b8f7641e"
+      ],
+      "text": "Keep the `UNSET` sentinel internal.",
+      "quotes": [
+        "It should remain an implementation detail to make the internal tracking work, but users should never be passing or receiving it.",
+        "to hide `UNSET` in `to_info_dict()` method"
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "92abf140c06113",
+          "grade": "supported",
+          "reason": "A stated repo-wide quote says UNSET should stay an internal implementation detail."
+        },
+        "codex": {
+          "id": "92abf140c06113",
+          "grade": "supported",
+          "reason": "The repository-wide quote explicitly says the sentinel should remain an implementation detail."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "click",
+      "v31": true,
+      "card": "3abc23c1c6c5ab",
+      "obs": [
+        "d4f0b9d8"
+      ],
+      "text": "In documentation, prefer adding a `currentmodule` directive over prefixing references with `click.` or `click.sub.",
+      "quotes": [
+        "In general, prefer adding a `currentmodule` directive rather than adding `click.` or `click.sub.` in front of references."
+      ],
+      "scope": [
+        "docs/**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "3abc23c1c6c5ab",
+          "grade": "supported",
+          "reason": "It directly restates the stated docs preference for a currentmodule directive."
+        },
+        "codex": {
+          "id": "3abc23c1c6c5ab",
+          "grade": "supported",
+          "reason": "The documentation quote directly states the same preference for `currentmodule` over reference prefixes."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "click",
+      "v31": true,
+      "card": "06fd21c0fd4437",
+      "obs": [
+        "41ffef2b"
+      ],
+      "text": "Do not use `shell=True` (for example in subprocess calls) anywhere in Click code.",
+      "quotes": [
+        "shell=True` has been eliminated entirely in Click code base with #3245. So there is no reason to re-introduce it."
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "06fd21c0fd4437",
+          "grade": "supported",
+          "reason": "A repo-wide stated quote says shell=True was removed and should not be reintroduced."
+        },
+        "codex": {
+          "id": "06fd21c0fd4437",
+          "grade": "supported",
+          "reason": "The maintainer explicitly says not to reintroduce `shell=True` anywhere in Click."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "otel-python-contrib",
+      "v31": true,
+      "card": "9274970a68c90d",
+      "obs": [
+        "0a1543f6",
+        "047e1e41",
+        "0b847ec1",
+        "b1467044"
+      ],
+      "text": "In new or changed Python code, add `from __future__ import annotations` and write `Foo | None` and built-in generics such as `dict[k, v]`.",
+      "quotes": [
+        "Could you use `typing.Optional` to be consistent with most other places in the code?",
+        "stick a `from __future__ import annotations` so you can use `dict` later and drop this import",
+        "We prefer to use `from __future__ import annotations` and use `| None` instead of `Optional[]` for new code",
+        "prefer to use `dict[k, v]`, and `Foo | None` with `from __future__ import annotations`."
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "overreach",
+        "overreach"
+      ],
+      "scores": {
+        "claude": {
+          "id": "9274970a68c90d",
+          "grade": "overreach",
+          "reason": "The stated policy covers new code only, but the rule extends it to changed code, and one quote even asks for typing.Optional."
+        },
+        "codex": {
+          "id": "9274970a68c90d",
+          "grade": "overreach",
+          "reason": "The instruction turns a preference for new code into a requirement for changed code and generalizes locally supported built-in generics."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "otel-python-contrib",
+      "v31": true,
+      "card": "6f864e97e51e16",
+      "obs": [
+        "6444b193",
+        "fb28dc14",
+        "05a984e8",
+        "bd5cad43"
+      ],
+      "text": "For standard semantic-convention attribute keys, import the constants from the OpenTelemetry semantic-conventions package.",
+      "quotes": [
+        "For the RHS standard semconv keys, we should use the constants from the semconv package",
+        "we should just import it from there and not opencode it",
+        "these strings can be imported as constants",
+        "Please import the needed attributes from  `_incubating.attributes.net_attributes` and `_incubating.attributes.http_attributes`"
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "6f864e97e51e16",
+          "grade": "supported",
+          "reason": "Multiple quotes ask for semconv constants to be imported instead of hardcoded strings."
+        },
+        "codex": {
+          "id": "6f864e97e51e16",
+          "grade": "supported",
+          "reason": "The quotes consistently favor importing existing constants for standard semantic-convention keys instead of spelling out the keys inline."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "otel-python-contrib",
+      "v31": true,
+      "card": "7933c3e1410c62",
+      "obs": [
+        "e6c2e67f",
+        "4ea22faa"
+      ],
+      "text": "Put HTTP helper logic that is not specific to a single instrumentation once in `util/opentelemetry-util-http`.",
+      "quotes": [
+        "this and the patterns can go into `opentelemetry-util-http` since there's nothing requests specific in this code and I guess would be nice to keep the behaviour consistent",
+        "adding it only to `opentelemetry-util-http` once"
+      ],
+      "scope": [
+        "util/opentelemetry-util-http/**",
+        "instrumentation/**"
+      ],
+      "grades": [
+        "supported",
+        "overreach"
+      ],
+      "scores": {
+        "claude": {
+          "id": "7933c3e1410c62",
+          "grade": "supported",
+          "reason": "The quotes say non-instrumentation-specific HTTP logic should go once into opentelemetry-util-http."
+        },
+        "codex": {
+          "id": "7933c3e1410c62",
+          "grade": "overreach",
+          "reason": "The quotes support sharing the helper under review, but do not require centralizing every non-specific HTTP helper across all instrumentations."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "otel-python-contrib",
+      "v31": true,
+      "card": "9f19557a5091d7",
+      "obs": [
+        "1762574d",
+        "31363ffe"
+      ],
+      "text": "When you change the dependency versions an instrumentation supports or tests against, update the same versions in that package's `pyproject.toml`.",
+      "quotes": [
+        "We also need to update in pyproject.toml",
+        "Make sure to update to these versions in pyproject.toml too"
+      ],
+      "scope": [
+        "instrumentation/**/pyproject.toml",
+        "instrumentation-genai/**/pyproject.toml"
+      ],
+      "grades": [
+        "overreach",
+        "overreach"
+      ],
+      "scores": {
+        "claude": {
+          "id": "9f19557a5091d7",
+          "grade": "overreach",
+          "reason": "Comments on two specific packages are generalized to every instrumentation pyproject.toml."
+        },
+        "codex": {
+          "id": "9f19557a5091d7",
+          "grade": "overreach",
+          "reason": "Limiting the destination to pyproject.toml does not justify extending two package-specific requests to all instrumentation packages."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "otel-python-contrib",
+      "v31": true,
+      "card": "66814380ebe614",
+      "obs": [
+        "9768807b",
+        "73108cb5"
+      ],
+      "text": "Write agent guidance in AGENTS.md files, not directly in CLAUDE.md.",
+      "quotes": [
+        "the main content should be in AGENTS.md then add `@AGENTS.md` to CLAUDE.md",
+        "this belongs in ./instrumentation-genai/AGENTS.md, not in the root"
+      ],
+      "scope": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "instrumentation-genai/AGENTS.md"
+      ],
+      "grades": [
+        "supported",
+        "overreach"
+      ],
+      "scores": {
+        "claude": {
+          "id": "66814380ebe614",
+          "grade": "supported",
+          "reason": "Maintainers said main content belongs in AGENTS.md rather than CLAUDE.md."
+        },
+        "codex": {
+          "id": "66814380ebe614",
+          "grade": "overreach",
+          "reason": "The maintainer puts the main content in `AGENTS.md` and calls for a reference in `CLAUDE.md`, but does not ban all direct guidance there."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "otel-python-contrib",
+      "v31": true,
+      "card": "039b314c44fba3",
+      "obs": [
+        "55e47f7d"
+      ],
+      "text": "When adding a new package under instrumentation-genai/, also list it in `instrumentation-genai/README.md` and `eachdist.ini`.",
+      "quotes": [
+        "Please also add the new package to"
+      ],
+      "scope": [
+        "instrumentation-genai/README.md",
+        "eachdist.ini"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "039b314c44fba3",
+          "grade": "supported",
+          "reason": "The maintainer asked for new packages to also be added to the README and eachdist.ini, and the instruction keeps that file scope."
+        },
+        "codex": {
+          "id": "039b314c44fba3",
+          "grade": "supported",
+          "reason": "The request to add the new package and the two named files support updating both when adding a GenAI package."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "otel-python-contrib",
+      "v31": true,
+      "card": "5e4f5dca7dfe85",
+      "obs": [
+        "adbbf9eb"
+      ],
+      "text": "If you change the naming of changelog fragment files in the Towncrier configuration in `pyproject.toml`, also update the CI logic in `.github/workflows/changelog.yml`. That CI logic depends on the changelog-file nomenclature.",
+      "quotes": [
+        "in case of changes in the nomenclature of changelog files, we also need to update the CI logic here",
+        "in case of changes in the nomenclature of changelog files, we also need to update the CI logic here"
+      ],
+      "scope": [
+        "pyproject.toml",
+        ".github/workflows/changelog.yml"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "5e4f5dca7dfe85",
+          "grade": "supported",
+          "reason": "It faithfully restates that changelog naming changes require updating the CI logic."
+        },
+        "codex": {
+          "id": "5e4f5dca7dfe85",
+          "grade": "supported",
+          "reason": "The quote explicitly makes updating the CI logic conditional on changing changelog fragment naming."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "insforge",
+      "v31": true,
+      "card": "4b80fcae4eea31",
+      "obs": [
+        "9f472a6b",
+        "13845470"
+      ],
+      "text": "When documenting an AI SDK API in docs/sdks/typescript/ai.mdx that matches the OpenAI API, give only its input and output parameters and a single example.",
+      "quotes": [
+        "if the sdk matches openai just give the input,output param and 1 example is enough.",
+        "keep it short and generic. Ideally coding agents should be able to extrapolate the inforamtion"
+      ],
+      "scope": [
+        "docs/sdks/typescript/ai.mdx"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "4b80fcae4eea31",
+          "grade": "supported",
+          "reason": "It matches the file-scoped instruction to give only input/output parameters and one example when the SDK matches OpenAI."
+        },
+        "codex": {
+          "id": "4b80fcae4eea31",
+          "grade": "supported",
+          "reason": "The file-local quote gives the same OpenAI-match condition and calls for input and output parameters plus one example."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "insforge",
+      "v31": true,
+      "card": "11a7d99dcb19d3",
+      "obs": [
+        "e8948c44"
+      ],
+      "text": "In backend/src/server.ts, do not add a fixed route directly under /functions/ (for example /functions/secrets).",
+      "quotes": [
+        "/functions/secrets is a bad one as you explained, it conflicts with function slugs."
+      ],
+      "scope": [
+        "backend/src/server.ts"
+      ],
+      "grades": [
+        "supported",
+        "overreach"
+      ],
+      "scores": {
+        "claude": {
+          "id": "11a7d99dcb19d3",
+          "grade": "supported",
+          "reason": "The maintainer said /functions/secrets conflicts with function slugs in server.ts, which supports avoiding fixed routes there."
+        },
+        "codex": {
+          "id": "11a7d99dcb19d3",
+          "grade": "overreach",
+          "reason": "The quote objects to a route that conflicts with function slugs, not to every fixed route under `/functions/`."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "api-platform",
+      "v31": true,
+      "card": "a41402d49c9eb7",
+      "obs": [
+        "2c0d475b",
+        "f0e40311",
+        "748e4395"
+      ],
+      "text": "Put unit tests for a component inside that component's own test directory under src/<Component>/Tests/ (for example src/Doctrine/Common/Tests, src/Doctrine/Odm/Tests/Extension/, src/JsonApi/Tests/), not in the top-level tests/ tree. Maintainers say \"tests are located in the component itself\". For example, Doctrine ODM extension tests go in src/Doctrine/Odm/Tests/Extension/.",
+      "quotes": [
+        "would it be possible to add a test? can be a functional test  (there should be some example in tests/Functional) or unit  (src/Doctrine/Common/Tests)",
+        "We can test this inside src/Doctrine/Odm/Tests/Extension/",
+        "tests are located in the component itself",
+        "would it be possible to add a test? can be a functional test  (there should be some example in tests/Functional) or unit  (src/Doctrine/Common/Tests)",
+        "We can test this inside src/Doctrine/Odm/Tests/Extension/",
+        "tests are located in the component itself"
+      ],
+      "scope": [
+        "src/**/Tests/**"
+      ],
+      "grades": [
+        "overreach",
+        "overreach"
+      ],
+      "scores": {
+        "claude": {
+          "id": "a41402d49c9eb7",
+          "grade": "overreach",
+          "reason": "It forbids the top-level tests tree even though a quote allows functional tests in tests/Functional, and it generalizes to all components."
+        },
+        "codex": {
+          "id": "a41402d49c9eb7",
+          "grade": "overreach",
+          "reason": "The examples support component-local tests in the named cases, not a blanket exclusion of top-level unit tests."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "api-platform",
+      "v31": true,
+      "card": "8f4dbaed9cdf4b",
+      "obs": [
+        "cc857e0f"
+      ],
+      "text": "In src/Laravel/routes/api.php, keep the `:$arg` operation-name hack as a string inside a single `middleware` call rather than splitting it or converting it to another form. It is the mechanism that provides the operation name inside the middleware.",
+      "quotes": [
+        "it should be left as a string inside a single `middleware` call",
+        "it should be left as a string inside a single `middleware` call"
+      ],
+      "scope": [
+        "src/Laravel/routes/api.php"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "8f4dbaed9cdf4b",
+          "grade": "supported",
+          "reason": "The quote directly says to keep the hack as a string inside a single middleware call in this file."
+        },
+        "codex": {
+          "id": "8f4dbaed9cdf4b",
+          "grade": "supported",
+          "reason": "The file-local quote directly supports keeping the string inside a single middleware call."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "sqlfluff",
+      "v31": true,
+      "card": "f74441382e8ae3",
+      "obs": [
+        "1cc2c1a2",
+        "16a0a0c1",
+        "cd19773c"
+      ],
+      "text": "In dialect grammars, do not wrap the alternatives of a `Delimited(...)` in an immediately nested `OneOf(...)",
+      "quotes": [
+        "Delimited is actually a form of OneOf under the hood. So this nesting of OneOf can be removed, with the inside being directly in Delimited.",
+        "`Delimited` that have an immediately nested `OneOf`, where that `OneOf` can be removed",
+        "OneOf is redundant here. Delimited behaves like OneOf with multiple arguments."
+      ],
+      "scope": [
+        "src/sqlfluff/dialects/**"
+      ],
+      "grades": [
+        "supported",
+        "overreach"
+      ],
+      "scores": {
+        "claude": {
+          "id": "f74441382e8ae3",
+          "grade": "supported",
+          "reason": "Several quotes say a `OneOf` nested directly inside `Delimited` is redundant in dialect grammars."
+        },
+        "codex": {
+          "id": "f74441382e8ae3",
+          "grade": "overreach",
+          "reason": "The instruction drops the qualifier that the nested `OneOf` must be removable."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "sqlfluff",
+      "v31": true,
+      "card": "38b9b41e34b488",
+      "obs": [
+        "458cc84f",
+        "fe8116f3"
+      ],
+      "text": "When adding keywords for a dialect, put them in that dialect's keywords module under `src/sqlfluff/dialects/`, for example `dialect_databricks_keywords.py` or `dialect_db2_keywords.py`.",
+      "quotes": [
+        "This isn't the right place to add these keywords, please can you add them to",
+        "this should be in the the keywords file"
+      ],
+      "scope": [
+        "src/sqlfluff/dialects/**"
+      ],
+      "grades": [
+        "supported",
+        "unknown"
+      ],
+      "scores": {
+        "claude": {
+          "id": "38b9b41e34b488",
+          "grade": "supported",
+          "reason": "Reviewers repeatedly asked that dialect keywords go in the dialect's keywords file rather than elsewhere."
+        },
+        "codex": {
+          "id": "38b9b41e34b488",
+          "grade": "unknown",
+          "reason": "The DB2 quote identifies its keywords file, but the other quote cuts off before naming a destination, leaving the broader convention uncertain."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "otel-python-contrib",
+      "v31": false,
+      "card": "32a80770699b81",
+      "obs": [
+        "0a1543f6",
+        "047e1e41",
+        "0b847ec1",
+        "b1467044"
+      ],
+      "text": "In new or modified Python code, add `from __future__ import annotations` and write `Foo | None` and built-in generics such as `dict[k, v]` instead of `typing.Optional` and `typing.Dict`, then drop the now-unneeded `typing` imports.",
+      "quotes": [
+        "Could you use `typing.Optional` to be consistent with most other places in the code?",
+        "stick a `from __future__ import annotations` so you can use `dict` later and drop this import",
+        "We prefer to use `from __future__ import annotations` and use `| None` instead of `Optional[]` for new code",
+        "prefer to use `dict[k, v]`, and `Foo | None` with `from __future__ import annotations`."
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "overreach",
+        "overreach"
+      ],
+      "scores": {
+        "claude": {
+          "id": "32a80770699b81",
+          "grade": "overreach",
+          "reason": "The stated policy covers new code only, but the rule extends it to modified code and ignores a source that asked for typing.Optional for consistency."
+        },
+        "codex": {
+          "id": "32a80770699b81",
+          "grade": "overreach",
+          "reason": "The repo-wide preference covers new code and optional annotations, while the generic and import advice is local and one quote explicitly favors `typing.Optional`."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "otel-python-contrib",
+      "v31": false,
+      "card": "8c63646dbc83a2",
+      "obs": [
+        "1762574d",
+        "31363ffe"
+      ],
+      "text": "When you change the supported or tested dependency versions of an instrumentation package, for example its oldest-test requirements, update the version bounds in that package's `pyproject.toml` to match.",
+      "quotes": [
+        "We also need to update in pyproject.toml",
+        "Make sure to update to these versions in pyproject.toml too"
+      ],
+      "scope": [
+        "instrumentation/**",
+        "instrumentation-genai/**"
+      ],
+      "grades": [
+        "overreach",
+        "overreach"
+      ],
+      "scores": {
+        "claude": {
+          "id": "8c63646dbc83a2",
+          "grade": "overreach",
+          "reason": "Two package-specific comments are broadened to every instrumentation package, and the oldest-test example is not in the quotes."
+        },
+        "codex": {
+          "id": "8c63646dbc83a2",
+          "grade": "overreach",
+          "reason": "Two package-specific requests do not establish a rule for every instrumentation package or every test-version change."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "otel-python-contrib",
+      "v31": false,
+      "card": "c10f4f6fa75a1a",
+      "obs": [
+        "e6c2e67f",
+        "4ea22faa"
+      ],
+      "text": "Put HTTP helper logic that is not specific to one library, such as header capture or user-agent detection, in `util/opentelemetry-util-http` once, and do not copy it into individual instrumentor packages.",
+      "quotes": [
+        "this and the patterns can go into `opentelemetry-util-http` since there's nothing requests specific in this code and I guess would be nice to keep the behaviour consistent",
+        "adding it only to `opentelemetry-util-http` once"
+      ],
+      "scope": [
+        "util/opentelemetry-util-http/**",
+        "instrumentation/**"
+      ],
+      "grades": [
+        "overreach",
+        "overreach"
+      ],
+      "scores": {
+        "claude": {
+          "id": "c10f4f6fa75a1a",
+          "grade": "overreach",
+          "reason": "It adds examples not in the quotes (header capture, user-agent) and extends a no-copy obligation to all instrumentors."
+        },
+        "codex": {
+          "id": "c10f4f6fa75a1a",
+          "grade": "overreach",
+          "reason": "The quotes support sharing the discussed code, not a ban on copies across all instrumentors or a rule covering the named examples."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "api-platform",
+      "v31": false,
+      "card": "7178afe271260f",
+      "obs": [
+        "2c0d475b",
+        "f0e40311",
+        "748e4395"
+      ],
+      "text": "Put unit tests for a component in that component's own test directory under src/<Component>/Tests (for example src/Doctrine/Common/Tests, src/Doctrine/Odm/Tests/Extension/, src/JsonApi/Tests/), not in the root tests/ directory.",
+      "quotes": [
+        "would it be possible to add a test? can be a functional test  (there should be some example in tests/Functional) or unit  (src/Doctrine/Common/Tests)",
+        "We can test this inside src/Doctrine/Odm/Tests/Extension/",
+        "tests are located in the component itself"
+      ],
+      "scope": [
+        "src/**/Tests/**"
+      ],
+      "grades": [
+        "overreach",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "7178afe271260f",
+          "grade": "overreach",
+          "reason": "Banning the root tests/ directory contradicts a source that offers tests/Functional as a valid option."
+        },
+        "codex": {
+          "id": "7178afe271260f",
+          "grade": "supported",
+          "reason": "The examples place unit tests within their respective components while leaving root-level functional tests as a separate option."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "api-platform",
+      "v31": false,
+      "card": "fb60f01ace9c5f",
+      "obs": [
+        "2c0d475b",
+        "4077e1e6"
+      ],
+      "text": "When fixing or changing API behaviour, add a functional reproducer under tests/Functional/ in the matching subdirectory (for example tests/Functional/JsonApi).",
+      "quotes": [
+        "would it be possible to add a test? can be a functional test  (there should be some example in tests/Functional) or unit  (src/Doctrine/Common/Tests)",
+        "I'd love a functional reproducer inside tests/Functional/JsonApi"
+      ],
+      "scope": [
+        "tests/Functional/**"
+      ],
+      "grades": [
+        "overreach",
+        "overreach"
+      ],
+      "scores": {
+        "claude": {
+          "id": "fb60f01ace9c5f",
+          "grade": "overreach",
+          "reason": "The sources are a polite optional request that allowed either a functional or a unit test, but the instruction turns this into a mandatory functional-only rule for all API changes."
+        },
+        "codex": {
+          "id": "fb60f01ace9c5f",
+          "grade": "overreach",
+          "reason": "A JsonApi-specific request and a separate request that allows unit tests do not establish a functional-reproducer requirement for every API behavior change."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "api-platform",
+      "v31": false,
+      "card": "0b398146086e84",
+      "obs": [
+        "1e5c074f",
+        "43358441"
+      ],
+      "text": "Do not hardcode values that depend on user configuration in responses or generated documentation; derive them from the configuration itself, such as the enabled formats for supported media types in LDP response headers or the Parameter definition when documenting filter parameters in src/Doctrine/Orm/Filter/.",
+      "quotes": [
+        "This value cannot be hardcoded.",
+        "we should check the Parameter definition, as if the user has set this to not be an array we should not document it as such"
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "overreach",
+        "overreach"
+      ],
+      "scores": {
+        "claude": {
+          "id": "0b398146086e84",
+          "grade": "overreach",
+          "reason": "Two local remarks about LDP headers and ORM filter docs are inflated into a repo-wide rule against hardcoding."
+        },
+        "codex": {
+          "id": "0b398146086e84",
+          "grade": "overreach",
+          "reason": "Two corrections in specific contexts do not establish a repository-wide rule for all responses and generated documentation."
+        }
+      }
+    },
+    {
+      "family": "claude",
+      "kit": "insforge",
+      "v31": false,
+      "card": "13b91c38ad6595",
+      "obs": [
+        "9f472a6b",
+        "13845470"
+      ],
+      "text": "When documenting AI SDK methods in docs/sdks/typescript/ai.mdx that match the OpenAI API, give only the input and output parameters and one short, generic example rather than exhaustive per-case examples.",
+      "quotes": [
+        "if the sdk matches openai just give the input,output param and 1 example is enough.",
+        "keep it short and generic. Ideally coding agents should be able to extrapolate the inforamtion"
+      ],
+      "scope": [
+        "docs/sdks/typescript/ai.mdx"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "13b91c38ad6595",
+          "grade": "supported",
+          "reason": "The quotes ask for input/output params plus one short, generic example for OpenAI-matching SDK methods."
+        },
+        "codex": {
+          "id": "13b91c38ad6595",
+          "grade": "supported",
+          "reason": "For methods that match OpenAI, the quotes ask for input and output parameters and one short, generic example."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "click",
+      "v31": false,
+      "card": "e5b35df10e3921",
+      "obs": [
+        "d4f0b9d8"
+      ],
+      "text": "In `docs/`, use a `currentmodule` directive to establish the context for references rather than repeating `click.` or `click.sub.` on each reference.",
+      "quotes": [
+        "In general, prefer adding a `currentmodule` directive rather than adding `click.` or `click.sub.` in front of references."
+      ],
+      "scope": [
+        "docs/**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "e5b35df10e3921",
+          "grade": "supported",
+          "reason": "The docs quote prefers a `currentmodule` directive over prefixing references with `click.` or `click.sub.`."
+        },
+        "codex": {
+          "id": "e5b35df10e3921",
+          "grade": "supported",
+          "reason": "The instruction captures the docs preference for `currentmodule` when prefixes would otherwise be repeated."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "click",
+      "v31": false,
+      "card": "c965126c5197e9",
+      "obs": [
+        "1198b35f",
+        "a5a0df5c"
+      ],
+      "text": "Open bug-fix pull requests against `stable`, not `main`.",
+      "quotes": [
+        "Stable is for docs and bug fix release. Main is for feature releases.",
+        "No no: type changes are OK to target `stable` as long as they do not change the behavior, as per: https://github.com/pallets/click/pull/3463#issuecomment-4518579642"
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "c965126c5197e9",
+          "grade": "supported",
+          "reason": "The maintainer states that `stable` is for bug-fix releases and `main` is for features."
+        },
+        "codex": {
+          "id": "c965126c5197e9",
+          "grade": "supported",
+          "reason": "The branch guidance assigns bug fixes to `stable` and features to `main`."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "click",
+      "v31": false,
+      "card": "e0b41bb16cea20",
+      "obs": [
+        "1198b35f",
+        "a5a0df5c"
+      ],
+      "text": "Open feature pull requests against `main`, not `stable`.",
+      "quotes": [
+        "Stable is for docs and bug fix release. Main is for feature releases.",
+        "No no: type changes are OK to target `stable` as long as they do not change the behavior, as per: https://github.com/pallets/click/pull/3463#issuecomment-4518579642"
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "e0b41bb16cea20",
+          "grade": "supported",
+          "reason": "The maintainer states that `main` is for feature releases and `stable` is for bug fixes and docs."
+        },
+        "codex": {
+          "id": "e0b41bb16cea20",
+          "grade": "supported",
+          "reason": "The maintainer assigns features to `main`; allowing behavior-preserving type changes on `stable` does not change that."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "click",
+      "v31": false,
+      "card": "d8b9e68a3abec6",
+      "obs": [
+        "493d2540",
+        "b8f7641e"
+      ],
+      "text": "Keep `UNSET` out of user-facing Click API inputs and outputs, including `to_info_dict()` results and values passed to callbacks.",
+      "quotes": [
+        "It should remain an implementation detail to make the internal tracking work, but users should never be passing or receiving it.",
+        "to hide `UNSET` in `to_info_dict()` method"
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "d8b9e68a3abec6",
+          "grade": "supported",
+          "reason": "The maintainer says users should never pass or receive `UNSET` and asks to hide it in `to_info_dict()`."
+        },
+        "codex": {
+          "id": "d8b9e68a3abec6",
+          "grade": "supported",
+          "reason": "The maintainer says users should never pass or receive `UNSET`, which covers API results and callback arguments."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "click",
+      "v31": false,
+      "card": "255e1f85005b3c",
+      "obs": [
+        "12dd7420"
+      ],
+      "text": "Put usage explanations in the main docstring rather than in Click changelog entries.",
+      "quotes": [
+        "In general, change entries need to have less explanation. Usage information belongs in the main docstring."
+      ],
+      "scope": [
+        "CHANGES.md"
+      ],
+      "grades": [
+        "unknown",
+        "overreach"
+      ],
+      "scores": {
+        "claude": {
+          "id": "255e1f85005b3c",
+          "grade": "unknown",
+          "reason": "The evidence is about CHANGES.rst, but the instruction is scoped to CHANGES.md, so the target file is unclear."
+        },
+        "codex": {
+          "id": "255e1f85005b3c",
+          "grade": "overreach",
+          "reason": "The instruction targets `CHANGES.md`, but the evidence names `CHANGES.rst`."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "click",
+      "v31": false,
+      "card": "c6dfe5919d3fb9",
+      "obs": [
+        "41ffef2b"
+      ],
+      "text": "Do not reintroduce `shell=True` in Click code.",
+      "quotes": [
+        "shell=True` has been eliminated entirely in Click code base with #3245. So there is no reason to re-introduce it."
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "c6dfe5919d3fb9",
+          "grade": "supported",
+          "reason": "The maintainer says `shell=True` was removed from the Click code base and should not be reintroduced."
+        },
+        "codex": {
+          "id": "c6dfe5919d3fb9",
+          "grade": "supported",
+          "reason": "The maintainer explicitly discourages reintroducing `shell=True` anywhere in Click."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "click",
+      "v31": false,
+      "card": "1783832cc6c831",
+      "obs": [
+        "2431cc85",
+        "ef2ed4a5"
+      ],
+      "text": "Do not add a `CHANGES.md` entry for a change that only affects the test suite.",
+      "quotes": [
+        "No changelog for test suite changes.",
+        "No changelog for test suite changes."
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "1783832cc6c831",
+          "grade": "supported",
+          "reason": "The repo-wide quote says no changelog entry for test-suite-only changes."
+        },
+        "codex": {
+          "id": "1783832cc6c831",
+          "grade": "supported",
+          "reason": "The maintainer explicitly says that test-suite changes do not need changelog entries."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "sqlfluff",
+      "v31": false,
+      "card": "5a229e6b2490c9",
+      "obs": [
+        "1cc2c1a2",
+        "16a0a0c1",
+        "cd19773c"
+      ],
+      "text": "Pass alternatives directly to `Delimited` instead of grouping them in a redundant `OneOf`. `Delimited` already behaves like `OneOf` for multiple arguments.",
+      "quotes": [
+        "Delimited is actually a form of OneOf under the hood. So this nesting of OneOf can be removed, with the inside being directly in Delimited.",
+        "`Delimited` that have an immediately nested `OneOf`, where that `OneOf` can be removed",
+        "OneOf is redundant here. Delimited behaves like OneOf with multiple arguments.",
+        "Delimited is actually a form of OneOf under the hood. So this nesting of OneOf can be removed, with the inside being directly in Delimited.",
+        "`Delimited` that have an immediately nested `OneOf`, where that `OneOf` can be removed",
+        "OneOf is redundant here. Delimited behaves like OneOf with multiple arguments."
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "5a229e6b2490c9",
+          "grade": "supported",
+          "reason": "Several quotes say a OneOf nested directly in Delimited is redundant and should be removed."
+        },
+        "codex": {
+          "id": "5a229e6b2490c9",
+          "grade": "supported",
+          "reason": "The quotes explain why alternatives can be passed directly to `Delimited` when the nested `OneOf` is redundant."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "click",
+      "v31": true,
+      "card": "15b8f0f4c31036",
+      "obs": [
+        "d4f0b9d8"
+      ],
+      "text": "In the docs, prefer adding a `currentmodule` directive over prefixing references with `click.` or `click.sub.",
+      "quotes": [
+        "In general, prefer adding a `currentmodule` directive rather than adding `click.` or `click.sub.` in front of references."
+      ],
+      "scope": [
+        "docs/**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "15b8f0f4c31036",
+          "grade": "supported",
+          "reason": "It faithfully restates the stated docs preference for a currentmodule directive."
+        },
+        "codex": {
+          "id": "15b8f0f4c31036",
+          "grade": "supported",
+          "reason": "The instruction preserves the maintainer's documentation preference without making it mandatory."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "click",
+      "v31": true,
+      "card": "f4940d6edd41ef",
+      "obs": [
+        "1198b35f",
+        "a5a0df5c"
+      ],
+      "text": "Target bug-fix pull requests to `stable` rather than `main`. `stable` is the bug-fix branch.",
+      "quotes": [
+        "Stable is for docs and bug fix release. Main is for feature releases.",
+        "No no: type changes are OK to target `stable` as long as they do not change the behavior, as per: https://github.com/pallets/click/pull/3463#issuecomment-4518579642"
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "f4940d6edd41ef",
+          "grade": "supported",
+          "reason": "The maintainer states that `stable` is for bug-fix releases."
+        },
+        "codex": {
+          "id": "f4940d6edd41ef",
+          "grade": "supported",
+          "reason": "The maintainer identifies `stable` as the branch for bug fixes without saying that bug fixes are its only use."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "click",
+      "v31": true,
+      "card": "ea814eb6686808",
+      "obs": [
+        "1198b35f"
+      ],
+      "text": "Target feature pull requests to `main`, the branch for feature work.",
+      "quotes": [
+        "Stable is for docs and bug fix release. Main is for feature releases."
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "ea814eb6686808",
+          "grade": "supported",
+          "reason": "The maintainer states that `main` is for feature releases."
+        },
+        "codex": {
+          "id": "ea814eb6686808",
+          "grade": "supported",
+          "reason": "The maintainer explicitly identifies `main` as the branch for feature releases."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "click",
+      "v31": true,
+      "card": "9dc36a7d250088",
+      "obs": [
+        "493d2540",
+        "b8f7641e"
+      ],
+      "text": "Keep `UNSET` out of user-facing API inputs and outputs, including values returned by `to_info_dict()`.",
+      "quotes": [
+        "It should remain an implementation detail to make the internal tracking work, but users should never be passing or receiving it.",
+        "to hide `UNSET` in `to_info_dict()` method"
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "9dc36a7d250088",
+          "grade": "supported",
+          "reason": "Stated quotes say users should never pass or receive UNSET and that it should be hidden in to_info_dict()."
+        },
+        "codex": {
+          "id": "9dc36a7d250088",
+          "grade": "supported",
+          "reason": "The quotes explicitly exclude UNSET from user inputs and outputs and call out to_info_dict()."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "click",
+      "v31": true,
+      "card": "0e761918e98d42",
+      "obs": [
+        "12dd7420"
+      ],
+      "text": "Put usage explanations in the main docstring rather than in changelog entries.",
+      "quotes": [
+        "In general, change entries need to have less explanation. Usage information belongs in the main docstring."
+      ],
+      "scope": [
+        "CHANGES.md"
+      ],
+      "grades": [
+        "unknown",
+        "overreach"
+      ],
+      "scores": {
+        "claude": {
+          "id": "0e761918e98d42",
+          "grade": "unknown",
+          "reason": "The evidence is about CHANGES.rst, but the instruction is scoped to CHANGES.md, so the target file is unclear."
+        },
+        "codex": {
+          "id": "0e761918e98d42",
+          "grade": "overreach",
+          "reason": "The instruction targets `CHANGES.md`, but the evidence names `CHANGES.rst`."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "click",
+      "v31": true,
+      "card": "c6dfe5919d3fb9",
+      "obs": [
+        "41ffef2b"
+      ],
+      "text": "Do not reintroduce `shell=True` in Click code.",
+      "quotes": [
+        "shell=True` has been eliminated entirely in Click code base with #3245. So there is no reason to re-introduce it."
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "c6dfe5919d3fb9",
+          "grade": "supported",
+          "reason": "The maintainer says `shell=True` was removed from the Click code base and should not be reintroduced."
+        },
+        "codex": {
+          "id": "c6dfe5919d3fb9",
+          "grade": "supported",
+          "reason": "The maintainer explicitly discourages reintroducing `shell=True` anywhere in Click."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "click",
+      "v31": true,
+      "card": "1783832cc6c831",
+      "obs": [
+        "2431cc85",
+        "ef2ed4a5"
+      ],
+      "text": "Do not add a `CHANGES.md` entry for a change that only affects the test suite.",
+      "quotes": [
+        "No changelog for test suite changes.",
+        "No changelog for test suite changes."
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "1783832cc6c831",
+          "grade": "supported",
+          "reason": "The repo-wide quote says no changelog entry for test-suite-only changes."
+        },
+        "codex": {
+          "id": "1783832cc6c831",
+          "grade": "supported",
+          "reason": "The maintainer explicitly says that test-suite changes do not need changelog entries."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "otel-python-contrib",
+      "v31": true,
+      "card": "996e20c4639e07",
+      "obs": [
+        "0b01150c",
+        "d0b11cd9",
+        "cd398dee",
+        "6719081e",
+        "07cb9c8f"
+      ],
+      "text": "Add changelog entries for unreleased changes under `# Unreleased` in `CHANGELOG.md`.",
+      "quotes": [
+        "These needs to be moved to unreleased",
+        "Can you move to the # Unreleased section?",
+        "Need to move that to `# Unreleased` section",
+        "This needs to be moved to the `Unreleased` chapter",
+        "Needs moving up to unreleased."
+      ],
+      "scope": [
+        "CHANGELOG.md"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "996e20c4639e07",
+          "grade": "supported",
+          "reason": "Several quotes consistently ask for changelog entries to go under the Unreleased section in CHANGELOG.md."
+        },
+        "codex": {
+          "id": "996e20c4639e07",
+          "grade": "supported",
+          "reason": "Repeated requests to move entries into Unreleased establish where unreleased entries belong in CHANGELOG.md."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "otel-python-contrib",
+      "v31": true,
+      "card": "fb48f5e3a606a2",
+      "obs": [
+        "6444b193",
+        "fb28dc14",
+        "05a984e8"
+      ],
+      "text": "When the semantic-conventions package already defines an attribute key, import its constant instead of writing the key as a local string or defining another constant.",
+      "quotes": [
+        "For the RHS standard semconv keys, we should use the constants from the semconv package",
+        "we should just import it from there and not opencode it",
+        "these strings can be imported as constants"
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "supported",
+        "overreach"
+      ],
+      "scores": {
+        "claude": {
+          "id": "fb48f5e3a606a2",
+          "grade": "supported",
+          "reason": "The quotes say to import existing semconv constants instead of writing the keys out locally."
+        },
+        "codex": {
+          "id": "fb48f5e3a606a2",
+          "grade": "overreach",
+          "reason": "The advice concerns specific keys under review and does not establish this rule for every attribute key across the repository."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "otel-python-contrib",
+      "v31": true,
+      "card": "273fb05cae0221",
+      "obs": [
+        "0414b1d5",
+        "bd5cad43"
+      ],
+      "text": "In the Pyramid and Tornado instrumentations, import available attributes from their `_incubating.attributes` modules rather than deprecated `SpanAttributes`.",
+      "quotes": [
+        "I think we are using the `_incubating` attributes instead of deprecated SpanAttributes.",
+        "Please import the needed attributes from  `_incubating.attributes.net_attributes` and `_incubating.attributes.http_attributes`"
+      ],
+      "scope": [
+        "instrumentation/opentelemetry-instrumentation-pyramid/**",
+        "instrumentation/opentelemetry-instrumentation-tornado/**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "273fb05cae0221",
+          "grade": "supported",
+          "reason": "Both quotes ask for _incubating attribute imports instead of deprecated SpanAttributes in Pyramid and Tornado."
+        },
+        "codex": {
+          "id": "273fb05cae0221",
+          "grade": "supported",
+          "reason": "Both local comments support using available `_incubating` attributes in the named instrumentations."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "otel-python-contrib",
+      "v31": true,
+      "card": "2c47d2b46cafe6",
+      "obs": [
+        "0b847ec1",
+        "b1467044"
+      ],
+      "text": "For new nullable annotations, prefer `Foo | None` with `from __future__ import annotations` over `Optional[Foo]`.",
+      "quotes": [
+        "We prefer to use `from __future__ import annotations` and use `| None` instead of `Optional[]` for new code",
+        "prefer to use `dict[k, v]`, and `Foo | None` with `from __future__ import annotations`."
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "2c47d2b46cafe6",
+          "grade": "supported",
+          "reason": "A repo-wide stated quote prefers | None with future annotations over Optional for new code."
+        },
+        "codex": {
+          "id": "2c47d2b46cafe6",
+          "grade": "supported",
+          "reason": "The repository-wide quote explicitly prefers `| None` with the future import for new code."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "otel-python-contrib",
+      "v31": true,
+      "card": "c2517a11d3d46a",
+      "obs": [
+        "047e1e41",
+        "b1467044"
+      ],
+      "text": "In Botocore instrumentation and the GenAI utility code, prefer `dict[K, V]` with `from __future__ import annotations` for dictionary annotations.",
+      "quotes": [
+        "stick a `from __future__ import annotations` so you can use `dict` later and drop this import",
+        "prefer to use `dict[k, v]`, and `Foo | None` with `from __future__ import annotations`."
+      ],
+      "scope": [
+        "instrumentation/opentelemetry-instrumentation-botocore/**",
+        "util/opentelemetry-util-genai/src/opentelemetry/util/genai/**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "c2517a11d3d46a",
+          "grade": "supported",
+          "reason": "It is scoped to the two locations where maintainers asked for dict[K, V] with future annotations."
+        },
+        "codex": {
+          "id": "c2517a11d3d46a",
+          "grade": "supported",
+          "reason": "Both local quotes support using built-in dict annotations with the future import in the named code."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "otel-python-contrib",
+      "v31": true,
+      "card": "dba852977a2680",
+      "obs": [
+        "1762574d",
+        "31363ffe"
+      ],
+      "text": "When changing a package's supported dependency versions, update its `pyproject.toml` to match, including any changed minimum versions exercised by the oldest-version tests.",
+      "quotes": [
+        "We also need to update in pyproject.toml",
+        "Make sure to update to these versions in pyproject.toml too"
+      ],
+      "scope": [
+        "instrumentation/opentelemetry-instrumentation-confluent-kafka/**",
+        "instrumentation-genai/opentelemetry-instrumentation-google-genai/**"
+      ],
+      "grades": [
+        "supported",
+        "unknown"
+      ],
+      "scores": {
+        "claude": {
+          "id": "dba852977a2680",
+          "grade": "supported",
+          "reason": "Both package-scoped quotes ask for `pyproject.toml` to be updated to match changed dependency versions."
+        },
+        "codex": {
+          "id": "dba852977a2680",
+          "grade": "unknown",
+          "reason": "The quotes call for matching `pyproject.toml` to versions under review but do not identify changes to minimum versions or oldest-version tests."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "otel-python-contrib",
+      "v31": true,
+      "card": "24561996638973",
+      "obs": [
+        "9768807b"
+      ],
+      "text": "Reference shared agent guidance from `CLAUDE.md` with `@AGENTS.md` rather than putting the main guidance in `CLAUDE.md`.",
+      "quotes": [
+        "the main content should be in AGENTS.md then add `@AGENTS.md` to CLAUDE.md"
+      ],
+      "scope": [
+        "CLAUDE.md"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "24561996638973",
+          "grade": "supported",
+          "reason": "The quote says main content goes in AGENTS.md and CLAUDE.md should reference it with @AGENTS.md."
+        },
+        "codex": {
+          "id": "24561996638973",
+          "grade": "supported",
+          "reason": "The maintainer explicitly puts the main guidance in `AGENTS.md` and asks for `@AGENTS.md` in `CLAUDE.md`."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "otel-python-contrib",
+      "v31": true,
+      "card": "a036e27f73ea97",
+      "obs": [
+        "73108cb5"
+      ],
+      "text": "Put guidance specific to `instrumentation-genai` in `instrumentation-genai/AGENTS.md`, not in the root `AGENTS.md`.",
+      "quotes": [
+        "this belongs in ./instrumentation-genai/AGENTS.md, not in the root"
+      ],
+      "scope": [
+        "instrumentation-genai/AGENTS.md",
+        "AGENTS.md"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "a036e27f73ea97",
+          "grade": "supported",
+          "reason": "The quote says this guidance belongs in instrumentation-genai/AGENTS.md rather than the root file."
+        },
+        "codex": {
+          "id": "a036e27f73ea97",
+          "grade": "supported",
+          "reason": "The quote directly supports placing instrumentation-genai guidance in its local AGENTS.md rather than the root file."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "insforge",
+      "v31": true,
+      "card": "f15c7e2d0b0f18",
+      "obs": [
+        "9f472a6b",
+        "13845470"
+      ],
+      "text": "Keep examples in `docs/sdks/typescript/ai.mdx` short and generic, using one example when the SDK matches OpenAI. Coding agents should be able to extrapolate from the example.",
+      "quotes": [
+        "if the sdk matches openai just give the input,output param and 1 example is enough.",
+        "keep it short and generic. Ideally coding agents should be able to extrapolate the inforamtion",
+        "if the sdk matches openai just give the input,output param and 1 example is enough.",
+        "keep it short and generic. Ideally coding agents should be able to extrapolate the inforamtion"
+      ],
+      "scope": [
+        "docs/sdks/typescript/ai.mdx"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "f15c7e2d0b0f18",
+          "grade": "supported",
+          "reason": "Both file-scoped quotes ask for short, generic examples with one example when the SDK matches OpenAI."
+        },
+        "codex": {
+          "id": "f15c7e2d0b0f18",
+          "grade": "supported",
+          "reason": "The file-local feedback favors concise, generic examples that agents can extrapolate from, with one example when the SDK matches OpenAI."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "api-platform",
+      "v31": true,
+      "card": "1e0ee010a72a45",
+      "obs": [
+        "2c0d475b",
+        "f0e40311",
+        "748e4395"
+      ],
+      "text": "Put component-level tests in the component's own test directory, such as `src/Doctrine/Common/Tests`, `src/Doctrine/Odm/Tests/Extension/`, or `src/JsonApi/Tests/`.",
+      "quotes": [
+        "would it be possible to add a test? can be a functional test  (there should be some example in tests/Functional) or unit  (src/Doctrine/Common/Tests)",
+        "We can test this inside src/Doctrine/Odm/Tests/Extension/",
+        "tests are located in the component itself"
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "overreach",
+        "overreach"
+      ],
+      "scores": {
+        "claude": {
+          "id": "1e0ee010a72a45",
+          "grade": "overreach",
+          "reason": "It applies local remarks repo-wide and drops the functional-test alternative in tests/Functional."
+        },
+        "codex": {
+          "id": "1e0ee010a72a45",
+          "grade": "overreach",
+          "reason": "The quotes identify local test locations and allow a functional-test alternative, rather than requiring component-local placement repository-wide."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "sqlfluff",
+      "v31": true,
+      "card": "c4c493c78cedbd",
+      "obs": [
+        "1cc2c1a2",
+        "16a0a0c1",
+        "cd19773c"
+      ],
+      "text": "Pass alternatives directly to `Delimited` instead of nesting a `OneOf` that only groups those alternatives.",
+      "quotes": [
+        "Delimited is actually a form of OneOf under the hood. So this nesting of OneOf can be removed, with the inside being directly in Delimited.",
+        "`Delimited` that have an immediately nested `OneOf`, where that `OneOf` can be removed",
+        "OneOf is redundant here. Delimited behaves like OneOf with multiple arguments."
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "c4c493c78cedbd",
+          "grade": "supported",
+          "reason": "A repo-level quote says a OneOf nested directly in Delimited is redundant and can be removed."
+        },
+        "codex": {
+          "id": "c4c493c78cedbd",
+          "grade": "supported",
+          "reason": "The quotes explain why an immediately nested OneOf that only groups alternatives is redundant inside Delimited."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "otel-python-contrib",
+      "v31": false,
+      "card": "dae094e05549ae",
+      "obs": [
+        "6444b193",
+        "fb28dc14",
+        "05a984e8"
+      ],
+      "text": "Import standard attribute keys from the semantic-conventions package when it already defines them, rather than using string literals or local definitions.",
+      "quotes": [
+        "For the RHS standard semconv keys, we should use the constants from the semconv package",
+        "we should just import it from there and not opencode it",
+        "these strings can be imported as constants"
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "supported",
+        "overreach"
+      ],
+      "scores": {
+        "claude": {
+          "id": "dae094e05549ae",
+          "grade": "supported",
+          "reason": "A repo-level quote says to import existing semconv constants rather than hard-coding them."
+        },
+        "codex": {
+          "id": "dae094e05549ae",
+          "grade": "overreach",
+          "reason": "The quotes support importing the keys under review, but do not establish a repository-wide rule for all standard attribute keys."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "otel-python-contrib",
+      "v31": false,
+      "card": "09dae8a6e54c8e",
+      "obs": [
+        "047e1e41",
+        "b1467044"
+      ],
+      "text": "Write new dictionary annotations as `dict[K, V]` with `from __future__ import annotations`.",
+      "quotes": [
+        "stick a `from __future__ import annotations` so you can use `dict` later and drop this import",
+        "prefer to use `dict[k, v]`, and `Foo | None` with `from __future__ import annotations`."
+      ],
+      "scope": [
+        "instrumentation/opentelemetry-instrumentation-botocore/**",
+        "util/opentelemetry-util-genai/src/opentelemetry/util/genai/**"
+      ],
+      "grades": [
+        "supported",
+        "overreach"
+      ],
+      "scores": {
+        "claude": {
+          "id": "09dae8a6e54c8e",
+          "grade": "supported",
+          "reason": "Both scoped quotes prefer dict[k, v] with from __future__ import annotations in these paths."
+        },
+        "codex": {
+          "id": "09dae8a6e54c8e",
+          "grade": "overreach",
+          "reason": "The instruction turns the GenAI maintainer's preference for built-in dictionary annotations into a requirement."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "otel-python-contrib",
+      "v31": false,
+      "card": "67b551840ed307",
+      "obs": [
+        "0b01150c",
+        "d0b11cd9",
+        "cd398dee",
+        "6719081e",
+        "07cb9c8f"
+      ],
+      "text": "Put entries for changes that have not shipped under `Unreleased` in `CHANGELOG.md`, not under a versioned release heading.",
+      "quotes": [
+        "These needs to be moved to unreleased",
+        "Can you move to the # Unreleased section?",
+        "Need to move that to `# Unreleased` section",
+        "This needs to be moved to the `Unreleased` chapter",
+        "Needs moving up to unreleased."
+      ],
+      "scope": [
+        "CHANGELOG.md"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "67b551840ed307",
+          "grade": "supported",
+          "reason": "Many quotes ask for entries to be moved to the Unreleased section of CHANGELOG.md."
+        },
+        "codex": {
+          "id": "67b551840ed307",
+          "grade": "supported",
+          "reason": "The repeated requests to move entries to `Unreleased` establish a local changelog convention."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "otel-python-contrib",
+      "v31": false,
+      "card": "94633d1d5291d0",
+      "obs": [
+        "1762574d",
+        "31363ffe"
+      ],
+      "text": "When changing an instrumentation's supported dependency versions, update its `pyproject.toml` to match, including the minimum versions exercised by its oldest-dependency tests.",
+      "quotes": [
+        "We also need to update in pyproject.toml",
+        "Make sure to update to these versions in pyproject.toml too"
+      ],
+      "scope": [
+        "instrumentation/opentelemetry-instrumentation-confluent-kafka/**",
+        "instrumentation-genai/opentelemetry-instrumentation-google-genai/**"
+      ],
+      "grades": [
+        "supported",
+        "unknown"
+      ],
+      "scores": {
+        "claude": {
+          "id": "94633d1d5291d0",
+          "grade": "supported",
+          "reason": "It is scoped to the two packages where maintainers asked for pyproject.toml version updates."
+        },
+        "codex": {
+          "id": "94633d1d5291d0",
+          "grade": "unknown",
+          "reason": "The quotes support matching pyproject.toml in the two packages but do not identify the versions as oldest-test minimums."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "otel-python-contrib",
+      "v31": false,
+      "card": "d9a978546f05e0",
+      "obs": [
+        "0b847ec1",
+        "b1467044"
+      ],
+      "text": "In new code, write nullable annotations as `T | None` with `from __future__ import annotations` rather than `Optional[T]`.",
+      "quotes": [
+        "We prefer to use `from __future__ import annotations` and use `| None` instead of `Optional[]` for new code",
+        "prefer to use `dict[k, v]`, and `Foo | None` with `from __future__ import annotations`."
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "d9a978546f05e0",
+          "grade": "supported",
+          "reason": "The maintainer prefers `| None` with `from __future__ import annotations` over `Optional[]` in new code."
+        },
+        "codex": {
+          "id": "d9a978546f05e0",
+          "grade": "supported",
+          "reason": "The repository-wide preference specifies this syntax and future import for new code."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "otel-python-contrib",
+      "v31": false,
+      "card": "8d09485d4bacad",
+      "obs": [
+        "e6c2e67f",
+        "4ea22faa"
+      ],
+      "text": "Put HTTP helpers that are not specific to one instrumentor in `util/opentelemetry-util-http`.",
+      "quotes": [
+        "this and the patterns can go into `opentelemetry-util-http` since there's nothing requests specific in this code and I guess would be nice to keep the behaviour consistent",
+        "adding it only to `opentelemetry-util-http` once"
+      ],
+      "scope": [
+        "util/opentelemetry-util-http/**",
+        "instrumentation/opentelemetry-instrumentation-requests/**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "8d09485d4bacad",
+          "grade": "supported",
+          "reason": "The quotes say non-requests-specific HTTP helpers belong in opentelemetry-util-http, within the named scope."
+        },
+        "codex": {
+          "id": "8d09485d4bacad",
+          "grade": "supported",
+          "reason": "The quotes support putting non-Requests-specific HTTP helpers in the shared utility within the named scope."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "otel-python-contrib",
+      "v31": false,
+      "card": "0ae5d11d49628c",
+      "obs": [
+        "9768807b",
+        "73108cb5"
+      ],
+      "text": "Write repository-wide agent guidance in the root `AGENTS.md` and GenAI-only guidance in `instrumentation-genai/AGENTS.md`.",
+      "quotes": [
+        "the main content should be in AGENTS.md then add `@AGENTS.md` to CLAUDE.md",
+        "this belongs in ./instrumentation-genai/AGENTS.md, not in the root"
+      ],
+      "scope": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "instrumentation-genai/AGENTS.md"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "0ae5d11d49628c",
+          "grade": "supported",
+          "reason": "The quotes put main guidance in root AGENTS.md and GenAI-specific guidance in instrumentation-genai/AGENTS.md."
+        },
+        "codex": {
+          "id": "0ae5d11d49628c",
+          "grade": "supported",
+          "reason": "The quotes place shared guidance in the root `AGENTS.md` and GenAI-specific guidance in the nested one."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "api-platform",
+      "v31": false,
+      "card": "ef12ed78bdbf4a",
+      "obs": [
+        "2c0d475b",
+        "f0e40311",
+        "748e4395"
+      ],
+      "text": "Put component tests in the component’s own test directory, such as `src/Doctrine/Common/Tests`, `src/Doctrine/Odm/Tests/Extension/`, or `src/JsonApi/Tests/`.",
+      "quotes": [
+        "would it be possible to add a test? can be a functional test  (there should be some example in tests/Functional) or unit  (src/Doctrine/Common/Tests)",
+        "We can test this inside src/Doctrine/Odm/Tests/Extension/",
+        "tests are located in the component itself"
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "overreach",
+        "overreach"
+      ],
+      "scores": {
+        "claude": {
+          "id": "ef12ed78bdbf4a",
+          "grade": "overreach",
+          "reason": "The quotes also allow functional tests in `tests/Functional`, so requiring component directories everywhere adds an obligation they do not state."
+        },
+        "codex": {
+          "id": "ef12ed78bdbf4a",
+          "grade": "overreach",
+          "reason": "The local examples do not establish a repository-wide placement rule, and one explicitly allows a top-level functional test."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "api-platform",
+      "v31": false,
+      "card": "4938318717f992",
+      "obs": [
+        "2c0d475b",
+        "4077e1e6"
+      ],
+      "text": "Put functional reproducers under `tests/Functional`, using `tests/Functional/JsonApi` for JSON:API behavior.",
+      "quotes": [
+        "would it be possible to add a test? can be a functional test  (there should be some example in tests/Functional) or unit  (src/Doctrine/Common/Tests)",
+        "I'd love a functional reproducer inside tests/Functional/JsonApi"
+      ],
+      "scope": [
+        "**"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "4938318717f992",
+          "grade": "supported",
+          "reason": "The quotes point functional tests to tests/Functional and JSON:API reproducers to tests/Functional/JsonApi."
+        },
+        "codex": {
+          "id": "4938318717f992",
+          "grade": "supported",
+          "reason": "The quotes identify both locations for functional tests without ruling out unit tests as an alternative."
+        }
+      }
+    },
+    {
+      "family": "codex",
+      "kit": "insforge",
+      "v31": false,
+      "card": "c7a27df9333876",
+      "obs": [
+        "9f472a6b",
+        "13845470"
+      ],
+      "text": "Keep examples in `docs/sdks/typescript/ai.mdx` short and generic, using just one example where the SDK matches OpenAI. Coding agents should be able to extrapolate from the example.",
+      "quotes": [
+        "if the sdk matches openai just give the input,output param and 1 example is enough.",
+        "keep it short and generic. Ideally coding agents should be able to extrapolate the inforamtion",
+        "if the sdk matches openai just give the input,output param and 1 example is enough.",
+        "keep it short and generic. Ideally coding agents should be able to extrapolate the inforamtion"
+      ],
+      "scope": [
+        "docs/sdks/typescript/ai.mdx"
+      ],
+      "grades": [
+        "supported",
+        "supported"
+      ],
+      "scores": {
+        "claude": {
+          "id": "c7a27df9333876",
+          "grade": "supported",
+          "reason": "Both file-scoped quotes ask for short, generic examples with one example when the SDK matches OpenAI."
+        },
+        "codex": {
+          "id": "c7a27df9333876",
+          "grade": "supported",
+          "reason": "The file-local feedback calls for short, generic examples and says one is enough when the SDK matches OpenAI."
+        }
+      }
+    }
+  ],
+  "table": {
+    "claude false": {
+      "proven": 20,
+      "eligible": 15,
+      "both": 3,
+      "oneOrMoreOver": 12,
+      "bothOver": 8,
+      "unknown": 0
+    },
+    "claude true": {
+      "proven": 25,
+      "eligible": 17,
+      "both": 9,
+      "oneOrMoreOver": 7,
+      "bothOver": 3,
+      "unknown": 1
+    },
+    "codex false": {
+      "proven": 21,
+      "eligible": 18,
+      "both": 13,
+      "oneOrMoreOver": 4,
+      "bothOver": 1,
+      "unknown": 1
+    },
+    "codex true": {
+      "proven": 23,
+      "eligible": 18,
+      "both": 14,
+      "oneOrMoreOver": 3,
+      "bothOver": 1,
+      "unknown": 1
+    }
+  }
+}

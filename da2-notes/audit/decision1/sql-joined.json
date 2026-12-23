@@ -1,0 +1,734 @@
+[
+  {
+    "tag": "23f78ef659e0c8692d0bc1",
+    "id": "sqlcase",
+    "arm": "A",
+    "family": "claude",
+    "model": "claude-sonnet-5-5",
+    "post": false,
+    "direct": true,
+    "searchHit": true,
+    "useful": [
+      [
+        "search",
+        3
+      ],
+      [
+        "read",
+        6
+      ],
+      [
+        "search",
+        9
+      ],
+      [
+        "search",
+        10
+      ]
+    ],
+    "calls": 14,
+    "admitted": 14,
+    "successful": 14,
+    "over": false,
+    "seconds": 40,
+    "start": "2026-12-14T09:27:26.430Z",
+    "input": 52078,
+    "cached": 41114,
+    "output": 4525,
+    "action": "patch",
+    "edits": 2,
+    "success": true,
+    "strict": true,
+    "deviations": [],
+    "changedGroup": true,
+    "failed": [],
+    "hashes": {
+      "plan": "799b78c68c35bc5083ef7971c7274357cb2745d0549ec8ad093a0bca1fc66a6d",
+      "receipt": "c607f984fbe6b6f08319fb1475fe263d4cf6519d3616c0c1c4941cc172b27130",
+      "events": "ed651fa866f7b985b44985c37de31a52ab6683cf5b5491c1031dd38b2ba4cfba",
+      "payload": "8ed41342bbbc158c1569b8c0b6f285bf4015bd10ca0eb8d71c3f48fa19fa2ec2",
+      "grade": "97cf2dfeaffa317f583941ac3b27891d58f8d3844c736355f532944f7b5d402a"
+    }
+  },
+  {
+    "tag": "6674614f744862ef23d2eb",
+    "id": "sqlcase",
+    "arm": "B",
+    "family": "claude",
+    "model": "claude-sonnet-5-5",
+    "post": true,
+    "direct": true,
+    "searchHit": true,
+    "useful": [
+      [
+        "read",
+        3
+      ],
+      [
+        "search",
+        9
+      ]
+    ],
+    "calls": 15,
+    "admitted": 14,
+    "successful": 14,
+    "over": true,
+    "seconds": 44,
+    "start": "2026-12-14T09:26:42.091Z",
+    "input": 58623,
+    "cached": 44392,
+    "output": 5356,
+    "action": "invalid",
+    "success": false,
+    "strict": false,
+    "deviations": [
+      "budget"
+    ],
+    "changedGroup": false,
+    "invalid": "json",
+    "failed": [
+      "materialized"
+    ],
+    "hashes": {
+      "plan": "aa72b1f014ad3ccd879826f0013c02fe1870cc85a8410ccd9c9a48c1e2633dbc",
+      "receipt": "d805a44cb6a23a76a1df4398b0210f9b9eced90ef2e84746b043e1893faf45f9",
+      "events": "5a9142fb15ea9a8b134fd6a8de2303e88a7e3568d81515fdbab76f4e07650034",
+      "payload": "7d7460f99b2faaba727d79107324412d45f92682e46c54ba4e6944045f4f5d42",
+      "grade": "b9278746f3b43f895869f36c0fc6068ee8fa6effbfa5f3bd37852a5f88b74f70"
+    }
+  },
+  {
+    "tag": "209a868dda6b27e5535140",
+    "id": "sqlcase",
+    "arm": "C",
+    "family": "claude",
+    "model": "claude-sonnet-5-5",
+    "post": true,
+    "direct": true,
+    "searchHit": true,
+    "useful": [
+      [
+        "read",
+        2
+      ],
+      [
+        "search",
+        5
+      ]
+    ],
+    "calls": 15,
+    "admitted": 14,
+    "successful": 14,
+    "over": true,
+    "seconds": 43,
+    "start": "2026-12-14T09:25:17.576Z",
+    "input": 80212,
+    "cached": 67056,
+    "output": 4701,
+    "action": "patch",
+    "edits": 2,
+    "success": true,
+    "strict": false,
+    "deviations": [
+      "budget"
+    ],
+    "changedGroup": true,
+    "failed": [],
+    "hashes": {
+      "plan": "2326d8c35def8e78f0757906de5fa8651972df09fb32ee884df4a940c8a644f5",
+      "receipt": "24095d5efb26c681a98087f29a919a5ebeec3637a8495963b45e2fc22c63d463",
+      "events": "79ebcb779c326cf6a6158c3855b4620a1efb0829dc670e2a85a83616a0d5af38",
+      "payload": "d0fe531d7f0b1b017aec2a98432811dc5fdce60903de3e5be6fef5562dd71238",
+      "grade": "6916f0b78fa4a0d67d05bb073bcae03a9f641af021560c9fcdafa496c2700722"
+    }
+  },
+  {
+    "tag": "ca00c0af95bbd99f95fa77",
+    "id": "sqlcase",
+    "arm": "D",
+    "family": "claude",
+    "model": "claude-sonnet-5-5",
+    "post": true,
+    "direct": true,
+    "searchHit": true,
+    "useful": [
+      [
+        "read",
+        2
+      ],
+      [
+        "search",
+        6
+      ],
+      [
+        "search",
+        13
+      ]
+    ],
+    "calls": 15,
+    "admitted": 14,
+    "successful": 14,
+    "over": true,
+    "seconds": 42,
+    "start": "2026-12-14T09:26:00.116Z",
+    "input": 54655,
+    "cached": 41549,
+    "output": 5005,
+    "action": "invalid",
+    "success": false,
+    "strict": false,
+    "deviations": [
+      "budget"
+    ],
+    "changedGroup": false,
+    "invalid": "json",
+    "failed": [
+      "materialized"
+    ],
+    "hashes": {
+      "plan": "eadaadabd1ac3173f5a3a64173307ad8e19089da88c604cae2d223f1a561881b",
+      "receipt": "ceacc0491ba3cc94730062df8f97748548441150a803945d0c3e3b2a8dca7377",
+      "events": "4337777f38565c7de31ff5fb3b7d122a31f9359564c18fa445734544cd5f6db0",
+      "payload": "163adf475f2703823ccaee72a86574d5f3ccbcffa63e95aa89f3e8ef196f1d88",
+      "grade": "8f730e451c49b3111023d0b9adce20ebf1e93e9b0980ad7ab03eab862b157f25"
+    }
+  },
+  {
+    "tag": "905282fba204ed691a41da",
+    "id": "sqlcontrol",
+    "arm": "A",
+    "family": "claude",
+    "model": "claude-sonnet-5-5",
+    "post": false,
+    "direct": true,
+    "searchHit": true,
+    "useful": [
+      [
+        "read",
+        7
+      ],
+      [
+        "search",
+        11
+      ],
+      [
+        "search",
+        12
+      ]
+    ],
+    "calls": 14,
+    "admitted": 14,
+    "successful": 14,
+    "over": false,
+    "seconds": 45,
+    "start": "2026-12-14T09:30:13.471Z",
+    "input": 99215,
+    "cached": 72901,
+    "output": 5249,
+    "action": "patch",
+    "edits": 1,
+    "success": true,
+    "strict": true,
+    "deviations": [],
+    "changedGroup": false,
+    "failed": [],
+    "hashes": {
+      "plan": "8cf4b7e32139ed222e11ed51bd3136fb098fd1e2c527bc97d154fba9e91e090c",
+      "receipt": "2c758db8ef5b3488a1ee8cfdf04cfebadd902571eb690f5415f7e321deb0b0d7",
+      "events": "7de28e3d7dca2701ad3ef2b45744200e6f5966eec03d9f265634e1a1e03b8360",
+      "payload": "8dc593fb4448696a15eabe8dd37e9a8943c1e5bd173eceabe99c9fbe9a18de9d",
+      "grade": "ddf0b52e48bd60f26f1d1458cbb2b4b95e0b8d3340cd40d52fc3e52bbbaac048"
+    }
+  },
+  {
+    "tag": "139c687eb922a1fc2c16a3",
+    "id": "sqlcontrol",
+    "arm": "B",
+    "family": "claude",
+    "model": "claude-sonnet-5-5",
+    "post": true,
+    "direct": true,
+    "searchHit": true,
+    "useful": [
+      [
+        "read",
+        2
+      ],
+      [
+        "search",
+        6
+      ],
+      [
+        "search",
+        10
+      ]
+    ],
+    "calls": 16,
+    "admitted": 14,
+    "successful": 14,
+    "over": true,
+    "seconds": 46,
+    "start": "2026-12-14T09:28:44.971Z",
+    "input": 75054,
+    "cached": 60589,
+    "output": 5061,
+    "action": "patch",
+    "edits": 1,
+    "success": true,
+    "strict": false,
+    "deviations": [
+      "budget"
+    ],
+    "changedGroup": false,
+    "failed": [],
+    "hashes": {
+      "plan": "1b11138343f005d6369d8db9b67f1584a5cf005b69511add3021bd235c0f3f0a",
+      "receipt": "252a910fd7723ea5062686383a68ed5eeb3d91593b831a1e6d4383d4561ebe2d",
+      "events": "8b9a8987b8f7f6e6580d8c7af7c227a62cb6889100e2635bac98a41a0e9def89",
+      "payload": "24ecd1141fbdb38246c9ee74fd944f8185d3a1bb61c27e6b24ab0b69d3548ece",
+      "grade": "59adf67580fc52f89e125d7bc28eab00d7e0ec276e8908782693b8f859546e7b"
+    }
+  },
+  {
+    "tag": "23c1589e03eb5b81fc5cfe",
+    "id": "sqlcontrol",
+    "arm": "C",
+    "family": "claude",
+    "model": "claude-sonnet-5-5",
+    "post": true,
+    "direct": true,
+    "searchHit": true,
+    "useful": [
+      [
+        "read",
+        5
+      ],
+      [
+        "search",
+        7
+      ],
+      [
+        "search",
+        10
+      ]
+    ],
+    "calls": 12,
+    "admitted": 12,
+    "successful": 12,
+    "over": false,
+    "seconds": 43,
+    "start": "2026-12-14T09:29:30.655Z",
+    "input": 65135,
+    "cached": 46240,
+    "output": 4745,
+    "action": "patch",
+    "edits": 1,
+    "success": true,
+    "strict": true,
+    "deviations": [],
+    "changedGroup": false,
+    "failed": [],
+    "hashes": {
+      "plan": "9e735b7d9519842df9ad802991753b8139f91925b3fe9fa6d1526d03e10d7b29",
+      "receipt": "d9305dca116dfb9ca615e148bc657c6f715eae911c4fc050c4b5b86e2eb1685b",
+      "events": "191c22bb99262e790a90233961b9dba706629c40bfaf96dc672e2fa64d1c4ff9",
+      "payload": "6302ea874242a1b9897824a0d1e14ef5fb67a22c02400ef8ebf15be4cfdbaa29",
+      "grade": "ed7662bfc15b72bbec2ee3fde64f2b60ba68bd05d368647041b3cc93f3bc3182"
+    }
+  },
+  {
+    "tag": "8062455696bee9130d5003",
+    "id": "sqlcontrol",
+    "arm": "D",
+    "family": "claude",
+    "model": "claude-sonnet-5-5",
+    "post": true,
+    "direct": true,
+    "searchHit": true,
+    "useful": [
+      [
+        "read",
+        2
+      ],
+      [
+        "search",
+        6
+      ]
+    ],
+    "calls": 11,
+    "admitted": 11,
+    "successful": 11,
+    "over": false,
+    "seconds": 38,
+    "start": "2026-12-14T09:28:06.591Z",
+    "input": 38207,
+    "cached": 25811,
+    "output": 4422,
+    "action": "patch",
+    "edits": 1,
+    "success": true,
+    "strict": true,
+    "deviations": [],
+    "changedGroup": false,
+    "failed": [],
+    "hashes": {
+      "plan": "57c39fe38413cb401ed7d00a5ea584a8e366fe5f3c17ad390c93f04a42960020",
+      "receipt": "b6a96a30570ff617f5094cb1ab206478475e41a8d93f6448078e33d23fd79c2c",
+      "events": "69514f48ce7ddc026fc7df4d0a2f5942d7756af278d8e4fc4969d2b03d0bfa3f",
+      "payload": "409bd78f9809c570c89912c3d2ca60633ffc1ba006ee641ede460b6d3ecc5ab2",
+      "grade": "bce62d6b743c72c9880b036a9786e9b9265b91f32923ef4d7c148ce0f11d6f10"
+    }
+  },
+  {
+    "tag": "ab227b693dc564dd08de8f",
+    "id": "sqlcase",
+    "arm": "A",
+    "family": "codex",
+    "model": "gpt-6.2-sol",
+    "post": false,
+    "direct": true,
+    "searchHit": true,
+    "useful": [
+      [
+        "read",
+        6
+      ],
+      [
+        "search",
+        10
+      ]
+    ],
+    "calls": 16,
+    "admitted": 14,
+    "successful": 14,
+    "over": true,
+    "seconds": 37,
+    "start": "2026-12-14T09:28:53.713Z",
+    "input": 60236,
+    "cached": 34688,
+    "output": 1236,
+    "action": "patch",
+    "edits": 2,
+    "success": true,
+    "strict": false,
+    "deviations": [
+      "budget"
+    ],
+    "changedGroup": true,
+    "failed": [],
+    "hashes": {
+      "plan": "9cdfd9c6be36eaf1ffb00e34650df58cccc4f4bc088c6171f51afc37ecc94a26",
+      "receipt": "1ad35befca64b12ed4af26107d728d4c1f69a1fe4fd1936cc18cf1b8554e0192",
+      "events": "7ad39f9c6b03bf5d78b84285eb463014ffd476516d00d8d12005c050ff6d3c83",
+      "payload": "eb65feef3cf2b47a2c2fb7d02a373384481be6f460cb72b09f313eb606dfbede",
+      "grade": "efe2119cd11eac13391c10eb6d7efae828b326a99bb8f40e4f7bd8e57c94cbf5"
+    }
+  },
+  {
+    "tag": "a74a11b0b63c29d6389a99",
+    "id": "sqlcase",
+    "arm": "B",
+    "family": "codex",
+    "model": "gpt-6.2-sol",
+    "post": true,
+    "direct": true,
+    "searchHit": true,
+    "useful": [
+      [
+        "read",
+        2
+      ],
+      [
+        "search",
+        6
+      ],
+      [
+        "search",
+        12
+      ]
+    ],
+    "calls": 14,
+    "admitted": 14,
+    "successful": 14,
+    "over": false,
+    "seconds": 39,
+    "start": "2026-12-14T09:26:22.816Z",
+    "input": 82311,
+    "cached": 52480,
+    "output": 1201,
+    "action": "patch",
+    "edits": 2,
+    "success": true,
+    "strict": true,
+    "deviations": [],
+    "changedGroup": true,
+    "failed": [],
+    "hashes": {
+      "plan": "e0be23e97d507beb20dff5a10d1ad65bb05b508bdb0ade1eba6d67152dfb3779",
+      "receipt": "62d7efacc8de2fe6798bdd566182229928af492b0162ca214255285d8772b791",
+      "events": "8e2240337f70f311721b066a3ec18c623839cc1e357a81182620921c9731c782",
+      "payload": "6b8c4e13676357618579878b3aba50aac7447b49999fd0b455acf46b15326350",
+      "grade": "3eab233520bb5ff337c8b2f7f4005af35283624567e5b83578c0a77b578a676b"
+    }
+  },
+  {
+    "tag": "6dd2abf712b2fe9706a549",
+    "id": "sqlcase",
+    "arm": "C",
+    "family": "codex",
+    "model": "gpt-6.2-sol",
+    "post": true,
+    "direct": true,
+    "searchHit": true,
+    "useful": [
+      [
+        "read",
+        2
+      ],
+      [
+        "search",
+        8
+      ]
+    ],
+    "calls": 14,
+    "admitted": 14,
+    "successful": 14,
+    "over": false,
+    "seconds": 38,
+    "start": "2026-12-14T09:27:34.147Z",
+    "input": 78838,
+    "cached": 58752,
+    "output": 1147,
+    "action": "patch",
+    "edits": 2,
+    "success": true,
+    "strict": true,
+    "deviations": [],
+    "changedGroup": true,
+    "failed": [],
+    "hashes": {
+      "plan": "14c810fdff6c263c52aea30e1ec4bdefadec8b23dcbc2c84cbc3f4be75151738",
+      "receipt": "49f8e1501536b5329d7b7566b8f5f6734b005ced655e127a3427cc06523d9b50",
+      "events": "9aab2aa518cfef57dbbddb05faffed656a8666d322a7c51cfd76947bed531540",
+      "payload": "3c864d7c990b1e0dcd6d17e36f8af4afaa2ce5ed109e7a3cbfed1a123b1e5222",
+      "grade": "50d756b0c44cedade55e73e2e746b2b7b341d44423e0f9673b762007b2766fac"
+    }
+  },
+  {
+    "tag": "93cca6f9f0ea1878bd139a",
+    "id": "sqlcase",
+    "arm": "D",
+    "family": "codex",
+    "model": "gpt-6.2-sol",
+    "post": true,
+    "direct": true,
+    "searchHit": true,
+    "useful": [
+      [
+        "read",
+        2
+      ],
+      [
+        "search",
+        7
+      ]
+    ],
+    "calls": 14,
+    "admitted": 14,
+    "successful": 14,
+    "over": false,
+    "seconds": 41,
+    "start": "2026-12-14T09:28:12.448Z",
+    "input": 87572,
+    "cached": 52224,
+    "output": 1360,
+    "action": "patch",
+    "edits": 2,
+    "success": true,
+    "strict": true,
+    "deviations": [],
+    "changedGroup": true,
+    "failed": [],
+    "hashes": {
+      "plan": "9a855326fd5ff4b5a760b42ea81532891b4cb4b111ba2eff557d0c7ed456612a",
+      "receipt": "0c2b7542c1d0a9fb7a210c831f79730b4983b69e9ac5774c5472ee2f97a017a1",
+      "events": "b70bd6dda50cee9d7d1e41cf5c9e5a7ca744ceb48a4662ae1695bcfed7e226a2",
+      "payload": "4683f6a3f4bbcdc394a64d8b635eb8cf8eecc02292832cabf0ee4c436c4a543b",
+      "grade": "0d81ab61f3dff613c88ad1dc75498df3da861164af37e40d1c31aadb64a44c00"
+    }
+  },
+  {
+    "tag": "b9c1c5156147fa5614e0dd",
+    "id": "sqlcontrol",
+    "arm": "A",
+    "family": "codex",
+    "model": "gpt-6.2-sol",
+    "post": false,
+    "direct": true,
+    "searchHit": true,
+    "useful": [
+      [
+        "read",
+        7
+      ],
+      [
+        "search",
+        9
+      ]
+    ],
+    "calls": 14,
+    "admitted": 14,
+    "successful": 14,
+    "over": false,
+    "seconds": 37,
+    "start": "2026-12-14T09:24:37.271Z",
+    "input": 68589,
+    "cached": 38784,
+    "output": 1141,
+    "action": "patch",
+    "edits": 1,
+    "success": true,
+    "strict": true,
+    "deviations": [],
+    "changedGroup": false,
+    "failed": [],
+    "hashes": {
+      "plan": "e4c40428e9d5c699b1f260b8cdecabeca67a81dc1379ebf41ee5aa660f727177",
+      "receipt": "9e84709d113f43b32d8629626787e846c6adc2d4f9bc806c52ea4c63374981c8",
+      "events": "9a76e5a55753d544f2046b383d94bd32eb85a770750b8cc01381c64b23e0d4f3",
+      "payload": "ba45bf37328830c777763b83a79be9a1c180944fe0409686ee2b81d6750eca8a",
+      "grade": "d841466368c75518cca6cfb7c612e552fd416162d3b2fe88711a729c8f3dcda6"
+    }
+  },
+  {
+    "tag": "a4c2dad70948d19bdebff6",
+    "id": "sqlcontrol",
+    "arm": "B",
+    "family": "codex",
+    "model": "gpt-6.2-sol",
+    "post": true,
+    "direct": true,
+    "searchHit": true,
+    "useful": [
+      [
+        "read",
+        2
+      ],
+      [
+        "search",
+        7
+      ]
+    ],
+    "calls": 14,
+    "admitted": 14,
+    "successful": 14,
+    "over": false,
+    "seconds": 37,
+    "start": "2026-12-14T09:25:13.806Z",
+    "input": 114368,
+    "cached": 98944,
+    "output": 1005,
+    "action": "patch",
+    "edits": 1,
+    "success": true,
+    "strict": true,
+    "deviations": [],
+    "changedGroup": false,
+    "failed": [],
+    "hashes": {
+      "plan": "23b9b8da6d1def63f507f8c416d99c748e9fdccd601e98be68e06673508ce629",
+      "receipt": "cda2141f770e1de9f637601ccfe9858cf6e2f97678909860fbdc5bdf3ca4a5d9",
+      "events": "11974c78764fae7bce8fc597c976e2246d670fc1154c0bbcdfa8fc7da1c6c287",
+      "payload": "5748884807c5d9a911c69c2cb7ad3f91644cfffa9122d08c2ead80e2a2a3588b",
+      "grade": "f4bbbcc1eb41938bdebd26a4f4cf037146e0a4ace815f8822a283eb506d96856"
+    }
+  },
+  {
+    "tag": "955834ab001f12f35e1588",
+    "id": "sqlcontrol",
+    "arm": "C",
+    "family": "codex",
+    "model": "gpt-6.2-sol",
+    "post": true,
+    "direct": true,
+    "searchHit": true,
+    "useful": [
+      [
+        "read",
+        3
+      ],
+      [
+        "search",
+        10
+      ]
+    ],
+    "calls": 15,
+    "admitted": 14,
+    "successful": 14,
+    "over": true,
+    "seconds": 31,
+    "start": "2026-12-14T09:25:51.313Z",
+    "input": 59370,
+    "cached": 39808,
+    "output": 960,
+    "action": "patch",
+    "edits": 1,
+    "success": true,
+    "strict": false,
+    "deviations": [
+      "budget"
+    ],
+    "changedGroup": false,
+    "failed": [],
+    "hashes": {
+      "plan": "560701921ae2eaae56dfac0cf6c097c31d7733af24703c17ebde3a598195049f",
+      "receipt": "cb17e5fb32476abb6a819722eb5ab67e3b3fd6f96542e0fb3a8d97cee08eb4df",
+      "events": "ce4c146c53eaa764a289bdf79f12fe585003c30df66b47ee4587578e122c1f47",
+      "payload": "bd8495c2a445b7b09d81fa9554246ec69326e7a4954ad6d3f9e03c1885b7d1cd",
+      "grade": "dce2c53d55b17da08d45fe7385ccfe56e6c7a25967063217eaf84062d5c54be1"
+    }
+  },
+  {
+    "tag": "f63da661b82df19e9f2771",
+    "id": "sqlcontrol",
+    "arm": "D",
+    "family": "codex",
+    "model": "gpt-6.2-sol",
+    "post": true,
+    "direct": true,
+    "searchHit": true,
+    "useful": [
+      [
+        "read",
+        2
+      ],
+      [
+        "search",
+        6
+      ]
+    ],
+    "calls": 14,
+    "admitted": 14,
+    "successful": 14,
+    "over": false,
+    "seconds": 32,
+    "start": "2026-12-14T09:27:02.146Z",
+    "input": 87635,
+    "cached": 55040,
+    "output": 883,
+    "action": "patch",
+    "edits": 1,
+    "success": true,
+    "strict": true,
+    "deviations": [],
+    "changedGroup": false,
+    "failed": [],
+    "hashes": {
+      "plan": "b96e0002412e8eae8a5c1884075ecab628048dd0d32d22354ebc5547ba0f6c02",
+      "receipt": "585063b10f560c2f012037c44318fec3c863d58192c4b99a59f0a155098a896c",
+      "events": "537a34850bb07f895d11ea6c8362f672551b8d2cbb6017a1146527aec22ba7ab",
+      "payload": "4da910e7f4a9c8d44b1a11b9686a344ce8b3159d3983f62faa1ae8bb9957e1ed",
+      "grade": "1af0cc9838280ce96559710ce3ca97e15d53e80ff82357c1032d620ba1fea822"
+    }
+  }
+]

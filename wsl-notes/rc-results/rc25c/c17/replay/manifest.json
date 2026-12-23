@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "subjects": [
+    {
+      "repo": "honojs/hono",
+      "commit": "48e360fcaa107c7706fcf8adccb93505876791dc",
+      "files": {}
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "codex",
+      "file": "sessions/codex-baseline-hono-5266.jsonl",
+      "repo": "honojs/hono",
+      "commit": "48e360fcaa107c7706fcf8adccb93505876791dc",
+      "arm": "baseline",
+      "task": "hono-5266",
+      "entries": []
+    },
+    {
+      "agent": "codex",
+      "file": "sessions/codex-mex-hono-5266.jsonl",
+      "repo": "honojs/hono",
+      "commit": "48e360fcaa107c7706fcf8adccb93505876791dc",
+      "arm": "mex",
+      "task": "hono-5266",
+      "entries": []
+    }
+  ],
+  "files": {
+    "sessions/codex-baseline-hono-5266.jsonl": "d5656e9d526535cc9046f69f05f0a0b3045ee04b7d2a35be70409719d603323c",
+    "sessions/codex-mex-hono-5266.jsonl": "0babf2608dd3bf4e265ec82e5a469b0ec2ab73dd46b751a49decee01517abf65"
+  }
+}

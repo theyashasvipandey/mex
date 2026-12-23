@@ -1,0 +1,46 @@
+{
+  "fingerprint": "5195cc22c261e4febd350b4da5ea71117819acc0f097c2fd476f64e413476f65",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 41851,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 7301,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 4762,
+    "output_tokens_details": {
+      "thinking_tokens": 2158
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 7301,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 4762,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 7301,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 7301
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.153656,
+  "response": "{\"policies\":[{\"policy\":\"Put changelog entries for not-yet-released changes under the Unreleased section of CHANGELOG.md.\",\"support\":[\"o9\",\"o14\",\"o16\",\"o31\",\"o33\"],\"prs\":5},{\"policy\":\"For new code, use `from __future__ import annotations` with `X | None` and built-in generics such as `dict[k, v]`. This later preference supersedes the earlier request for `typing.Optional` in o1.\",\"support\":[\"o1\",\"o4\",\"o17\",\"o22\"],\"prs\":4},{\"policy\":\"Import standard attribute keys as constants from the semantic-conventions package instead of hardcoding strings or defining them locally.\",\"support\":[\"o3\",\"o18\",\"o20\",\"o27\"],\"prs\":4},{\"policy\":\"Use the semconv `_incubating.attributes` modules instead of the deprecated `SpanAttributes`.\",\"support\":[\"o10\",\"o27\"],\"prs\":2},{\"policy\":\"Put HTTP logic that is not specific to one instrumentation into `opentelemetry-util-http` once, instead of duplicating it in instrumentor packages.\",\"support\":[\"o19\",\"o23\"],\"prs\":2},{\"policy\":\"When a package's supported or tested dependency versions change, update its pyproject.toml to match.\",\"support\":[\"o15\",\"o21\"],\"prs\":2},{\"policy\":\"Agent guidance belongs in AGENTS.md files, with area-specific guidance in the subdirectory AGENTS.md. CLAUDE.md only includes @AGENTS.md.\",\"support\":[\"o30\",\"o35\"],\"prs\":2},{\"policy\":\"Library maintainers should add native OpenTelemetry instrumentation to their own library instead of adding an instrumentation package to this repository.\",\"support\":[\"o34\"],\"prs\":1},{\"policy\":\"Register new instrumentation-genai packages in instrumentation-genai/README.md and eachdist.ini. Keep not-ready packages out of the regular release list.\",\"support\":[\"o11\",\"o12\"],\"prs\":1},{\"policy\":\"instrumentation/README.md must match the output of `tox -e generate`.\",\"support\":[\"o26\"],\"prs\":1},{\"policy\":\"Changing the changelog-file nomenclature requires updating the CI logic in .github/workflows/changelog.yml.\",\"support\":[\"o36\"],\"prs\":1},{\"policy\":\"Add type hints to the shared `_semconv` module instead of adding type ignores in instrumentations.\",\"support\":[\"o24\"],\"prs\":1}],\"norms\":[{\"text\":\"Add changelog entries for your change under the `Unreleased` section at the top of CHANGELOG.md, not under an already-released version heading. Maintainers repeatedly asked contributors to move entries that were placed under a released version.\",\"kind\":\"process\",\"scope\":[\"CHANGELOG.md\"],\"support\":[\"o9\",\"o14\",\"o16\",\"o31\",\"o33\"],\"patternable\":false},{\"text\":\"In new or changed Python code, add `from __future__ import annotations` and write `Foo | None` and built-in generics such as `dict[k, v]`. Do not use `typing.Optional` or `typing.Dict`. Maintainers stated this as the preferred style for new code, superseding the earlier consistency request for `typing.Optional`.\",\"kind\":\"conventions\",\"scope\":\"repo\",\"support\":[\"o1\",\"o4\",\"o17\",\"o22\"],\"patternable\":true},{\"text\":\"For standard semantic-convention attribute keys, import the constants from the OpenTelemetry semantic-conventions package. Do not write string literals or define the constants locally. The attributes already exist there, so maintainers asked contributors to import them rather than \\\"opencode\\\" them.\",\"kind\":\"conventions\",\"scope\":\"repo\",\"support\":[\"o3\",\"o18\",\"o20\",\"o27\"],\"patternable\":true},{\"text\":\"Import semantic-convention attributes from the semconv `_incubating.attributes` modules, such as `_incubating.attributes.http_attributes` and `_incubating.attributes.net_attributes`. Do not use the deprecated `SpanAttributes`. Maintainers said the repository uses the `_incubating` attributes instead of the deprecated ones.\",\"kind\":\"api-design\",\"scope\":[\"instrumentation/**\"],\"support\":[\"o10\",\"o27\"],\"patternable\":true},{\"text\":\"Put HTTP helper logic that is not specific to a single instrumentation once in `util/opentelemetry-util-http`. Do not duplicate it inside individual instrumentor packages. Examples are user-agent detection patterns and header-capture helpers. Maintainers want consistent behaviour across instrumentations and want to avoid duplication and later cleanup.\",\"kind\":\"placement\",\"scope\":[\"util/opentelemetry-util-http/**\",\"instrumentation/**\"],\"support\":[\"o19\",\"o23\"],\"patternable\":false},{\"text\":\"When you change the dependency versions an instrumentation supports or tests against, update the same versions in that package's `pyproject.toml`. An example is the oldest-test requirements. Maintainers asked for the package metadata to be kept aligned with the supported-version change.\",\"kind\":\"dependencies\",\"scope\":[\"instrumentation/**/pyproject.toml\",\"instrumentation-genai/**/pyproject.toml\"],\"support\":[\"o15\",\"o21\"],\"patternable\":false},{\"text\":\"Write agent guidance in AGENTS.md files, not directly in CLAUDE.md. CLAUDE.md should only include `@AGENTS.md`. Put instrumentation-genai-specific guidance in `instrumentation-genai/AGENTS.md`, not in the root AGENTS.md. This way all agents, not just Claude, follow the guidance.\",\"kind\":\"placement\",\"scope\":[\"AGENTS.md\",\"CLAUDE.md\",\"instrumentation-genai/AGENTS.md\"],\"support\":[\"o30\",\"o35\"],\"patternable\":false},{\"text\":\"Do not add a new instrumentation package to this repository for a library whose maintainers could add OpenTelemetry instrumentation directly into the library. Maintainers stated that native instrumentation gives tighter integration and avoids version coupling.\",\"kind\":\"placement\",\"scope\":\"repo\",\"support\":[\"o34\"],\"patternable\":false},{\"text\":\"When adding a new package under instrumentation-genai/, also list it in `instrumentation-genai/README.md` and `eachdist.ini`. A maintainer asked for both files to be updated for a new package.\",\"kind\":\"process\",\"scope\":[\"instrumentation-genai/README.md\",\"eachdist.ini\"],\"support\":[\"o12\"],\"patternable\":false},{\"text\":\"Do not hand-format `instrumentation/README.md`. Regenerate it with `tox -e generate` and keep its output exactly, including newlines. The generator's output is the required format.\",\"kind\":\"process\",\"scope\":[\"instrumentation/README.md\"],\"support\":[\"o26\"],\"patternable\":false},{\"text\":\"If you change the naming of changelog fragment files in the Towncrier configuration in `pyproject.toml`, also update the CI logic in `.github/workflows/changelog.yml`. That CI logic depends on the changelog-file nomenclature.\",\"kind\":\"process\",\"scope\":[\".github/workflows/changelog.yml\",\"pyproject.toml\"],\"support\":[\"o36\"],\"patternable\":false,\"check\":{\"type\":\"co-change\",\"when\":[\"pyproject.toml\"],\"also\":[\".github/workflows/changelog.yml\"]}},{\"text\":\"Do not add `type: ignore` comments in an instrumentation to suppress typing errors from `opentelemetry.instrumentation._semconv`. Add the missing type hints to `opentelemetry-instrumentation/src/opentelemetry/instrumentation/_semconv.py` instead. A maintainer asked for the shared module to be typed first so the ignores are not needed.\",\"kind\":\"api-design\",\"scope\":[\"opentelemetry-instrumentation/src/opentelemetry/instrumentation/_semconv.py\",\"instrumentation/**\"],\"support\":[\"o24\"],\"patternable\":true}]}"
+}

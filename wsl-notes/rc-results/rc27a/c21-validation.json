@@ -1,0 +1,36 @@
+{
+  "chain": "c21",
+  "simulation": false,
+  "scored": false,
+  "phase": "awaiting independent review",
+  "rows": [
+    {
+      "arm": "baseline",
+      "task": "node-server-412",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 731928,
+      "combinedTokens": 731928,
+      "mexCalls": 0,
+      "receipts": 13,
+      "hookShare": 0.011641855483052977,
+      "clipped": true
+    },
+    {
+      "arm": "mex",
+      "task": "node-server-412",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 519778,
+      "combinedTokens": 519778,
+      "mexCalls": 0,
+      "receipts": 11,
+      "hookShare": 0.012957454913443816,
+      "clipped": true
+    }
+  ],
+  "setupCalls": 0,
+  "loginCopies": 0
+}

@@ -1,0 +1,914 @@
+[
+  {
+    "key": "dev-bifrost/4897/BIF158",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "early",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e",
+        "when": [
+          "early",
+          "early"
+        ],
+        "claim": "Update the relevant `.mdx` files under `docs/` and update `README.md` when behavior changes.",
+        "ref": "docs/contributing/raising-a-pr.mdx"
+      }
+    ],
+    "block": "### BIF158 (PR #4897, merged)\nPR title: fix: enable rerank for custom OpenAI-compatible providers\n\nHey @nnNyx thanks for PR, I have added some comments to make it more compatible with the code conventions + would also require relevant doc updates\n"
+  },
+  {
+    "key": "dev-devicon/2659/DEV5",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "later",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deepe6329fb2650575a6f6b02c42613e852d",
+        "when": [
+          "late",
+          "late"
+        ],
+        "claim": "Optimize icon SVGs before submitting them.",
+        "ref": "https://github.com/devicons/devicon/pull/2324"
+      }
+    ],
+    "block": "### DEV5 (PR #2659, merged)\nPR title: new icon: dependabot (original, original-wordmark, plain, plain-wordmark, line, line-wordmark)\n\nlooks good, icons just need to be ran through SVGO.\n\nI can fix the rest here :)\n"
+  },
+  {
+    "key": "dev-devicon/2692/DEV13",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "later",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deepe6329fb2650575a6f6b02c42613e852d",
+        "when": [
+          "late",
+          "late"
+        ],
+        "claim": "Optimize icon SVGs before submitting them.",
+        "ref": "https://github.com/devicons/devicon/pull/2324"
+      }
+    ],
+    "block": "### DEV13 (PR #2692, merged)\nPR title: new icon: odin (original, original-wordmark, plain, plain-wordmark)\nFile: icons/odin/odin-plain-wordmark.svg\n\nalso optimize the icons as well. Follow this [guide](https://github.com/devicons/devicon/wiki/Optimizing-icons).\n"
+  },
+  {
+    "key": "dev-devicon/2692/DEV14",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "later",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deepe6329fb2650575a6f6b02c42613e852d",
+        "when": [
+          "late",
+          "late"
+        ],
+        "claim": "Optimize icon SVGs before submitting them.",
+        "ref": "https://github.com/devicons/devicon/pull/2324"
+      }
+    ],
+    "block": "### DEV14 (PR #2692, merged)\nPR title: new icon: odin (original, original-wordmark, plain, plain-wordmark)\n\nThe SVGs aren't optimized please optimize them. Follow this [guide](https://github.com/devicons/devicon/wiki/Optimizing-icons).\n"
+  },
+  {
+    "key": "dev-devicon/2699/DEV15",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "later",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deepe6329fb2650575a6f6b02c42613e852d",
+        "when": [
+          "late",
+          "late"
+        ],
+        "claim": "Optimize icon SVGs before submitting them.",
+        "ref": "https://github.com/devicons/devicon/pull/2324"
+      }
+    ],
+    "block": "### DEV15 (PR #2699, merged)\nPR title: new icon: keycloak (original, original-wordmark, plain, plain-wordmark)\nFile: icons/keycloak/keycloak-original.svg\n\nHey @ChamikaUluwatta, thanks for contributing! Really appreciate your work on this. I noticed that the icon still need some optimization before we can merge the PR. Could you please take a look at the [icon optimization guidelines](https://github.com/devicons/devicon/wiki/Optimizing-icons) and update them accordingly?\n\nOnce that's addressed, we can take another look. Thanks!\n"
+  },
+  {
+    "key": "dev-devicon/2730/DEV30",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "early",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+        "when": [
+          "early",
+          "early"
+        ],
+        "claim": "Represent `plain` or `plain-wordmark` as an alias in `devicon.json` when the corresponding original SVG has one path and one fill color.",
+        "ref": "https://github.com/devicons/devicon/pull/2287"
+      }
+    ],
+    "block": "### DEV30 (PR #2730, merged)\nPR title: new icon: lwc (original, plain, line)\n\nthis line if missing in the line version\n\n<img width=\"261\" height=\"476\" alt=\"Image\" src=\"https://github.com/user-attachments/assets/33b35dcc-ff7a-4a78-997d-97acb0838d4c\" />\n\noriginal version also cant be used as alias for plain, since it's multicolored.\n"
+  },
+  {
+    "key": "dev-devicon/2745/DEV37",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "later",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deepe6329fb2650575a6f6b02c42613e852d",
+        "when": [
+          "late",
+          "late"
+        ],
+        "claim": "Optimize icon SVGs before submitting them.",
+        "ref": "https://github.com/devicons/devicon/pull/2324"
+      }
+    ],
+    "block": "### DEV37 (PR #2745, merged)\nPR title: new icon: metabase (original, plain)\n\nSame optimization issue as [here](https://github.com/devicons/devicon/pull/2746#issuecomment-5313672062). Please fix this as well. Thanks.\n"
+  },
+  {
+    "key": "dev-devicon/2746/DEV38",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "later",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deepe6329fb2650575a6f6b02c42613e852d",
+        "when": [
+          "late",
+          "late"
+        ],
+        "claim": "Optimize icon SVGs before submitting them.",
+        "ref": "https://github.com/devicons/devicon/pull/2324"
+      }
+    ],
+    "block": "### DEV38 (PR #2746, merged)\nPR title: new icon: web2py (original, plain)\n\nHey @gewaleelek, thanks for contributing! Really appreciate your work on this. I noticed that the icons still need some optimization before we can merge the PR. Could you please take a look at the [icon optimization guidelines](https://github.com/devicons/devicon/wiki/Optimizing-icons) and update them accordingly?\n\nOnce that's addressed, we can take another look. Thanks!\n"
+  },
+  {
+    "key": "dev-devicon/2750/DEV39",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "later",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deepe6329fb2650575a6f6b02c42613e852d",
+        "when": [
+          "late",
+          "late"
+        ],
+        "claim": "Optimize icon SVGs before submitting them.",
+        "ref": "https://github.com/devicons/devicon/pull/2324"
+      }
+    ],
+    "block": "### DEV39 (PR #2750, merged)\nPR title: new icon: googleappscript (original, plain)\nFile: icons/googleappscript/googleappscript-original.svg\n\nPlease follow this [guide](https://github.com/devicons/devicon/wiki/Creating-original-Icons) and recreate the icon because there are multiple paths in it also optimize it as well. follow this [guide](https://github.com/devicons/devicon/wiki/Optimizing-icons) for optimize the icon.\n"
+  },
+  {
+    "key": "dev-devicon/2751/DEV46",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "later",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deepe6329fb2650575a6f6b02c42613e852d",
+        "when": [
+          "late",
+          "late"
+        ],
+        "claim": "Optimize icon SVGs before submitting them.",
+        "ref": "https://github.com/devicons/devicon/pull/2324"
+      }
+    ],
+    "block": "### DEV46 (PR #2751, merged)\nPR title: new icon: grafanaloki (original, original-wordmark, plain, plain-wordmark)\nFile: icons/grafanaloki/grafanaloki-original-wordmark.svg\n\nPlease follow the [guide](https://github.com/devicons/devicon/wiki/Creating-original-Icons) and recreate the icon because there are multiple paths in it also optimize it as well. follow this [guide](https://github.com/devicons/devicon/wiki/Optimizing-icons) for optimize the icon.\n"
+  },
+  {
+    "key": "dev-devicon/2751/DEV51",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "none",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deep6afb6b245113db20ef69819da9c65beb",
+        "when": [
+          "absent",
+          "absent"
+        ],
+        "claim": "Title a new-icon PR `new icon: <icon name> (<comma-separated versions>)` as required by `.github/PULL_REQUEST_TEMPLATE/new_icon.md`.",
+        "ref": ".github/PULL_REQUEST_TEMPLATE/new_icon.md"
+      }
+    ],
+    "block": "### DEV51 (PR #2751, merged)\nPR title: new icon: grafanaloki (original, original-wordmark, plain, plain-wordmark)\n\nHey @aekozhevnikov, Please Update the PR title to \n\n```text \nnew icon: grafanaloki (original, original-wordmark, plain, plain-wordmark)\n```\n"
+  },
+  {
+    "key": "dev-devicon/2754/DEV62",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "none",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deep31775dc5f925077aedae5bd19ff507be",
+        "when": [
+          "absent",
+          "absent"
+        ],
+        "claim": "Title an icon-update PR `update icon: <icon name> (<comma-separated versions>)`.",
+        "ref": "CONTRIBUTING.md"
+      }
+    ],
+    "block": "### DEV62 (PR #2754, merged)\nPR title: new icon: n8n (original)\n\nAlso change the PR title to `update icon: n8n (original, plain-wordmark)`\n"
+  },
+  {
+    "key": "dev-devicon/2754/DEV64",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "early",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+        "when": [
+          "early",
+          "early"
+        ],
+        "claim": "Represent `plain` or `plain-wordmark` as an alias in `devicon.json` when the corresponding original SVG has one path and one fill color.",
+        "ref": "https://github.com/devicons/devicon/pull/2287"
+      }
+    ],
+    "block": "### DEV64 (PR #2754, merged)\nPR title: new icon: n8n (original)\n\nIf there is only one path in the `Original SVG` then there is no need of `plain SVG`\n"
+  },
+  {
+    "key": "dev-devicon/2760/DEV70",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "early",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deepe6329fb2650575a6f6b02c42613e852d",
+        "when": [
+          "early",
+          "early"
+        ],
+        "claim": "Optimize icon SVGs before submitting them.",
+        "ref": "https://github.com/devicons/devicon/pull/2324"
+      }
+    ],
+    "block": "### DEV70 (PR #2760, merged)\nPR title: update icon: elixir (original, original-wordmark, plain, plain-wordmark)\n\nPlease Optimize the SVG files. Follow this [guide](https://github.com/devicons/devicon/wiki/Optimizing-icons).\n"
+  },
+  {
+    "key": "dev-devicon/2762/DEV74",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "later",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deepe6329fb2650575a6f6b02c42613e852d",
+        "when": [
+          "late",
+          "late"
+        ],
+        "claim": "Optimize icon SVGs before submitting them.",
+        "ref": "https://github.com/devicons/devicon/pull/2324"
+      }
+    ],
+    "block": "### DEV74 (PR #2762, merged)\nPR title: new icon: aspire (original, line, plain)\n\nHey @maddymontaquila, thanks for the contribution. Please optimize the icons and the PR will be good for merging. Follow this [guide](https://github.com/devicons/devicon/wiki/Optimizing-icons) for optimizing icons.\n"
+  },
+  {
+    "key": "dev-devicon/2763/DEV75",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "none",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deepe6329fb2650575a6f6b02c42613e852d",
+        "when": [
+          "absent",
+          "absent"
+        ],
+        "claim": "Optimize icon SVGs before submitting them.",
+        "ref": "https://github.com/devicons/devicon/pull/2324"
+      }
+    ],
+    "block": "### DEV75 (PR #2763, merged)\nPR title: new icon: WebGL (original)\nFile: icons/webgl/webgl-original.svg\n\nPlease optimize the icons follow this [guide](https://github.com/devicons/devicon/wiki/Optimizing-icons)\n"
+  },
+  {
+    "key": "dev-devicon/2763/DEV76",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "early",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+        "when": [
+          "early",
+          "early"
+        ],
+        "claim": "Represent `plain` or `plain-wordmark` as an alias in `devicon.json` when the corresponding original SVG has one path and one fill color.",
+        "ref": "https://github.com/devicons/devicon/pull/2287"
+      }
+    ],
+    "block": "### DEV76 (PR #2763, merged)\nPR title: new icon: WebGL (original)\nFile: icons/webgl/webgl-plain.svg\n\nRemove this file after optimize the original icon we will have only 1 path in the original SVG so we don't need this.\n"
+  },
+  {
+    "key": "dev-devicon/2770/DEV80",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "none",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+        "when": [
+          "absent",
+          "absent"
+        ],
+        "claim": "Represent `plain` or `plain-wordmark` as an alias in `devicon.json` when the corresponding original SVG has one path and one fill color.",
+        "ref": "https://github.com/devicons/devicon/pull/2287"
+      }
+    ],
+    "block": "### DEV80 (PR #2770, merged)\nPR title: bot:build new icons, icomoon.json and devicon.css\n\n1. claudecode is missing plain icon. Original icon can be used as an alias like this:\n```json\n        \"aliases\": [\n            {\n                \"base\": \"original\",\n                \"alias\": \"plain\"\n            }\n        ]\n```\n<img width=\"1199\" height=\"798\" alt=\"Image\" src=\"https://github.com/user-attachments/assets/50cd9fae-d726-4319-8a20-7033516664d0\" />\n\n2. vuetify shows line instead of plain icon on website. Just change the order of the font icons in devicon.json to fix it:\n```json\n            \"font\": [\n                \"plain\",\n                \"line\"\n            ]\n```\n<img width=\"1485\" height=\"807\" alt=\"Image\" src=\"https://github.com/user-attachments/assets/84d293df-ffd8-4648-8125-a6fcbd586fd6\" />\n\n3. haxe's plain icon should probably be reworked so they look more like the original. No need to do it this release, but I can make an issue on it\n\n<img width=\"436\" height=\"775\" alt=\"Image\" src=\"https://github.com/user-attachments/assets/d11fb5dc-8963-49b1-a993-8498d4eca94f\" />\n"
+  },
+  {
+    "key": "dev-devicon/2784/DEV85",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "early",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+        "when": [
+          "early",
+          "early"
+        ],
+        "claim": "Represent `plain` or `plain-wordmark` as an alias in `devicon.json` when the corresponding original SVG has one path and one fill color.",
+        "ref": "https://github.com/devicons/devicon/pull/2287"
+      }
+    ],
+    "block": "### DEV85 (PR #2784, merged)\nPR title: new icon: drizzle (original)\nFile: icons/drizzle/drizzle-plain.svg\n\nSince there is only one path in the original SVG we do not need this.\n"
+  },
+  {
+    "key": "dev-devicon/2784/DEV86",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "none",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deepe6329fb2650575a6f6b02c42613e852d",
+        "when": [
+          "absent",
+          "absent"
+        ],
+        "claim": "Optimize icon SVGs before submitting them.",
+        "ref": "https://github.com/devicons/devicon/pull/2324"
+      }
+    ],
+    "block": "### DEV86 (PR #2784, merged)\nPR title: new icon: drizzle (original)\nFile: icons/drizzle/drizzle-original.svg\n\nplease optimize this icon. Follow this [Guide ](https://github.com/devicons/devicon/wiki/Optimizing-icons)and the original color of icon is #C5F74F on the website so please modify this as well.\n"
+  },
+  {
+    "key": "dev-devicon/2810/DEV92",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "later",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deepe6329fb2650575a6f6b02c42613e852d",
+        "when": [
+          "late",
+          "late"
+        ],
+        "claim": "Optimize icon SVGs before submitting them.",
+        "ref": "https://github.com/devicons/devicon/pull/2324"
+      }
+    ],
+    "block": "### DEV92 (PR #2810, merged)\nPR title: new icon: pocketbase (original, original-wordmark, plain, line, line-wordmark)\nFile: icons/pocketbase/pocketbase-line.svg\n\nOptimized and removed non-needed attributes. Other than that we might need the lines to be a bit thicker. They should be 1px, haven't checked, but from just looking at it visually they look a bit thinner.\n\n```suggestion\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><path d=\"M4.754 0A4.763 4.763 0 0 0 0 4.754v76.173a4.76 4.76 0 0 0 4.754 4.756h37.563v37.563A4.763 4.763 0 0 0 47.073 128h76.173a4.763 4.763 0 0 0 4.754-4.754V47.073a4.76 4.76 0 0 0-4.754-4.756H85.683V4.754A4.763 4.763 0 0 0 80.927 0Zm0 1.047h76.173a3.7 3.7 0 0 1 3.71 3.707v38.61h38.609a3.7 3.7 0 0 1 3.707 3.71v76.172a3.7 3.7 0 0 1-3.707 3.707H47.073a3.7 3.7 0 0 1-3.71-3.707v-38.61H4.755a3.7 3.7 0 0 1-3.707-3.71V4.755a3.7 3.7 0 0 1 3.707-3.707m23.981 16.585v.002a4.06 4.06 0 0 0-4.05 4.047v38.792a4.057 4.057 0 0 0 4.05 4.05h3.614a4.06 4.06 0 0 0 4.05-4.05v-8.486a2.993 2.993 0 0 1 3.002-3.002h2.568q3.84 0 7.251-.932c2.282-.625 4.302-1.592 6.05-2.9 1.757-1.314 3.144-2.999 4.146-5.032l.002-.004c1.058-2.053 1.578-4.458 1.578-7.196.001-2.825-.493-5.23-1.509-7.2-1.002-1.99-2.394-3.588-4.159-4.762-1.709-1.216-3.738-2.061-6.069-2.541h-.002q-3.396-.787-7.288-.786zm0 1.047H41.97q3.794 0 7.065.76h.006l.007.003c2.214.456 4.103 1.25 5.682 2.374l.006.006.008.004c1.618 1.075 2.881 2.52 3.812 4.37l.002.002v.002c.92 1.783 1.393 4.018 1.393 6.722 0 2.607-.493 4.84-1.465 6.72l-.004.005-.002.004c-.934 1.9-2.208 3.447-3.836 4.664-1.636 1.224-3.533 2.134-5.7 2.728q-3.264.895-6.973.896H39.4a4.055 4.055 0 0 0-4.048 4.048v8.486a2.996 2.996 0 0 1-3.004 3.004h-3.613a2.995 2.995 0 0 1-3.004-3.004V21.68c.002-1.664 1.34-3 3.004-3zm10.666 7.182a4.06 4.06 0 0 0-4.047 4.05v6.8c0 2.23 1.82 4.049 4.05 4.048h1.915c2.976 0 5.284-.622 6.867-1.95 1.582-1.33 2.362-3.344 2.361-5.886 0-2.498-.822-4.407-2.482-5.498-1.583-1.072-3.834-1.564-6.746-1.564h-1.916zm0 1.046h1.918c2.794 0 4.844.492 6.163 1.387l.002.002.004.002c1.337.877 2.013 2.344 2.013 4.625 0 2.334-.67 3.975-1.99 5.084s-3.362 1.705-6.192 1.705h-1.918c-1.664 0-3-1.338-3-3.002v-6.799a2.996 2.996 0 0 1 3-3.004m31.651 36.57a4.06 4.06 0 0 0-4.048 4.05v38.792a4.053 4.053 0 0 0 4.048 4.049h13.674q3.882.002 7.204-.787l.002-.002h.004c2.264-.574 4.247-1.417 5.94-2.532l.004-.002.004-.004c1.702-1.168 3.04-2.64 3.996-4.4h.002c.962-1.777 1.433-3.885 1.433-6.296 0-3.193-.91-5.77-2.754-7.613-1.62-1.62-3.984-2.678-6.867-3.347.984-.327 1.967-.654 2.749-1.197 1.05-.731 1.935-1.565 2.645-2.502a9.1 9.1 0 0 0 1.528-3.05 10.4 10.4 0 0 0 .532-3.244c0-2.274-.476-4.205-1.454-5.758-.912-1.528-2.185-2.767-3.795-3.697-1.607-.927-3.5-1.553-5.669-1.89q-3.158-.57-6.878-.57zm0 1.046h12.3q3.646 0 6.7.555h.007l.006.002c2.067.32 3.834.912 5.31 1.764 1.472.85 2.605 1.953 3.425 3.33l.002.005.004.007c.853 1.352 1.295 3.074 1.295 5.206 0 .974-.159 1.948-.48 2.93l-.005.01-.002.01a8.1 8.1 0 0 1-1.355 2.706l-.002.002c-.64.843-1.44 1.603-2.411 2.28-.92.639-2.018 1.118-3.307 1.433l-.004.002h-.004a.73.73 0 0 0-.521.693.73.73 0 0 0 .556.67h.004l.006.001c3.232.602 5.632 1.73 7.245 3.343 1.624 1.624 \n…[cut]\n"
+  },
+  {
+    "key": "dev-devicon/2811/DEV97",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "later",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deepe6329fb2650575a6f6b02c42613e852d",
+        "when": [
+          "late",
+          "late"
+        ],
+        "claim": "Optimize icon SVGs before submitting them.",
+        "ref": "https://github.com/devicons/devicon/pull/2324"
+      }
+    ],
+    "block": "### DEV97 (PR #2811, merged)\nPR title: new icon: gemini (original, original-wordmark, plain, plain-wordmark, line, line-wordmark )\nFile: icons/gemini/gemini-line-wordmark.svg\n\nremoved unnessecary attributes and optimized with SVGOMG\n```suggestion\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><path d=\"m14.748 49.195-.014.002.034-.002zm-.014.002h-.004a1.16 1.16 0 0 0-1.035.865 17.9 17.9 0 0 1-4.656 8.166 18 18 0 0 1-5.633 3.8h-.002q-1.227.528-2.523.853c-.55.132-.881.64-.881 1.117 0 .475.33.983.877 1.117h.002l.002.002q1.293.324 2.525.854h.002a17.9 17.9 0 0 1 5.631 3.798 17.86 17.86 0 0 1 4.656 8.162v.002l.002.002c.135.536.64.904 1.192.868h.004c.494-.037.914-.39 1.033-.871q.326-1.3.857-2.528V75.4a17.9 17.9 0 0 1 3.8-5.63 17.5 17.5 0 0 1 1.788-1.565 17.9 17.9 0 0 1 6.379-3.09l.01-.004.01-.002q.064-.02.127-.045l.002-.002h.002c.402-.166.678-.546.71-.98v-.012a1.2 1.2 0 0 0-.023-.31v-.004a1.16 1.16 0 0 0-.834-.872l-.004-.002h-.002a16.4 16.4 0 0 1-2.531-.855h-.002a18 18 0 0 1-5.635-3.8 17.5 17.5 0 0 1-1.563-1.788 17.9 17.9 0 0 1-3.093-6.379 1.16 1.16 0 0 0-1.19-.863m.065.99h.002a.153.153 0 0 1 .162.12v.002a18.9 18.9 0 0 0 3.264 6.73q.762 1 1.652 1.889a19 19 0 0 0 7.266 4.518q.67.225 1.355.398a.16.16 0 0 1 .121.166.16.16 0 0 1-.1.136l-.039.014a18.9 18.9 0 0 0-6.713 3.256 18.5 18.5 0 0 0-1.89 1.652 18.9 18.9 0 0 0-4.008 5.946v-.004a17.5 17.5 0 0 0-.908 2.681v.002a.154.154 0 0 1-.14.118c-.08.003-.146-.04-.165-.118v-.006a18.86 18.86 0 0 0-4.916-8.619 18.9 18.9 0 0 0-5.945-4.01 17.6 17.6 0 0 0-2.68-.906h-.004c-.117-.028-.12-.076-.12-.154 0-.079.003-.124.12-.152h.004q1.376-.346 2.678-.907l.002-.002A19 19 0 0 0 9.74 58.93h.002v-.002a18.9 18.9 0 0 0 4.916-8.62v-.002a.155.155 0 0 1 .14-.119zm32.765 2.155c-1.606 0-3.127.288-4.55.867a11.7 11.7 0 0 0-3.774 2.451h-.002a11.6 11.6 0 0 0-2.549 3.695c-.61 1.413-.914 2.95-.914 4.594s.305 3.19.914 4.623v.004l.002.004a11.8 11.8 0 0 0 2.578 3.69l.002.001.002.002a12.1 12.1 0 0 0 3.739 2.416h.002c1.425.58 2.947.87 4.552.87 2.117 0 4.03-.445 5.711-1.338 1.68-.89 3.01-2.148 3.96-3.748l.001-.002c.972-1.628 1.453-3.527 1.453-5.66v-.028q0-.943-.193-1.803l-.086-.386H47.039v3.873h7.176c-.18.898-.41 1.753-.905 2.418l-.002.004-.002.002c-.593.82-1.372 1.455-2.367 1.917-.994.444-2.104.67-3.346.67-1.347 0-2.572-.307-3.705-.923a7.54 7.54 0 0 1-2.736-2.616c-.691-1.124-1.042-2.439-1.04-3.988v-.002c0-1.55.34-2.856 1.01-3.959v-.002c.702-1.139 1.607-2 2.737-2.613l.002-.002.004-.002a7.44 7.44 0 0 1 3.697-.95h.004c1.147 0 2.16.197 3.055.585l.002.002h.004a6.65 6.65 0 0 1 2.355 1.66l.346.379 3.002-2.92-.324-.356c-.995-1.086-2.237-1.932-3.703-2.53-1.45-.601-3.034-.899-4.737-.897v.992c1.59-.002 3.037.272 4.36.82l.002.002c1.182.483 2.11 1.196 2.94 2.006l-1.58 1.536c-.677-.648-1.41-1.243-2.278-1.605-1.03-.446-2.183-.666-3.44-.666h-.005a8.43 8.43 0 0 0-4.181 1.074 8.2 8.2 0 0 0-3.108 2.967v.002h-.002c-.775 1.274-1.156 2.779-1.156 4.476 0 1.7.392 3.217 1.187 4.51l.002.002a8.54 8.54 0 0 0 3.102 2.963l.002.002h.002a8.64 8.64 0 0 0 4.18 1.045c1.365 0 2.623-.253 3.757-.76h.004l.002-.002c1.131-.526 2.059-1.277 2.752-2.236.718-.966 1.15-2.126 1.3-3.446l.062-.552h-7.44v-1.89h9.541c.064.387.127.774.127 1.198v.028c0 1.985\n…[cut]\n"
+  },
+  {
+    "key": "dev-devicon/2811/DEV98",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "later",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deepe6329fb2650575a6f6b02c42613e852d",
+        "when": [
+          "late",
+          "late"
+        ],
+        "claim": "Optimize icon SVGs before submitting them.",
+        "ref": "https://github.com/devicons/devicon/pull/2324"
+      }
+    ],
+    "block": "### DEV98 (PR #2811, merged)\nPR title: new icon: gemini (original, original-wordmark, plain, plain-wordmark, line, line-wordmark )\nFile: icons/gemini/gemini-line.svg\n\noptimized and removed overflow attr\n```suggestion\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><path d=\"M63.773.008a3.41 3.41 0 0 0-3.057 2.553 81.1 81.1 0 0 1-21.111 37.023A81.3 81.3 0 0 1 14.07 56.807h-.002a76 76 0 0 1-11.48 3.886C.899 61.106 0 62.564 0 63.99c0 1.425.899 2.883 2.586 3.297a76 76 0 0 1 11.484 3.885h.002a81.2 81.2 0 0 1 25.533 17.22 80.96 80.96 0 0 1 21.11 37.023l.001.002v.002a3.4 3.4 0 0 0 3.531 2.572 3.4 3.4 0 0 0 3.059-2.574v-.002a76 76 0 0 1 3.885-11.486v-.002a81.2 81.2 0 0 1 17.22-25.535 81 81 0 0 1 37.03-21.105l.003-.002h.002q.225-.06.441-.149a3.4 3.4 0 0 0 2.106-2.906v-.004c.02-.314-.002-.63-.067-.937v-.002a3.41 3.41 0 0 0-2.486-2.59v-.002h-.002a76 76 0 0 1-5.822-1.715 76 76 0 0 1-5.668-2.174h-.002v-.002a81.2 81.2 0 0 1-25.535-17.218A81 81 0 0 1 67.304 2.561V2.56a3.41 3.41 0 0 0-3.53-2.55l.034.495zm.068.99h.002a2.41 2.41 0 0 1 2.5 1.81 82 82 0 0 0 21.367 37.48 82.2 82.2 0 0 0 25.847 17.431q2.827 1.215 5.742 2.2a77 77 0 0 0 5.897 1.739 2.41 2.41 0 0 1 1.808 2.5 2.41 2.41 0 0 1-1.494 2.06h-.002a3 3 0 0 1-.316.108A82 82 0 0 0 87.71 87.69h-.002a82.2 82.2 0 0 0-17.43 25.847 77 77 0 0 0-3.933 11.637l-.002.002A2.4 2.4 0 0 1 64.179 127a2.4 2.4 0 0 1-2.502-1.824v-.004a81.95 81.95 0 0 0-21.37-37.482v-.002a82.2 82.2 0 0 0-25.844-17.43h-.002a77 77 0 0 0-11.635-3.935h-.002C1.567 66.016.992 65.019.992 63.99s.575-2.024 1.832-2.332h.002v-.002c3.976-1 7.867-2.317 11.633-3.937l.002-.002a82.3 82.3 0 0 0 25.845-17.43l.002-.002a82.1 82.1 0 0 0 21.37-37.478A2.41 2.41 0 0 1 63.84 1\"/></svg>\n```\n"
+  },
+  {
+    "key": "dev-devicon/2817/DEV103",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "early",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+        "when": [
+          "early",
+          "early"
+        ],
+        "claim": "Represent `plain` or `plain-wordmark` as an alias in `devicon.json` when the corresponding original SVG has one path and one fill color.",
+        "ref": "https://github.com/devicons/devicon/pull/2287"
+      }
+    ],
+    "block": "### DEV103 (PR #2817, merged)\nPR title: new icon: groq (original, original-wordmark, plain)\nFile: icons/groq/groq-plain-wordmark.svg\n\nSince the `original-wordmark` have single path we don't need this. kindly delete this\n"
+  },
+  {
+    "key": "dev-devicon/2842/DEV124",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "early",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+        "when": [
+          "early",
+          "early"
+        ],
+        "claim": "Represent `plain` or `plain-wordmark` as an alias in `devicon.json` when the corresponding original SVG has one path and one fill color.",
+        "ref": "https://github.com/devicons/devicon/pull/2287"
+      }
+    ],
+    "block": "### DEV124 (PR #2842, merged)\nPR title: new icon: jinja (original)\nFile: icons/jinja/jinja-plain.svg\n\nNo need of plain version because the `original` SVG contains only single path. Kindly delete this.\n"
+  },
+  {
+    "key": "dev-devicon/2850/DEV131",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "early",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+        "when": [
+          "early",
+          "early"
+        ],
+        "claim": "Represent `plain` or `plain-wordmark` as an alias in `devicon.json` when the corresponding original SVG has one path and one fill color.",
+        "ref": "https://github.com/devicons/devicon/pull/2287"
+      }
+    ],
+    "block": "### DEV131 (PR #2850, merged)\nPR title: new icon: checkmk (original, original-wordmark)\nFile: icons/checkmk/checkmk-plain.svg\n\nNo need of the `plain` version because the `original` version have only 1 path. Remove this!!\n"
+  },
+  {
+    "key": "dev-devicon/2851/DEV133",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "early",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+        "when": [
+          "early",
+          "early"
+        ],
+        "claim": "Represent `plain` or `plain-wordmark` as an alias in `devicon.json` when the corresponding original SVG has one path and one fill color.",
+        "ref": "https://github.com/devicons/devicon/pull/2287"
+      }
+    ],
+    "block": "### DEV133 (PR #2851, merged)\nPR title: update icon: oracle (original, original-wordmark)\nFile: icons/oracle/oracle-plain-wordmark.svg\n\nNo need of the `plain` version because the `original` version have only 1 path. Remove this!!\n"
+  },
+  {
+    "key": "dev-devicon/2851/DEV134",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "early",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+        "when": [
+          "early",
+          "early"
+        ],
+        "claim": "Represent `plain` or `plain-wordmark` as an alias in `devicon.json` when the corresponding original SVG has one path and one fill color.",
+        "ref": "https://github.com/devicons/devicon/pull/2287"
+      }
+    ],
+    "block": "### DEV134 (PR #2851, merged)\nPR title: update icon: oracle (original, original-wordmark)\nFile: icons/oracle/oracle-plain.svg\n\nNo need of the `plain` version because the `original` version have only 1 path. Remove this!!\n"
+  },
+  {
+    "key": "dev-devicon/2857/DEV142",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "later",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deep6afb6b245113db20ef69819da9c65beb",
+        "when": [
+          "late",
+          "late"
+        ],
+        "claim": "Title a new-icon PR `new icon: <icon name> (<comma-separated versions>)` as required by `.github/PULL_REQUEST_TEMPLATE/new_icon.md`.",
+        "ref": ".github/PULL_REQUEST_TEMPLATE/new_icon.md"
+      }
+    ],
+    "block": "### DEV142 (PR #2857, merged)\nPR title: new icon: kate (original, plain)\n\nFailed the semantic `new icon` but everything else is good.\n"
+  },
+  {
+    "key": "dev-insforge/1337/INS16",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "none",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deep39fc49daf3416b561983134e99677211",
+        "when": [
+          "absent",
+          "absent"
+        ],
+        "claim": "Add a regression test for every bug fix that fails on `main` and passes on the fix branch.",
+        "ref": "https://github.com/InsForge/InsForge/pull/1149"
+      }
+    ],
+    "block": "### INS16 (PR #1337, merged)\nPR title: fix(analytics): parse YYYY-MM-DD chart dates as local to stop UTC shift\n\n## Code Review\n\n**Summary:** Small, well-targeted fix for a real browser timezone bug — the parsing logic is sound and correctly scoped to date-only strings. One process gap (missing regression test) per InsForge dev conventions.\n\n---\n\n## Requirements context\n\nNo matching spec or plan was found under `/docs/superpowers/specs/` or `/docs/superpowers/plans/` for this change. Review assessed against the PR description and auto-generated summaries, which clearly describe the intent: parse `YYYY-MM-DD` chart bucket strings as local date components to prevent the UTC-midnight-to-local-timezone shift in UTC− time zones.\n\n---\n\n## Findings\n\n### Critical\n_(none)_\n\n---\n\n### Suggestion\n\n**[Software Engineering] Missing regression test** — `KpiSectionWithTrend.tsx:71-80`\n\nThe InsForge dev conventions require a regression test for every bug fix. No test was added. Because `formatXAxis` is module-private it can't be imported directly, but the right fix is to extract it into `packages/dashboard/src/features/analytics/lib/format.ts` (alongside the existing format helpers) and export it — that file already has a companion test in `lib/__tests__/format.test.ts`.\n\nSuggested test cases to add to `format.test.ts`:\n\n```ts\ndescribe('formatXAxis', () => {\n  it('returns the same day label for YYYY-MM-DD regardless of UTC offset', () => {\n    // Regression: new Date('2026-05-22') parses as UTC midnight, which shifts\n    // to 5/21 in any UTC-N timezone. The fix parses as local components.\n    expect(formatXAxis('2026-05-22', '7d')).toBe('5/22');\n    expect(formatXAxis('2026-05-22', '3m')).toBe('May 22');\n  });\n\n  it('leaves ISO datetime strings for the standard parser (24h timeframe)', () => {\n    // 24h data comes as ISO datetimes — fall-through path must remain unchanged.\n    const result = formatXAxis('2026-05-22T14:00:00.000Z', '24h');\n    expect(result).toMatch(/^\\d{2}(:\\d{2})?\\s?(AM|PM)?$/i); // locale-dependent hour\n  });\n\n  it('returns the raw string for an invalid date', () => {\n    expect(formatXAxis('not-a-date', '7d')).toBe('not-a-date');\n  });\n});\n```\n\n`format.test.ts` already uses `vi.useFakeTimers` / `vi.setSystemTime` so the test scaffolding is in place.\n\n---\n\n### Information\n_(none)_\n\n---\n\n## Verdict\n\n**Approved** _(informational — explicit GitHub approval via the approve flow is a separate human action)_\n\nThe core fix is correct: ECMA-262 §20.4.1.15 specifies that date-only strings are parsed as UTC, and constructing `new Date(year, month - 1, day)` unambiguously uses local time. The regex is tight, the NaN guard is preserved, the 24h datetime path is untouched. The comment explaining the WHY is appropriately detailed for a non-obvious browser quirk.\n\nThe only actionable item is extracting `formatXAxis` and adding a regression test — a follow-up PR is acceptable if preferred over amending this one.\n"
+  },
+  {
+    "key": "dev-insforge/1495/INS170",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "early",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deep30ce7ab3d783c31ac089512f63aaa779",
+        "when": [
+          "early",
+          "early"
+        ],
+        "claim": "Put Zod schemas and TypeScript types shared by the frontend and backend in `packages/shared-schemas/`.",
+        "ref": "CONTRIBUTING.md"
+      }
+    ],
+    "block": "### INS170 (PR #1495, merged)\nPR title: feat: multi-admin support for self-hosted dashboard\nFile: backend/src/api/routes/auth/admin.routes.ts\n\nMove `createAdminSchema` / `changePasswordSchema` into `@insforge/shared-schemas` (alongside the other auth-api schemas) and export the inferred types. Right now the dashboard re-declares the same shapes (`admin-management.service.ts`), so the backend and frontend can drift. Defining them once gives both sides one contract. (Also note the asymmetry: this restricts usernames to `[a-zA-Z0-9_-]` 3–50, while login accepts `usernameSchema` 1–100 any-char — reconcile them in the shared schema.)\n"
+  },
+  {
+    "key": "dev-insforge/1495/INS171",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "early",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deep30ce7ab3d783c31ac089512f63aaa779",
+        "when": [
+          "early",
+          "early"
+        ],
+        "claim": "Put Zod schemas and TypeScript types shared by the frontend and backend in `packages/shared-schemas/`.",
+        "ref": "CONTRIBUTING.md"
+      }
+    ],
+    "block": "### INS171 (PR #1495, merged)\nPR title: feat: multi-admin support for self-hosted dashboard\nFile: packages/dashboard/src/features/login/services/admin-management.service.ts\n\n`AdminUser` / `ChangePasswordRequest` duplicate types that should be the canonical request/response schemas in `@insforge/shared-schemas`. Import them from there instead of redefining locally.\n"
+  },
+  {
+    "key": "dev-insforge/1587/INS260",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "none",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deep39fc49daf3416b561983134e99677211",
+        "when": [
+          "absent",
+          "absent"
+        ],
+        "claim": "Add a regression test for every bug fix that fails on `main` and passes on the fix branch.",
+        "ref": "https://github.com/InsForge/InsForge/pull/1149"
+      }
+    ],
+    "block": "### INS260 (PR #1587, merged)\nPR title: fix(database): composite primary & foreign key support for dashboard records\n\n## Code Review — Composite primary & foreign key support\n\n**Summary:** A well-engineered, thoroughly-tested graduation of composite PK/FK support to `main`; identity is consistently carried as a full key tuple end-to-end, SQL is parameterized and identifier-quoted throughout, and the breaking admin-API migration lands cleanly with no stale callers — no blocking issues found.\n\n### Requirements context\nNo matching spec/plan found under the repo's spec dirs (`.internal/docs/specs/`, `.internal/docs/plans/` — checked; nothing covers composite keys). There is no `/docs/superpowers/`. Assessed against the PR description, the cubic/Macroscope summaries, and the referenced merged PRs #1572/#1584.\n\n---\n\n### Findings\n\n#### Critical\n(none)\n\n#### Suggestion\n\n- **Functionality — mutations on a table with no detectable primary key can affect more than one row.** `backend/src/services/database/admin-record.service.ts:407-425` — `assertKeyMatchesPrimaryKey` returns early when `getPrimaryKeyColumns` is empty, so `updateRecord`/`deleteRecords` fall back to the caller-supplied columns. If those columns aren't unique, `UPDATE … RETURNING *` mutates every match but returns only `rows[0]` (`:202-219`), and `deleteRecords` deletes all matches. In practice `createTable` always adds an `id UUID PRIMARY KEY`, so this is only reachable for tables created via raw SQL/import without a PK — low blast radius, and the behavior is documented in the code comment. Worth considering an explicit 400 (\"table has no primary key; cannot identify a single row\") rather than a silent multi-row fallback.\n\n- **Software engineering — the new `decodeRecordKey` guard has no regression test.** `packages/dashboard/src/features/database/helpers.ts:91-97` adds a `try/catch` that converts a malformed key into a clear `Invalid record key` error (called out as a P2 follow-up in the PR body). `packages/dashboard/src/features/database/__tests__/helpers.test.ts:102` only covers the happy-path round-trip. Per the repo's TDD convention a fix should ship with a test that fails without it — add one asserting `decodeRecordKey('not json')` throws.\n\n#### Information\n\n- **Consistency — `createTable` doesn't block foreign keys on system columns, while `updateTableSchema` does.** `backend/src/services/database/database-table.service.ts:234-236` builds FK constraints for every entry with no guard, whereas `updateTableSchema` (`:638-650`) rejects FKs whose source is `id`/`created_at`/`updated_at`. Not harmful (Postgres still enforces the constraint), but the two creation paths should agree.\n\n- **Minor — `getFkeyConstraints` reads outside the open transaction during `updateTableSchema`.** `database-table.service.ts:513` calls `this.getFkeyConstraints(...)`, which acquires its own pool connection (`:832`) rather than using the transaction `client`. It runs before any mutation and only collects which constraints exist to drop, so correctness is fine here — flagging only because mixing a pooled read into a transactiona\n…[cut]\n"
+  },
+  {
+    "key": "dev-paparazzi/2371/PAP15",
+    "sql": false,
+    "original": "Trail",
+    "exposure": "none",
+    "trail": [
+      "· Don't patch layoutlib bugs with bytecode transforms; fix upstream or re-record first (added to this repo)"
+    ],
+    "mex": [],
+    "block": "### PAP15 (PR #2371, closed without merging)\nPR title: Honour FLAG_DIM_BEHIND\nFile: paparazzi/src/main/java/app/cash/paparazzi/PaparazziSdk.kt\n\ni feel like this is something that belongs upstream in layoutlib and not in paparazzi.\n\nwould need to dig in more, but i also have a question on the underlying issue and commented here: https://github.com/cashapp/paparazzi/issues/2370#issuecomment-4721172883\n"
+  },
+  {
+    "key": "dev-paparazzi/2393/PAP46",
+    "sql": false,
+    "original": "Trail",
+    "exposure": "none",
+    "trail": [
+      "· Accessibility snapshots should become a reporting artifact, not more render workarounds (added to this repo)"
+    ],
+    "mex": [],
+    "block": "### PAP46 (PR #2393, closed without merging)\nPR title: Add touch target size validation to accessibility snapshots\n\nLayoutLib already supports accessibility validation so this is a lot of work that is largely figured out by LL team. We have plans to look into providing accessibility metadata in json format instead of in snapshots as it works today with the RenderExtension. (see [here](https://github.com/cashapp/paparazzi/pull/2268))\n"
+  },
+  {
+    "key": "dev-otel-python-contrib/4254/OTEL2",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "none",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deep3d63ebddb3ebd8634a896bbedcb1861a",
+        "when": [
+          "absent",
+          "absent"
+        ],
+        "claim": "If a PR needs no changelog entry, such as a docs-only change with no behavioral impact, add the `Skip Changelog` label.",
+        "ref": "CONTRIBUTING.md"
+      }
+    ],
+    "block": "### OTEL2 (PR #4254, merged)\nPR title: Document OTEL_SEMCONV_STABILITY_OPT_IN environment variable\nFile: .changelog/4254.added\n\nSorry for the churn but I think we can remove this altogether since it's a docs only change. I've updated the PR labels to skip the changelog check and you can delete this file\n"
+  },
+  {
+    "key": "dev-otel-python-contrib/4934/OTEL71",
+    "sql": false,
+    "original": "Trail",
+    "exposure": "none",
+    "trail": [
+      "· Changelog entries are separate fragment files now, never edits to the main changelog: The repo adopted towncrier to avoid merge conflicts. Many PRs were reminded not to edit CHANGELOG.md, and CI validates fragment filenames. (added to this repo)"
+    ],
+    "mex": [],
+    "block": "### OTEL71 (PR #4934, merged)\nPR title: fix(dbapi): avoid IndexError in get_operation_name for comment/whites…\n\nThanks for the fix! Just some nits.\nI think we should add a changelog fragment under .changelog/ instead of editing CHANGELOG.md directly.\n"
+  },
+  {
+    "key": "v5-click/3837/CLK148",
+    "sql": false,
+    "original": "Trail",
+    "exposure": "none",
+    "trail": [
+      "· Maintainers reject AI-generated pull requests and comments: Several submissions in June 2026 were closed without merging as AI output, and contributors were told not to do it again. (added to this repo)"
+    ],
+    "mex": [],
+    "block": "### CLK148 (PR #3837, closed without merging)\nPR title: prevent HelpFormatter.write_usage from breaking options at hyphens (fixes #3362)\n\nhttps://palletsprojects.com/contributing/llm-ai\n"
+  },
+  {
+    "key": "v5-click/3866/CLK165",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "later",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deep2cee0d3c5817e907dc2192d857c31c22",
+        "when": [
+          "late",
+          "late"
+        ],
+        "claim": "Target feature PRs to `main`, the feature branch.",
+        "ref": "https://github.com/pallets/click/pull/3055"
+      }
+    ],
+    "block": "### CLK165 (PR #3866, merged)\nPR title: Deprecate parameter names that are: not a Python identifier, or a Python Keyword, or not lower-cased\n\n@kdeldycke this should merge into main. I don't we should issue new deprecations on bug fix versions.\n"
+  },
+  {
+    "key": "v5-click/3896/CLK174",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "later",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deep2cee0d3c5817e907dc2192d857c31c22",
+        "when": [
+          "late",
+          "late"
+        ],
+        "claim": "Target feature PRs to `main`, the feature branch.",
+        "ref": "https://github.com/pallets/click/pull/3055"
+      }
+    ],
+    "block": "### CLK174 (PR #3896, merged)\nPR title: Add `context_settings` parameter to `CliRunner.invoke`\n\nThis needs to be rebased on top of main since its a new feature.\n"
+  },
+  {
+    "key": "v5-jint/3056/JINT50",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "early",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deep995465cfbb1c6dbfb74399170a7e6890",
+        "when": [
+          "absent",
+          "absent"
+        ],
+        "claim": "For performance changes, include before-and-after numbers from `Jint.Benchmark` in the `Test plan` field of `.github/pull_request_template.md`.",
+        "ref": ".github/pull_request_template.md"
+      },
+      {
+        "id": "mx_deepa8326dc361f68fc9d0051c990675f576",
+        "when": [
+          "early",
+          "early"
+        ],
+        "claim": "For performance changes, report `Jint.Benchmark` results from a benchmark that simulates the affected workload.",
+        "ref": "https://github.com/sebastienros/jint/pull/2382"
+      }
+    ],
+    "block": "### JINT50 (PR #3056, merged)\nPR title: Default CLR array projection to isolated copies\n\nReviewed as the incremental diff against `sebros/disable-clr-writes-default`. Approving.\n\nThe two defaults compose coherently: with `AllowWrite` now false (#3054), a LiveView array would refuse `push`/element writes, so making `Copy` the default actually *restores* script-side array mutability for the common case — the script gets a snapshot it can freely mutate, and the host graph is isolated. Good sequencing.\n\nThe transactional `ArrayCopyContext` earns its complexity: cyclic and mutually-referential CLR arrays reproduce their cycles in the JS snapshot, partially-built snapshots can never leak into `_objectWrapperCache`/the recent-wrapper ring when a constraint aborts mid-copy (publication is deferred to root success, with a real savepoint/rollback on the recent cache), and the generation-splicing hazard — a cached nested snapshot pointing back into an older copy of the same cycle — is explicitly guarded by `CanReuseCachedArray`. The iterative worklist keeps deep graphs off the native stack, and `CheckInteropProjectionConstraints` is a thoughtful touch: cancellation and an armed `OperationDeadlineConstraint` still bound a host-side projection that has no execution entry to charge.\n\nNotes:\n\n1. **Third default flip in the stack; same versioning point as #3054/#3051.** This one has an extra wrinkle: the LiveView default only shipped in 4.14, so hosts have now been asked to adapt twice in one year. The release notes should present #3054 + #3056 together as one migration story (\"writes need `AllowClrWrite()`, live views need `ArrayConversionMode.LiveView`\"), because the pair reads much more sensibly than either alone.\n2. The benchmark table quotes Copy vs LiveView, but the interesting regression check is new-Copy (with the context bookkeeping) vs the old simple copy loop for the dominant flat, acyclic case — the CWT `Begin`/`Complete` per array isn't free. Non-blocking, but if you have the pre-context numbers handy, put them in the PR body; if flat-array copies got measurably slower, a fast path that skips the context when the element type can't contain an `Array` (primitives, strings, sealed non-array element types) would recover it cheaply.\n3. Doc nit: the enum doc now says non-empty multidimensional arrays \"throw during conversion\" — worth stating the exception type so hosts can catch it deliberately.\n\nStack merge still gated on the #3035 fix below.\n"
+  },
+  {
+    "key": "v5-sqlfluff/8041/SQL28",
+    "sql": true,
+    "original": "MEX",
+    "exposure": "none",
+    "trail": [
+      "· Docs are mid-migration, so make documentation changes in both old and new places (added to this repo)"
+    ],
+    "mex": [
+      {
+        "id": "mx_deep68e8dd384321ebb881a5ded84880e247",
+        "when": [
+          "absent",
+          "absent"
+        ],
+        "claim": "Many files in `docs/source/` and `docsv/` have a twin at the same relative path in the other folder (`.md`, `.rst`), and the team changed both together in 5 commits. When you change a file that has a twin, check the twin and make the matching change there too, adapted to that folder. Files without a twin need nothing.",
+        "ref": "c5d1be3f4921fa98710a5a210826ee064532422a"
+      }
+    ],
+    "block": "### SQL28 (PR #8041, merged)\nPR title: docs(dbt): recommend explicit utf-8 encoding\n\nThanks. As we currently in the middle of moving the docs system from RST to Vitepress, could you make the same changes in  the markdowns in /docsv folder?\n"
+  },
+  {
+    "key": "v5-sqlfluff/8044/SQL32",
+    "sql": true,
+    "original": "MEX",
+    "exposure": "later",
+    "trail": [
+      "· Docs are mid-migration, so make documentation changes in both old and new places (added to this repo)"
+    ],
+    "mex": [
+      {
+        "id": "mx_deep68e8dd384321ebb881a5ded84880e247",
+        "when": [
+          "late",
+          "late"
+        ],
+        "claim": "Many files in `docs/source/` and `docsv/` have a twin at the same relative path in the other folder (`.md`, `.rst`), and the team changed both together in 5 commits. When you change a file that has a twin, check the twin and make the matching change there too, adapted to that folder. Files without a twin need nothing.",
+        "ref": "c5d1be3f4921fa98710a5a210826ee064532422a"
+      }
+    ],
+    "block": "### SQL32 (PR #8044, closed without merging)\nPR title: Clarify fix confirmation in getting started docs\n\nThanks @ishaanlabs-gg  - pls also apply the same modification to the `/docsv` markdown files\n"
+  },
+  {
+    "key": "v5-sqlfluff/8137/SQL81",
+    "sql": true,
+    "original": "MEX",
+    "exposure": "none",
+    "trail": [
+      "· Docs are mid-migration, so make documentation changes in both old and new places (added to this repo)"
+    ],
+    "mex": [
+      {
+        "id": "mx_deep68e8dd384321ebb881a5ded84880e247",
+        "when": [
+          "absent",
+          "absent"
+        ],
+        "claim": "Many files in `docs/source/` and `docsv/` have a twin at the same relative path in the other folder (`.md`, `.rst`), and the team changed both together in 5 commits. When you change a file that has a twin, check the twin and make the matching change there too, adapted to that folder. Files without a twin need nothing.",
+        "ref": "c5d1be3f4921fa98710a5a210826ee064532422a"
+      }
+    ],
+    "block": "### SQL81 (PR #8137, merged)\nPR title: docs: fix developing-rules guide to document crawl_behaviour, not removed fields\n\nThanks @anxkhn  - this makes sense, however the cubic-ai comment is relevant and should be updated accordingly.\n\nAlso, we are in the middle of transitioning to a new documentations system, so could you please add the same updates to the appropriate markdown file under `/docsv` ?\n"
+  },
+  {
+    "key": "v5-sqlfluff/8151/SQL84",
+    "sql": true,
+    "original": "MEX",
+    "exposure": "none",
+    "trail": [
+      "· Docs are mid-migration, so make documentation changes in both old and new places (added to this repo)"
+    ],
+    "mex": [
+      {
+        "id": "mx_deep68e8dd384321ebb881a5ded84880e247",
+        "when": [
+          "absent",
+          "absent"
+        ],
+        "claim": "Many files in `docs/source/` and `docsv/` have a twin at the same relative path in the other folder (`.md`, `.rst`), and the team changed both together in 5 commits. When you change a file that has a twin, check the twin and make the matching change there too, adapted to that folder. Files without a twin need nothing.",
+        "ref": "c5d1be3f4921fa98710a5a210826ee064532422a"
+      }
+    ],
+    "block": "### SQL84 (PR #8151, merged)\nPR title: docs: update dialect contributing guide to current grammar API\n\nHi @anxkhn  - great improvement also!\n\nThe RST update looks good overall, but Example 4 still has one stale symbol: dialect.rst:831 references `postgres.Accessor_Grammar`, while the current grammar name is `AccessorGrammar` in `dialect_postgres.py`. \n\nAlso, given the ongoing docs migration, the same grammar API refresh should be mirrored in `dialect.md` in the `docsv` folder, which still has the old parse_grammar / StartsWith / NamedParser wording.\n"
+  },
+  {
+    "key": "v5-sqlfluff/8277/SQL166",
+    "sql": true,
+    "original": "other",
+    "exposure": "none",
+    "trail": [
+      "· Docs are mid-migration, so make documentation changes in both old and new places (added to this repo)"
+    ],
+    "mex": [],
+    "block": "### SQL166 (PR #8277, merged)\nPR title: feat: support custom Jinja delimiters for Snowflake CLI\n\nHi @JoeJoeflyn , thanks for this PR.\n\nOverall, I think the approach is reasonable.\n\nTwo follow-ups I’d still suggest before merge:\n1. Add a small docs note for the new config keys, even if they map directly to standard Jinja options. Keep in mind we have two docs system in parallel ATM< so update both places.\n2. Extend the variant test so it explicitly proves an additional variant reaches the previously unreached branch, not just that default `{% %}` markers don’t appear.\n\nAlso I'm wondering if we support custom delimiters, every Jinja-specific code path in SQLFluff must consistently read them from the environment.\n"
+  },
+  {
+    "key": "v5-sqlfluff/8277/SQL167",
+    "sql": true,
+    "original": "MEX",
+    "exposure": "none",
+    "trail": [
+      "· Docs are mid-migration, so make documentation changes in both old and new places (added to this repo)"
+    ],
+    "mex": [
+      {
+        "id": "mx_deep68e8dd384321ebb881a5ded84880e247",
+        "when": [
+          "absent",
+          "absent"
+        ],
+        "claim": "Many files in `docs/source/` and `docsv/` have a twin at the same relative path in the other folder (`.md`, `.rst`), and the team changed both together in 5 commits. When you change a file that has a twin, check the twin and make the matching change there too, adapted to that folder. Files without a twin need nothing.",
+        "ref": "c5d1be3f4921fa98710a5a210826ee064532422a"
+      }
+    ],
+    "block": "### SQL167 (PR #8277, merged)\nPR title: feat: support custom Jinja delimiters for Snowflake CLI\n\nHi @JoeJoeflyn - Please don't force push to the PR branch without reason, I cannot review your latest changes properly in isolation, but it requires now a full review.\nAlso I don't see any updated documentation in the `docsv` folder where the new documentation is now resides.\n"
+  },
+  {
+    "key": "v5-sqlfluff/8365/SQL198",
+    "sql": false,
+    "original": "MEX",
+    "exposure": "early",
+    "trail": [],
+    "mex": [
+      {
+        "id": "mx_deep78a3bfd7d9ed1f1bc40ff90618bfd49d",
+        "when": [
+          "early",
+          "early"
+        ],
+        "claim": "When mapping database syntax to SQLFluff segments and grammars, consult the engine’s parser specification if available and use the dialect reference for restrictions and intended use.",
+        "ref": "docs/source/guides/contributing/dialect.rst"
+      }
+    ],
+    "block": "### SQL198 (PR #8365, merged)\nPR title: Snowflake: DCM DEFINE gaps (DEFINE PIPE, DEFINE FILE FORMAT, external stages in DEFINE STAGE)\n\n`DEFINE STAGE` should not accept `COPY_OPTIONS`. DCM definitions follow `CREATE OR ALTER` limitations, and Snowflake does not support copy options on stage definitions. Please remove this clause unless DCM explicitly documents an exception.\n"
+  },
+  {
+    "key": "v5-sqlfluff/8580/SQL254",
+    "sql": true,
+    "original": "MEX",
+    "exposure": "none",
+    "trail": [
+      "· Docs are mid-migration, so make documentation changes in both old and new places (added to this repo)"
+    ],
+    "mex": [
+      {
+        "id": "mx_deep68e8dd384321ebb881a5ded84880e247",
+        "when": [
+          "absent",
+          "absent"
+        ],
+        "claim": "Many files in `docs/source/` and `docsv/` have a twin at the same relative path in the other folder (`.md`, `.rst`), and the team changed both together in 5 commits. When you change a file that has a twin, check the twin and make the matching change there too, adapted to that folder. Files without a twin need nothing.",
+        "ref": "c5d1be3f4921fa98710a5a210826ee064532422a"
+      }
+    ],
+    "block": "### SQL254 (PR #8580, merged)\nPR title: LT05: add a list_wrapping option to fill long lists\n\nHi @devYRPauli thanks for this PR - overall looks good.\n\nCan you please add a few complex templated lists test fixtures as well to have a bit better coverage there?\n\nPls note that the sphinx based RST doc files are being phased out. Can you add the similar documentation to the current markdown based docs to `docsv/configuration/layout.md`\n"
+  }
+]

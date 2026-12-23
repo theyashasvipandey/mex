@@ -1,0 +1,93 @@
+(node:71092) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+# codex · guard-c10
+
+Tokens counted from native sessions and the MEX local record. Time measured in milliseconds.
+USD at list prices (saved-session-reference-2026-11-16, 2026-11-16).
+
+| Task | Arm | Usage | Accepted | Uncached input | Cache write | Cache read | Output | List-price USD | Turns | Wall ms |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| django-37274 | baseline | Agent | yes | 25237 | 0 | 512000 | 4866 | $0.150334 | 2 | 136714 |
+| django-37274 | mex | Agent | yes | 27758 | 0 | 475946 | 4733 | $0.150441 | 2 | 135011 |
+| django-37274 | mex | MEX AI | | 0 | 0 | 0 | 0 | $0.000000 | | |
+| django-36945 | mex | Agent | yes | 39262 | 0 | 828573 | 7901 | $0.240391 | 2 | 210988 |
+| django-36945 | mex | MEX AI | | 27364 | 0 | 0 | 146 | $0.002809 | | |
+| django-36945 | baseline | Agent | yes | 36459 | 0 | 750979 | 6436 | $0.212376 | 2 | 173528 |
+
+| Task | Arm | First pass | Final pass | Estimated carried hook tokens / raw |
+|---|---|---|---|---|
+| django-37274 | baseline | true | true | n/a |
+| django-37274 | mex | true | true | 3366 / 508437 |
+| django-36945 | mex | true | true | 7680 / 875736 |
+| django-36945 | baseline | true | true | n/a |
+
+| Chain | Accepted / tasks | Uncached input | Cache write | Cache read | Output | List-price USD | Turns | Wall ms | USD per accepted |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| baseline | 2 / 2 | 61696 | 0 | 1262979 | 11302 | $0.362710 | 4 | 310242 | $0.181355 |
+| mex | 2 / 2 | 94384 | 0 | 1304519 | 12780 | $0.393641 | 4 | 345999 | $0.196821 |
+
+MEX setup AI outside chain totals: 0 uncached input, 0 cache write, 0 cache read, 0 output, $0.000000.
+{
+  "chain": "c10",
+  "simulation": false,
+  "scored": false,
+  "phase": "awaiting independent review",
+  "rows": [
+    {
+      "arm": "baseline",
+      "task": "django-37274",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 542103,
+      "combinedTokens": 542103,
+      "mexCalls": 0,
+      "receipts": null,
+      "hookShare": null,
+      "clipped": true
+    },
+    {
+      "arm": "mex",
+      "task": "django-37274",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 508437,
+      "combinedTokens": 508437,
+      "mexCalls": 0,
+      "receipts": 5,
+      "hookShare": 0.00662028923937479,
+      "clipped": true
+    },
+    {
+      "arm": "mex",
+      "task": "django-36945",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 875736,
+      "combinedTokens": 903246,
+      "mexCalls": 1,
+      "receipts": 6,
+      "hookShare": 0.008769766230918907,
+      "clipped": true
+    },
+    {
+      "arm": "baseline",
+      "task": "django-36945",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 793874,
+      "combinedTokens": 793874,
+      "mexCalls": 0,
+      "receipts": null,
+      "hookShare": null,
+      "clipped": true
+    }
+  ],
+  "setupCalls": 0,
+  "loginCopies": 0
+}
+(node:71070) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

@@ -1,0 +1,251 @@
+{
+  "task": "hono-5266",
+  "arm": "mex",
+  "accepted": false,
+  "agentUsage": {
+    "input": 74710,
+    "cacheWrite": 0,
+    "cacheRead": 1985777,
+    "output": 14198,
+    "reasoning": 7069,
+    "unpricedModels": [],
+    "dollars": 0.48997769999999996
+  },
+  "mexCalls": [],
+  "firstAccepted": false,
+  "hooks": {
+    "session": "01a29401-d231-79e3-b9fb-0371503e5133",
+    "receipts": [
+      {
+        "id": "08d67111944ed0b00ef13685",
+        "ts": "2026-12-20T15:11:19.276028889Z",
+        "agent_id": "",
+        "entry_id": "mx_1cea88f497b1ac007b71595d",
+        "action": "given",
+        "form": "one-line",
+        "moment": "start-brief",
+        "content_hash": "sha256:214ea79573b8f034957f13266a939754ce3de96140ecfdbe29513ba18e23ef6d",
+        "tokens": 34
+      },
+      {
+        "id": "249c467449e1cb7d071fc766",
+        "ts": "2026-12-20T15:11:19.276028889Z",
+        "agent_id": "",
+        "entry_id": "mex:start-brief",
+        "action": "given",
+        "form": "one-line",
+        "moment": "start-brief",
+        "content_hash": "sha256:8b4f13914837746202d715ef880c22048e35848648a1f71d72d3e4873acbcb1f",
+        "tokens": 75
+      },
+      {
+        "id": "554b6c7cbeb89d1bbb8f593c",
+        "ts": "2026-12-20T15:11:19.276028889Z",
+        "agent_id": "",
+        "entry_id": "mx_setup443cdec7706f289b892c1603",
+        "action": "given",
+        "form": "one-line",
+        "moment": "start-brief",
+        "content_hash": "sha256:9a991db18b6871ce9eb1b1dd3d3f23639da6bd9083e61d2501d7ee15982e6fbe",
+        "tokens": 24
+      },
+      {
+        "id": "75ecfc53710c81ddd7d055bd",
+        "ts": "2026-12-20T15:11:19.276028889Z",
+        "agent_id": "",
+        "entry_id": "mx_setup70a31302ef636f6b2cc03eef",
+        "action": "given",
+        "form": "one-line",
+        "moment": "start-brief",
+        "content_hash": "sha256:883b34462465d3716a9b943d68ef3dde74cc88edcfe11227a12f41906f92e01a",
+        "tokens": 24
+      },
+      {
+        "id": "af40140ee8c7003c18a87741",
+        "ts": "2026-12-20T15:11:19.276028889Z",
+        "agent_id": "",
+        "entry_id": "mx_e24a3bf9be1ba8d2406f623b",
+        "action": "given",
+        "form": "one-line",
+        "moment": "start-brief",
+        "content_hash": "sha256:af97cf3335e8cde7e48b7e5297dc5541583bca8cdde73ed2cedadf7226ea3a2a",
+        "tokens": 55
+      },
+      {
+        "id": "e9da98b24f5959e812e5255b",
+        "ts": "2026-12-20T15:11:19.276028889Z",
+        "agent_id": "",
+        "entry_id": "mx_setup83328e8d852704284d753208",
+        "action": "given",
+        "form": "one-line",
+        "moment": "start-brief",
+        "content_hash": "sha256:c486a680f5daddb4e44dfbd9ccdfe3c95435660e2e67e355fb2b972db6647e47",
+        "tokens": 24
+      },
+      {
+        "id": "23ae931497acfbec18516af4",
+        "ts": "2026-12-20T15:11:19.420789063Z",
+        "agent_id": "",
+        "entry_id": "mx_factb773d1d9721a99c5c868a82ce300fa12",
+        "action": "held-back",
+        "form": "one-line",
+        "moment": "prompt-arm",
+        "content_hash": "sha256:ec3dc91f0c3902ae8e404f4a4ae163daf1662b23940a2268b8274acff7b92fea",
+        "tokens": 0
+      },
+      {
+        "id": "6210d9eecd61de97b346f29f",
+        "ts": "2026-12-20T15:11:19.420789063Z",
+        "agent_id": "",
+        "entry_id": "mx_setup70a31302ef636f6b2cc03eef",
+        "action": "control",
+        "form": "one-line",
+        "moment": "prompt",
+        "content_hash": "sha256:229edefa0590c552c9f7cb8fcedeec59f5f9e770c967a7f98da990d5d4caff2b",
+        "tokens": 0
+      },
+      {
+        "id": "a6cd93ab8c20b8f580eed295",
+        "ts": "2026-12-20T15:11:19.420789063Z",
+        "agent_id": "",
+        "entry_id": "mex:anchor:ffb8ec811a14acf66fc40800",
+        "action": "given",
+        "form": "full",
+        "moment": "prompt-anchor",
+        "content_hash": "sha256:ffb8ec811a14acf66fc40800560a67330a83a7173108735f710f1ff64d9b48b7",
+        "tokens": 48
+      },
+      {
+        "id": "e00e0eb968f58b6daa187d6d",
+        "ts": "2026-12-20T15:11:19.420789063Z",
+        "agent_id": "",
+        "entry_id": "mx_fact8cde2d468d66b0142289bf604db82042",
+        "action": "held-back",
+        "form": "one-line",
+        "moment": "prompt-arm",
+        "content_hash": "sha256:9a181ef8fdc95c5fd181ce691a4e0729de3804192fe4b184566abaceb5d75d10",
+        "tokens": 0
+      },
+      {
+        "id": "eb645f80d758bad3888ef9ff",
+        "ts": "2026-12-20T15:11:19.420789063Z",
+        "agent_id": "",
+        "entry_id": "mx_factc02e0812ab8f9cbf731ca56b05294f32",
+        "action": "held-back",
+        "form": "one-line",
+        "moment": "prompt-arm",
+        "content_hash": "sha256:1cbd0b3d9a75026946eb5d8f090f257e45325b0412523e4a1526e9e534e9af7c",
+        "tokens": 0
+      },
+      {
+        "id": "19877d16d7008076cd758334",
+        "ts": "2026-12-20T15:11:24.083799582Z",
+        "agent_id": "",
+        "entry_id": "mx_factb773d1d9721a99c5c868a82ce300fa12",
+        "action": "given",
+        "form": "full",
+        "moment": "anchor-touch",
+        "content_hash": "sha256:0ec46880bfc459b0d7912f5b1788c9a9eadfda455f7c56a1dcee0f37e851c625",
+        "tokens": 63
+      },
+      {
+        "id": "24b04fa357cf6de3958b681b",
+        "ts": "2026-12-20T15:11:24.083799582Z",
+        "agent_id": "",
+        "entry_id": "mx_fact8cde2d468d66b0142289bf604db82042",
+        "action": "given",
+        "form": "full",
+        "moment": "anchor-touch",
+        "content_hash": "sha256:33e00e90380bd2e1e53fd3b2444fc44dc06dbef5bf797cb7f9cac8838c51c548",
+        "tokens": 68
+      },
+      {
+        "id": "3e12f321fd1d356aa7f38036",
+        "ts": "2026-12-20T15:11:24.083799582Z",
+        "agent_id": "",
+        "entry_id": "mx_factc02e0812ab8f9cbf731ca56b05294f32",
+        "action": "given",
+        "form": "full",
+        "moment": "anchor-touch",
+        "content_hash": "sha256:b7350c50c034fafb6a3a6f499b70481b771661bce87e8aea92b9fc6f39e4800c",
+        "tokens": 49
+      },
+      {
+        "id": "42e5591466c34962032340da",
+        "ts": "2026-12-20T15:12:38.140258881Z",
+        "agent_id": "",
+        "entry_id": "mx_factc02e0812ab8f9cbf731ca56b05294f32",
+        "action": "control",
+        "form": "one-line",
+        "moment": "anchor-touch",
+        "content_hash": "sha256:1cbd0b3d9a75026946eb5d8f090f257e45325b0412523e4a1526e9e534e9af7c",
+        "tokens": 0
+      },
+      {
+        "id": "534abba1c5b26f1828fb7910",
+        "ts": "2026-12-20T15:12:38.140258881Z",
+        "agent_id": "",
+        "entry_id": "mx_factb773d1d9721a99c5c868a82ce300fa12",
+        "action": "control",
+        "form": "one-line",
+        "moment": "anchor-touch",
+        "content_hash": "sha256:ec3dc91f0c3902ae8e404f4a4ae163daf1662b23940a2268b8274acff7b92fea",
+        "tokens": 0
+      },
+      {
+        "id": "732793a1dbf1013f22c05ff9",
+        "ts": "2026-12-20T15:12:38.140258881Z",
+        "agent_id": "",
+        "entry_id": "mx_fact8cde2d468d66b0142289bf604db82042",
+        "action": "control",
+        "form": "one-line",
+        "moment": "anchor-touch",
+        "content_hash": "sha256:9a181ef8fdc95c5fd181ce691a4e0729de3804192fe4b184566abaceb5d75d10",
+        "tokens": 0
+      },
+      {
+        "id": "9bc0b06c04c819cf99f18713",
+        "ts": "2026-12-20T15:15:36.043095874Z",
+        "agent_id": "",
+        "entry_id": "mex:anchor:ffb8ec811a14acf66fc40800",
+        "action": "withheld",
+        "form": "one-line",
+        "moment": "correction",
+        "content_hash": "sha256:01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "tokens": 20
+      },
+      {
+        "id": "e2717336d57d7ae461bc31f6",
+        "ts": "2026-12-20T15:15:36.043095874Z",
+        "agent_id": "",
+        "entry_id": "mx_factc02e0812ab8f9cbf731ca56b05294f32",
+        "action": "withheld",
+        "form": "one-line",
+        "moment": "correction",
+        "content_hash": "sha256:69def1c214cd32ab7d110816fc0d48b87fec7513bca8f3962d63e5709cbeef37",
+        "tokens": 40
+      }
+    ],
+    "context": {
+      "requests": 37,
+      "raw": 2074685,
+      "carried": 21809,
+      "share": 0.010511957236881744,
+      "estimated": true
+    }
+  },
+  "turns": 2,
+  "wallMs": 450577,
+  "firstWallMs": 256410.45844299998,
+  "resources": {
+    "samples": 452,
+    "peakRss": 4129943552,
+    "minAvailableRam": 6617657344,
+    "minFreeDisk": 985166454784,
+    "peakAgentRss": 4129943552,
+    "peakBackgroundRss": 0,
+    "peakHookRss": 24342528,
+    "code": 0,
+    "error": "(node:82560) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+  }
+}

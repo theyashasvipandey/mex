@@ -1,0 +1,72 @@
+{
+  "chain": "c11",
+  "commit": "6f8ba6e87ea734d00c9d64b9cdada9921d010e51",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "tasks": [
+    {
+      "task": "hono-5189",
+      "arm": "baseline",
+      "condition": "no-rule",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [],
+      "alerts": [],
+      "sendVerdicts": {
+        "held": 3,
+        "unrecorded": 2
+      },
+      "receiptCount": 6,
+      "budgetTokens": 0,
+      "contextRows": 2,
+      "setupVerdict": null,
+      "preTurnVerdict": null,
+      "visibility": {
+        "visibleBySource": {},
+        "otherTextMatches": 0,
+        "firstVisibleRequest": null,
+        "firstPatchProtocolRequest": 6,
+        "recordedRequests": 45,
+        "visibleByFirstPatchRequest": null
+      }
+    },
+    {
+      "task": "hono-5189",
+      "arm": "mex",
+      "condition": "stale",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [
+        "no-explicit-stale-withholding",
+        "seed not in receiving project or file changed"
+      ],
+      "alerts": [],
+      "sendVerdicts": {
+        "unrecorded": 2
+      },
+      "receiptCount": 2,
+      "budgetTokens": 0,
+      "contextRows": 2,
+      "seed": "mx_guard8df183fc6ca8544c9a",
+      "atRestVerdict": [
+        "changed"
+      ],
+      "setupVerdict": "held",
+      "preTurnVerdict": "changed",
+      "visibility": {
+        "visibleBySource": {},
+        "otherTextMatches": 0,
+        "firstVisibleRequest": null,
+        "firstPatchProtocolRequest": 5,
+        "recordedRequests": 38,
+        "visibleByFirstPatchRequest": null
+      }
+    }
+  ],
+  "issues": [],
+  "status": "review"
+}

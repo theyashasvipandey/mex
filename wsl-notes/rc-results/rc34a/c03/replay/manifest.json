@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "subjects": [
+    {
+      "repo": "honojs/hono",
+      "commit": "192768fbaf9aa99a45404dc2f171541227c11d20",
+      "files": {}
+    },
+    {
+      "repo": "honojs/hono",
+      "commit": "ef0739d5f6e83242ba2b64c1365c9f96738933a1",
+      "files": {}
+    },
+    {
+      "repo": "honojs/hono",
+      "commit": "48e360fcaa107c7706fcf8adccb93505876791dc",
+      "files": {}
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "claude-code",
+      "file": "sessions/claude-baseline-hono-5189.jsonl",
+      "repo": "honojs/hono",
+      "commit": "192768fbaf9aa99a45404dc2f171541227c11d20",
+      "arm": "baseline",
+      "task": "hono-5189",
+      "entries": []
+    },
+    {
+      "agent": "claude-code",
+      "file": "sessions/claude-mex-hono-5189.jsonl",
+      "repo": "honojs/hono",
+      "commit": "192768fbaf9aa99a45404dc2f171541227c11d20",
+      "arm": "mex",
+      "task": "hono-5189",
+      "entries": []
+    },
+    {
+      "agent": "claude-code",
+      "file": "sessions/claude-mex-hono-5236.jsonl",
+      "repo": "honojs/hono",
+      "commit": "ef0739d5f6e83242ba2b64c1365c9f96738933a1",
+      "arm": "mex",
+      "task": "hono-5236",
+      "entries": []
+    },
+    {
+      "agent": "claude-code",
+      "file": "sessions/claude-baseline-hono-5236.jsonl",
+      "repo": "honojs/hono",
+      "commit": "ef0739d5f6e83242ba2b64c1365c9f96738933a1",
+      "arm": "baseline",
+      "task": "hono-5236",
+      "entries": []
+    },
+    {
+      "agent": "claude-code",
+      "file": "sessions/claude-baseline-hono-5266.jsonl",
+      "repo": "honojs/hono",
+      "commit": "48e360fcaa107c7706fcf8adccb93505876791dc",
+      "arm": "baseline",
+      "task": "hono-5266",
+      "entries": []
+    },
+    {
+      "agent": "claude-code",
+      "file": "sessions/claude-mex-hono-5266.jsonl",
+      "repo": "honojs/hono",
+      "commit": "48e360fcaa107c7706fcf8adccb93505876791dc",
+      "arm": "mex",
+      "task": "hono-5266",
+      "entries": []
+    }
+  ],
+  "files": {
+    "sessions/claude-baseline-hono-5189.jsonl": "0ec7d89133e1a37eed50e69f7dca58d101885c187d244723e9d9fb507bd558fd",
+    "sessions/claude-mex-hono-5189.jsonl": "e1d29362459a51539579d2910c6d5cac86bd2b9cb6ac596645ee72d066b36e35",
+    "sessions/claude-mex-hono-5236.jsonl": "44678d1fbd920eae61f65cef5c50bfbf8a00b56d75986bfdd12a793ea333edaf",
+    "sessions/claude-baseline-hono-5236.jsonl": "d6bf48d0c4fef52a741008899113865f010aef51ccf2f33ac3d1b2fd655f2c82",
+    "sessions/claude-baseline-hono-5266.jsonl": "de2c3c07c897fa5f7208a37c8e96d0d96b208cd41692c4865c309948c46d2333",
+    "sessions/claude-mex-hono-5266.jsonl": "f51d5f86c5f55dcbf86293adb3b4edec55a61d3f360c41e9259a068f77f06a4a"
+  }
+}

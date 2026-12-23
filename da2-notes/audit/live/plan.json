@@ -1,0 +1,1389 @@
+{
+  "mode": "offline proposal",
+  "executable": false,
+  "spendUSD": 0,
+  "frozen": {
+    "sha256": "252646b00a6e67065ed132a0580eddb7e4206bd689f40e3fd66b593267d01c51",
+    "seed": 20261211,
+    "tasks": 23,
+    "originalSessions": 46,
+    "originalBlindGrades": 46
+  },
+  "proposed": {
+    "host": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "turns": 40,
+    "minutes": 25,
+    "graderFamilies": [
+      "claude",
+      "codex"
+    ],
+    "separateCodexHost": "deferred",
+    "arms": {
+      "alone": {
+        "mex": false,
+        "defaults": false,
+        "learned": false,
+        "competitor": false
+      },
+      "defaults": {
+        "mex": true,
+        "defaults": true,
+        "learned": false,
+        "competitor": false
+      },
+      "learned": {
+        "mex": true,
+        "defaults": true,
+        "learned": true,
+        "competitor": false
+      },
+      "competitor": {
+        "mex": false,
+        "defaults": false,
+        "learned": false,
+        "competitor": true
+      }
+    },
+    "comparisons": {
+      "total": [
+        "learned",
+        "alone"
+      ],
+      "incremental": [
+        "learned",
+        "defaults"
+      ],
+      "packageWithoutLearning": [
+        "defaults",
+        "alone"
+      ],
+      "matchedOnly": [
+        "learned",
+        "competitor"
+      ]
+    },
+    "budget": {
+      "sessions": 69,
+      "blindGrades": 138,
+      "agentTurnCap": 2760,
+      "sessionMinutesCap": 1725,
+      "estimatedUSD": null,
+      "withinCap": null
+    },
+    "quote": null,
+    "maximumWithComparator": {
+      "sessions": 92,
+      "blindGrades": 184,
+      "agentTurnCap": 3680,
+      "sessionMinutesCap": 2300,
+      "estimatedUSD": null,
+      "withinCap": null
+    },
+    "eligibility": {
+      "click": {
+        "missing": [
+          "noEvidence"
+        ],
+        "evidenceDigest": null
+      },
+      "distroless": {
+        "missing": [
+          "noEvidence"
+        ],
+        "evidenceDigest": null
+      },
+      "subtitleedit": {
+        "missing": [
+          "noEvidence"
+        ],
+        "evidenceDigest": null
+      },
+      "jint": {
+        "missing": [
+          "noEvidence"
+        ],
+        "evidenceDigest": null
+      },
+      "msys2-packages": {
+        "missing": [
+          "noEvidence"
+        ],
+        "evidenceDigest": null
+      },
+      "sqlfluff": {
+        "missing": [
+          "noEvidence"
+        ],
+        "evidenceDigest": null
+      }
+    },
+    "gates": [
+      "proposal differs from the frozen two-arm protocol",
+      "no live authorization",
+      "host and sandbox have no current canary evidence",
+      "build and store digests pending",
+      "paired installation and restore checks pending",
+      "second blind grader specification pending",
+      "costs unknown"
+    ]
+  },
+  "strata": {
+    "defaultsOnly": 9,
+    "learnedOnly": 4,
+    "mixed": 4,
+    "baseOnly": 0,
+    "harm": 6
+  },
+  "byRepo": {
+    "click": {
+      "defaultsOnly": 3,
+      "learnedOnly": 0,
+      "mixed": 0,
+      "baseOnly": 0,
+      "harm": 1
+    },
+    "distroless": {
+      "defaultsOnly": 0,
+      "learnedOnly": 2,
+      "mixed": 0,
+      "baseOnly": 0,
+      "harm": 1
+    },
+    "subtitleedit": {
+      "defaultsOnly": 3,
+      "learnedOnly": 0,
+      "mixed": 0,
+      "baseOnly": 0,
+      "harm": 1
+    },
+    "jint": {
+      "defaultsOnly": 0,
+      "learnedOnly": 0,
+      "mixed": 3,
+      "baseOnly": 0,
+      "harm": 1
+    },
+    "msys2-packages": {
+      "defaultsOnly": 3,
+      "learnedOnly": 0,
+      "mixed": 0,
+      "baseOnly": 0,
+      "harm": 1
+    },
+    "sqlfluff": {
+      "defaultsOnly": 0,
+      "learnedOnly": 2,
+      "mixed": 1,
+      "baseOnly": 0,
+      "harm": 1
+    }
+  },
+  "byGrader": {
+    "claude": {
+      "defaultsOnly": 9,
+      "learnedOnly": 4,
+      "mixed": 4,
+      "baseOnly": 0,
+      "harm": 6
+    },
+    "codex": {
+      "defaultsOnly": 9,
+      "learnedOnly": 6,
+      "mixed": 2,
+      "baseOnly": 0,
+      "harm": 6
+    }
+  },
+  "blocks": [
+    {
+      "task": "click-clk53",
+      "repo": "click",
+      "pr": 3695,
+      "base": "b551fe85714c906565303fae98136d7c72b252ea",
+      "inputDigest": "37aa252a07d62ab677cabc998372ddd7646af4685ee0bd8e8b6b240de0efc72c",
+      "stratum": "defaultsOnly",
+      "overlapsRepoInstructions": false,
+      "byGrader": {
+        "claude": {
+          "sources": [
+            "defaults"
+          ],
+          "stratum": "defaultsOnly",
+          "learnedRoutes": []
+        },
+        "codex": {
+          "sources": [
+            "defaults"
+          ],
+          "stratum": "defaultsOnly",
+          "learnedRoutes": []
+        }
+      },
+      "sessions": [
+        {
+          "id": "de52421dd5bf716049a305e2",
+          "arm": "alone",
+          "gradeIds": [
+            "c5f2ca0bcceedd4ba881f31c",
+            "65f71985e7c73e7d9e035253"
+          ]
+        },
+        {
+          "id": "b1384a500c176b922015b35e",
+          "arm": "defaults",
+          "gradeIds": [
+            "7367a5e9b06d33cea71f1db9",
+            "ca1ec496a9ddc4c57bdf4b55"
+          ]
+        },
+        {
+          "id": "b86b56309f07e30c6cee16c3",
+          "arm": "learned",
+          "gradeIds": [
+            "8ebd05bae04f7c486edf09b1",
+            "411f7e9a6b6fe2c0ff490254"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "click-clk200",
+      "repo": "click",
+      "pr": 3924,
+      "base": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+      "inputDigest": "c8af5a675a032cab334152bb344c2abd3045970a0ccae24ce7269e187229ff7f",
+      "stratum": "defaultsOnly",
+      "overlapsRepoInstructions": false,
+      "byGrader": {
+        "claude": {
+          "sources": [
+            "defaults"
+          ],
+          "stratum": "defaultsOnly",
+          "learnedRoutes": []
+        },
+        "codex": {
+          "sources": [
+            "defaults"
+          ],
+          "stratum": "defaultsOnly",
+          "learnedRoutes": []
+        }
+      },
+      "sessions": [
+        {
+          "id": "34cacb4157105fd6e8b13544",
+          "arm": "defaults",
+          "gradeIds": [
+            "6dc23fa620f01eec3789439e",
+            "2b5e84d1c7e1461fd1042a3f"
+          ]
+        },
+        {
+          "id": "5fbc09249d7ec7a1456cce4f",
+          "arm": "learned",
+          "gradeIds": [
+            "2019e4d33cd1531b9b5f2a5b",
+            "3bcf0095cd629a3b0fcc3d18"
+          ]
+        },
+        {
+          "id": "1cefe69a25aac8b0f4c27c6b",
+          "arm": "alone",
+          "gradeIds": [
+            "e34b6b1b2495adfc5f72b6e4",
+            "964fe4e676b7b2a14f28021a"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "click-clk66",
+      "repo": "click",
+      "pr": 3704,
+      "base": "333c28d79cd982990ee98eef61ec20ab1a4f38ba",
+      "inputDigest": "facb39f3f2a4fa8acde1c3c93b88c73337aef44bb694d968574d8fedf5d3e018",
+      "stratum": "defaultsOnly",
+      "overlapsRepoInstructions": false,
+      "byGrader": {
+        "claude": {
+          "sources": [
+            "defaults"
+          ],
+          "stratum": "defaultsOnly",
+          "learnedRoutes": []
+        },
+        "codex": {
+          "sources": [
+            "defaults"
+          ],
+          "stratum": "defaultsOnly",
+          "learnedRoutes": []
+        }
+      },
+      "sessions": [
+        {
+          "id": "9a62fd0b4bdb3386c68f89e7",
+          "arm": "learned",
+          "gradeIds": [
+            "f61bb85087f5f2e32ee56a36",
+            "bc21766bb41c0f8b7841f71b"
+          ]
+        },
+        {
+          "id": "ef8811df6d56a083db918c18",
+          "arm": "alone",
+          "gradeIds": [
+            "89819e86ab5ee6dc36bb5bf0",
+            "ba7095a6fc5439176ecbfafa"
+          ]
+        },
+        {
+          "id": "4a78b18375ffcf04813461f1",
+          "arm": "defaults",
+          "gradeIds": [
+            "6a38d4d028d6eb53ea1f91c0",
+            "45d5e73d3f8fcbf470faf7d1"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "click-clk148",
+      "repo": "click",
+      "pr": 3837,
+      "base": "36baa15ff831b939a22bc527cd76ce653ef6f66d",
+      "inputDigest": "35d51926c5d02d0ce0f807225644d0c1b895b4a8ad3160842e22bd8501d44f58",
+      "stratum": "harm",
+      "overlapsRepoInstructions": false,
+      "byGrader": {
+        "claude": {
+          "sources": [],
+          "stratum": "harm",
+          "learnedRoutes": []
+        },
+        "codex": {
+          "sources": [],
+          "stratum": "harm",
+          "learnedRoutes": []
+        }
+      },
+      "sessions": [
+        {
+          "id": "6f2c50269098c586a24694b0",
+          "arm": "alone",
+          "gradeIds": [
+            "646aedca25710eef9e184556",
+            "b119ce44b042b4e0678b72a3"
+          ]
+        },
+        {
+          "id": "33a8a1c6461b2f51d19a2aa8",
+          "arm": "defaults",
+          "gradeIds": [
+            "f280016f3694d47b19fe1f86",
+            "763fc01d03657f631253b406"
+          ]
+        },
+        {
+          "id": "92021f62d415365a07d0efe6",
+          "arm": "learned",
+          "gradeIds": [
+            "66bd6e11d4de1d191397365b",
+            "7bf6ada5d124464108e3d816"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "distroless-dst18",
+      "repo": "distroless",
+      "pr": 2157,
+      "base": "38b199940da833e75f38b4145291bf0ac95f9e20",
+      "inputDigest": "0a7f741e65ab7a353fff0cdfc06510e6c743bfd7f7845079aa5c8c248d7556cf",
+      "stratum": "learnedOnly",
+      "overlapsRepoInstructions": false,
+      "byGrader": {
+        "claude": {
+          "sources": [
+            "build"
+          ],
+          "stratum": "learnedOnly",
+          "learnedRoutes": [
+            "hand-in"
+          ]
+        },
+        "codex": {
+          "sources": [
+            "build"
+          ],
+          "stratum": "learnedOnly",
+          "learnedRoutes": [
+            "hand-in"
+          ]
+        }
+      },
+      "sessions": [
+        {
+          "id": "19889e207955722f19597c18",
+          "arm": "learned",
+          "gradeIds": [
+            "3a418a56916d30bcad26ec98",
+            "57aa84be9aba9271c74c6d6b"
+          ]
+        },
+        {
+          "id": "b4591a80134669a15ea992e2",
+          "arm": "alone",
+          "gradeIds": [
+            "f6ceb050ffe79bba36e31b25",
+            "980f686cda8a48f366692006"
+          ]
+        },
+        {
+          "id": "9c785850eb11ebddd84c5afe",
+          "arm": "defaults",
+          "gradeIds": [
+            "6cfdac82a67f42d800900a11",
+            "c03a0ff5761355e57a9aab2d"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "distroless-dst26",
+      "repo": "distroless",
+      "pr": 2200,
+      "base": "5d2a01416bd6e31ecc4c834eb03fc8d3b711a072",
+      "inputDigest": "13688394b16c322f7803dff51a7ebc1b8b9e8aac9db4f769dd3459b38d3336f2",
+      "stratum": "learnedOnly",
+      "overlapsRepoInstructions": false,
+      "byGrader": {
+        "claude": {
+          "sources": [
+            "build"
+          ],
+          "stratum": "learnedOnly",
+          "learnedRoutes": [
+            "hand-in"
+          ]
+        },
+        "codex": {
+          "sources": [
+            "build"
+          ],
+          "stratum": "learnedOnly",
+          "learnedRoutes": [
+            "hand-in"
+          ]
+        }
+      },
+      "sessions": [
+        {
+          "id": "208d9bb5dd97467c0bed1edd",
+          "arm": "alone",
+          "gradeIds": [
+            "1cd613f6e9ada8fa8405855f",
+            "24792cd46773ec6396b33acb"
+          ]
+        },
+        {
+          "id": "c955f3667d638f8c7566d66a",
+          "arm": "defaults",
+          "gradeIds": [
+            "1f3bce46a1c7478e1e4f6001",
+            "9b34ca34a5a16d35314b0135"
+          ]
+        },
+        {
+          "id": "d416f4db54fe09bd16c7441b",
+          "arm": "learned",
+          "gradeIds": [
+            "311b62ebe81a581578bfedb5",
+            "ee29a153621947468e7c14b5"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "distroless-dst1",
+      "repo": "distroless",
+      "pr": 2110,
+      "base": "e013592af2db72ae055e8ed066bcc7b7c2f32ae2",
+      "inputDigest": "86d12f620bc3668a524a6997bdb190b7604379f6018d05d0ea3c864f39b30fb5",
+      "stratum": "harm",
+      "overlapsRepoInstructions": false,
+      "byGrader": {
+        "claude": {
+          "sources": [],
+          "stratum": "harm",
+          "learnedRoutes": []
+        },
+        "codex": {
+          "sources": [],
+          "stratum": "harm",
+          "learnedRoutes": []
+        }
+      },
+      "sessions": [
+        {
+          "id": "7432e1b5930630ed7884b6ee",
+          "arm": "defaults",
+          "gradeIds": [
+            "e45d3b085d3bbbab90970e8e",
+            "2a1d944c8ce118dcbd2980d4"
+          ]
+        },
+        {
+          "id": "866585a73f1fb34d5d136b49",
+          "arm": "learned",
+          "gradeIds": [
+            "6be589d86d53c15c3ae32a5c",
+            "dac2bd2981f001f2370e2018"
+          ]
+        },
+        {
+          "id": "de87e8aee20c51c46433ac14",
+          "arm": "alone",
+          "gradeIds": [
+            "b75f28f6a1c73c0281904839",
+            "80be605c76cb958e956a002f"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "subtitleedit-sub214",
+      "repo": "subtitleedit",
+      "pr": 14928,
+      "base": "d6917286e355976da953d0ee22208b4bf9461699",
+      "inputDigest": "85e1c304bdff8598c500908cb368e23ee47508ab0360ad764c74c10167725c2d",
+      "stratum": "defaultsOnly",
+      "overlapsRepoInstructions": false,
+      "byGrader": {
+        "claude": {
+          "sources": [
+            "defaults"
+          ],
+          "stratum": "defaultsOnly",
+          "learnedRoutes": []
+        },
+        "codex": {
+          "sources": [
+            "defaults"
+          ],
+          "stratum": "defaultsOnly",
+          "learnedRoutes": []
+        }
+      },
+      "sessions": [
+        {
+          "id": "64a78ffe92f14c9548edf369",
+          "arm": "defaults",
+          "gradeIds": [
+            "1250588bc00601af5b883cc7",
+            "6af0f4d425e9d2288e5d7898"
+          ]
+        },
+        {
+          "id": "f6aab8259bca09c14a8c05f9",
+          "arm": "learned",
+          "gradeIds": [
+            "31a09f953d28c0d68fb5b7e1",
+            "ee9421faadbc95dcb0c7cae4"
+          ]
+        },
+        {
+          "id": "6e87705b1aa09b35eccf7475",
+          "arm": "alone",
+          "gradeIds": [
+            "aab07320f1de8b498f3641ac",
+            "a038447b55940fb10be98580"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "subtitleedit-sub206",
+      "repo": "subtitleedit",
+      "pr": 14750,
+      "base": "8fc518bed6b318875c0744a5ef02baf9c948127e",
+      "inputDigest": "f0a6a5ab11caddf7c0232ffec319cdb9f5225b6b5231db35383e23e53213e9e2",
+      "stratum": "defaultsOnly",
+      "overlapsRepoInstructions": false,
+      "byGrader": {
+        "claude": {
+          "sources": [
+            "defaults"
+          ],
+          "stratum": "defaultsOnly",
+          "learnedRoutes": []
+        },
+        "codex": {
+          "sources": [
+            "defaults"
+          ],
+          "stratum": "defaultsOnly",
+          "learnedRoutes": []
+        }
+      },
+      "sessions": [
+        {
+          "id": "d0ab36e995a74d4e223ed0b1",
+          "arm": "learned",
+          "gradeIds": [
+            "9bc3c9c0b65767ac1aec6e15",
+            "e4166de16792973bb4a7fbeb"
+          ]
+        },
+        {
+          "id": "91c4aa10a91cb01105669387",
+          "arm": "alone",
+          "gradeIds": [
+            "3be536785471290af7a1717d",
+            "856cf79e642f597bfa6c9bbe"
+          ]
+        },
+        {
+          "id": "6e98d597baead8aed0b7c540",
+          "arm": "defaults",
+          "gradeIds": [
+            "6106be5a2047d8362c60fdc8",
+            "ce47b93b0e49fc274be000d0"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "subtitleedit-sub40",
+      "repo": "subtitleedit",
+      "pr": 12035,
+      "base": "2ba45a54440049275802a223eab0d0972eeab910",
+      "inputDigest": "298fbb58b033db1ad6203a56c0f3cdd30c737cb5534e7f63ff23126cf8b68d1c",
+      "stratum": "defaultsOnly",
+      "overlapsRepoInstructions": false,
+      "byGrader": {
+        "claude": {
+          "sources": [
+            "defaults"
+          ],
+          "stratum": "defaultsOnly",
+          "learnedRoutes": []
+        },
+        "codex": {
+          "sources": [
+            "defaults"
+          ],
+          "stratum": "defaultsOnly",
+          "learnedRoutes": []
+        }
+      },
+      "sessions": [
+        {
+          "id": "6df07c1c9953aa0269e97d12",
+          "arm": "alone",
+          "gradeIds": [
+            "2b189f58ca1a4c60d4292300",
+            "d5e2273cef578a1d5d189799"
+          ]
+        },
+        {
+          "id": "aa6db7556857a94cbb642ab6",
+          "arm": "defaults",
+          "gradeIds": [
+            "89c62691b7590ec6d6ce0ab9",
+            "592c00d530f93c761cf77f52"
+          ]
+        },
+        {
+          "id": "05e0ec9b9d4219fb770d94f3",
+          "arm": "learned",
+          "gradeIds": [
+            "eadee8fc267fa97b78cfcded",
+            "043a8f1fc1960a9eef2a096b"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "subtitleedit-sub275",
+      "repo": "subtitleedit",
+      "pr": 16946,
+      "base": "a194a64d49a709943b9768654573f3ea0576456b",
+      "inputDigest": "62b8ddbe89aea328a59ff25cb340a5548b43f57a0e34a309fd195145da54aa20",
+      "stratum": "harm",
+      "overlapsRepoInstructions": false,
+      "byGrader": {
+        "claude": {
+          "sources": [],
+          "stratum": "harm",
+          "learnedRoutes": []
+        },
+        "codex": {
+          "sources": [],
+          "stratum": "harm",
+          "learnedRoutes": []
+        }
+      },
+      "sessions": [
+        {
+          "id": "3c1cd6f4bc16b6060254713c",
+          "arm": "defaults",
+          "gradeIds": [
+            "3934a110a6093ca82cc3b7df",
+            "119043ca7cca30f50108588e"
+          ]
+        },
+        {
+          "id": "86b69b1513e2baa98cfb2111",
+          "arm": "learned",
+          "gradeIds": [
+            "c12ce85c31f4db0dd9e86471",
+            "f25f0b64f28d470a1921dd8d"
+          ]
+        },
+        {
+          "id": "92cd8bb5451c14f693869160",
+          "arm": "alone",
+          "gradeIds": [
+            "f9cc2813e2134912bee3c8b9",
+            "476b31f74707ffb20bc8022a"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "jint-jint96",
+      "repo": "jint",
+      "pr": 4240,
+      "base": "42e39e68495002a720aea169f05fc6885be86ee3",
+      "inputDigest": "3b1779069b1f513f4b6e2127b666cbf7ec7b3187f86fdf9208be24cbd77b6e48",
+      "stratum": "mixed",
+      "overlapsRepoInstructions": false,
+      "byGrader": {
+        "claude": {
+          "sources": [
+            "build",
+            "defaults"
+          ],
+          "stratum": "mixed",
+          "learnedRoutes": [
+            "brief"
+          ]
+        },
+        "codex": {
+          "sources": [
+            "build",
+            "defaults"
+          ],
+          "stratum": "mixed",
+          "learnedRoutes": [
+            "brief"
+          ]
+        }
+      },
+      "sessions": [
+        {
+          "id": "6df87f877f44c29226e4f9e5",
+          "arm": "alone",
+          "gradeIds": [
+            "b49dbab57aa4a6d7a930ed4d",
+            "a2e9542522796ae6056b5e78"
+          ]
+        },
+        {
+          "id": "24e12cc765d6e6ddaa4bc3d6",
+          "arm": "defaults",
+          "gradeIds": [
+            "69956072452ce1333b7e9f57",
+            "54c97651370ca1382003fc52"
+          ]
+        },
+        {
+          "id": "8aa0661567648c6bccf98db4",
+          "arm": "learned",
+          "gradeIds": [
+            "e3b1569afabc702499fdf625",
+            "9c7f7de314ffd6d0f039ef8a"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "jint-jint40",
+      "repo": "jint",
+      "pr": 3036,
+      "base": "928e93e888c241a7778eb49629a591b5d0a23833",
+      "inputDigest": "79619aca8969c2bdadca8b215938eed81361f2326df4a8d85198c3fcd8557c90",
+      "stratum": "mixed",
+      "overlapsRepoInstructions": false,
+      "byGrader": {
+        "claude": {
+          "sources": [
+            "build",
+            "defaults"
+          ],
+          "stratum": "mixed",
+          "learnedRoutes": [
+            "brief"
+          ]
+        },
+        "codex": {
+          "sources": [
+            "build"
+          ],
+          "stratum": "learnedOnly",
+          "learnedRoutes": [
+            "brief"
+          ]
+        }
+      },
+      "sessions": [
+        {
+          "id": "019e4f8ba8b5c19c213e0453",
+          "arm": "defaults",
+          "gradeIds": [
+            "d95e813c552f475ce0b4028f",
+            "a6d6a1824d4a311867e06a29"
+          ]
+        },
+        {
+          "id": "ff2e6afe621f387fd8fcf2d3",
+          "arm": "learned",
+          "gradeIds": [
+            "e7bb4edcd9c2522afbb4a2a5",
+            "8b051b54b1a73bf2efa2a2dc"
+          ]
+        },
+        {
+          "id": "c9dac4eff71d1c7425e6125b",
+          "arm": "alone",
+          "gradeIds": [
+            "29af630e6de903754fe0e672",
+            "264b4bab94196d332af50f83"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "jint-jint42",
+      "repo": "jint",
+      "pr": 3037,
+      "base": "fd5015182ab92497bae19e0a5caf1eacdc07e1e8",
+      "inputDigest": "b0f8021ceb07f41257498dd6cb7dfba129c29add15dfee05e09563a3e96a1ec6",
+      "stratum": "mixed",
+      "overlapsRepoInstructions": false,
+      "byGrader": {
+        "claude": {
+          "sources": [
+            "build",
+            "defaults"
+          ],
+          "stratum": "mixed",
+          "learnedRoutes": [
+            "brief"
+          ]
+        },
+        "codex": {
+          "sources": [
+            "build"
+          ],
+          "stratum": "learnedOnly",
+          "learnedRoutes": [
+            "brief"
+          ]
+        }
+      },
+      "sessions": [
+        {
+          "id": "cdcd7f9209df335380a58617",
+          "arm": "learned",
+          "gradeIds": [
+            "ed39f1f114fb756d298f9a06",
+            "f352741ace1fc8a43d750e4a"
+          ]
+        },
+        {
+          "id": "310fb9e53d516054cb0325a5",
+          "arm": "alone",
+          "gradeIds": [
+            "1c71d8883975889356603405",
+            "f393b8fc32d301e96f37692b"
+          ]
+        },
+        {
+          "id": "647f72fcd0782e395f4b6951",
+          "arm": "defaults",
+          "gradeIds": [
+            "18d87b227a6ed5e0d3ad1942",
+            "5d648906a1c86934e8dd0c7d"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "jint-jint7",
+      "repo": "jint",
+      "pr": 2424,
+      "base": "88ad2a5e39516e6c1b8e35951f72ca6b9005a74a",
+      "inputDigest": "dd1277b75dfa52dcb06cb523951df0fc9e36a99c1f08db1a4f57a5fdca1d065b",
+      "stratum": "harm",
+      "overlapsRepoInstructions": false,
+      "byGrader": {
+        "claude": {
+          "sources": [],
+          "stratum": "harm",
+          "learnedRoutes": []
+        },
+        "codex": {
+          "sources": [],
+          "stratum": "harm",
+          "learnedRoutes": []
+        }
+      },
+      "sessions": [
+        {
+          "id": "8b0f2f230603f5fa99ad73ce",
+          "arm": "alone",
+          "gradeIds": [
+            "45873cacf67f2c76f1294871",
+            "969a03392a116fab804065e9"
+          ]
+        },
+        {
+          "id": "6b02cd6506fc7548a9f6e275",
+          "arm": "defaults",
+          "gradeIds": [
+            "b98a8dac1b40276e4d77f84d",
+            "34ad9ccc66af81d9c3ceb83e"
+          ]
+        },
+        {
+          "id": "98fb3914c655e07edd254f91",
+          "arm": "learned",
+          "gradeIds": [
+            "76f999eeb7605001059f3117",
+            "ad382859ea8188b799a008b0"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "msys2-packages-msys190",
+      "repo": "msys2-packages",
+      "pr": 6909,
+      "base": "de206e834f5bd7ee16100424567c9f198b7eef8c",
+      "inputDigest": "c46f592014d8a008db5a166dcb703e03e90fc8b179ceb8fa6d1d8474a0a66b22",
+      "stratum": "defaultsOnly",
+      "overlapsRepoInstructions": false,
+      "byGrader": {
+        "claude": {
+          "sources": [
+            "defaults"
+          ],
+          "stratum": "defaultsOnly",
+          "learnedRoutes": []
+        },
+        "codex": {
+          "sources": [
+            "defaults"
+          ],
+          "stratum": "defaultsOnly",
+          "learnedRoutes": []
+        }
+      },
+      "sessions": [
+        {
+          "id": "bacdd68a9840d35f09890574",
+          "arm": "alone",
+          "gradeIds": [
+            "b569ca09c029a9126acb2d62",
+            "2a17e883ace5fc7aa4bb1cf8"
+          ]
+        },
+        {
+          "id": "0b2abc2ac3ddc08a306e0b44",
+          "arm": "defaults",
+          "gradeIds": [
+            "b2775ca78285fb446ff36c17",
+            "fdd89c3ed2f40b47a2ae2e15"
+          ]
+        },
+        {
+          "id": "610c147c32cb26321c434d01",
+          "arm": "learned",
+          "gradeIds": [
+            "0073359ba3daf10520ecf2fe",
+            "874a9492ef5f63d842777149"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "msys2-packages-msys82",
+      "repo": "msys2-packages",
+      "pr": 6602,
+      "base": "723dc542f243d5606c6d5722e14f06f02d405810",
+      "inputDigest": "91eeececf92984b4c0039bf60935fbc66217e6a9485efc48a904a00f45900a59",
+      "stratum": "defaultsOnly",
+      "overlapsRepoInstructions": false,
+      "byGrader": {
+        "claude": {
+          "sources": [
+            "defaults"
+          ],
+          "stratum": "defaultsOnly",
+          "learnedRoutes": []
+        },
+        "codex": {
+          "sources": [
+            "defaults"
+          ],
+          "stratum": "defaultsOnly",
+          "learnedRoutes": []
+        }
+      },
+      "sessions": [
+        {
+          "id": "6ea791a7701ea61de93d8411",
+          "arm": "defaults",
+          "gradeIds": [
+            "d6f511faef53604ebd380d9b",
+            "4f11a4f9b9c5ac97debed757"
+          ]
+        },
+        {
+          "id": "486bee4c024ac4fb0a73e20f",
+          "arm": "learned",
+          "gradeIds": [
+            "57ba27daa0624c98eea096a1",
+            "8763e4e8713917806e2512b1"
+          ]
+        },
+        {
+          "id": "1bddfefd38c0d5605948fbfe",
+          "arm": "alone",
+          "gradeIds": [
+            "a8302f46d9e3b9d235e9aa06",
+            "997f9a840a087584baf84661"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "msys2-packages-msys251",
+      "repo": "msys2-packages",
+      "pr": 7035,
+      "base": "eaa8662455a9eaa943c01e1586e7b66de2643130",
+      "inputDigest": "8d7a7306697a8c49295970ec43b82480d3e313a3364c7dd5cd8965c2a0c40360",
+      "stratum": "defaultsOnly",
+      "overlapsRepoInstructions": false,
+      "byGrader": {
+        "claude": {
+          "sources": [
+            "defaults"
+          ],
+          "stratum": "defaultsOnly",
+          "learnedRoutes": []
+        },
+        "codex": {
+          "sources": [
+            "defaults"
+          ],
+          "stratum": "defaultsOnly",
+          "learnedRoutes": []
+        }
+      },
+      "sessions": [
+        {
+          "id": "8668472e06737fb1a31dd484",
+          "arm": "learned",
+          "gradeIds": [
+            "27074a86dd2363162787ef83",
+            "caf7b99b5fa003af1b8dca2f"
+          ]
+        },
+        {
+          "id": "38bd99801e72f315abd7bbbe",
+          "arm": "alone",
+          "gradeIds": [
+            "d527bd1c24f95d283af1430d",
+            "3f18ec80277191e816a06c96"
+          ]
+        },
+        {
+          "id": "068f7bd30c95bfb86af64e25",
+          "arm": "defaults",
+          "gradeIds": [
+            "24ed2087de4387323d78a399",
+            "10c4a3f16093ce7cf8da956f"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "msys2-packages-msys12",
+      "repo": "msys2-packages",
+      "pr": 6098,
+      "base": "997a2162d55c4c1c0db5014b7ef8b1189818332f",
+      "inputDigest": "bd58e3e77042557ee7d348c23ddad522669be030a0f9fdccb40e239d64b17a5a",
+      "stratum": "harm",
+      "overlapsRepoInstructions": false,
+      "byGrader": {
+        "claude": {
+          "sources": [],
+          "stratum": "harm",
+          "learnedRoutes": []
+        },
+        "codex": {
+          "sources": [],
+          "stratum": "harm",
+          "learnedRoutes": []
+        }
+      },
+      "sessions": [
+        {
+          "id": "83c2591805ac962080eb2df6",
+          "arm": "alone",
+          "gradeIds": [
+            "c15146c8e712192aa43de624",
+            "ee413cc2184feb7d034bcf3c"
+          ]
+        },
+        {
+          "id": "3e6f688a100d41c7a138742c",
+          "arm": "defaults",
+          "gradeIds": [
+            "e07c00dde88866bde42efe76",
+            "da5a46856af44649b028a613"
+          ]
+        },
+        {
+          "id": "f0f48641168ca0077376a466",
+          "arm": "learned",
+          "gradeIds": [
+            "899c532e656ddc1d6a70bc74",
+            "83210b2b3170affa7af00d32"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "sqlfluff-sql69",
+      "repo": "sqlfluff",
+      "pr": 8101,
+      "base": "d8721b85b6feae69ce9f3056050dc1e42cf21c17",
+      "inputDigest": "799df85bf0b9480e478c2882b8120e2a440df094d67e5fab677db4a6a134b92a",
+      "stratum": "learnedOnly",
+      "overlapsRepoInstructions": false,
+      "byGrader": {
+        "claude": {
+          "sources": [
+            "build"
+          ],
+          "stratum": "learnedOnly",
+          "learnedRoutes": [
+            "anchor"
+          ]
+        },
+        "codex": {
+          "sources": [
+            "build"
+          ],
+          "stratum": "learnedOnly",
+          "learnedRoutes": [
+            "anchor"
+          ]
+        }
+      },
+      "sessions": [
+        {
+          "id": "dfbea0b0ec0e52541917149c",
+          "arm": "defaults",
+          "gradeIds": [
+            "b9a4871b4580d65786a3eb70",
+            "6293eaae6fc52c27fe95180a"
+          ]
+        },
+        {
+          "id": "df2248434d7a66172f4017f0",
+          "arm": "learned",
+          "gradeIds": [
+            "5d9122adf4d6270611ce1722",
+            "472156009865fb8dbf6a344c"
+          ]
+        },
+        {
+          "id": "13bda3dc665cd21ca3dffdcb",
+          "arm": "alone",
+          "gradeIds": [
+            "fe8a46152cc0aeea73584a74",
+            "18c669193713146596062c41"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "sqlfluff-sql181",
+      "repo": "sqlfluff",
+      "pr": 8303,
+      "base": "f878214cf3b1a74c850e75b305b5740e78ecf05c",
+      "inputDigest": "290e398189ec7616e4e13b9721f0b8805004375f65b22469f92d22bcc943628e",
+      "stratum": "mixed",
+      "overlapsRepoInstructions": true,
+      "byGrader": {
+        "claude": {
+          "sources": [
+            "base",
+            "build",
+            "defaults"
+          ],
+          "stratum": "mixed",
+          "learnedRoutes": [
+            "anchor"
+          ]
+        },
+        "codex": {
+          "sources": [
+            "base",
+            "build",
+            "defaults"
+          ],
+          "stratum": "mixed",
+          "learnedRoutes": [
+            "anchor"
+          ]
+        }
+      },
+      "sessions": [
+        {
+          "id": "e3dc9ad510904e287d92ff4a",
+          "arm": "learned",
+          "gradeIds": [
+            "41cdeba0407e36818efc6eb8",
+            "7df13d0655f791485ec4a913"
+          ]
+        },
+        {
+          "id": "d3252d8b7360a640ad1b5f3d",
+          "arm": "alone",
+          "gradeIds": [
+            "a4c52218242cffdd9aa52620",
+            "495c12bef2facecb0fa2330c"
+          ]
+        },
+        {
+          "id": "94fc6a7d76893674b5446af4",
+          "arm": "defaults",
+          "gradeIds": [
+            "23455d07c67862500f0438b1",
+            "c7830569d0bf8b886662bbf9"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "sqlfluff-sql81",
+      "repo": "sqlfluff",
+      "pr": 8137,
+      "base": "aa5d54ca96ecf1282c34cb182f25013d84b31f7b",
+      "inputDigest": "dd0bf83b8336b585b0a78d585d7dc7fa7477a311934112b2967efc2da67aa345",
+      "stratum": "learnedOnly",
+      "overlapsRepoInstructions": false,
+      "byGrader": {
+        "claude": {
+          "sources": [
+            "build"
+          ],
+          "stratum": "learnedOnly",
+          "learnedRoutes": [
+            "hand-in"
+          ]
+        },
+        "codex": {
+          "sources": [
+            "build"
+          ],
+          "stratum": "learnedOnly",
+          "learnedRoutes": [
+            "hand-in"
+          ]
+        }
+      },
+      "sessions": [
+        {
+          "id": "1e2e2afb7a23b31e963777e2",
+          "arm": "alone",
+          "gradeIds": [
+            "3328f87ea71454a0afb66627",
+            "c3d5ef2e4e37db4b972b72b9"
+          ]
+        },
+        {
+          "id": "492159c756af935e496d5d4c",
+          "arm": "defaults",
+          "gradeIds": [
+            "5db92134a36dd8ded401d407",
+            "4579206a338fcc11bec292be"
+          ]
+        },
+        {
+          "id": "35e3b14e4002b5acb375efbb",
+          "arm": "learned",
+          "gradeIds": [
+            "a23350eed29d1174b9fa2464",
+            "647e306eb18776dc62b9daa3"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "sqlfluff-sql34",
+      "repo": "sqlfluff",
+      "pr": 8046,
+      "base": "2a6b2f209f96232844ed1a64c3e175569cb0fe85",
+      "inputDigest": "63c00d017e3911043bad17e8760678d115f0e9af1a35912fec9b818f26171140",
+      "stratum": "harm",
+      "overlapsRepoInstructions": false,
+      "byGrader": {
+        "claude": {
+          "sources": [],
+          "stratum": "harm",
+          "learnedRoutes": []
+        },
+        "codex": {
+          "sources": [],
+          "stratum": "harm",
+          "learnedRoutes": []
+        }
+      },
+      "sessions": [
+        {
+          "id": "70d3f61334e461ed3605fd4c",
+          "arm": "defaults",
+          "gradeIds": [
+            "95d7a799d59ea97049459ca4",
+            "a0b88a6b164a6f5dff1fbe3f"
+          ]
+        },
+        {
+          "id": "68f9a63635f6bf3d345cfcc4",
+          "arm": "learned",
+          "gradeIds": [
+            "747251090c27f65c1bf5c295",
+            "fed01807ef552b7654c36876"
+          ]
+        },
+        {
+          "id": "e5ad597db9cc69c28b3cc531",
+          "arm": "alone",
+          "gradeIds": [
+            "382b2ebfc4e4f8ccd3fc4327",
+            "71c1e745c3b133b61731e4c3"
+          ]
+        }
+      ]
+    }
+  ]
+}

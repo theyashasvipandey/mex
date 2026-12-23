@@ -1,0 +1,15 @@
+{
+  "fingerprint": "dea5dd0787de49eba5a19cfb7aec831deb803c017e443b99fc124931976465fc",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 7075,
+  "usage": {
+    "input_tokens": 5711,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 112,
+    "reasoning_output_tokens": 0
+  },
+  "response": "{\n  \"coverage\": [\n    {\"id\":\"CLK148\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule addresses the LLM/AI contribution guidance linked in the comment.\"},\n    {\"id\":\"CLK165\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule says to merge new deprecations into main rather than a bug-fix branch.\"},\n    {\"id\":\"CLK174\",\"rules\":[],\"contradicts\":[],\"reason\":\"No rule says to rebase new features onto main.\"}\n  ]\n}"
+}

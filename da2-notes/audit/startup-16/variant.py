@@ -1,0 +1,100 @@
+from build import *
+src=J/'native'
+h=src/'internal/hook'
+expect=json.loads((RC.parent/'rc8-replay/source.json').read_bytes())
+assert all(sha(Path(p))==v for p,v in expect.items()),[p for p,v in expect.items() if sha(Path(p))!=v]
+original=h/'controls.go'
+assert sha(original)=='f90b222349d05bc18536702e62910a9a79be20e98f9ba006bf8da80564618535'
+body=original.read_text()
+m=body.index('\tbefore, err := os.Lstat(file)')
+n=body.index('\tdata, err := io.ReadAll',m)
+patch=body[:m]+'''	f, err := openControlFile(file)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+'''+body[n:]
+windows='''package hook
+
+import (
+	"errors"
+	"os"
+	"syscall"
+)
+
+// Inspect and read the same handle. Opening the reparse point itself keeps
+// a link out of the read and avoids the extra open in os.SameFile on Windows.
+func openControlFile(file string) (*os.File, error) {
+	f, err := os.OpenFile(file, os.O_RDONLY|syscall.FILE_FLAG_OPEN_REPARSE_POINT, 0)
+	if err != nil {
+		return nil, err
+	}
+	info, err := f.Stat()
+	if err != nil {
+		f.Close()
+		return nil, err
+	}
+	if !info.Mode().IsRegular() || info.Size() > 4096 {
+		f.Close()
+		return nil, errors.New("invalid control file")
+	}
+	return f, nil
+}
+'''
+other='''//go:build !windows
+
+package hook
+
+import (
+	"errors"
+	"os"
+)
+
+// Check the leaf before opening it, then verify the opened file still
+// matches. In particular, don't open a named pipe to inspect its contents.
+func openControlFile(file string) (*os.File, error) {
+	before, err := os.Lstat(file)
+	if err != nil {
+		return nil, err
+	}
+	if !before.Mode().IsRegular() || before.Size() > 4096 {
+		return nil, errors.New("invalid control file")
+	}
+	f, err := os.Open(file)
+	if err != nil {
+		return nil, err
+	}
+	after, err := f.Stat()
+	if err != nil {
+		f.Close()
+		return nil, err
+	}
+	if !after.Mode().IsRegular() || !os.SameFile(before, after) {
+		f.Close()
+		return nil, errors.New("control file changed")
+	}
+	return f, nil
+}
+'''
+replace={}
+for k,s in [('controls.go',patch),('control_file_windows.go',windows),('control_file_other.go',other)]:
+ p=B/'variant'/k
+ if k!='controls.go':assert not (h/k).exists()
+ save(p,s.encode())
+ replace[str(h/k)]=str(p)
+save('variant.json',dict(Replace=replace))
+save('source.json',expect)
+ld=json.loads((RC/'deployment.json').read_bytes())['ld']
+for t in ('pkg','flag'):
+ out=B/(t+'.exe')
+ args=['build','-p','1','-trimpath','-tags=','-ldflags',ld]
+ if t=='flag':args.extend(['-overlay',str(B/'variant.json')])
+ args+=['-o',str(out),'./cmd/mex-hook']
+ assert not out.exists()
+ go(src,*args)
+ d=dict(opts=args,hash=sha(out),bytes=out.stat().st_size,version=ld.split('=')[-1],source=sha(B/'source.json'))
+ save(t+'.json',d)
+ print(t,d,flush=True)
+ assert all(sha(Path(p))==v for p,v in expect.items())
+ if t=='pkg':print('packaged comparison',sha(J/'npm/hook-win32-x64/bin/mex-hook.exe')==d['hash'],flush=True)
+

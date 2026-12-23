@@ -1,0 +1,106 @@
+{
+  "ok": true,
+  "source": "native",
+  "entries": [
+    {
+      "id": "mx_factd9d50acf5d14efcacb964123c2c7c164",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc39g/c34/homes/baseline-jGa4Gd/mex/.mex/projects/g-b56f2a33c641f48c13012a57/notes/mx_factd9d50acf5d14efcacb964123c2c7c164.md",
+      "kind": "procedure",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:5e2d421b6c19aa68d325f774e7807821e3a116450bf3ca1650eab35e399bf087",
+      "one_line": "CI runs `python -Wall tests/runtests.py -v2` on matching push and pull request events (`.github/workflows/tests.yml`).",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "key",
+          "role": "complete",
+          "status": "pass",
+          "now": {
+            "pull_request": {
+              "paths-ignore": [
+                "docs/**"
+              ]
+            },
+            "push": {
+              "branches": [
+                "main"
+              ],
+              "paths-ignore": [
+                "docs/**"
+              ]
+            }
+          }
+        },
+        {
+          "index": 1,
+          "kind": "source",
+          "role": "supporting",
+          "status": "pass",
+          "now": "sha256:89ea19a2a8b8497e06c716ca76eae692198802367ffbc3e5832e099751077f4b"
+        },
+        {
+          "index": 2,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        }
+      ]
+    },
+    {
+      "id": "mx_setup443cdec7706f289b892c1603",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc39g/c34/homes/baseline-jGa4Gd/mex/.mex/projects/g-b56f2a33c641f48c13012a57/notes/mx_setup443cdec7706f289b892c1603.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:4afd480db309260e90e4c9b9bf1346ebd82acd577d41fcb14712ad2cba8dfb2b",
+      "one_line": "Lint: `tox -e flake8`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        }
+      ]
+    },
+    {
+      "id": "mx_setup70a31302ef636f6b2cc03eef",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc39g/c34/homes/baseline-jGa4Gd/mex/.mex/projects/g-b56f2a33c641f48c13012a57/notes/mx_setup70a31302ef636f6b2cc03eef.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:1a879b7d4d90d64637d87db3f1e3c3ebcacb103790493bab60de4bed8468d1e4",
+      "one_line": "Tests: `tox -e py3`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "held": 3,
+    "changed": 0,
+    "broken": 0,
+    "unknown": 0
+  },
+  "findings": [
+    {
+      "kind": "store",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc39g/c34/homes/baseline-jGa4Gd/checkout",
+      "message": "Some linked files were skipped.",
+      "proven": false
+    }
+  ],
+  "problems": 0
+}

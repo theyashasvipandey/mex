@@ -1,0 +1,60 @@
+{
+  "31": {
+    "pin": "a341399765f8781ba5293f9ce4a24d77845c8c87",
+    "observations": 6,
+    "findings": [
+      [
+        "For Towncrier-managed changes, add `<PR_NUMBER>.<type>` in root `.changelog/` or the independently released package’s `.changelog/`; don’t edit `CHANGELOG.md`. Use `Skip Changelog` if no entry is",
+        6
+      ]
+    ],
+    "decisions": [
+      "Use Mocket for HTTP mocks in the urllib, urllib3, and requests instrumentation tests; don’t reintroduce HTTPretty or switch these suites to Pook.",
+      "When setting user, host, or port in pymssql’s `wrapped_connection()`, use the semconv-aware DB/HTTP setters so the override honors `OTEL_SEMCONV_STABILITY_OPT_IN`.",
+      "When adding OpenAI v2 chat-streaming metrics or attributes, extend the existing `opentelemetry-util-genai` wrapper lifecycle instead of adding a parallel one."
+    ],
+    "key": "o40-656dd59d10501f23",
+    "drops": {},
+    "proofs": [
+      {
+        "text": "For a change that needs a changelog entry, add a Towncrier fragment named `<PR_NUMBER>.<type>`, where `<type>` is one of `added`, `changed`, `deprecated`, `removed` or `fixed`.",
+        "id": "d57ce138ceb6673e45aaa893df37b33140af133a47bc080a2ed12371e07b364a",
+        "ifKept": "active",
+        "key": "r40-fd14fb38f1d86759",
+        "verdict": "keep"
+      }
+    ]
+  },
+  "32": {
+    "pin": "a341399765f8781ba5293f9ce4a24d77845c8c87",
+    "observations": 16,
+    "findings": [
+      [
+        "For Towncrier-managed changes, add `<PR_NUMBER>.<type>` in root `.changelog/` or the independently released package’s `.changelog/`; don’t edit `CHANGELOG.md`. Use `Skip Changelog` if no entry is",
+        6
+      ],
+      [
+        "Open or reopen new GenAI instrumentation and `opentelemetry-util-genai` development PRs in `open-telemetry/opentelemetry-python-genai`, not contrib.",
+        10
+      ]
+    ],
+    "decisions": [
+      "Use Mocket for HTTP mocks in the urllib, urllib3, and requests instrumentation tests; don’t reintroduce HTTPretty or switch these suites to Pook.",
+      "When setting user, host, or port in pymssql’s `wrapped_connection()`, use the semconv-aware DB/HTTP setters so the override honors `OTEL_SEMCONV_STABILITY_OPT_IN`.",
+      "When adding OpenAI v2 chat-streaming metrics or attributes, extend the existing `opentelemetry-util-genai` wrapper lifecycle instead of adding a parallel one."
+    ],
+    "key": "o40-79d04c14d4c6b7a9",
+    "drops": {
+      "decision-evidence": 1
+    },
+    "proofs": [
+      {
+        "text": "Do not edit `CHANGELOG.md` directly.",
+        "id": "8f69654ba526456ea51b4a0b873ac6dab1778dd092e608384020f71103e80225",
+        "ifKept": "active",
+        "key": "r40-c4f7510626b2d045",
+        "verdict": "keep"
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "task": "hono-5189",
+  "arm": "baseline",
+  "accepted": true,
+  "agentUsage": {
+    "input": 32327,
+    "cacheWrite": 0,
+    "cacheRead": 382012,
+    "output": 2249,
+    "reasoning": 500,
+    "unpricedModels": [],
+    "dollars": 0.12534520000000002
+  },
+  "mexCalls": [],
+  "firstAccepted": true,
+  "turns": 2,
+  "wallMs": 89939,
+  "firstWallMs": 78176.85748,
+  "resources": {
+    "samples": 91,
+    "peakRss": 1290113024,
+    "minAvailableRam": 8678096896,
+    "minFreeDisk": 986173509632,
+    "peakAgentRss": 1290113024,
+    "peakBackgroundRss": 0,
+    "peakHookRss": 0,
+    "code": 0,
+    "error": "(node:171667) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+  }
+}

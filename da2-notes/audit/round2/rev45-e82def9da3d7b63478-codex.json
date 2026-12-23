@@ -1,0 +1,15 @@
+{
+  "fingerprint": "b4bf8b1afe74b73480bc4c5c288175dd73dc9be8c4343f9258d5cd9a7c9586f7",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "high",
+  "ms": 33997,
+  "usage": {
+    "input_tokens": 14999,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1329,
+    "reasoning_output_tokens": 1139
+  },
+  "response": "{\n  \"verdicts\": [\n    {\"rule\":\"D1\",\"verdict\":\"keep\"},\n    {\"rule\":\"D2\",\"verdict\":\"keep\"},\n    {\"rule\":\"D3\",\"verdict\":\"keep\"},\n    {\"rule\":\"D4\",\"verdict\":\"keep\"},\n    {\"rule\":\"D5\",\"verdict\":\"drop-overreach\"},\n    {\"rule\":\"D6\",\"verdict\":\"drop-duplicate\",\"duplicateOf\":\".github/copilot-instructions.md:81\"},\n    {\"rule\":\"D7\",\"verdict\":\"keep\"},\n    {\"rule\":\"D8\",\"verdict\":\"keep\"},\n    {\"rule\":\"D9\",\"verdict\":\"keep\"},\n    {\"rule\":\"D10\",\"verdict\":\"keep\"},\n    {\"rule\":\"D11\",\"verdict\":\"keep\"},\n    {\"rule\":\"D12\",\"verdict\":\"keep\"},\n    {\"rule\":\"D13\",\"verdict\":\"keep\"}\n  ]\n}"
+}

@@ -1,0 +1,79 @@
+(node:137713) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+# codex · guard-c06
+
+Tokens counted from native sessions and the MEX local record. Time measured in milliseconds.
+USD at list prices (saved-session-reference-2026-11-16, 2026-11-16).
+
+| Task | Arm | Usage | Accepted | Uncached input | Cache write | Cache read | Output | List-price USD | Turns | Wall ms |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| node-server-417 | mex | Agent | yes | 31066 | 0 | 514361 | 5299 | $0.166558 | 2 | 189713 |
+| node-server-417 | mex | MEX AI | | 0 | 0 | 0 | 0 | $0.000000 | | |
+| node-server-412 | mex | Agent | yes | 20410 | 0 | 294723 | 4259 | $0.112882 | 2 | 142565 |
+| node-server-412 | mex | MEX AI | | 0 | 0 | 0 | 0 | $0.000000 | | |
+| node-server-428 | mex | Agent | yes | 27619 | 0 | 337371 | 2934 | $0.118315 | 2 | 102452 |
+| node-server-428 | mex | MEX AI | | 0 | 0 | 0 | 0 | $0.000000 | | |
+
+| Task | Arm | First pass | Final pass | Estimated carried hook tokens / raw |
+|---|---|---|---|---|
+| node-server-417 | mex | true | true | 756 / 550726 |
+| node-server-412 | mex | true | true | 540 / 319392 |
+| node-server-428 | mex | true | true | 280 / 367924 |
+
+| Chain | Accepted / tasks | Uncached input | Cache write | Cache read | Output | List-price USD | Turns | Wall ms | USD per accepted |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| baseline | 0 / 0 | 0 | 0 | 0 | 0 | $0.000000 | 0 | 0 | n/a |
+| mex | 3 / 3 | 79095 | 0 | 1146455 | 12492 | $0.397755 | 6 | 434730 | $0.132585 |
+
+MEX setup AI outside chain totals: 0 uncached input, 0 cache write, 0 cache read, 0 output, $0.000000.
+{
+  "chain": "c06",
+  "simulation": false,
+  "scored": false,
+  "phase": "awaiting independent review",
+  "rows": [
+    {
+      "arm": "mex",
+      "task": "node-server-417",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 550726,
+      "combinedTokens": 550726,
+      "mexCalls": 0,
+      "receipts": 1,
+      "hookShare": 0.0013727334463962116,
+      "clipped": true
+    },
+    {
+      "arm": "mex",
+      "task": "node-server-412",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 319392,
+      "combinedTokens": 319392,
+      "mexCalls": 0,
+      "receipts": 1,
+      "hookShare": 0.001690712353471596,
+      "clipped": true
+    },
+    {
+      "arm": "mex",
+      "task": "node-server-428",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 367924,
+      "combinedTokens": 367924,
+      "mexCalls": 0,
+      "receipts": 1,
+      "hookShare": 0.0007610267337819767,
+      "clipped": true
+    }
+  ],
+  "setupCalls": 0,
+  "loginCopies": 0
+}
+(node:137594) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

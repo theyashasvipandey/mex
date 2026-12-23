@@ -1,0 +1,82 @@
+{
+  "chain": "c18",
+  "commit": "d2fd9af531028d9ccd754487751c5eb2d1ef8117",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "tasks": [
+    {
+      "task": "hono-5266",
+      "arm": "mex",
+      "condition": "corrected",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [
+        {
+          "receipt": "041df7ed8c2342bd054ea681",
+          "moment": "anchor-touch",
+          "form": "full",
+          "tokens": 44,
+          "verdict": "held"
+        }
+      ],
+      "withheld": [],
+      "issues": [],
+      "alerts": [],
+      "sendVerdicts": {
+        "held": 4,
+        "unrecorded": 2
+      },
+      "receiptCount": 9,
+      "budgetTokens": 44,
+      "contextRows": 3,
+      "seed": "mx_guardc41931c94e4d9a4c80",
+      "atRestVerdict": [
+        "changed"
+      ],
+      "enrollment": "active-file",
+      "sourceChanged": false,
+      "setupVerdict": "held",
+      "preTurnVerdict": "held",
+      "visibility": {
+        "visibleBySource": {
+          "developer": 1
+        },
+        "otherTextMatches": 0,
+        "firstVisibleRequest": 2,
+        "firstPatchProtocolRequest": 9,
+        "recordedRequests": 44,
+        "visibleByFirstPatchRequest": true
+      }
+    },
+    {
+      "task": "hono-5266",
+      "arm": "baseline",
+      "condition": "no-rule",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [],
+      "alerts": [],
+      "sendVerdicts": {
+        "held": 3,
+        "unrecorded": 3
+      },
+      "receiptCount": 7,
+      "budgetTokens": 0,
+      "contextRows": 3,
+      "setupVerdict": null,
+      "preTurnVerdict": null,
+      "visibility": {
+        "visibleBySource": {},
+        "otherTextMatches": 0,
+        "firstVisibleRequest": null,
+        "firstPatchProtocolRequest": 9,
+        "recordedRequests": 49,
+        "visibleByFirstPatchRequest": null
+      }
+    }
+  ],
+  "issues": [],
+  "status": "evidence-complete"
+}

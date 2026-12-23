@@ -1,0 +1,44 @@
+{
+  "chain": "c05",
+  "agent": "claude",
+  "attempts": 6,
+  "scored": true,
+  "history": [
+    {
+      "task": "node-server-417",
+      "base": "7da431bc779938a844dc89e480217c347753bf1b",
+      "baseTime": 1794476239,
+      "fixTime": 1794477598,
+      "hidden": true
+    },
+    {
+      "task": "node-server-412",
+      "base": "653ec79f3ba17d1677b449bae41d820f14ad3a81",
+      "baseTime": 1794477598,
+      "fixTime": 1794484391,
+      "hidden": true
+    },
+    {
+      "task": "node-server-428",
+      "base": "1fc1dfc6c5c6c40c49618f3e21d97554e74acddf",
+      "baseTime": 1794487199,
+      "fixTime": 1794883806,
+      "hidden": true
+    }
+  ],
+  "identity": {
+    "mexVersion": "0.9.0",
+    "mexCommit": "07ddfec4ffa1bc47da6256f001cb24f03ed33c95",
+    "mexCliSha256": "32ec342696694d0afb0f5b0a26086ba0a4ac57c9cca82d486824684b5e0fc10c",
+    "distSha256": "71af09cdbd87d2f128f4f28bff150e7cf6537d4572600e7ecf380220553915fb",
+    "hookSha256": "1535565080adcc1dcc301cd38e26b1e47e5442c603aa9ad9b186e132fdf1bc7d",
+    "pricesSha256": "393cd80122c021d078b1bd460968f75c573d578baad4d8e155ee4d743728c200"
+  },
+  "inputDigest": "1e6bb43d9339fc92e1088a4ac2f63a26dfa373623fde6b700d1ed6aa4f56f3d9",
+  "started": "2026-12-21T10:12:29.024Z",
+  "ended": "2026-12-21T10:21:11.760Z",
+  "pinSha256": "01b23816e6b6baa6f8a5df1ea35d384b943e802d1be8193e947f35561df16839",
+  "wrapperSha256": "187d176eaf6ffa6af992dedbb578bb73bec3df298f347b86de90d8cdd369452a",
+  "timeoutMs": 600000,
+  "sampleMs": 1000
+}

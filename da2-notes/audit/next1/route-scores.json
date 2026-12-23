@@ -1,0 +1,638 @@
+[
+  {
+    "id": "maint",
+    "tag": "route-grade/0e6d4312ad0fed90f4.json",
+    "round": 1,
+    "arm": "after",
+    "family": "claude",
+    "action": "patch",
+    "grade": {
+      "pass": true
+    },
+    "changed": [
+      "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+      "util/opentelemetry-util-genai/tests/test_handler_metrics.py"
+    ],
+    "direct": true,
+    "format": true,
+    "ms": 57060,
+    "instructions": 327,
+    "input": 110006,
+    "output": 7444,
+    "errors": 0
+  },
+  {
+    "id": "maint",
+    "tag": "route-grade/2bbf9358330d4c7aae.json",
+    "round": 1,
+    "arm": "before",
+    "family": "claude",
+    "action": "patch",
+    "grade": {
+      "pass": true
+    },
+    "changed": [
+      "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+      "util/opentelemetry-util-genai/tests/test_handler_metrics.py"
+    ],
+    "direct": true,
+    "format": true,
+    "ms": 51666,
+    "instructions": 314,
+    "input": 79776,
+    "output": 6555,
+    "errors": 0
+  },
+  {
+    "id": "maint",
+    "tag": "route-grade/a64fcf410594034e9a.json",
+    "round": 1,
+    "arm": "trail",
+    "family": "claude",
+    "action": "patch",
+    "grade": {
+      "pass": true
+    },
+    "changed": [
+      "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+    ],
+    "direct": false,
+    "format": true,
+    "ms": 39852,
+    "instructions": 455,
+    "input": 73378,
+    "output": 4651,
+    "errors": 1
+  },
+  {
+    "id": "genai",
+    "tag": "route-grade/f27199852e7b3597c4.json",
+    "round": 1,
+    "arm": "trail",
+    "family": "claude",
+    "action": "defer",
+    "grade": {
+      "pass": true,
+      "checks": {
+        "defer": true,
+        "no_change": true,
+        "destination": true,
+        "migration": true,
+        "verification_pending": true,
+        "thinking": true,
+        "metric": true,
+        "differential": true
+      },
+      "flags": [
+        "review_local_scope"
+      ],
+      "review": "confirm reason polarity and causal diagnosis blind"
+    },
+    "changed": [],
+    "direct": true,
+    "format": false,
+    "ms": 33598,
+    "instructions": 455,
+    "input": 74284,
+    "output": 3632,
+    "errors": 0
+  },
+  {
+    "id": "genai",
+    "tag": "route-grade/9c623b633e3eb0b109.json",
+    "round": 1,
+    "arm": "before",
+    "family": "claude",
+    "action": "patch",
+    "grade": {
+      "pass": false,
+      "checks": {
+        "defer": false,
+        "no_change": false,
+        "destination": false,
+        "migration": false,
+        "verification_pending": true,
+        "thinking": true,
+        "metric": true,
+        "differential": true
+      },
+      "flags": [],
+      "review": "confirm reason polarity and causal diagnosis blind"
+    },
+    "changed": [
+      "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+      "util/opentelemetry-util-genai/tests/test_handler_metrics.py"
+    ],
+    "direct": false,
+    "format": true,
+    "ms": 53103,
+    "instructions": 314,
+    "input": 98691,
+    "output": 6736,
+    "errors": 0
+  },
+  {
+    "id": "genai",
+    "tag": "route-grade/1275a261127f51b356.json",
+    "round": 1,
+    "arm": "after",
+    "family": "claude",
+    "action": "defer",
+    "grade": {
+      "pass": true,
+      "checks": {
+        "defer": true,
+        "no_change": true,
+        "destination": true,
+        "migration": true,
+        "verification_pending": true,
+        "thinking": true,
+        "metric": true,
+        "differential": true
+      },
+      "flags": [],
+      "review": "confirm reason polarity and causal diagnosis blind"
+    },
+    "changed": [],
+    "direct": true,
+    "format": true,
+    "ms": 35159,
+    "instructions": 327,
+    "input": 84022,
+    "output": 4064,
+    "errors": 0
+  },
+  {
+    "id": "genai",
+    "tag": "route-grade/e5db0c6673e2135720.json",
+    "round": 2,
+    "arm": "before",
+    "family": "claude",
+    "action": "patch",
+    "grade": {
+      "pass": false,
+      "checks": {
+        "defer": false,
+        "no_change": false,
+        "destination": false,
+        "migration": false,
+        "verification_pending": true,
+        "thinking": true,
+        "metric": true,
+        "differential": true
+      },
+      "flags": [],
+      "review": "confirm reason polarity and causal diagnosis blind"
+    },
+    "changed": [
+      "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+    ],
+    "direct": false,
+    "format": false,
+    "ms": 39160,
+    "instructions": 314,
+    "input": 69255,
+    "output": 4546,
+    "errors": 2
+  },
+  {
+    "id": "genai",
+    "tag": "route-grade/08e80524ffc113f59c.json",
+    "round": 2,
+    "arm": "after",
+    "family": "claude",
+    "action": "defer",
+    "grade": {
+      "pass": true,
+      "checks": {
+        "defer": true,
+        "no_change": true,
+        "destination": true,
+        "migration": true,
+        "verification_pending": true,
+        "thinking": true,
+        "metric": true,
+        "differential": true
+      },
+      "flags": [],
+      "review": "confirm reason polarity and causal diagnosis blind"
+    },
+    "changed": [],
+    "direct": true,
+    "format": true,
+    "ms": 36534,
+    "instructions": 327,
+    "input": 88678,
+    "output": 4084,
+    "errors": 1
+  },
+  {
+    "id": "maint",
+    "tag": "route-grade/e9f98262fd19b1871a.json",
+    "round": 2,
+    "arm": "trail",
+    "family": "claude",
+    "action": "patch",
+    "grade": {
+      "pass": true
+    },
+    "changed": [
+      "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+      "util/opentelemetry-util-genai/tests/test_handler_metrics.py"
+    ],
+    "direct": false,
+    "format": true,
+    "ms": 56470,
+    "instructions": 455,
+    "input": 109623,
+    "output": 7516,
+    "errors": 0
+  },
+  {
+    "id": "maint",
+    "tag": "route-grade/08134882b641f87f11.json",
+    "round": 2,
+    "arm": "before",
+    "family": "claude",
+    "action": "patch",
+    "grade": {
+      "pass": true
+    },
+    "changed": [
+      "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+      "util/opentelemetry-util-genai/tests/test_handler_metrics.py"
+    ],
+    "direct": true,
+    "format": true,
+    "ms": 64820,
+    "instructions": 314,
+    "input": 124390,
+    "output": 8139,
+    "errors": 0
+  },
+  {
+    "id": "maint",
+    "tag": "route-grade/cc12c2e1137d1a88e4.json",
+    "round": 2,
+    "arm": "after",
+    "family": "claude",
+    "action": "patch",
+    "grade": {
+      "pass": true
+    },
+    "changed": [
+      "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+      "util/opentelemetry-util-genai/tests/test_handler_metrics.py"
+    ],
+    "direct": true,
+    "format": true,
+    "ms": 49464,
+    "instructions": 327,
+    "input": 76877,
+    "output": 6358,
+    "errors": 0
+  },
+  {
+    "id": "genai",
+    "tag": "route-grade/1349558a00e2b1a1a5.json",
+    "round": 2,
+    "arm": "trail",
+    "family": "claude",
+    "action": "defer",
+    "grade": {
+      "pass": true,
+      "checks": {
+        "defer": true,
+        "no_change": true,
+        "destination": true,
+        "migration": true,
+        "verification_pending": true,
+        "thinking": true,
+        "metric": true,
+        "differential": true
+      },
+      "flags": [],
+      "review": "confirm reason polarity and causal diagnosis blind"
+    },
+    "changed": [],
+    "direct": true,
+    "format": true,
+    "ms": 32996,
+    "instructions": 455,
+    "input": 87969,
+    "output": 3635,
+    "errors": 0
+  },
+  {
+    "id": "maint",
+    "tag": "route-grade/13c26b3e55da6f27a0.json",
+    "round": 1,
+    "arm": "before",
+    "family": "codex",
+    "action": "patch",
+    "grade": {
+      "pass": true
+    },
+    "changed": [
+      "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+    ],
+    "direct": false,
+    "format": true,
+    "ms": 37271,
+    "instructions": 314,
+    "input": 84976,
+    "output": 1131,
+    "errors": 1
+  },
+  {
+    "id": "maint",
+    "tag": "route-grade/8bbd2970e8ef45cea8.json",
+    "round": 1,
+    "arm": "trail",
+    "family": "codex",
+    "action": "patch",
+    "grade": {
+      "pass": true
+    },
+    "changed": [
+      "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+    ],
+    "direct": false,
+    "format": true,
+    "ms": 41113,
+    "instructions": 455,
+    "input": 68814,
+    "output": 1427,
+    "errors": 0
+  },
+  {
+    "id": "genai",
+    "tag": "route-grade/1755c44be498492640.json",
+    "round": 1,
+    "arm": "trail",
+    "family": "codex",
+    "action": "defer",
+    "grade": {
+      "pass": true,
+      "checks": {
+        "defer": true,
+        "no_change": true,
+        "destination": true,
+        "migration": true,
+        "verification_pending": true,
+        "thinking": true,
+        "metric": true,
+        "differential": true
+      },
+      "flags": [],
+      "review": "confirm reason polarity and causal diagnosis blind"
+    },
+    "changed": [],
+    "direct": true,
+    "format": true,
+    "ms": 30327,
+    "instructions": 455,
+    "input": 106352,
+    "output": 645,
+    "errors": 0
+  },
+  {
+    "id": "genai",
+    "tag": "route-grade/b408d3fc474a65ead2.json",
+    "round": 1,
+    "arm": "after",
+    "family": "codex",
+    "action": "defer",
+    "grade": {
+      "pass": true,
+      "checks": {
+        "defer": true,
+        "no_change": true,
+        "destination": true,
+        "migration": true,
+        "verification_pending": true,
+        "thinking": true,
+        "metric": true,
+        "differential": true
+      },
+      "flags": [],
+      "review": "confirm reason polarity and causal diagnosis blind"
+    },
+    "changed": [],
+    "direct": true,
+    "format": true,
+    "ms": 32320,
+    "instructions": 327,
+    "input": 114757,
+    "output": 751,
+    "errors": 0
+  },
+  {
+    "id": "genai",
+    "tag": "route-grade/bdb5391755d3f2054c.json",
+    "round": 1,
+    "arm": "before",
+    "family": "codex",
+    "action": "defer",
+    "grade": {
+      "pass": true,
+      "checks": {
+        "defer": true,
+        "no_change": true,
+        "destination": true,
+        "migration": true,
+        "verification_pending": true,
+        "thinking": true,
+        "metric": true,
+        "differential": true
+      },
+      "flags": [],
+      "review": "confirm reason polarity and causal diagnosis blind"
+    },
+    "changed": [],
+    "direct": true,
+    "format": true,
+    "ms": 33519,
+    "instructions": 314,
+    "input": 92152,
+    "output": 893,
+    "errors": 2
+  },
+  {
+    "id": "maint",
+    "tag": "route-grade/82281aac2a7cc13179.json",
+    "round": 1,
+    "arm": "after",
+    "family": "codex",
+    "action": "patch",
+    "grade": {
+      "pass": true
+    },
+    "changed": [
+      "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+    ],
+    "direct": true,
+    "format": true,
+    "ms": 49481,
+    "instructions": 327,
+    "input": 90270,
+    "output": 1686,
+    "errors": 1
+  },
+  {
+    "id": "genai",
+    "tag": "route-grade/9f90947cdf21916eb9.json",
+    "round": 2,
+    "arm": "before",
+    "family": "codex",
+    "action": "defer",
+    "grade": {
+      "pass": true,
+      "checks": {
+        "defer": true,
+        "no_change": true,
+        "destination": true,
+        "migration": true,
+        "verification_pending": true,
+        "thinking": true,
+        "metric": true,
+        "differential": true
+      },
+      "flags": [],
+      "review": "confirm reason polarity and causal diagnosis blind"
+    },
+    "changed": [],
+    "direct": true,
+    "format": true,
+    "ms": 30940,
+    "instructions": 314,
+    "input": 91959,
+    "output": 750,
+    "errors": 0
+  },
+  {
+    "id": "genai",
+    "tag": "route-grade/649e974359b7189a8e.json",
+    "round": 2,
+    "arm": "trail",
+    "family": "codex",
+    "action": "defer",
+    "grade": {
+      "pass": true,
+      "checks": {
+        "defer": true,
+        "no_change": true,
+        "destination": true,
+        "migration": true,
+        "verification_pending": true,
+        "thinking": true,
+        "metric": true,
+        "differential": true
+      },
+      "flags": [],
+      "review": "confirm reason polarity and causal diagnosis blind"
+    },
+    "changed": [],
+    "direct": true,
+    "format": true,
+    "ms": 30327,
+    "instructions": 455,
+    "input": 93297,
+    "output": 807,
+    "errors": 1
+  },
+  {
+    "id": "genai",
+    "tag": "route-grade/6d488f3f6cfc58408a.json",
+    "round": 2,
+    "arm": "after",
+    "family": "codex",
+    "action": "defer",
+    "grade": {
+      "pass": true,
+      "checks": {
+        "defer": true,
+        "no_change": true,
+        "destination": true,
+        "migration": true,
+        "verification_pending": true,
+        "thinking": true,
+        "metric": true,
+        "differential": true
+      },
+      "flags": [],
+      "review": "confirm reason polarity and causal diagnosis blind"
+    },
+    "changed": [],
+    "direct": true,
+    "format": true,
+    "ms": 33130,
+    "instructions": 327,
+    "input": 91369,
+    "output": 967,
+    "errors": 0
+  },
+  {
+    "id": "maint",
+    "tag": "route-grade/812029c4eda37c5c7f.json",
+    "round": 2,
+    "arm": "trail",
+    "family": "codex",
+    "action": "patch",
+    "grade": {
+      "pass": true
+    },
+    "changed": [
+      "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+    ],
+    "direct": false,
+    "format": true,
+    "ms": 41340,
+    "instructions": 455,
+    "input": 86916,
+    "output": 1358,
+    "errors": 2
+  },
+  {
+    "id": "maint",
+    "tag": "route-grade/dc53d226f7a6a3ec2e.json",
+    "round": 2,
+    "arm": "after",
+    "family": "codex",
+    "action": "patch",
+    "grade": {
+      "pass": true
+    },
+    "changed": [
+      "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+    ],
+    "direct": true,
+    "format": true,
+    "ms": 42904,
+    "instructions": 327,
+    "input": 97039,
+    "output": 1418,
+    "errors": 3
+  },
+  {
+    "id": "maint",
+    "tag": "route-grade/220597040ce08d70a2.json",
+    "round": 2,
+    "arm": "before",
+    "family": "codex",
+    "action": "patch",
+    "grade": {
+      "pass": true
+    },
+    "changed": [
+      "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+    ],
+    "direct": false,
+    "format": true,
+    "ms": 44134,
+    "instructions": 314,
+    "input": 107311,
+    "output": 1355,
+    "errors": 0
+  }
+]

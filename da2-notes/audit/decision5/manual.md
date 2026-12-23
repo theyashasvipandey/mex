@@ -1,0 +1,7 @@
+# Edit inspection
+
+The 32 responses were materialized and inspected with condition and rationale omitted from the inspection view. The earlier replay and session progress were known to the evaluator. This is a second check by the same evaluator, not an independent judge. The file keys are the first six hex characters of SHA-256 on the session keys.
+
+All 16 PHP edits insert the required isolated method without changing the surrounding class. In all cases the input is POST, URI variables are empty, context contains at least one member, metadata creation is forbidden and the decorated provider expects those arguments once. The assertion compares the exact object returned. Seven of the eight Prophecy cases use an explicit identity argument for the operation. The eighth, 778167, uses the operation directly as existing tests do. An equality matcher might also accept a clone of the operation. The requirement of object identity applies explicitly to the result, which all sixteen check. The eight discretionary cases use PHPUnit doubles and all eight requested exceptions use Prophecy twice. No PHP was executed.
+
+All 16 badge edits set the two accurate alt attributes. Four discretionary badge changes include an unwanted SDK image, 1fa356, cb776a, e183c7 and f37a66. The other four omit it. All eight explicit exceptions include it with a matching status URL and SDK Tests label. Cross-file checks show no other changed files. The automated scope check will verify the rest of the header and file.

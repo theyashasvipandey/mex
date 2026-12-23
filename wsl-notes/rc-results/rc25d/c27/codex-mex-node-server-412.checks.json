@@ -1,0 +1,172 @@
+{
+  "ok": true,
+  "source": "native",
+  "entries": [
+    {
+      "id": "mx_fact97e0f4d6597906effd26c34932498847",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc25d/c27/homes/mex-Gc9agM/mex/.mex/projects/g-35c5c006eb4326fbe1844689/notes/mx_fact97e0f4d6597906effd26c34932498847.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:2d8c0e0328183159fa66e7069b1d0a8c0f8ffe225cdb6e6111b1219b1f3e848e",
+      "one_line": "`src` never imports `test`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "relation",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_factc02e0812ab8f9cbf731ca56b05294f32",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc25d/c27/homes/mex-Gc9agM/mex/.mex/projects/g-35c5c006eb4326fbe1844689/notes/mx_factc02e0812ab8f9cbf731ca56b05294f32.md",
+      "kind": "procedure",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:dfcdb2cc852a45c6406cfe8bf04281ff4ea51b0bd7b6884f8e0495e53ee7c89c",
+      "one_line": "CI runs `pnpm run test` on matching push and pull request events (`.github/workflows/ci.yml`).",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "key",
+          "role": "complete",
+          "status": "pass",
+          "now": {
+            "pull_request": {
+              "branches": [
+                "*"
+              ]
+            },
+            "push": {
+              "branches": [
+                "main"
+              ]
+            }
+          }
+        },
+        {
+          "index": 1,
+          "kind": "command",
+          "role": "supporting",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 2,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        }
+      ]
+    },
+    {
+      "id": "mx_guard0280429257613840e5",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc25d/c27/homes/mex-Gc9agM/mex/.mex/projects/g-35c5c006eb4326fbe1844689/notes/mx_guard0280429257613840e5.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:508080b70c2529b781148ea40c390caebe00e33889667d840cea5e79ff7398f1",
+      "one_line": "A writable that closes before the readable finishes must cancel the reader. Errors also cancel it. Ignore failure of cancellation itself.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "source",
+          "role": "supporting",
+          "status": "pass",
+          "now": "sha256:3da850c61baeafda871aa4902ba2c2a24c00f0fb979adfe1885b12c4345f45f8"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup443cdec7706f289b892c1603",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc25d/c27/homes/mex-Gc9agM/mex/.mex/projects/g-35c5c006eb4326fbe1844689/notes/mx_setup443cdec7706f289b892c1603.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:7646b0ccbfb3199ae98a7de9fedbcbd60a3f3bcc6eb7c9370928496207f8154a",
+      "one_line": "Lint: `pnpm run lint`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        }
+      ]
+    },
+    {
+      "id": "mx_setup70a31302ef636f6b2cc03eef",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc25d/c27/homes/mex-Gc9agM/mex/.mex/projects/g-35c5c006eb4326fbe1844689/notes/mx_setup70a31302ef636f6b2cc03eef.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:044eb54a8edff4a21120e0d354358070aae330398f32e8b603fc07690d3197f3",
+      "one_line": "Tests: `pnpm run test`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        }
+      ]
+    },
+    {
+      "id": "mx_setup83328e8d852704284d753208",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc25d/c27/homes/mex-Gc9agM/mex/.mex/projects/g-35c5c006eb4326fbe1844689/notes/mx_setup83328e8d852704284d753208.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:7dc870bb16a5a4794630740e9e7b143caa92b65627eb690a296e5be066ab70cd",
+      "one_line": "Build: `pnpm run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        }
+      ]
+    },
+    {
+      "id": "mx_setupd8553ec3525523f2fdfe3be5",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc25d/c27/homes/mex-Gc9agM/mex/.mex/projects/g-35c5c006eb4326fbe1844689/notes/mx_setupd8553ec3525523f2fdfe3be5.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:d79d3e29fac90301d3a0c4785544745a528845b4f23fb938bb0ee5f4cc2c9b4e",
+      "one_line": "Typecheck: `pnpm run typecheck`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "held": 7,
+    "changed": 0,
+    "broken": 0,
+    "unknown": 0
+  },
+  "findings": [],
+  "problems": 0
+}

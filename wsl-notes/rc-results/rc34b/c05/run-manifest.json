@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "suite": "guard-c05",
+  "agent": "claude",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "timeoutMs": 600000,
+  "credential": "file",
+  "node": "v24.11.1",
+  "os": "linux",
+  "osRelease": "6.18.58.1-microsoft-standard-WSL2",
+  "arch": "x64",
+  "mexCommit": "07ddfec4ffa1bc47da6256f001cb24f03ed33c95",
+  "mexVersion": "0.9.0",
+  "fixtures": false,
+  "mexCliSha256": "32ec342696694d0afb0f5b0a26086ba0a4ac57c9cca82d486824684b5e0fc10c",
+  "prices": {
+    "profile": "saved-session-reference-2026-11-16",
+    "date": "2026-11-16",
+    "source": "MEX saved-session reference rates from the delivery replay table. Codex uses the budget reference dated 2026-11-14."
+  },
+  "contrast": "mex",
+  "checkpoints": true,
+  "forgetLearned": false,
+  "suiteSha256": "c10e01a672881a8c3c9cd797df7bbcba73bba5373caaab9a0f26901f03952079",
+  "order": [
+    {
+      "task": "node-server-417",
+      "arms": [
+        "mex",
+        "baseline"
+      ]
+    },
+    {
+      "task": "node-server-412",
+      "arms": [
+        "baseline",
+        "mex"
+      ]
+    },
+    {
+      "task": "node-server-428",
+      "arms": [
+        "mex",
+        "baseline"
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "claude",
+      "file": "recordings/claude-mex-node-server-417.jsonl",
+      "subjectRepo": "honojs/node-server",
+      "commit": "7da431bc779938a844dc89e480217c347753bf1b",
+      "arm": "mex",
+      "task": "node-server-417"
+    },
+    {
+      "agent": "claude",
+      "file": "recordings/claude-baseline-node-server-417.jsonl",
+      "subjectRepo": "honojs/node-server",
+      "commit": "7da431bc779938a844dc89e480217c347753bf1b",
+      "arm": "baseline",
+      "task": "node-server-417"
+    },
+    {
+      "agent": "claude",
+      "file": "recordings/claude-baseline-node-server-412.jsonl",
+      "subjectRepo": "honojs/node-server",
+      "commit": "653ec79f3ba17d1677b449bae41d820f14ad3a81",
+      "arm": "baseline",
+      "task": "node-server-412"
+    },
+    {
+      "agent": "claude",
+      "file": "recordings/claude-mex-node-server-412.jsonl",
+      "subjectRepo": "honojs/node-server",
+      "commit": "653ec79f3ba17d1677b449bae41d820f14ad3a81",
+      "arm": "mex",
+      "task": "node-server-412"
+    },
+    {
+      "agent": "claude",
+      "file": "recordings/claude-mex-node-server-428.jsonl",
+      "subjectRepo": "honojs/node-server",
+      "commit": "1fc1dfc6c5c6c40c49618f3e21d97554e74acddf",
+      "arm": "mex",
+      "task": "node-server-428"
+    },
+    {
+      "agent": "claude",
+      "file": "recordings/claude-baseline-node-server-428.jsonl",
+      "subjectRepo": "honojs/node-server",
+      "commit": "1fc1dfc6c5c6c40c49618f3e21d97554e74acddf",
+      "arm": "baseline",
+      "task": "node-server-428"
+    }
+  ],
+  "agentVersion": "2.1.351 (Claude Code)",
+  "hookRuntime": "native",
+  "refresh": [
+    {
+      "task": "node-server-417",
+      "commit": "7da431bc779938a844dc89e480217c347753bf1b",
+      "checks": "c025e3ec6c9a478d151a4fc80a4ea9b9745f3dd1556b112db8aea2189e6ecf7f",
+      "index": 91,
+      "files": 56,
+      "ms": 5081.828038
+    },
+    {
+      "task": "node-server-412",
+      "commit": "653ec79f3ba17d1677b449bae41d820f14ad3a81",
+      "checks": "c025e3ec6c9a478d151a4fc80a4ea9b9745f3dd1556b112db8aea2189e6ecf7f",
+      "index": 91,
+      "files": 56,
+      "ms": 4673.915916000027
+    },
+    {
+      "task": "node-server-428",
+      "commit": "1fc1dfc6c5c6c40c49618f3e21d97554e74acddf",
+      "checks": "fc06f851fde50527c9ca3e89c1121d1cd6f64fb00084905dfaf161988cec8e15",
+      "index": 91,
+      "files": 56,
+      "ms": 4978.3557339999825
+    }
+  ],
+  "setupMs": 14734.09968800001
+}

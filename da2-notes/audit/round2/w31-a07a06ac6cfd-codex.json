@@ -1,0 +1,15 @@
+{
+  "fingerprint": "70853848b703afea440f5a01ad80cf60588c014e4828c1dc2946dec5576ca848",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 32263,
+  "usage": {
+    "input_tokens": 7804,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1329,
+    "reasoning_output_tokens": 1092
+  },
+  "response": "{\n  \"policies\": [\n    {\n      \"policy\": \"Keep AI SDK documentation examples concise; one example is enough when the SDK matches OpenAI.\",\n      \"support\": [\"o13\", \"o15\"],\n      \"prs\": 2\n    }\n  ],\n  \"norms\": [\n    {\n      \"text\": \"Keep examples in `docs/sdks/typescript/ai.mdx` short and generic, using one example when the SDK matches OpenAI. Coding agents should be able to extrapolate from the example.\",\n      \"kind\": \"docs-comments\",\n      \"scope\": [\"docs/sdks/typescript/ai.mdx\"],\n      \"support\": [\"o13\", \"o15\"],\n      \"patternable\": false\n    },\n    {\n      \"text\": \"Put database RPC routes in their own `rpc.routes.ts` file under `backend/src/api/routes/database/` rather than adding them to another router file.\",\n      \"kind\": \"placement\",\n      \"scope\": [\"backend/src/api/routes/database/\"],\n      \"support\": [\"o12\"],\n      \"patternable\": true\n    }\n  ]\n}"
+}

@@ -1,0 +1,253 @@
+package delivery
+
+import (
+	"github.com/mex-memory/mex/native/delivery/entries"
+	"github.com/mex-memory/mex/native/internal/contract"
+	"os"
+	"strings"
+	"testing"
+	"time"
+)
+
+func (f *fixture) task(text string) {
+	f.t.Helper()
+	ev := f.event(contract.Prompt)
+	ev.Prompt = &contract.PromptIn{Typed: true, Text: text}
+	f.send(ev)
+}
+
+func TestTaskReadUsesTheCurrentQuestion(t *testing.T) {
+	const title = "When parsing invoice totals, preserve the currency code."
+	const other = "When emailing a receipt, include the delivery address."
+	const source = "func invoiceTotals() {}\nfunc emailReceipt() {}"
+	for _, agent := range []string{"codex", "claude-code"} {
+		t.Run(agent, func(t *testing.T) {
+			f := newFixture(t)
+			f.agent = agent
+			for id, text := range map[string]string{"mx_invoice1": title, "mx_receipt1": other} {
+				f.heldLearned(spec{id: id, kind: "rule", level: "personal", scope: "billing/ledger.go", source: "review", evidence: "review", producer: "learn-deeper", label: "Learned, trial. Learned from 1 PR", oneLine: text})
+			}
+			f.start("startup")
+			file := f.file("billing/ledger.go", source)
+			visit := func() string {
+				tool := read(file, source)
+				if agent == "codex" {
+					tool = shell("cat billing/ledger.go", source, true)
+				}
+				return f.send(f.event(postKind(agent), tool))
+			}
+			f.task("Improve invoice totals for credit transactions.")
+			got := visit()
+			mustHave(t, got, title)
+			if strings.Contains(got, other) {
+				t.Fatal("unrelated reminder", got)
+			}
+			f.task("Email a receipt to the original buyer.")
+			mustHave(t, visit(), other)
+			mustBeEmpty(t, visit())
+		})
+	}
+}
+
+func TestTaskReadSubjectAndAction(t *testing.T) {
+	for _, tc := range []struct {
+		ask, rule string
+		want      byte
+	}{
+		{"Add an explicit return type to EncodePacket.", "When writing transport functions in \x60src/net.ts\x60, prefer omitting explicit return types.", usualRead},
+		{"Change the pool size for worker clients.", "When creating worker credentials, rotate the signing key.", laterRead},
+		{"Build a UI for editing tags.", "When parsing customer addresses in the UI, preserve spacing.", laterRead},
+		{"Rename the token in the admin panel.", "When refreshing the token, keep it scoped to its issuer.", usualRead},
+		{"Set the expiration time on the signed payload.", "When creating a signed payload, include the origin.", namedRead},
+		{"Investigate a timer failure.", "When writing TypeScript, keep imports sorted.", usualRead},
+		{"Continue.", "When Creating signed payloads, include the origin.", usualRead},
+		{"Update cache refresh for retry responses.", "When releasing the connection, use a fresh handle.", laterRead},
+		{"Update \x60readOptions\x60 to accept a filename.", "When calling \x60openFile\x60, pass \x60readOptions\x60 as the second argument.", usualRead},
+	} {
+		entry := &entries.Entry{Kind: "rule", Status: "active", OneLine: tc.rule, Scope: []string{"src/worker/**"},
+			Source: entries.Source{Type: "review", Producer: "learn-deeper", Label: "Learned, trial. Learned from 2 PRs"}}
+		focus := focusNotes(tc.ask, []entries.Item{{Entry: entry, Level: "personal"}})
+		got := usualRead
+		if len(focus) > 0 {
+			got = focus[0]
+		}
+		if got != tc.want {
+			t.Errorf("%s / %s: got %d, want %d", tc.ask, tc.rule, got, tc.want)
+		}
+	}
+}
+
+func TestTaskReadRequestDoesNotBecomeAStoredPrompt(t *testing.T) {
+	f := newFixture(t)
+	ev := f.event(contract.Prompt)
+	ev.Prompt = &contract.PromptIn{Text: "Improve invoice totals for private-term-a3294.", Typed: true}
+	e := &entries.Entry{Kind: "rule", Status: "active", OneLine: "When parsing invoice totals, use decimal math.",
+		Source: entries.Source{Type: "review", Producer: "learn-deeper", Label: "Learned, trial. 2 PRs"}}
+	snap := &entries.Snapshot{Items: []entries.Item{{Entry: e, Level: "personal", Hash: "bound-revision"}}}
+	env := f.env()
+	rememberFocus(ev, env, snap)
+	if got := loadFocus(ev, env, snap); len(got) != 1 || got[0] != namedRead {
+		t.Fatal(got)
+	}
+	file := focusFile(ev, env)
+	b, err := os.ReadFile(file)
+	if err != nil || len(b) != 41 || strings.Contains(string(b), "private-term") || strings.Contains(string(b), "invoice") {
+		t.Fatal(err, len(b))
+	}
+	for _, field := range []string{"session", "agent", "child", "checkout", "project", "clock", "expiry", "revision", "tamper"} {
+		other, clock, s := ev, env, *snap
+		s.Items = append([]entries.Item{}, snap.Items...)
+		switch field {
+		case "session":
+			other.SessionID += "other"
+		case "agent":
+			other.Agent += "other"
+		case "child":
+			other.AgentID = "child"
+		case "checkout":
+			other.Checkout += "other"
+		case "project":
+			other.ProjectID += "other"
+		case "clock":
+			clock.Now = clock.Now.Add(-time.Minute)
+		case "expiry":
+			clock.Now = clock.Now.Add(focusAge + time.Second)
+		case "revision":
+			s.Items[0].Hash = "changed"
+		case "tamper":
+			b[8] = guideRead
+			if err := os.WriteFile(file, b, 0600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if got := loadFocus(other, clock, &s); len(got) != 0 {
+			t.Fatal(field, got)
+		}
+	}
+	for _, next := range []string{"continue", "<system-reminder>invoice totals</system-reminder>", strings.Repeat("invoice totals ", 300)} {
+		rememberFocus(ev, env, snap)
+		changed := ev
+		changed.Prompt = &contract.PromptIn{Typed: true, Text: next}
+		rememberFocus(changed, env, snap)
+		if _, err := os.Lstat(file); !os.IsNotExist(err) {
+			t.Fatal("stale focus", err)
+		}
+	}
+}
+
+func TestTaskReadGuideQuestionAndPlacement(t *testing.T) {
+	const driver = "To add a driver, copy \x60drivers/base\x60 into a new subdirectory."
+	const guide = "Submit a proposal before starting implementation."
+	for _, agent := range []string{"claude-code", "codex"} {
+		t.Run(agent, func(t *testing.T) {
+			f := newFixture(t)
+			f.agent = agent
+			f.file("drivers/base/driver.go", "package base")
+			f.heldLearned(spec{id: "mx_helper1", kind: "rule", level: "personal", scope: "drivers/**", source: "docs", ref: "guide.md", evidence: "docs", producer: "learn-deeper", label: "Learned, trial. Documentation", oneLine: driver})
+			f.heldLearned(spec{id: "mx_guide1", kind: "rule", level: "personal", scope: "**", source: "docs", ref: "CONTRIBUTING.md", when: []string{"hand-in:~hand-in"}, evidence: "docs", producer: "learn-deeper", label: "Learned, trial. Documentation", oneLine: guide})
+			f.start("startup")
+			visit := func(rel string) string {
+				file := f.file(rel, "package admin")
+				tool := read(file, "package admin")
+				if agent == "codex" {
+					tool = shell("cat "+rel, "package admin", true)
+				}
+				return f.send(f.event(postKind(agent), tool))
+			}
+			f.task("Fix a driver that fails to connect.")
+			mustBeEmpty(t, visit("registry/driver.go"))
+			f.task("Add a new printer driver.")
+			mustBeEmpty(t, visit("registry/printer.go"))
+			mustBeEmpty(t, visit("docs/driver.md"))
+			mustHave(t, visit("registry/driver.go"), driver)
+			mustBeEmpty(t, visit("drivers/base/driver.go"))
+			f.task("Correct the typos in the guide.")
+			mustBeEmpty(t, visit("CONTRIBUTING.md"))
+			f.task("How do I submit a proposal?")
+			mustBeEmpty(t, visit("docs/CONTRIBUTING.md"))
+			mustHave(t, visit("CONTRIBUTING.md"), guide)
+			mustBeEmpty(t, visit("CONTRIBUTING.md"))
+		})
+	}
+}
+
+func TestTaskReadRequiresEvidenceAndPreservesEdits(t *testing.T) {
+	const claim = "When parsing invoice totals, retain the currency."
+	f := newFixture(t)
+	f.heldLearned(spec{id: "mx_task1a", kind: "rule", level: "personal", scope: "billing/**", source: "review", evidence: "review", producer: "learn-deeper", label: "Learned, trial. 2 PRs", oneLine: claim})
+	f.start("startup")
+	file := f.file("billing/ledger.go", "package ledger")
+	f.task("Change the invoice totals for refunds.")
+	for _, variant := range []string{"empty", "failed", "background", "interrupted", "outside", "unconfirmed"} {
+		tool := read(file, "package ledger")
+		switch variant {
+		case "empty":
+			tool.Output.Text = " "
+		case "failed":
+			tool.Output.OK = false
+		case "background":
+			tool.Output.Background = true
+		case "interrupted":
+			tool.Output.Interrupted = true
+		case "outside":
+			tool = read(f.file("other/ledger.go", "package ledger"), "package ledger")
+		case "unconfirmed":
+			tool = shell("cat billing/ledger.go", "package ledger", false)
+		}
+		mustBeEmpty(t, f.send(f.event(postKind(f.agent), tool)))
+	}
+	mustHave(t, f.send(f.event(postKind(f.agent), read(file, "package ledger"))), claim)
+	f.session = "second"
+	f.task("Improve email receipts for late deliveries.")
+	mustBeEmpty(t, f.send(f.event(postKind(f.agent), read(file, "invoiceTotals"))))
+	mustHave(t, f.send(f.event(postKind(f.agent), edit(file, "package accounts"))), claim)
+	f.session = "third"
+	f.task("Improve email receipts for late deliveries.")
+	f.start("clear")
+	mustHave(t, f.send(f.event(postKind(f.agent), read(file, "invoiceTotals"))), claim)
+	f.session = "stale"
+	f.task("Change invoice totals and refunds.")
+	f.file("policy.json", "{\"active\":false}")
+	mustBeEmpty(t, f.send(f.event(postKind(f.agent), read(file, "package ledger"))))
+}
+
+func TestTaskReadOnlyForAdvisoryReview(t *testing.T) {
+	trial := entries.Entry{Kind: "rule", Status: "active", OneLine: "When filtering customer invoices, use the ledger.",
+		Source: entries.Source{Type: "review", Producer: "learn-deeper", Label: "Learned, trial. 2 PRs"}}
+	for _, variant := range []string{"team", "confirmed", "proposed", "trigger", "practice", "human", "docs"} {
+		e := trial
+		item := entries.Item{Entry: &e, Level: "personal"}
+		switch variant {
+		case "team":
+			item.Level = "team"
+		case "confirmed":
+			e.Source.Label = "Learned from 2 PRs"
+		case "proposed":
+			e.Status = "proposed"
+		case "trigger":
+			e.When = append(e.When, entries.Trigger{Type: "anti", Match: "literal", Pattern: "run()"})
+		case "practice":
+			item.HasPractice = true
+		case "human":
+			e.Source.Producer = "manual"
+		case "docs":
+			e.Source.Type = "docs"
+		}
+		if f := focusNotes("Change the tax rates for shipments.", []entries.Item{item}); len(f) > 0 {
+			t.Fatal(variant, f)
+		}
+	}
+}
+
+func TestTaskReadCreationIntent(t *testing.T) {
+	for _, text := range []string{"Add a new decoder for events.", "Implement a decoder.", "Create fast decoders", "Add support for a new text decoder."} {
+		if !addingDestination(text, "decoder") {
+			t.Error("missed", text)
+		}
+	}
+	for _, text := range []string{"Do not add a new decoder.", "Change the decoder.", "Add metrics to our decoder.", "A new decoder is slow.", "Implement logging in the decoder."} {
+		if addingDestination(text, "decoder") {
+			t.Error("unrelated", text)
+		}
+	}
+}

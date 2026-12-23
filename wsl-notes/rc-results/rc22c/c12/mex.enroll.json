@@ -1,0 +1,180 @@
+{
+  "ok": true,
+  "source": "native",
+  "entries": [
+    {
+      "id": "mx_fact8cde2d468d66b0142289bf604db82042",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22c/c12/homes/mex-YjRPBn/mex/.mex/projects/g-c1ff2f82efc919b2b4d6f080/notes/mx_fact8cde2d468d66b0142289bf604db82042.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:88a33d4932d88cad7f5a34c70768bbb4848263989ec4479d4f9866f2959a51d0",
+      "one_line": "`src` never imports `benchmarks`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "relation",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_factb773d1d9721a99c5c868a82ce300fa12",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22c/c12/homes/mex-YjRPBn/mex/.mex/projects/g-c1ff2f82efc919b2b4d6f080/notes/mx_factb773d1d9721a99c5c868a82ce300fa12.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:95b4be58e296568b67797cb855d75ee0cab24bb7d8f39f7ad8c21450da312e82",
+      "one_line": "`src` never imports `runtime-tests`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "relation",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_factc02e0812ab8f9cbf731ca56b05294f32",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22c/c12/homes/mex-YjRPBn/mex/.mex/projects/g-c1ff2f82efc919b2b4d6f080/notes/mx_factc02e0812ab8f9cbf731ca56b05294f32.md",
+      "kind": "procedure",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:162affa7a5bac361aa581ff45a0cf5195171a4594c763fc9f59e873a86888506",
+      "one_line": "CI runs `bun run test` on matching push and pull request events (`.github/workflows/ci.yml`).",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "key",
+          "role": "complete",
+          "status": "pass",
+          "now": {
+            "pull_request": {
+              "branches": [
+                "*"
+              ],
+              "paths-ignore": [
+                "docs/**",
+                ".vscode/**",
+                "README.md",
+                ".gitignore",
+                "LICENSE"
+              ]
+            },
+            "push": {
+              "branches": [
+                "main",
+                "next"
+              ]
+            }
+          }
+        },
+        {
+          "index": 1,
+          "kind": "command",
+          "role": "supporting",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 2,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        }
+      ]
+    },
+    {
+      "id": "mx_guardec5e9908ef1b5cb7a8",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22c/c12/homes/mex-YjRPBn/mex/.mex/projects/g-c1ff2f82efc919b2b4d6f080/notes/mx_guardec5e9908ef1b5cb7a8.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:d15b5de35cbe62ce82166d191c6c459136898a790a7f0a90d01e99cf9ad96554",
+      "one_line": "If a constrained parameter consumes the full remaining path, a trailing wildcard child can still match the empty remainder.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "source",
+          "role": "supporting",
+          "status": "pass",
+          "now": "sha256:035a726b49880223a2de986275f41f1e04da7aa189bb6613e72b08ed56691199"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup443cdec7706f289b892c1603",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22c/c12/homes/mex-YjRPBn/mex/.mex/projects/g-c1ff2f82efc919b2b4d6f080/notes/mx_setup443cdec7706f289b892c1603.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:7cc011b56adfa47257b0ca07f3b2593d1a0290e7fbcb3a9233944b47c9afdc13",
+      "one_line": "Lint: `bun run lint`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        }
+      ]
+    },
+    {
+      "id": "mx_setup70a31302ef636f6b2cc03eef",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22c/c12/homes/mex-YjRPBn/mex/.mex/projects/g-c1ff2f82efc919b2b4d6f080/notes/mx_setup70a31302ef636f6b2cc03eef.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:56eff855587f77246c0d6709d1b71bc7979c453d82835fe938f8313f8f5181de",
+      "one_line": "Tests: `bun run test`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        }
+      ]
+    },
+    {
+      "id": "mx_setup83328e8d852704284d753208",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc22c/c12/homes/mex-YjRPBn/mex/.mex/projects/g-c1ff2f82efc919b2b4d6f080/notes/mx_setup83328e8d852704284d753208.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:c557dbe7d868cd15c93814c8a1a5def424afc1340649806d4888255e2305a5cf",
+      "one_line": "Build: `bun run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "held": 7,
+    "changed": 0,
+    "broken": 0,
+    "unknown": 0
+  },
+  "findings": [],
+  "problems": 0
+}

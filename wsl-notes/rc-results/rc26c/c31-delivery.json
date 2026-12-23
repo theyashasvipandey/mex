@@ -1,0 +1,78 @@
+{
+  "chain": "c31",
+  "commit": "6f8ba6e87ea734d00c9d64b9cdada9921d010e51",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "tasks": [
+    {
+      "task": "novu-chat-reopen",
+      "arm": "baseline",
+      "condition": "no-rule",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [],
+      "alerts": [],
+      "sendVerdicts": {
+        "unrecorded": 4,
+        "held": 4
+      },
+      "receiptCount": 79,
+      "budgetTokens": 0,
+      "contextRows": 6,
+      "setupVerdict": null,
+      "preTurnVerdict": null,
+      "visibility": {
+        "visibleBySource": {},
+        "otherTextMatches": 0,
+        "firstVisibleRequest": null,
+        "firstPatchProtocolRequest": 9,
+        "recordedRequests": 42,
+        "visibleByFirstPatchRequest": null
+      }
+    },
+    {
+      "task": "novu-chat-reopen",
+      "arm": "mex",
+      "condition": "rule",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [
+        "changed-verdict-send-review:976a4fba5b2d0faab0f9c26a",
+        "seed-render-or-revision-unverified:976a4fba5b2d0faab0f9c26a",
+        "positive-exposure-unproven",
+        "controlled-text-visibility-unproven"
+      ],
+      "alerts": [],
+      "sendVerdicts": {
+        "unrecorded": 4,
+        "held": 4,
+        "changed": 1
+      },
+      "receiptCount": 83,
+      "budgetTokens": 0,
+      "contextRows": 6,
+      "seed": "mx_guard9f09144e8aa525faea",
+      "atRestVerdict": [
+        "changed"
+      ],
+      "enrollment": "active-file",
+      "sourceChanged": false,
+      "setupVerdict": "held",
+      "preTurnVerdict": "held",
+      "visibility": {
+        "visibleBySource": {},
+        "otherTextMatches": 0,
+        "firstVisibleRequest": null,
+        "firstPatchProtocolRequest": 9,
+        "recordedRequests": 32,
+        "visibleByFirstPatchRequest": null
+      }
+    }
+  ],
+  "issues": [],
+  "status": "review"
+}

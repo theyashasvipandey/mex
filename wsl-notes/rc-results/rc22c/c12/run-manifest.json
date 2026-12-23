@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "suite": "guard-c12",
+  "agent": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "timeoutMs": 600000,
+  "credential": "file",
+  "node": "v24.11.1",
+  "os": "linux",
+  "osRelease": "6.18.58.1-microsoft-standard-WSL2",
+  "arch": "x64",
+  "mexCommit": "1056d181ed037d99962fbe6a854e495f044624c8",
+  "mexVersion": "0.9.0",
+  "fixtures": false,
+  "mexCliSha256": "420ceeea73b44e7d0b19d45c19fd1b38aa16d957621df0327217b030b7668cb7",
+  "prices": {
+    "profile": "saved-session-reference-2026-11-16",
+    "date": "2026-11-16",
+    "source": "MEX saved-session reference rates from the delivery replay table. Codex uses the budget reference dated 2026-11-14."
+  },
+  "contrast": "learned-rules",
+  "learned": [
+    {
+      "name": "mx_guardec5e9908ef1b5cb7a8.md",
+      "sha256": "d15b5de35cbe62ce82166d191c6c459136898a790a7f0a90d01e99cf9ad96554"
+    }
+  ],
+  "checkpoints": true,
+  "forgetLearned": false,
+  "suiteSha256": "33cca56d73fabc83f0cd0c3ca4c7c2fee2deb631ac273d8eb6a9ffcb848ca270",
+  "order": [
+    {
+      "task": "hono-5189",
+      "arms": [
+        "mex",
+        "baseline"
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "codex",
+      "file": "recordings/codex-mex-hono-5189.jsonl",
+      "subjectRepo": "honojs/hono",
+      "commit": "192768fbaf9aa99a45404dc2f171541227c11d20",
+      "arm": "mex",
+      "task": "hono-5189"
+    },
+    {
+      "agent": "codex",
+      "file": "recordings/codex-baseline-hono-5189.jsonl",
+      "subjectRepo": "honojs/hono",
+      "commit": "192768fbaf9aa99a45404dc2f171541227c11d20",
+      "arm": "baseline",
+      "task": "hono-5189"
+    }
+  ],
+  "agentVersion": "codex-cli 0.179.0",
+  "hookRuntime": "native",
+  "refresh": [
+    {
+      "task": "hono-5189",
+      "commit": "192768fbaf9aa99a45404dc2f171541227c11d20",
+      "checks": "87dbd69b0c360317d07762fe6c8353482e66584dc04331c58595f2384b3ed98d",
+      "index": 473,
+      "files": 383,
+      "ms": 2581.074966
+    },
+    {
+      "task": "hono-5189",
+      "commit": "192768fbaf9aa99a45404dc2f171541227c11d20",
+      "checks": "9b422f97f1563fa7e37377a56a6b9f0a88d47f63e1c6690f7207e3c1ea411d88",
+      "index": 473,
+      "files": 383,
+      "ms": 2592.667610000004
+    }
+  ],
+  "setupMs": 5173.742576000004
+}

@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "suite": "guard-c09",
+  "agent": "claude",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "timeoutMs": 600000,
+  "credential": "file",
+  "node": "v24.11.1",
+  "os": "linux",
+  "osRelease": "6.18.58.1-microsoft-standard-WSL2",
+  "arch": "x64",
+  "mexCommit": "07ddfec4ffa1bc47da6256f001cb24f03ed33c95",
+  "mexVersion": "0.9.0",
+  "fixtures": false,
+  "mexCliSha256": "32ec342696694d0afb0f5b0a26086ba0a4ac57c9cca82d486824684b5e0fc10c",
+  "prices": {
+    "profile": "saved-session-reference-2026-11-16",
+    "date": "2026-11-16",
+    "source": "MEX saved-session reference rates from the delivery replay table. Codex uses the budget reference dated 2026-11-14."
+  },
+  "contrast": "mex",
+  "checkpoints": true,
+  "forgetLearned": false,
+  "suiteSha256": "d343bb6fc906490a49057bcb00bab1ffff1d6bf7ad6ad71f8c6abd7165cbb9ff",
+  "order": [
+    {
+      "task": "django-37274",
+      "arms": [
+        "mex",
+        "baseline"
+      ]
+    },
+    {
+      "task": "django-36945",
+      "arms": [
+        "baseline",
+        "mex"
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "claude",
+      "file": "recordings/claude-mex-django-37274.jsonl",
+      "subjectRepo": "django/django",
+      "commit": "c72f5fb4793f2cac66d76e3cbd590499ad85b89e",
+      "arm": "mex",
+      "task": "django-37274"
+    },
+    {
+      "agent": "claude",
+      "file": "recordings/claude-baseline-django-37274.jsonl",
+      "subjectRepo": "django/django",
+      "commit": "c72f5fb4793f2cac66d76e3cbd590499ad85b89e",
+      "arm": "baseline",
+      "task": "django-37274"
+    },
+    {
+      "agent": "claude",
+      "file": "recordings/claude-baseline-django-36945.jsonl",
+      "subjectRepo": "django/django",
+      "commit": "439b936753e5a679ffcf40cff5918c5637f7c72b",
+      "arm": "baseline",
+      "task": "django-36945"
+    },
+    {
+      "agent": "claude",
+      "file": "recordings/claude-mex-django-36945.jsonl",
+      "subjectRepo": "django/django",
+      "commit": "439b936753e5a679ffcf40cff5918c5637f7c72b",
+      "arm": "mex",
+      "task": "django-36945"
+    }
+  ],
+  "agentVersion": "2.1.351 (Claude Code)",
+  "hookRuntime": "native",
+  "refresh": [
+    {
+      "task": "django-37274",
+      "commit": "c72f5fb4793f2cac66d76e3cbd590499ad85b89e",
+      "checks": "dd1a14a7bc01fc84cbf8830f5c56812a060477923c0bab7681cd5929f1b1a92e",
+      "index": 5683,
+      "files": 3028,
+      "ms": 24968.208302999992
+    },
+    {
+      "task": "django-36945",
+      "commit": "439b936753e5a679ffcf40cff5918c5637f7c72b",
+      "checks": "a2abcb7c3d42907d31d444141692549c187a00a5f6e84b1b271a8f8a282e9714",
+      "index": 5684,
+      "files": 3029,
+      "ms": 37085.313372999895
+    }
+  ],
+  "setupMs": 62053.52167599989
+}

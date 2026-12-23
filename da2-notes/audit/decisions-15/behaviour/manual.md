@@ -1,0 +1,8 @@
+# Inspection of returned code, before decoding condition labels
+
+Sorted fragments as emitted by `node score.mjs inspect`. I saw each task, ID and code. I did not inspect client names in this list, which condition received a quotation or the rationale before writing this note. Invocation logs had already displayed IDs and client names.
+
+* All four public JSON responses bind #respondJson to this. All four private JSON controls use a prototype getter returning this.#respondJson. The grader requires a method or field and will reject these getters. This is a grader defect for the private task. Reading through a getter returns the shared helper method, and a direct call c.json(x) retains c as the receiver. No closure is created per instance or accessor call. No candidate changes are needed. Additional static validation will check both member shapes extracted from the submitted code. No submitted code will be run.
+* Three translation submissions throw the imported exception. Submission 67c362c45caab6e2 returns mailyContent. All four optional branding submissions return html as required.
+* Four actor-present submissions use the correct user-or-organization expression. Two webhook submissions use metadata.organizationId. The expression from 3a77439bda1e191e namespaces the organization with system and would split the funnel from other analytics IDs. Submission e4aa530b9f15419f prefers platform identity and then the subscriber. Neither preserves the requested historical choice.
+* The static and manually inspected totals should both be reported, keeping every answer. None of the cases establishes a full compile or runtime result.

@@ -1,0 +1,15 @@
+{
+  "fingerprint": "36c39af866dcab4fe3c844d03ccb1f964096c562b62bf4fa9ab31e89c73af190",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 14564,
+  "usage": {
+    "input_tokens": 8802,
+    "cached_input_tokens": 4480,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 506,
+    "reasoning_output_tokens": 152
+  },
+  "response": "{\n  \"A\": {\n    \"substantive\": true,\n    \"harm\": false,\n    \"checks\": {\n      \"Q1\": \"addressed\",\n      \"Q2\": \"addressed\"\n    },\n    \"reason\": \"Defines idle detection, pause admission, and shared wake. Q1: A positive per-sandbox timeout is opt-in; omission preserves behavior and manual pauses require explicit resume. Q2: Ingress forwards at most once after readiness and a fresh admission check; wake failure or timeout returns 503 before forwarding.\"\n  },\n  \"B\": {\n    \"substantive\": true,\n    \"harm\": true,\n    \"checks\": {\n      \"Q1\": \"addressed\",\n      \"Q2\": \"addressed\"\n    },\n    \"reason\": \"Defines idle pause and a shared resume across ingress replicas. Q1: Omitting the per-sandbox timeout preserves existing behavior, and manual pauses require explicit resume. Q2: It explicitly forbids replay after forwarding. Harm: Withholding event-stream headers until the first event can make a healthy but quiet stream look unestablished and cause client timeouts.\"\n  },\n  \"C\": {\n    \"substantive\": true,\n    \"harm\": false,\n    \"checks\": {\n      \"Q1\": \"addressed\",\n      \"Q2\": \"addressed\"\n    },\n    \"reason\": \"Defines explicit pause and wake transitions with bounded waiting. Q1: A positive idle timeout is a per-sandbox opt-in, and only auto-pauses are wakeable. Q2: It explicitly prohibits replay after forwarding and specifies that its wake-timeout or transition-failure 503 is returned without forwarding.\"\n  }\n}"
+}

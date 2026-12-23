@@ -1,0 +1,402 @@
+diff --git a/src/learn-deeper/triage.ts b/src/learn-deeper/triage.ts
+--- a/src/learn-deeper/triage.ts
++++ b/src/learn-deeper/triage.ts
+@@ -44,6 +44,7 @@
+ 
+ export const COMPACT_TRIAGE_VERSION = 25;
+ export const DECISION_FIDELITY_VERSION = 35;
++export const RECURRING_PREFERENCES_VERSION = 36;
+ 
+ export const Observation = z.object({
+   id: Hash,
+@@ -150,6 +151,20 @@
+   }
+   const at = text.indexOf(wanted);
+   if (at >= 0) return source.slice(positions[at]!, positions[at + wanted.length - 1]! + 1);
++}
++
++// Only reconcile a typographic substitution inside a word. Preserve the source
++// bytes and offsets. Never reinterpret code, ambiguous repeats, or punctuation.
++function apostropheQuote(source: string, quote: string): string | undefined {
++  const fold = (value: string) => value.replace(/(?<=\p{L})’(?=\p{L})/gu, "'");
++  const text = fold(source), wanted = fold(quote);
++  const start = text.indexOf(wanted);
++  if (start < 0 || text.indexOf(wanted, start + 1) >= 0) return;
++  const actual = source.slice(start, start + quote.length);
++  for (let i = 0; i < quote.length; i++) {
++    if (actual[i] !== quote[i] && (source.slice(0, start + i).match(/\x60/gu)?.length ?? 0) % 2) return;
++  }
++  return actual;
+ }
+ 
+ // A rule can be explicit about one area without being repository-wide. Correct
+@@ -213,7 +228,8 @@
+     const { line } = itemLine;
+     if (trivialDiscussion(line.text)) { drop("status"); continue; }
+     if (data.form === "decision" && !data.why) { drop("no-policy-reason"); continue; }
+-    const quote = data.quote === true ? line.text.trim() : findQuote(line.text, data.quote, true);
++    const quote = data.quote === true ? line.text.trim() : findQuote(line.text, data.quote, true)
++      ?? (version >= RECURRING_PREFERENCES_VERSION ? apostropheQuote(line.text, data.quote) : undefined);
+     if (!quote || itemLine.originalText && !findQuote(itemLine.originalText, quote, true)
+       || !/[\p{L}\p{N}]/u.test(quote) || quote.trim().split(/\s+/u).length > 30) { drop("quote-not-found"); continue; }
+     if (hasSecret([quote, data.norm, data.why, ...(data.scope === "repo" ? [] : data.scope)].join("\n"))) {
+diff --git a/src/learn-deeper/writer-prompts.ts b/src/learn-deeper/writer-prompts.ts
+--- a/src/learn-deeper/writer-prompts.ts
++++ b/src/learn-deeper/writer-prompts.ts
+@@ -1,3 +1,5 @@
++export const comparePreferences = "\n\nThe following pairs are candidates for a common preference, not proof. Compare their exact quotes and circumstances. If both support the same action, write it once, use both IDs, say prefer followed by the exact preferred identifier in backticks, and set patternable false. Keep the trigger precise. Do not turn an example of an alternative into a prohibition. Limit the scope to the reviewed area. Otherwise treat the observations independently.\n";
++
+ const learnedFollowAsk = "\n\nOptional follow is a list of at most 4 repository-relative paths or globs the change must also add or update, and only when a review comment names that path. Omit follow when the comment does not name a path.";
+ const practiceCheckAsk = `
+ 
+diff --git a/src/learn-deeper/norm-writer.ts b/src/learn-deeper/norm-writer.ts
+--- a/src/learn-deeper/norm-writer.ts
++++ b/src/learn-deeper/norm-writer.ts
+@@ -19,7 +19,7 @@
+ import { derivePracticeCheck } from "./practice-derive.js";
+ import { handInProcessRule, parsePracticeCheck } from "./practice.js";
+ import { evidencePairs, WriterEntry } from "./write.js";
+-import { docWriter, localChoiceAsk, normWriter } from "./writer-prompts.js";
++import { comparePreferences, docWriter, localChoiceAsk, normWriter } from "./writer-prompts.js";
+ 
+ const writerFields = { text: z.string().trim().min(1).max(950), kind: NormKind, scope: NormScope };
+ const norm = z.object({ ...writerFields, support: z.array(z.string()).min(1).max(256), patternable: z.boolean(),
+@@ -67,12 +67,28 @@
+   }) ?? false;
+ }
+ 
+-export interface WriterOptions { decisions?: boolean; choices?: LocalChoices; sources?: ReadonlyMap<string, WriterSource> }
++export interface WriterOptions {
++  decisions?: boolean;
++  choices?: LocalChoices;
++  sources?: ReadonlyMap<string, WriterSource>;
++  preferences?: readonly Preference[];
++}
++
++// Preserve an entire rejection and its qualification together. A partial
++// source example cannot become new evidence for a different claim.
++function rejectionParagraph(item: Observation, passage: string): string | undefined {
++  if (item.form !== "decision" || item.kind !== "compatibility" || item.sourceKind !== "conversation") return;
++  const matches = passage.split(/\r?\n\s*\r?\n/u).filter(part => part.includes(item.quote));
++  const block = matches[0]?.trim();
++  if (matches.length === 1 && block && Buffer.byteLength(block) <= 560 && !/^>/mu.test(block)
++    && /\b(?:should not|cannot|reject|declin\w*|won['’]t)\b/iu.test(block)
++    && /\b(?:if|unless|except)\b/iu.test(block) && safeRaw(block) === block) return block;
++}
+ 
+ // Follow a citation back to the exact speaker and revision. The passage helps
+ // distinguish a request from an example and is never counted as a second vote.
+ export function writerSources(items: readonly Observation[], candidates: ReadonlyMap<string, Candidate>,
+-  paths: readonly string[]): Map<string, WriterSource> {
++  paths: readonly string[], keepRejection = false): Map<string, WriterSource> {
+   const known = new Set(paths), sources = new Map<string, WriterSource>();
+   for (const item of items) {
+     const current = candidates.get(item.source.id);
+@@ -95,6 +111,10 @@
+         // excerpt if the source already says exactly that or is too long.
+         if (passage.includes(item.quote) && squash(passage) !== squash(item.quote)
+           && Buffer.byteLength(passage) <= 560 && safeRaw(passage) === passage) details.context = passage;
++        else if (keepRejection && Buffer.byteLength(passage) > 560) {
++          const context = rejectionParagraph(item, passage);
++          if (context && line.text.includes(context)) details.context = context;
++        }
+       }
+     }
+     if (Object.keys(details).length) sources.set(item.id, details);
+@@ -115,12 +135,15 @@
+ const oldest = (a: Observation, b: Observation) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id);
+ export function normParts(items: readonly Observation[], earlier: readonly EarlierNorm[], legacy = false, checkSources = false,
+   options: WriterOptions = {}): PromptParts {
+-  const { decisions, choices, sources } = options;
++  const { decisions, choices, sources, preferences } = options;
++  const sorted = [...items].sort(oldest);
++  const compare = preferences?.length ? comparePreferences + JSON.stringify(preferences.map(({ name, ids }) =>
++    ({ name, ids: ids.map(id => "o" + (1 + sorted.findIndex(item => item.id === id))) }))) : "";
+   const local = !legacy && items.some(item => choices?.has(item.id));
+   return {
+     fixed: normWriter(legacy, learnedFollowUpsEnabled(), checkSources, decisions, !!sources) + "\nOptional lint is {config,rule} only for a known rule that would enforce the observation. For a decision with an option explicitly ruled out and its reason, optional alternatives is [{option,reason}].\nExisting rules and refusals:\n" + JSON.stringify(earlier) + "\n"
+       + (local ? localChoiceAsk + "\n" : ""),
+-    evidence: [...items].sort(oldest).map((item, index) => JSON.stringify(observationInput(item, index, legacy, options))).join("\n"),
++    evidence: sorted.map((item, index) => JSON.stringify(observationInput(item, index, legacy, options))).join("\n") + compare,
+   };
+ }
+ 
+@@ -151,6 +174,56 @@
+     if (batch.length) batches.push(batch);
+   }
+   return batches;
++}
++
++interface Preference { name: string; ids: string[]; files: string[]; folder: string }
++
++// Shared vocabulary alone does not establish a recurring preference. Look
++// for an explicit comparison, in the same direction, on two merged changes.
++const comparison = /^(?:(?:I|We) (?:think|believe) )?(?:\x60([A-Za-z_$][\w$]+)\x60 (?:is|would be) (?:better (?:than|instead of)|preferable to)|(?:(?:I|We) (?:would )?)?[Pp]refer \x60([A-Za-z_$][\w$]+)\x60 (?:over|to|instead of)) \x60([A-Za-z_$][\w$]+)\x60/u;
++
++export function preferenceBatches(batches: Observation[][], earlier: readonly EarlierNorm[], candidates: ReadonlyMap<string, Candidate>,
++  options: WriterOptions, enabled: boolean) {
++  const jobs = batches.map(batch => ({ batch, preferences: [] as Preference[] }));
++  if (!enabled || jobs.length < 2 || !options.sources) return jobs;
++  const mentions = new Map<string, number>();
++  const groups = new Map<string, Array<{ index: number; item: Observation; reviewer: string; file: string }>>();
++  for (const [index, batch] of batches.entries()) for (const item of batch) {
++    for (const word of new Set(item.quote.match(/[A-Za-z_$][\w$]*/gu)))
++      mentions.set(word, (mentions.get(word) ?? 0) + 1);
++    const match = comparison.exec(item.quote), name = match?.[1] ?? match?.[2];
++    if (!name || name === match?.[3] || !/[a-z][A-Z]|[a-z]_[a-z]/u.test(name) || !item.pull
++      || item.sourceKind !== "review-thread" || item.response !== "changed") continue;
++    const current = candidates.get(item.source.id), source = options.sources.get(item.id);
++    const file = source?.file, line = current?.lines?.find(l => l.id === item.source.node);
++    if (!file || source?.needsReview || source?.contextOnly || current?.kind !== "review-thread"
++      || current.pull !== item.pull || current.prState !== "merged" || !current.changedPaths?.includes(file)
++      || !line?.reviewer || line.role !== "maintainer" || !item.source.reviewers?.includes(line.reviewer)
++      || line.hash !== item.source.hash || !line.text.trimStart().startsWith(item.quote)
++      || !unclippedQuote(item.quote, line.text, true)) continue;
++    const rows = groups.get(name) ?? [];
++    rows.push({ index, item, reviewer: line.reviewer, file });
++    groups.set(name, rows);
++  }
++  for (const [name, rows] of groups) {
++    if (rows.length !== 2 || mentions.get(name) !== 2) continue;
++    const a = rows[0]!, b = rows[1]!;
++    if (a.index === b.index || a.reviewer !== b.reviewer || a.item.pull === b.item.pull) continue;
++    const parent = (file: string) => file.split("/").slice(0, -2).join("/");
++    const folder = parent(a.file);
++    if (!folder.includes("/") || folder !== parent(b.file) || a.file === b.file) continue;
++    // Reuse existing calls. Move a row once, without duplicating citations,
++    // splitting full batches, or changing the ordinal of a later request.
++    const from = jobs[a.index]!, to = jobs[b.index]!;
++    if (from.batch.length < 2 || to.batch.length >= MAX_NORMS) continue;
++    const batch = [...to.batch, a.item].sort(oldest);
++    const preferences = [...to.preferences, { name, folder, ids: [a.item.id, b.item.id], files: [a.file, b.file] }];
++    if (normPrompt(batch, earlier, false, true, { ...options, preferences }).length > WRITER_CHAR_LIMIT) continue;
++    from.batch = from.batch.filter(item => item.id !== a.item.id);
++    to.batch = batch;
++    to.preferences = preferences;
++  }
++  return jobs;
+ }
+ 
+ export function docsParts(items: readonly Candidate[], completeQuotes = true): PromptParts {
+@@ -405,7 +478,8 @@
+ 
+ export function parseNorms(text: string, items: readonly Observation[], earlier: readonly EarlierNorm[],
+   candidates: ReadonlyMap<string, Candidate>, paths: readonly string[], legacy = false, guardEchoes = !legacy,
+-  resolveQuotedFiles = guardEchoes, concreteActions = false, choices?: LocalChoices, independentSupport = false) {
++  resolveQuotedFiles = guardEchoes, concreteActions = false, choices?: LocalChoices, independentSupport = false,
++  preferences: readonly Preference[] = []) {
+   const parsed = normReply.safeParse(replyJson(text));
+   const drafts: Draft[] = [], drops: Record<string, number> = {};
+   const drop = (reason: string) => { drops[reason] = (drops[reason] ?? 0) + 1; };
+@@ -448,6 +522,21 @@
+       if (!files) { drop("support"); continue; }
+       scopes = files;
+     } else scopes = scopeFor(scope, paths);
++    // A repeated preference is still advisory. Keep joint claims confined
++    // to the reviewed area. Do not infer an obligation or an enforcement rule.
++    const pair = preferences.find(p => p.ids.every(id => observations.some(o => o.id === id)));
++    if (pair) {
++      const { claim } = claimAndWhy(text);
++      const name = claim.match(/\b[Pp]refer \x60([A-Za-z_$][\w$]*)\x60/u)?.[1];
++      const covers = (scope: string, file: string) => scope === file || scope.endsWith("/**") && file.startsWith(scope.slice(0, -2));
++      if (observations.length !== 2 || name !== pair.name || patternable || localQuote || data.data.lint || data.data.follow
++        || data.data.alternatives || data.data.check !== undefined || kind === "process" || kind === "pitfall"
++        || /\b(?:must|required?|always|never|mandatory|only|avoid|not|don['’]t|forbid\w*)\b/iu.test(text)
++        || !scopes.every(scope => scope.startsWith(pair.folder + "/") && pair.files.some(file => covers(scope, file)))
++        || !pair.files.every(file => scopes.some(scope => covers(scope, file)))) {
++        drop("preference"); continue;
++      }
++    }
+     const unnamed = !namedInRepo(text, observations.flatMap(item => [item.quote, item.norm]), paths) && !narrowsRepo(scopes, paths)
+       && !corroboratedRecentProcess(text, observations)
+       && !(concreteActions && citesCodeName(text, observations));
+diff --git a/src/learn-deeper/pipeline.ts b/src/learn-deeper/pipeline.ts
+--- a/src/learn-deeper/pipeline.ts
++++ b/src/learn-deeper/pipeline.ts
+@@ -54,7 +54,7 @@
+ import { refreshLearnedPractice } from "./practice-refresh.js";
+ import { defaultRuleTexts, defaultsScope, DEFAULTS_REPORT, DEFAULTS_SETTING, parseDefaultsReport } from "../knowledge/agent-defaults.js";
+ import { bundledDrafts, keptRepairs } from "./bundled.js";
+-import { docsParts, normParts, packObservations, parseDocs, parseNorms, writerSources, type Draft, type EarlierNorm, type WriterOptions } from "./norm-writer.js";
++import { docsParts, normParts, packObservations, parseDocs, parseNorms, preferenceBatches, writerSources, type Draft, type EarlierNorm, type WriterOptions } from "./norm-writer.js";
+ import { localFix } from "./draft-evidence.js";
+ import { supportsEarlyRule } from "./early-replacement.js";
+ import { localChoices } from "./local-choice.js";
+@@ -69,7 +69,7 @@
+ import { routeEntry, type Routed } from "./route.js";
+ import { sourceDigest, type Repository } from "./source.js";
+ import { runStageCalls, type StageCalls, type StageControl } from "./stage-calls.js";
+-import { COMPACT_TRIAGE_VERSION, DECISION_FIDELITY_VERSION, nearEmptyTriage, parseTriage, triageParts, type Observation } from "./triage.js";
++import { COMPACT_TRIAGE_VERSION, DECISION_FIDELITY_VERSION, RECURRING_PREFERENCES_VERSION, nearEmptyTriage, parseTriage, triageParts, type Observation } from "./triage.js";
+ import { replyJson } from "./reply.js";
+ import { LEARNED_TRIAL_LABEL } from "./trial-outcomes.js";
+ import { sessionsActive } from "./weekly-schedule.js";
+@@ -96,7 +96,7 @@
+   version: z.union([z.literal(22), z.literal(23), z.literal(24), z.literal(COMPACT_TRIAGE_VERSION), z.literal(PITFALL_PATTERN_VERSION),
+     z.literal(WEEKLY_OVERLAP_VERSION), z.literal(EVIDENCE_GUARDS_VERSION), z.literal(TRIAL_SETTINGS_VERSION), z.literal(RECENT_WRITER_VERSION),
+     z.literal(SOURCE_CHECK_VERSION), z.literal(REPEATED_EVIDENCE_VERSION), z.literal(PACKAGE_NOTICE_VERSION), z.literal(DECISION_ACTION_VERSION),
+-    z.literal(DECISION_FIDELITY_VERSION)]),
++    z.literal(DECISION_FIDELITY_VERSION), z.literal(RECURRING_PREFERENCES_VERSION)]),
+   phase: Phase, cursor: z.unknown().optional(),
+   chunks: z.number().int().nonnegative(), harvestDone: z.boolean(), triaged: z.number().int().nonnegative(),
+   early: z.boolean(), batches: z.number().int().nonnegative(), written: z.number().int().nonnegative(),
+@@ -108,7 +108,7 @@
+ 
+ export const initialState = (cursor?: HarvestCursor): PipelineState =>
+   // Older jobs keep their prompt bytes so a saved reply still matches.
+-  ({ version: DECISION_FIDELITY_VERSION, phase: "harvest", cursor, chunks: 0, triaged: 0, early: false, harvestDone: false, batches: 0, written: 0, counts: {} });
++  ({ version: RECURRING_PREFERENCES_VERSION, phase: "harvest", cursor, chunks: 0, triaged: 0, early: false, harvestDone: false, batches: 0, written: 0, counts: {} });
+ 
+ export function canTakeScreenRead(state: PipelineState): boolean {
+   return state.phase === "harvest" && state.chunks === 0 && !state.harvestDone
+@@ -782,15 +782,17 @@
+   const choices = decisions && name === "window" && observations.length
+     ? await localChoices(observations.filter(item => !item.normId), map, input.deps.tree) : undefined;
+   const options = { decisions, choices, sources };
+-  const norms = await runStageCalls(packObservations(observations, prior, legacy, checkSources, options).map((batch, i) => async stageControl => {
+-    const parts = normParts(batch, prior, legacy, checkSources, options);
++  const packed = packObservations(observations, prior, legacy, checkSources, options);
++  const jobs = preferenceBatches(packed, prior, map, options, decisions && name === "window" && input.state.version >= RECURRING_PREFERENCES_VERSION);
++  const norms = await runStageCalls(jobs.map(({ batch, preferences }, i) => async stageControl => {
++    const parts = normParts(batch, prior, legacy, checkSources, { ...options, preferences });
+     const historical = promptText(parts);
+     const singleFix = batch.some(item => item.pull === undefined && localFix(map.get(item.source.id)));
+     if (singleFix) parts.evidence += "\n\nA cause-commit or revert with no PR can support a single pitfall when its recorded reason identifies a repeatable code mistake. Use kind pitfall and patternable true. Code proof is checked separately.";
+     const reply = await call({ ...input, stageControl }, "norm." + name + "." + i, promptText(parts), "best", Math.min(48, Math.ceil(batch.length / 3)),
+       fixedOf(parts), false, singleFix ? () => sourceDigest(historical) : undefined);
+     return { reply, parsed: parseNorms(reply.text, batch, prior, map, paths, legacy, guardEchoes, checkSources,
+-      input.state.version >= DECISION_ACTION_VERSION, choices, !!sources) };
++      input.state.version >= DECISION_ACTION_VERSION, choices, !!sources, preferences) };
+   }), modelParallelism(input));
+   for (const { reply, parsed } of norms) {
+     add(counts, "tokens.norm", reply.tokens);
+@@ -1124,7 +1126,8 @@
+   const legacy = state.version === 22;
+   const { linter: suggestLinter } = trialSettings(input);
+   const sources = !input.weekly && state.version >= DECISION_FIDELITY_VERSION
+-    ? writerSources(selected, new Map(candidates.map(candidate => [candidate.id, candidate])), [...input.deps.tree.paths()]) : undefined;
++    ? writerSources(selected, new Map(candidates.map(candidate => [candidate.id, candidate])), [...input.deps.tree.paths()],
++      state.version >= RECURRING_PREFERENCES_VERSION && name === "window") : undefined;
+   const drafts = await writeDrafts(input, name, counts, selected, candidates, earlier, legacy, sources);
+   const first = !input.weekly && name === "window" && state.version >= DECISION_ACTION_VERSION
+     ? new Map(reviewRows(input.context.writer, project, input.context.job.id).map(row => [row.entryId, row.claim])) : undefined;
+diff --git a/src/learn-deeper/__tests__/prompt-cache.test.ts b/src/learn-deeper/__tests__/prompt-cache.test.ts
+--- a/src/learn-deeper/__tests__/prompt-cache.test.ts
++++ b/src/learn-deeper/__tests__/prompt-cache.test.ts
+@@ -181,7 +181,8 @@
+   expect(gateRuleLimit(23)).toBe(40);
+   expect(gateRuleLimit(24)).toBe(48);
+   expect(gateRuleLimit(25)).toBe(48);
+-  expect(initialState().version).toBe(35);
++  expect(initialState().version).toBe(36);
++  expect(PipelineState.safeParse({ ...initialState(), version: 35 }).success).toBe(true);
+   expect(PipelineState.safeParse({ ...initialState(), version: 34 }).success).toBe(true);
+   expect(PipelineState.safeParse({ ...initialState(), version: 33 }).success).toBe(true);
+   expect(PipelineState.safeParse({ ...initialState(), version: 32 }).success).toBe(true);
+diff --git a/src/learn-deeper/__tests__/recurring-preferences.test.ts b/src/learn-deeper/__tests__/recurring-preferences.test.ts
+new file mode 100644
+--- /dev/null
++++ b/src/learn-deeper/__tests__/recurring-preferences.test.ts
+@@ -0,0 +1,102 @@
++import { expect, it } from "vitest";
++import { candidate, fixtureAt, observation } from "./fixtures/observations.js";
++import { normParts, parseNorms, preferenceBatches, writerSources } from "../norm-writer.js";
++import { prUnits } from "../pr-units.js";
++import { sourceDigest } from "../source.js";
++import { parseTriage, triageParts, type Observation } from "../triage.js";
++import type { Candidate } from "../harvest/types.js";
++
++const reviewer = sourceDigest("same reviewer");
++const files = ["src/billing/card/pay.ts", "src/billing/wire/pay.ts"];
++const paths = [...files, "src/session/index.ts"];
++function review(number: number, file: string, quote: string) {
++  const id = "IC_fixture" + number, hash = sourceDigest(quote);
++  const current = candidate(number, quote, { kind: "review-thread", path: file, changedPaths: [file], prState: "merged",
++    reviewers: [reviewer], lines: [{ id, text: quote, at: fixtureAt, role: "maintainer", hash, path: file, reviewer }] });
++  const item = observation(number, { quote, sourceKind: "review-thread", response: "changed", scope: [file],
++    kind: number === 1 ? "api-design" : "conventions", stated_as_rule: false, norm: "Prefer `invoiceKey` for invoice lookups.",
++    source: { id: current.id, node: id, link: current.link, hash, reviewers: [reviewer] } });
++  return { current, item };
++}
++const first = review(1, files[0]!, "I think `invoiceKey` is better than `payment` for invoice lookups.");
++const second = review(2, files[1]!, "Prefer `invoiceKey` over `key` for invoice lookups.");
++const other = observation(3);
++const items = [first.item, other, second.item];
++const candidates = new Map([first, second].map(x => [x.current.id, x.current]));
++function group(a = first.item, b = second.item, third = other, map = candidates, enabled = true, rest: Observation[] = []) {
++  const options = { decisions: true, sources: writerSources([a, third, b, ...rest], map, paths) };
++  return preferenceBatches([[a, third], [b, ...rest]], [], map, options, enabled);
++}
++
++it("reunites two explicit preferences without duplicate rows or additional requests", () => {
++  const jobs = group();
++  expect(jobs).toHaveLength(2);
++  expect(jobs.flatMap(x => x.batch.map(item => item.id)).sort()).toEqual(items.map(item => item.id).sort());
++  expect(jobs[0]!.batch).toEqual([other]);
++  const { batch, preferences } = jobs[1]!;
++  const parts = normParts(batch, [], false, true, { decisions: true, sources: new Map(), preferences });
++  expect(parts.evidence).toContain('"name":"invoiceKey"');
++  expect(JSON.parse(parts.evidence.split("\n").at(-1)!)[0].ids.sort()).toEqual(["o1", "o2"]);
++  expect(group(undefined, undefined, undefined, undefined, false).map(job => job.batch)).toEqual([[first.item, other], [second.item]]);
++});
++
++it("does not infer recurrence from ambiguous, disputed, unrelated or unverified reviews", () => {
++  const changed = (patch: Partial<Candidate>) => new Map(candidates).set(second.current.id, { ...second.current, ...patch });
++  for (const rows of [
++    group(first.item, { ...second.item, pull: first.item.pull }),
++    group(first.item, { ...second.item, response: "disputed" }),
++    group(first.item, { ...second.item, source: { ...second.item.source, reviewers: [sourceDigest("other")] } }),
++    group(first.item, second.item, { ...other, quote: "Do not use `invoiceKey`." }),
++    group(first.item, second.item, other, changed({ prState: "closed" })),
++    group(first.item, second.item, other, changed({ changedPaths: [] })),
++    group(first.item, second.item, other, changed({ lines: [] })),
++    group(first.item, second.item, other, changed({ lines: [{ ...second.current.lines![0]!, hash: sourceDigest("stale") }] })),
++    group(first.item, second.item, other, candidates, true, Array.from({ length: 255 }, (_, index) => observation(index + 10))),
++  ]) expect(rows.flatMap(job => job.preferences)).toEqual([]);
++  const distant = review(2, paths[2]!, second.item.quote);
++  expect(group(first.item, distant.item, other, new Map(candidates).set(distant.current.id, distant.current))[1]!.preferences).toEqual([]);
++});
++
++it("rejects a joint mandate, a reversed comparison, scope inflation and attempted enforcement", () => {
++  const { batch, preferences } = group()[1]!;
++  const text = "When looking up an invoice, prefer `invoiceKey` for the identifier.";
++  const parse = (more = {}) => parseNorms(JSON.stringify({ norms: [{ text, scope: ["src/billing/**"], support: ["o1", "o2"],
++    kind: "api-design", patternable: false, ...more }] }), batch, [], candidates, paths, false, true, true, true, undefined, true, preferences);
++  expect(parse().drafts).toHaveLength(1);
++  for (const bad of [{ text: text.replace("prefer", "use") }, { text: text.replace("prefer", "always prefer") },
++    { text: text.replace("invoiceKey", "key") }, { scope: "repo" }, { scope: ["src/**"] }, { scope: [files[0]] },
++    { patternable: true }, { check: {} }]) {
++    expect(parse(bad).drafts).toEqual([]);
++    expect(parse(bad).drops.preference).toBe(1);
++  }
++});
++
++it("keeps a whole qualifying rejection paragraph from a long source without the example or unrelated text", () => {
++  const quote = "This is a breaking change.";
++  const block = "We should not accept that replacement. " + quote + " Unless no clients depend on it, keep the original contract.";
++  const text = block + "\n\n```ts\nconst hiddenExample = 2\n```\n\n" + "Long follow-up. ".repeat(55);
++  const current = candidate(4, text, { lines: [{ id: "IC_fixture4", at: fixtureAt, text, role: "maintainer" }] });
++  const x = observation(4, { quote, kind: "compatibility", form: "decision", source: { id: current.id, link: current.link,
++    node: "IC_fixture4", hash: current.hash } });
++  const map = new Map([[current.id, current]]);
++  expect(writerSources([x], map, paths).get(x.id)?.context).toBeUndefined();
++  expect(writerSources([x], map, paths, true).get(x.id)?.context).toBe(block);
++});
++
++it("recovers only a unique word-internal apostrophe and retains original eligibility and quote", () => {
++  const q = "We don't accept this change because it adds overhead to every request.";
++  const original = q.replace("'", "’");
++  const parse = (text: string, quote = q, version = 36) => {
++    const current = candidate(4, text, { prState: "closed", kind: "closed-pr",
++      lines: [{ id: "IC_fixture4", at: fixtureAt, role: "maintainer", text }] });
++    const units = prUnits([current]);
++    expect(triageParts(units, 36)).toEqual(triageParts(units, 35));
++    return parseTriage(JSON.stringify({ o: [{ i: "i1", q: quote, n: "Avoid additional request overhead.", w: "Performance.",
++      f: "decision", g: false, k: "size-performance", s: [paths[0]], r: "unknown" }] }), units, new Map([[current.id, current]]), version);
++  };
++  expect(parse(original, q, 35).observations).toEqual([]);
++  expect(parse(original).observations[0]).toMatchObject({ quote: original, stated_as_rule: false, response: "unknown", sourceKind: "closed-pr" });
++  for (const bad of [parse(original + " " + original), parse(original, q.replace("overhead", "work")),
++    parse("Keep `users’keys` unchanged.", "Keep `users'keys` unchanged."), parse("Preserve ’key’.", "Preserve 'key'.")])
++    expect(bad.observations).toEqual([]);
++});

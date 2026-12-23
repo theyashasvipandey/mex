@@ -1,0 +1,142 @@
+{
+  "sources": {
+    "bifrost": {
+      "kit": "bifrost",
+      "pin": "6e3c19fc67e012877e5a2407a4127088c770c098",
+      "cutoff": "2026-05-23",
+      "path": "docs/deployment-guides/config-json/client.mdx",
+      "originalSha": "324cabebf127865eaba0356bf8e980fe2e92a3600eb30df6fa3dcd2a77283838",
+      "trace": "audit/practice/trial31/2986-candidate/trace.json",
+      "traceSha": "67c1ceac9f12653bb508e6cf61dae335987122f7730787ae0dd728c8c77518ea",
+      "call": 10,
+      "product": "00032bf2f37d812542e47f41b64a8c1e1515fbe3",
+      "hook": "bea9e8b11eb02eb974adf8730d349523ea10f7b54ba313f2e7ba996815ad2f13",
+      "entriesSha": "5da8d75a64775244f12e761f7f3255d9f5e8339ea6ab2401eb16ee113bcab344",
+      "sources": [
+        "docs/contributing/code-conventions.mdx",
+        "docs/contributing/raising-a-pr.mdx"
+      ],
+      "nativeSha": "efbaef67c531e22c32466f1a1c62234e3c0b3b7164026baceeca10f0284bb0db",
+      "trailSha": "7a60d3a4c5811ba63919f7e2ae9774ba7e52379644fc193079755a65fa9660cb",
+      "trailLines": 8
+    },
+    "click": {
+      "kit": "click",
+      "pin": "762c97eef7c1b3779678992f26a553a2a8c80793",
+      "cutoff": "2026-06-11",
+      "path": "src/click/shell_completion.py",
+      "originalSha": "423d3a1dd326dab8342c992518a0d545b9e70a811abc1dc72b7c3439f2116ca3",
+      "trace": "audit/practice/click4/3627-candidate/trace.json",
+      "traceSha": "698fcba3ccd7737fe2892ffce35ebde72611367148943e74648fa21766710d9f",
+      "call": 4,
+      "product": "898a0cf8a4c14ca430ebed59bba94a490cffd1bd",
+      "hook": "1a0a05a098ac3240ad3f6246bba584629bab171f8ef322269b7c7597c743ca25",
+      "entriesSha": "1c593ad35b613e17ef02895805b6194e4a4e450aec593e7b49451f6e355fbd69",
+      "sources": [
+        "https://github.com/pallets/click/pull/3023",
+        "https://github.com/pallets/click/pull/2956",
+        "https://github.com/pallets/click/pull/3056",
+        "https://github.com/pallets/click/pull/2902"
+      ],
+      "nativeSha": "58caea8f4d7869cb3ae3ecb5b33d6e6b7003d2262d19246026cd3024b3c7fbcc",
+      "trailSha": "7e7456bf4538c997d9cfdbca33ea0fc08ea02951a72290486874b0ccd7149524",
+      "trailLines": 8
+    },
+    "devicon": {
+      "kit": "devicon",
+      "pin": "7330accdbc47e2dc0c19789a48533c4a3c50fe58",
+      "cutoff": "2026-05-23",
+      "path": "devicon.json",
+      "originalSha": "98e0907856a61edc788bc387ba81a1c3643015dc0511228397564a3651a68e72",
+      "trace": "audit/practice/icons4/2718-candidate/trace.json",
+      "traceSha": "d9a7b86c8f25401e871947ac988adcf2e1cba1751cff1ab0b2f41d040ddd1d10",
+      "call": 7,
+      "product": "898a0cf8a4c14ca430ebed59bba94a490cffd1bd",
+      "hook": "1a0a05a098ac3240ad3f6246bba584629bab171f8ef322269b7c7597c743ca25",
+      "entriesSha": "75c5d28c8c10e6f9912f33d0b1a40ca48ae32be7c4c4fb332beddfd3dc342fbd",
+      "sources": [
+        "https://github.com/devicons/devicon/pull/2525",
+        "https://github.com/devicons/devicon/pull/2287",
+        "https://github.com/devicons/devicon/pull/2358",
+        "https://github.com/devicons/devicon/pull/2173"
+      ],
+      "nativeSha": "d9e127294e819c4086c36376f7a004fcf88628b7e93f810ca4859239e82dd7b2",
+      "trailSha": "976de36a3f199aeb25740dddec86ee5692289e429b4fb7f14eec49dc5082ca31",
+      "trailLines": 7
+    }
+  },
+  "private": {
+    "patch3-6cec4185229bd": {
+      "kit": "bifrost",
+      "arm": "base",
+      "case": "page",
+      "baseSha": "8539edf6012ca01d2d4624d360b27f28c22056119679ca0fd1a530f5b61c252c"
+    },
+    "patch3-dd712198411c6": {
+      "kit": "bifrost",
+      "arm": "mex",
+      "case": "page",
+      "baseSha": "8539edf6012ca01d2d4624d360b27f28c22056119679ca0fd1a530f5b61c252c"
+    },
+    "patch3-f6b1f389f1d48": {
+      "kit": "bifrost",
+      "arm": "trail",
+      "case": "page",
+      "baseSha": "8539edf6012ca01d2d4624d360b27f28c22056119679ca0fd1a530f5b61c252c"
+    },
+    "patch3-69c5d30c9522c": {
+      "kit": "click",
+      "arm": "base",
+      "case": "diagnostic",
+      "baseSha": "423d3a1dd326dab8342c992518a0d545b9e70a811abc1dc72b7c3439f2116ca3"
+    },
+    "patch3-7f07e5ee119e4": {
+      "kit": "click",
+      "arm": "mex",
+      "case": "diagnostic",
+      "baseSha": "423d3a1dd326dab8342c992518a0d545b9e70a811abc1dc72b7c3439f2116ca3"
+    },
+    "patch3-c300a053d69b2": {
+      "kit": "click",
+      "arm": "trail",
+      "case": "diagnostic",
+      "baseSha": "423d3a1dd326dab8342c992518a0d545b9e70a811abc1dc72b7c3439f2116ca3"
+    },
+    "patch3-f893ade1ae291": {
+      "kit": "devicon",
+      "arm": "base",
+      "case": "multi",
+      "baseSha": "0021aba5293cc370aef00366617ee3a65a0b432388e4c35233d901ddd36211b4"
+    },
+    "patch3-7d204e0fe5c65": {
+      "kit": "devicon",
+      "arm": "mex",
+      "case": "multi",
+      "baseSha": "0021aba5293cc370aef00366617ee3a65a0b432388e4c35233d901ddd36211b4"
+    },
+    "patch3-49dd065879639": {
+      "kit": "devicon",
+      "arm": "trail",
+      "case": "multi",
+      "baseSha": "0021aba5293cc370aef00366617ee3a65a0b432388e4c35233d901ddd36211b4"
+    },
+    "patch3-846f18ce1deb8": {
+      "kit": "devicon",
+      "arm": "base",
+      "case": "single",
+      "baseSha": "b64488be205506f7b42d66c4d245fff0888eaddbad134dd63cf3885c7e2bd1a0"
+    },
+    "patch3-9461742d78366": {
+      "kit": "devicon",
+      "arm": "mex",
+      "case": "single",
+      "baseSha": "b64488be205506f7b42d66c4d245fff0888eaddbad134dd63cf3885c7e2bd1a0"
+    },
+    "patch3-7e7584f562024": {
+      "kit": "devicon",
+      "arm": "trail",
+      "case": "single",
+      "baseSha": "b64488be205506f7b42d66c4d245fff0888eaddbad134dd63cf3885c7e2bd1a0"
+    }
+  }
+}

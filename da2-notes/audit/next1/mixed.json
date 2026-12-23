@@ -1,0 +1,233 @@
+{
+  "sha": "401061a03c75333d8d9108f5b538d91a7e84a61e70d2e088c011b7b86f0151c7",
+  "results": [
+    {
+      "name": "single",
+      "payload": {
+        "cwd": "C:\\mex-test-tmp\\da2\\audit\\next1\\a1sql\\repo",
+        "session_id": "last-doc-batch-single",
+        "hook_event_name": "PostToolBatch",
+        "tool_calls": [
+          {
+            "tool_name": "Read",
+            "tool_input": {
+              "file_path": "C:\\mex-test-tmp\\da2\\audit\\next1\\a1sql\\repo\\docs\\source\\configuration\\templating\\dbt.rst"
+            },
+            "tool_response": ".. _dbt_templater:\n\n:code:`dbt` templater\n^^^^^^^^^^^^^^^^^^^^^\n\n:code:`dbt` is not the default templater for *SQLFluff* (it is :code:`jinja`).\n:code:`dbt` is a complex tool, so using the default :code:`jinja` templater\nwill be simpler. You should be aware when using the :code:`dbt` templater that\nyou will be exposed to some of the complexity of :code:`dbt`. Users may wish to\ntry both templaters and choose according to how they intend to use *SQLFluff*.\n\nBecause the dbt templater subclasses the Jinja templater, it can also benefit\nfrom :ref:`templater_variant_rendering` when SQLFluff is linting branched\ntemplated SQL.\n\nA simple rule of thumb might be:\n\n- If you are using *SQLFluff* in a CI/CD context, where speed is not\n  critical but accuracy in rendering sql is, then the `dbt` templater\n  may be more appropriate.\n- If you are using *SQLFluff* in an IDE or on a git hook, where speed\n  of response may be more important, then the `jinja` templater may\n  be more appropriate.\n\nPros:\n\n* Most (potentially all) macros will work\n\nCons:\n\n* More complex, e.g. using it successfully may require deeper\n  understanding of your models and/or macros (including third-party macros)\n\n  * More configuration decisions to make\n  * Best practices are not yet established or documented\n\n* If your :code:",
+            "tool_use_id": "test-0"
+          }
+        ]
+      },
+      "actual": 1,
+      "want": 1,
+      "response": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex bda374098bafcd764140645a]\\n[learned, trial] Check for an existing fix before opening a PR — Search open and merged PRs for the issue before coding. Review or build on an existing fix; open a competing PR only if you can explain what it misses. (https://github.com/sqlfluff/sqlfluff/pull/7828#issuecomment-4470769226) (mx_deep63ca6afaf3293f954b06ecd063a8f104)\\n[Mined folder mirrors from 5 commits] Related documentation · docsv/configuration/templating/dbt.md — Check whether this change also applies there. (mx_deep68e8dd384321ebb881a5ded84880e247)\\n[learned, trial] Use Sphinx `:ref:` for internal links, with generated `\\u003cdialect\\u003e_dialect_ref` anchors for dialects and `:sqlfluff:ref:` with a rule code or name for bundled rules. (mx_deepc5b74f8a769ca5401d516789ffbfa788)\"}}\n",
+      "trace": "delivery phase hook-read 0\ndelivery phase hook-controls 548900\ndelivery phase hook-parse 548900\ndelivery phase hook-checkout 1093600\ndelivery phase hook-capture 4405900\ndelivery phase hook-changes 4405900\ndelivery phase hook-delivery 11163400\ndelivery phase snapshot-load 5603300\ndelivery phase record-open 0\ndelivery phase record-observations 10614100\ndelivery phase selected-load 29071200\ndelivery phase record-read 10213900\ndelivery phase record-lock 0\ndelivery phase record-read 1265900\ndelivery phase record-admission-write 8211500\ndelivery phase record-surface-eval 0\ndelivery phase record-surface-gates 0\ndelivery phase record-surface-hint 554300\ndelivery phase record-commit 7452900\ndelivery phase hook-reply 223240900\ndelivery phase hook-after-reply 223240900\n"
+    },
+    {
+      "name": "together",
+      "payload": {
+        "cwd": "C:\\mex-test-tmp\\da2\\audit\\next1\\a1sql\\repo",
+        "session_id": "last-doc-batch-together",
+        "hook_event_name": "PostToolBatch",
+        "tool_calls": [
+          {
+            "tool_name": "Read",
+            "tool_input": {
+              "file_path": "C:\\mex-test-tmp\\da2\\audit\\next1\\a1sql\\repo\\docs\\source\\configuration\\templating\\dbt.rst"
+            },
+            "tool_response": ".. _dbt_templater:\n\n:code:`dbt` templater\n^^^^^^^^^^^^^^^^^^^^^\n\n:code:`dbt` is not the default templater for *SQLFluff* (it is :code:`jinja`).\n:code:`dbt` is a complex tool, so using the default :code:`jinja` templater\nwill be simpler. You should be aware when using the :code:`dbt` templater that\nyou will be exposed to some of the complexity of :code:`dbt`. Users may wish to\ntry both templaters and choose according to how they intend to use *SQLFluff*.\n\nBecause the dbt templater subclasses the Jinja templater, it can also benefit\nfrom :ref:`templater_variant_rendering` when SQLFluff is linting branched\ntemplated SQL.\n\nA simple rule of thumb might be:\n\n- If you are using *SQLFluff* in a CI/CD context, where speed is not\n  critical but accuracy in rendering sql is, then the `dbt` templater\n  may be more appropriate.\n- If you are using *SQLFluff* in an IDE or on a git hook, where speed\n  of response may be more important, then the `jinja` templater may\n  be more appropriate.\n\nPros:\n\n* Most (potentially all) macros will work\n\nCons:\n\n* More complex, e.g. using it successfully may require deeper\n  understanding of your models and/or macros (including third-party macros)\n\n  * More configuration decisions to make\n  * Best practices are not yet established or documented\n\n* If your :code:",
+            "tool_use_id": "test-0"
+          },
+          {
+            "tool_name": "Read",
+            "tool_input": {
+              "file_path": "C:\\mex-test-tmp\\da2\\audit\\next1\\a1sql\\repo\\docsv\\configuration\\templating\\dbt.md"
+            },
+            "tool_response": "# `dbt` templater\n\n::: tip NOTE\nFrom sqlfluff version 0.7.0 onwards, the dbt templater has been moved\nto a separate plugin and python package. Projects that were already using\nthe dbt templater may initially fail after an upgrade to 0.7.0+. See the\ninstallation instructions below to install the dbt templater.\n\ndbt templating is still a relatively new feature added in 0.4.0 and\nis still in very active development! If you encounter an issue, please\nlet us know in a GitHub issue or on the SQLFluff slack workspace.\n:::\n\n`dbt` is not the default templater for *SQLFluff* (it is `jinja`).\n`dbt` is a complex tool, so using the default `jinja` templater\nwill be simpler. You should be aware when using the `dbt` templater that\nyou will be exposed to some of the complexity of `dbt`. Users may wish to\ntry both templaters and choose according to how they intend to use *SQLFluff*.\n\nBecause the dbt templater subclasses the Jinja templater, it can also benefit\nfrom [Template Variant Rendering](variants) when SQLFluff is linting branched\ntemplated SQL.\n\nA simple rule of thumb might be:\n\n- If you are using *SQLFluff* in a CI/CD context, where speed is not\n  critical but accuracy in rendering sql is, then the `dbt` templater\n  may be more appropriate.\n- If you are using *SQLFluff* in an IDE or on a ",
+            "tool_use_id": "test-1"
+          }
+        ]
+      },
+      "actual": 0,
+      "want": 0,
+      "response": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex 32a1a54c6e821018555b5d61]\\n[learned, trial] Check for an existing fix before opening a PR — Search open and merged PRs for the issue before coding. Review or build on an existing fix; open a competing PR only if you can explain what it misses. (https://github.com/sqlfluff/sqlfluff/pull/7828#issuecomment-4470769226) (mx_deep63ca6afaf3293f954b06ecd063a8f104)\\n[learned, trial] Use Sphinx `:ref:` for internal links, with generated `\\u003cdialect\\u003e_dialect_ref` anchors for dialects and `:sqlfluff:ref:` with a rule code or name for bundled rules. (mx_deepc5b74f8a769ca5401d516789ffbfa788)\\n[learned, trial] Write Sphinx pages in reStructuredText `.rst` and use `:code:` for inline code rather than Markdown backticks. (mx_deep698b6947d0b3d3045f4f6d53f3df6b1a)\"}}\n",
+      "trace": "delivery phase hook-read 0\ndelivery phase hook-controls 540900\ndelivery phase hook-parse 540900\ndelivery phase hook-checkout 1096300\ndelivery phase hook-capture 3839500\ndelivery phase hook-changes 3839500\ndelivery phase hook-delivery 8787800\ndelivery phase snapshot-load 5539400\ndelivery phase record-open 5058200\ndelivery phase record-observations 0\ndelivery phase selected-load 23445100\ndelivery phase record-read 0\ndelivery phase record-lock 0\ndelivery phase record-read 0\ndelivery phase record-admission-write 10837600\ndelivery phase record-surface-eval 0\ndelivery phase record-surface-gates 0\ndelivery phase record-surface-hint 0\ndelivery phase record-commit 0\ndelivery phase hook-reply 202590400\ndelivery phase hook-after-reply 202590400\n"
+    },
+    {
+      "name": "reverse",
+      "payload": {
+        "cwd": "C:\\mex-test-tmp\\da2\\audit\\next1\\a1sql\\repo",
+        "session_id": "last-doc-batch-reverse",
+        "hook_event_name": "PostToolBatch",
+        "tool_calls": [
+          {
+            "tool_name": "Read",
+            "tool_input": {
+              "file_path": "C:\\mex-test-tmp\\da2\\audit\\next1\\a1sql\\repo\\docsv\\configuration\\templating\\dbt.md"
+            },
+            "tool_response": "# `dbt` templater\n\n::: tip NOTE\nFrom sqlfluff version 0.7.0 onwards, the dbt templater has been moved\nto a separate plugin and python package. Projects that were already using\nthe dbt templater may initially fail after an upgrade to 0.7.0+. See the\ninstallation instructions below to install the dbt templater.\n\ndbt templating is still a relatively new feature added in 0.4.0 and\nis still in very active development! If you encounter an issue, please\nlet us know in a GitHub issue or on the SQLFluff slack workspace.\n:::\n\n`dbt` is not the default templater for *SQLFluff* (it is `jinja`).\n`dbt` is a complex tool, so using the default `jinja` templater\nwill be simpler. You should be aware when using the `dbt` templater that\nyou will be exposed to some of the complexity of `dbt`. Users may wish to\ntry both templaters and choose according to how they intend to use *SQLFluff*.\n\nBecause the dbt templater subclasses the Jinja templater, it can also benefit\nfrom [Template Variant Rendering](variants) when SQLFluff is linting branched\ntemplated SQL.\n\nA simple rule of thumb might be:\n\n- If you are using *SQLFluff* in a CI/CD context, where speed is not\n  critical but accuracy in rendering sql is, then the `dbt` templater\n  may be more appropriate.\n- If you are using *SQLFluff* in an IDE or on a ",
+            "tool_use_id": "test-0"
+          },
+          {
+            "tool_name": "Read",
+            "tool_input": {
+              "file_path": "C:\\mex-test-tmp\\da2\\audit\\next1\\a1sql\\repo\\docs\\source\\configuration\\templating\\dbt.rst"
+            },
+            "tool_response": ".. _dbt_templater:\n\n:code:`dbt` templater\n^^^^^^^^^^^^^^^^^^^^^\n\n:code:`dbt` is not the default templater for *SQLFluff* (it is :code:`jinja`).\n:code:`dbt` is a complex tool, so using the default :code:`jinja` templater\nwill be simpler. You should be aware when using the :code:`dbt` templater that\nyou will be exposed to some of the complexity of :code:`dbt`. Users may wish to\ntry both templaters and choose according to how they intend to use *SQLFluff*.\n\nBecause the dbt templater subclasses the Jinja templater, it can also benefit\nfrom :ref:`templater_variant_rendering` when SQLFluff is linting branched\ntemplated SQL.\n\nA simple rule of thumb might be:\n\n- If you are using *SQLFluff* in a CI/CD context, where speed is not\n  critical but accuracy in rendering sql is, then the `dbt` templater\n  may be more appropriate.\n- If you are using *SQLFluff* in an IDE or on a git hook, where speed\n  of response may be more important, then the `jinja` templater may\n  be more appropriate.\n\nPros:\n\n* Most (potentially all) macros will work\n\nCons:\n\n* More complex, e.g. using it successfully may require deeper\n  understanding of your models and/or macros (including third-party macros)\n\n  * More configuration decisions to make\n  * Best practices are not yet established or documented\n\n* If your :code:",
+            "tool_use_id": "test-1"
+          }
+        ]
+      },
+      "actual": 0,
+      "want": 0,
+      "response": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex 16a0c59382c1db376dca0472]\\n[learned, trial] Check for an existing fix before opening a PR — Search open and merged PRs for the issue before coding. Review or build on an existing fix; open a competing PR only if you can explain what it misses. (https://github.com/sqlfluff/sqlfluff/pull/7828#issuecomment-4470769226) (mx_deep63ca6afaf3293f954b06ecd063a8f104)\\n[learned, trial] Use Sphinx `:ref:` for internal links, with generated `\\u003cdialect\\u003e_dialect_ref` anchors for dialects and `:sqlfluff:ref:` with a rule code or name for bundled rules. (mx_deepc5b74f8a769ca5401d516789ffbfa788)\\n[learned, trial] Write Sphinx pages in reStructuredText `.rst` and use `:code:` for inline code rather than Markdown backticks. (mx_deep698b6947d0b3d3045f4f6d53f3df6b1a)\"}}\n",
+      "trace": "delivery phase hook-read 0\ndelivery phase hook-controls 1631300\ndelivery phase hook-parse 1631300\ndelivery phase hook-checkout 2751600\ndelivery phase hook-capture 5056800\ndelivery phase hook-changes 5598600\ndelivery phase hook-delivery 9964500\ndelivery phase snapshot-load 6056700\ndelivery phase record-open 0\ndelivery phase record-observations 0\ndelivery phase selected-load 28956400\ndelivery phase record-read 2268100\ndelivery phase record-lock 0\ndelivery phase record-read 1158300\ndelivery phase record-admission-write 6338300\ndelivery phase record-surface-eval 0\ndelivery phase record-surface-gates 0\ndelivery phase record-surface-hint 0\ndelivery phase record-commit 2584800\ndelivery phase hook-reply 180234000\ndelivery phase hook-after-reply 180868200\n"
+    },
+    {
+      "name": "same",
+      "payload": {
+        "cwd": "C:\\mex-test-tmp\\da2\\audit\\next1\\a1sql\\repo",
+        "session_id": "last-doc-batch-same",
+        "hook_event_name": "PostToolBatch",
+        "tool_calls": [
+          {
+            "tool_name": "Read",
+            "tool_input": {
+              "file_path": "C:\\mex-test-tmp\\da2\\audit\\next1\\a1sql\\repo\\docs\\source\\configuration\\templating\\dbt.rst"
+            },
+            "tool_response": ".. _dbt_templater:\n\n:code:`dbt` templater\n^^^^^^^^^^^^^^^^^^^^^\n\n:code:`dbt` is not the default templater for *SQLFluff* (it is :code:`jinja`).\n:code:`dbt` is a complex tool, so using the default :code:`jinja` templater\nwill be simpler. You should be aware when using the :code:`dbt` templater that\nyou will be exposed to some of the complexity of :code:`dbt`. Users may wish to\ntry both templaters and choose according to how they intend to use *SQLFluff*.\n\nBecause the dbt templater subclasses the Jinja templater, it can also benefit\nfrom :ref:`templater_variant_rendering` when SQLFluff is linting branched\ntemplated SQL.\n\nA simple rule of thumb might be:\n\n- If you are using *SQLFluff* in a CI/CD context, where speed is not\n  critical but accuracy in rendering sql is, then the `dbt` templater\n  may be more appropriate.\n- If you are using *SQLFluff* in an IDE or on a git hook, where speed\n  of response may be more important, then the `jinja` templater may\n  be more appropriate.\n\nPros:\n\n* Most (potentially all) macros will work\n\nCons:\n\n* More complex, e.g. using it successfully may require deeper\n  understanding of your models and/or macros (including third-party macros)\n\n  * More configuration decisions to make\n  * Best practices are not yet established or documented\n\n* If your :code:",
+            "tool_use_id": "test-0"
+          },
+          {
+            "tool_name": "Read",
+            "tool_input": {
+              "file_path": "C:\\mex-test-tmp\\da2\\audit\\next1\\a1sql\\repo\\docs\\source\\configuration\\templating\\dbt.rst"
+            },
+            "tool_response": ".. _dbt_templater:\n\n:code:`dbt` templater\n^^^^^^^^^^^^^^^^^^^^^\n\n:code:`dbt` is not the default templater for *SQLFluff* (it is :code:`jinja`).\n:code:`dbt` is a complex tool, so using the default :code:`jinja` templater\nwill be simpler. You should be aware when using the :code:`dbt` templater that\nyou will be exposed to some of the complexity of :code:`dbt`. Users may wish to\ntry both templaters and choose according to how they intend to use *SQLFluff*.\n\nBecause the dbt templater subclasses the Jinja templater, it can also benefit\nfrom :ref:`templater_variant_rendering` when SQLFluff is linting branched\ntemplated SQL.\n\nA simple rule of thumb might be:\n\n- If you are using *SQLFluff* in a CI/CD context, where speed is not\n  critical but accuracy in rendering sql is, then the `dbt` templater\n  may be more appropriate.\n- If you are using *SQLFluff* in an IDE or on a git hook, where speed\n  of response may be more important, then the `jinja` templater may\n  be more appropriate.\n\nPros:\n\n* Most (potentially all) macros will work\n\nCons:\n\n* More complex, e.g. using it successfully may require deeper\n  understanding of your models and/or macros (including third-party macros)\n\n  * More configuration decisions to make\n  * Best practices are not yet established or documented\n\n* If your :code:",
+            "tool_use_id": "test-1"
+          }
+        ]
+      },
+      "actual": 1,
+      "want": 1,
+      "response": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex aee6670f32597e13428c6fd8]\\n[learned, trial] Check for an existing fix before opening a PR — Search open and merged PRs for the issue before coding. Review or build on an existing fix; open a competing PR only if you can explain what it misses. (https://github.com/sqlfluff/sqlfluff/pull/7828#issuecomment-4470769226) (mx_deep63ca6afaf3293f954b06ecd063a8f104)\\n[Mined folder mirrors from 5 commits] Related documentation · docsv/configuration/templating/dbt.md — Check whether this change also applies there. (mx_deep68e8dd384321ebb881a5ded84880e247)\\n[learned, trial] Use Sphinx `:ref:` for internal links, with generated `\\u003cdialect\\u003e_dialect_ref` anchors for dialects and `:sqlfluff:ref:` with a rule code or name for bundled rules. (mx_deepc5b74f8a769ca5401d516789ffbfa788)\"}}\n",
+      "trace": "delivery phase hook-read 0\ndelivery phase hook-controls 551700\ndelivery phase hook-parse 551700\ndelivery phase hook-checkout 1101900\ndelivery phase hook-capture 3837100\ndelivery phase hook-changes 4383600\ndelivery phase hook-delivery 8241500\ndelivery phase snapshot-load 4918000\ndelivery phase record-open 11205800\ndelivery phase record-observations 0\ndelivery phase selected-load 27999600\ndelivery phase record-read 10467400\ndelivery phase record-lock 0\ndelivery phase record-read 0\ndelivery phase record-admission-write 5964800\ndelivery phase record-surface-eval 0\ndelivery phase record-surface-gates 0\ndelivery phase record-surface-hint 0\ndelivery phase record-commit 6299700\ndelivery phase hook-reply 215084900\ndelivery phase hook-after-reply 216478000\n"
+    },
+    {
+      "name": "mixed",
+      "payload": {
+        "cwd": "C:\\mex-test-tmp\\da2\\audit\\next1\\a1sql\\repo",
+        "session_id": "last-doc-batch-mixed",
+        "hook_event_name": "PostToolBatch",
+        "tool_calls": [
+          {
+            "tool_name": "Read",
+            "tool_input": {
+              "file_path": "C:\\mex-test-tmp\\da2\\audit\\next1\\a1sql\\repo\\docs\\source\\configuration\\templating\\dbt.rst"
+            },
+            "tool_response": ".. _dbt_templater:\n\n:code:`dbt` templater\n^^^^^^^^^^^^^^^^^^^^^\n\n:code:`dbt` is not the default templater for *SQLFluff* (it is :code:`jinja`).\n:code:`dbt` is a complex tool, so using the default :code:`jinja` templater\nwill be simpler. You should be aware when using the :code:`dbt` templater that\nyou will be exposed to some of the complexity of :code:`dbt`. Users may wish to\ntry both templaters and choose according to how they intend to use *SQLFluff*.\n\nBecause the dbt templater subclasses the Jinja templater, it can also benefit\nfrom :ref:`templater_variant_rendering` when SQLFluff is linting branched\ntemplated SQL.\n\nA simple rule of thumb might be:\n\n- If you are using *SQLFluff* in a CI/CD context, where speed is not\n  critical but accuracy in rendering sql is, then the `dbt` templater\n  may be more appropriate.\n- If you are using *SQLFluff* in an IDE or on a git hook, where speed\n  of response may be more important, then the `jinja` templater may\n  be more appropriate.\n\nPros:\n\n* Most (potentially all) macros will work\n\nCons:\n\n* More complex, e.g. using it successfully may require deeper\n  understanding of your models and/or macros (including third-party macros)\n\n  * More configuration decisions to make\n  * Best practices are not yet established or documented\n\n* If your :code:",
+            "tool_use_id": "test-0"
+          },
+          {
+            "tool_name": "Edit",
+            "tool_input": {
+              "file_path": "C:\\mex-test-tmp\\da2\\audit\\next1\\a1sql\\repo\\docs\\source\\configuration\\templating\\dbt.rst",
+              "old_string": "title",
+              "new_string": "headline"
+            },
+            "tool_response": "success",
+            "tool_use_id": "test-1"
+          }
+        ]
+      },
+      "actual": 0,
+      "want": 0,
+      "response": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex ab810366c82a8cc251c23d2b]\\n[learned, trial] Check for an existing fix before opening a PR — Search open and merged PRs for the issue before coding. Review or build on an existing fix; open a competing PR only if you can explain what it misses. (https://github.com/sqlfluff/sqlfluff/pull/7828#issuecomment-4470769226) (mx_deep63ca6afaf3293f954b06ecd063a8f104)\\n[learned, trial] Use Sphinx `:ref:` for internal links, with generated `\\u003cdialect\\u003e_dialect_ref` anchors for dialects and `:sqlfluff:ref:` with a rule code or name for bundled rules. (mx_deepc5b74f8a769ca5401d516789ffbfa788)\\n[learned, trial] Write Sphinx pages in reStructuredText `.rst` and use `:code:` for inline code rather than Markdown backticks. (mx_deep698b6947d0b3d3045f4f6d53f3df6b1a)\"}}\n",
+      "trace": "delivery phase hook-read 0\ndelivery phase hook-controls 558000\ndelivery phase hook-parse 558000\ndelivery phase hook-checkout 1670300\ndelivery phase hook-capture 4417500\ndelivery phase hook-changes 4417500\ndelivery phase hook-delivery 54184400\ndelivery phase snapshot-load 7338200\ndelivery phase record-open 3978400\ndelivery phase record-read 0\ndelivery phase record-lock 0\ndelivery phase record-read 1097400\ndelivery phase record-admission-write 0\ndelivery phase record-surface-eval 0\ndelivery phase record-surface-gates 0\ndelivery phase record-surface-hint 540900\ndelivery phase record-commit 3819400\ndelivery phase record-observations 8680900\ndelivery phase selected-load 18726200\ndelivery phase record-read 0\ndelivery phase record-lock 0\ndelivery phase record-read 0\ndelivery phase record-admission-write 0\ndelivery phase record-surface-eval 0\ndelivery phase record-surface-gates 0\ndelivery phase record-surface-hint 0\ndelivery phase record-commit 10640600\ndelivery phase hook-reply 251945500\ndelivery phase hook-after-reply 253026700\n"
+    },
+    {
+      "name": "mixed2",
+      "payload": {
+        "cwd": "C:\\mex-test-tmp\\da2\\audit\\next1\\a1sql\\repo",
+        "session_id": "last-doc-batch-mixed2",
+        "hook_event_name": "PostToolBatch",
+        "tool_calls": [
+          {
+            "tool_name": "Edit",
+            "tool_input": {
+              "file_path": "C:\\mex-test-tmp\\da2\\audit\\next1\\a1sql\\repo\\docsv\\configuration\\templating\\dbt.md",
+              "old_string": "title",
+              "new_string": "headline"
+            },
+            "tool_response": "success",
+            "tool_use_id": "test-0"
+          },
+          {
+            "tool_name": "Read",
+            "tool_input": {
+              "file_path": "C:\\mex-test-tmp\\da2\\audit\\next1\\a1sql\\repo\\docs\\source\\configuration\\templating\\dbt.rst"
+            },
+            "tool_response": ".. _dbt_templater:\n\n:code:`dbt` templater\n^^^^^^^^^^^^^^^^^^^^^\n\n:code:`dbt` is not the default templater for *SQLFluff* (it is :code:`jinja`).\n:code:`dbt` is a complex tool, so using the default :code:`jinja` templater\nwill be simpler. You should be aware when using the :code:`dbt` templater that\nyou will be exposed to some of the complexity of :code:`dbt`. Users may wish to\ntry both templaters and choose according to how they intend to use *SQLFluff*.\n\nBecause the dbt templater subclasses the Jinja templater, it can also benefit\nfrom :ref:`templater_variant_rendering` when SQLFluff is linting branched\ntemplated SQL.\n\nA simple rule of thumb might be:\n\n- If you are using *SQLFluff* in a CI/CD context, where speed is not\n  critical but accuracy in rendering sql is, then the `dbt` templater\n  may be more appropriate.\n- If you are using *SQLFluff* in an IDE or on a git hook, where speed\n  of response may be more important, then the `jinja` templater may\n  be more appropriate.\n\nPros:\n\n* Most (potentially all) macros will work\n\nCons:\n\n* More complex, e.g. using it successfully may require deeper\n  understanding of your models and/or macros (including third-party macros)\n\n  * More configuration decisions to make\n  * Best practices are not yet established or documented\n\n* If your :code:",
+            "tool_use_id": "test-1"
+          }
+        ]
+      },
+      "actual": 0,
+      "want": 0,
+      "response": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex 37eee56f8043e94ee8262274]\\n[learned, trial] Check for an existing fix before opening a PR — Search open and merged PRs for the issue before coding. Review or build on an existing fix; open a competing PR only if you can explain what it misses. (https://github.com/sqlfluff/sqlfluff/pull/7828#issuecomment-4470769226) (mx_deep63ca6afaf3293f954b06ecd063a8f104)\\n[learned, trial] Use Sphinx `:ref:` for internal links, with generated `\\u003cdialect\\u003e_dialect_ref` anchors for dialects and `:sqlfluff:ref:` with a rule code or name for bundled rules. (mx_deepc5b74f8a769ca5401d516789ffbfa788)\\n[learned, trial] Write Sphinx pages in reStructuredText `.rst` and use `:code:` for inline code rather than Markdown backticks. (mx_deep698b6947d0b3d3045f4f6d53f3df6b1a)\"}}\n",
+      "trace": "delivery phase hook-read 0\ndelivery phase hook-controls 554100\ndelivery phase hook-parse 1094000\ndelivery phase hook-checkout 1862100\ndelivery phase hook-capture 4608200\ndelivery phase hook-changes 4608200\ndelivery phase hook-delivery 53010200\ndelivery phase snapshot-load 10090500\ndelivery phase record-open 5286400\ndelivery phase record-read 0\ndelivery phase record-lock 536900\ndelivery phase record-read 541200\ndelivery phase record-admission-write 529500\ndelivery phase record-surface-eval 0\ndelivery phase record-surface-gates 0\ndelivery phase record-surface-hint 0\ndelivery phase record-commit 3284500\ndelivery phase record-observations 7610000\ndelivery phase selected-load 20302200\ndelivery phase record-read 10978800\ndelivery phase record-lock 0\ndelivery phase record-read 0\ndelivery phase record-admission-write 4913200\ndelivery phase record-surface-eval 0\ndelivery phase record-surface-gates 0\ndelivery phase record-surface-hint 0\ndelivery phase record-commit 0\ndelivery phase hook-reply 222535000\ndelivery phase hook-after-reply 233146000\n"
+    },
+    {
+      "name": "empty",
+      "payload": {
+        "cwd": "C:\\mex-test-tmp\\da2\\audit\\next1\\a1sql\\repo",
+        "session_id": "last-doc-batch-empty",
+        "hook_event_name": "PostToolBatch",
+        "tool_calls": [
+          {
+            "tool_name": "Read",
+            "tool_input": {
+              "file_path": "C:\\mex-test-tmp\\da2\\audit\\next1\\a1sql\\repo\\docs\\source\\configuration\\templating\\dbt.rst"
+            },
+            "tool_response": "  ",
+            "tool_use_id": "test-0"
+          }
+        ]
+      },
+      "actual": 0,
+      "want": 0,
+      "response": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex 733b3519b356e539df546067]\\n[learned, trial] Update the source docstrings for generated rule, CLI, and dialect reference content; consult `docs/generate-auto-docs.py` for the custom generation logic. (mx_deep1d171aeff36115cef202e376d1050696)\\n[learned, trial] Write Sphinx pages in reStructuredText `.rst` and use `:code:` for inline code rather than Markdown backticks. (mx_deep698b6947d0b3d3045f4f6d53f3df6b1a)\\n[learned, trial] Use Sphinx `:ref:` for internal links, with generated `\\u003cdialect\\u003e_dialect_ref` anchors for dialects and `:sqlfluff:ref:` with a rule code or name for bundled rules. (mx_deepc5b74f8a769ca5401d516789ffbfa788)\\n[learned, trial] Check for an existing fix before opening a PR — Search open and merged PRs for the issue before coding. Review or build on an existing fix; open a competing PR only if you can explain what it misses. (https://github.com/sqlfluff/sqlfluff/pull/7828#issuecomment-4470769226) (mx_deep63ca6afaf3293f954b06ecd063a8f104)\"}}\n",
+      "trace": "delivery phase hook-read 0\ndelivery phase hook-controls 556200\ndelivery phase hook-parse 556200\ndelivery phase hook-checkout 1107800\ndelivery phase hook-capture 4382900\ndelivery phase hook-changes 4382900\ndelivery phase hook-delivery 10287000\ndelivery phase snapshot-load 5549900\ndelivery phase record-open 12523300\ndelivery phase record-observations 1085300\ndelivery phase selected-load 16761200\ndelivery phase record-read 4678700\ndelivery phase record-lock 0\ndelivery phase record-read 1913800\ndelivery phase record-admission-write 5594300\ndelivery phase record-surface-eval 0\ndelivery phase record-surface-gates 537900\ndelivery phase record-surface-hint 0\ndelivery phase record-commit 7280700\ndelivery phase hook-reply 180605700\ndelivery phase hook-after-reply 182096400\n"
+    },
+    {
+      "name": "empty-other",
+      "payload": {
+        "cwd": "C:\\mex-test-tmp\\da2\\audit\\next1\\a1sql\\repo",
+        "session_id": "last-doc-batch-empty-other",
+        "hook_event_name": "PostToolBatch",
+        "tool_calls": [
+          {
+            "tool_name": "Read",
+            "tool_input": {
+              "file_path": "C:\\mex-test-tmp\\da2\\audit\\next1\\a1sql\\repo\\docs\\source\\configuration\\templating\\dbt.rst"
+            },
+            "tool_response": ".. _dbt_templater:\n\n:code:`dbt` templater\n^^^^^^^^^^^^^^^^^^^^^\n\n:code:`dbt` is not the default templater for *SQLFluff* (it is :code:`jinja`).\n:code:`dbt` is a complex tool, so using the default :code:`jinja` templater\nwill be simpler. You should be aware when using the :code:`dbt` templater that\nyou will be exposed to some of the complexity of :code:`dbt`. Users may wish to\ntry both templaters and choose according to how they intend to use *SQLFluff*.\n\nBecause the dbt templater subclasses the Jinja templater, it can also benefit\nfrom :ref:`templater_variant_rendering` when SQLFluff is linting branched\ntemplated SQL.\n\nA simple rule of thumb might be:\n\n- If you are using *SQLFluff* in a CI/CD context, where speed is not\n  critical but accuracy in rendering sql is, then the `dbt` templater\n  may be more appropriate.\n- If you are using *SQLFluff* in an IDE or on a git hook, where speed\n  of response may be more important, then the `jinja` templater may\n  be more appropriate.\n\nPros:\n\n* Most (potentially all) macros will work\n\nCons:\n\n* More complex, e.g. using it successfully may require deeper\n  understanding of your models and/or macros (including third-party macros)\n\n  * More configuration decisions to make\n  * Best practices are not yet established or documented\n\n* If your :code:",
+            "tool_use_id": "test-0"
+          },
+          {
+            "tool_name": "Read",
+            "tool_input": {
+              "file_path": "C:\\mex-test-tmp\\da2\\audit\\next1\\a1sql\\repo\\docsv\\configuration\\templating\\dbt.md"
+            },
+            "tool_response": "  ",
+            "tool_use_id": "test-1"
+          }
+        ]
+      },
+      "actual": 1,
+      "want": 1,
+      "response": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex b18f869d5ace1fd7bc9d201a]\\n[learned, trial] Check for an existing fix before opening a PR — Search open and merged PRs for the issue before coding. Review or build on an existing fix; open a competing PR only if you can explain what it misses. (https://github.com/sqlfluff/sqlfluff/pull/7828#issuecomment-4470769226) (mx_deep63ca6afaf3293f954b06ecd063a8f104)\\n[Mined folder mirrors from 5 commits] Related documentation · docsv/configuration/templating/dbt.md — Check whether this change also applies there. (mx_deep68e8dd384321ebb881a5ded84880e247)\\n[learned, trial] Use Sphinx `:ref:` for internal links, with generated `\\u003cdialect\\u003e_dialect_ref` anchors for dialects and `:sqlfluff:ref:` with a rule code or name for bundled rules. (mx_deepc5b74f8a769ca5401d516789ffbfa788)\"}}\n",
+      "trace": "delivery phase hook-read 0\ndelivery phase hook-controls 1095900\ndelivery phase hook-parse 1095900\ndelivery phase hook-checkout 2172800\ndelivery phase hook-capture 4402200\ndelivery phase hook-changes 4907200\ndelivery phase hook-delivery 9795800\ndelivery phase snapshot-load 5054500\ndelivery phase record-open 5668300\ndelivery phase record-observations 0\ndelivery phase selected-load 21911500\ndelivery phase record-read 7121000\ndelivery phase record-lock 0\ndelivery phase record-read 0\ndelivery phase record-admission-write 4162400\ndelivery phase record-surface-eval 0\ndelivery phase record-surface-gates 0\ndelivery phase record-surface-hint 0\ndelivery phase record-commit 12987100\ndelivery phase hook-reply 214614900\ndelivery phase hook-after-reply 215685600\n"
+    }
+  ]
+}

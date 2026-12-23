@@ -1,0 +1,47 @@
+{
+  "label": "new diagnostic only",
+  "priced": false,
+  "priceGate": "original price gate held",
+  "pricingClaim": false,
+  "chain": "c28",
+  "agent": "claude",
+  "model": "claude-sonnet-5-6",
+  "effort": "medium",
+  "fixtures": false,
+  "tasks": [
+    "novu-chat-mutations"
+  ],
+  "simulation": false,
+  "scored": false,
+  "phase": "new diagnostic only",
+  "rows": [
+    {
+      "arm": "baseline",
+      "task": "novu-chat-mutations",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 1430940,
+      "combinedTokens": 1430940,
+      "mexCalls": 0,
+      "receipts": 13,
+      "hookShare": 0.0026695738465623993,
+      "clipped": true
+    },
+    {
+      "arm": "mex",
+      "task": "novu-chat-mutations",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 1024792,
+      "combinedTokens": 1024792,
+      "mexCalls": 0,
+      "receipts": 15,
+      "hookShare": 0.003585117760482127,
+      "clipped": true
+    }
+  ],
+  "setupCalls": 0,
+  "loginCopies": 0
+}

@@ -1,0 +1,296 @@
+{
+  "claude": [
+    {
+      "id": "c445c21c2f631894c44e7ac5",
+      "grade": "supported",
+      "reason": "CONTRIBUTING.md says users must use named arguments with attributes, so the constructor backward-compatibility rules do not apply to them."
+    },
+    {
+      "id": "ede1d66872b1a2851e012cf2",
+      "grade": "supported",
+      "reason": "CONTRIBUTING.md says each component has its own test directory and tests/ should be avoided except for functional tests."
+    },
+    {
+      "id": "ad2c19391eec57d970d72337",
+      "grade": "supported",
+      "reason": "The PR description template in raising-a-pr.mdx has an 'Affected Packages' section that says to list all modified packages/directories."
+    },
+    {
+      "id": "388c66fe2954c6195fd3ec00",
+      "grade": "supported",
+      "reason": "docs/contributing.md says to wrap lines in Markdown files at 80 characters."
+    },
+    {
+      "id": "6bec39e0e3c9a3e8087107e7",
+      "grade": "supported",
+      "reason": "Maintainers say groups intentionally disable allow_interspersed_args to avoid ambiguous parsing."
+    },
+    {
+      "id": "9e9ba50e52bdb19a890c2f9e",
+      "grade": "supported",
+      "reason": "Maintainers say type changes may target stable if they do not change behavior."
+    },
+    {
+      "id": "a09b0614012a6882cf8417c9",
+      "grade": "supported",
+      "reason": "Maintainers repeatedly say docs fixes go on stable so they are visible immediately."
+    },
+    {
+      "id": "aeaeea2322e17e3ac9e12dba",
+      "grade": "supported",
+      "reason": "Maintainers ask contributors not to open PRs from forks owned by another organization."
+    },
+    {
+      "id": "bdf6231138c410d0fa3cdefb",
+      "grade": "supported",
+      "reason": "Maintainers say change entries need less explanation and usage information belongs in the main docstring."
+    },
+    {
+      "id": "cdacab2f418572e78f62c731",
+      "grade": "supported",
+      "reason": "Maintainers say shell=True was removed from Click and should not be reintroduced."
+    },
+    {
+      "id": "f896ee83cfd99da00867e586",
+      "grade": "supported",
+      "reason": "Maintainers say to prefer a currentmodule directive over click. or click.sub. prefixes on references."
+    },
+    {
+      "id": "f947bfc22469a380717edebb",
+      "grade": "supported",
+      "reason": "Maintainers say UNSET is an internal detail users should never pass or receive, including in to_info_dict()."
+    },
+    {
+      "id": "fc772b42de7401c3a4d800b4",
+      "grade": "supported",
+      "reason": "Maintainers say there is no changelog entry for test suite changes."
+    },
+    {
+      "id": "287c21ec1a324e4f950f5aac",
+      "grade": "supported",
+      "reason": "CONTRIBUTING.md lists `/functions` as serverless edge functions for custom business logic."
+    },
+    {
+      "id": "d2f77c1a818a4c2674ad1088",
+      "grade": "supported",
+      "reason": "CONTRIBUTING.md requires appropriate tests for all contributions, points to the test README, and says to write unit tests for new features."
+    },
+    {
+      "id": "10f4a1f7a6950ea4bf91260e",
+      "grade": "supported",
+      "reason": "The PR template's Test plan section has a checkbox for having run `dotnet test --configuration Release` locally."
+    },
+    {
+      "id": "2423fe02c5ceb138d5647ae4",
+      "grade": "supported",
+      "reason": "CONTRIBUTING.md specifies this Conventional Commits format and lists exactly these nine types."
+    },
+    {
+      "id": "2d275b9dacfd141d98d417e4",
+      "grade": "supported",
+      "reason": "CONTRIBUTING.md says contributions should conform to spec behavior but follow language idioms over spec API names or argument patterns."
+    },
+    {
+      "id": "36c9aaa8bc77be173cc9fb7f",
+      "grade": "supported",
+      "reason": "Several review comments ask to import semconv constants instead of hardcoding the key strings."
+    },
+    {
+      "id": "3cde1afe3043bad32cc8843f",
+      "grade": "supported",
+      "reason": "Reviewers state a preference for `from __future__ import annotations` with `dict[...]` and `| None` in new code."
+    },
+    {
+      "id": "579275327a5ae93bc3939442",
+      "grade": "supported",
+      "reason": "CONTRIBUTING.md lists removing the version from classifiers and tox.ini, then running `tox -e generate-workflows`."
+    },
+    {
+      "id": "5ada209e0ca4c705f11ba35d",
+      "grade": "supported",
+      "reason": "A reviewer says non-requests-specific HTTP code should go into `opentelemetry-util-http` once, for consistency."
+    },
+    {
+      "id": "6b1f08289f1f4b1757bca489",
+      "grade": "supported",
+      "reason": "CONTRIBUTING.md line 18 asks contributors to read the OpenTelemetry Contributor Guide."
+    },
+    {
+      "id": "91e9d3452b6336344d46a9bd",
+      "grade": "unknown",
+      "reason": "A single remark that the SDK will fail is too thin to establish a general propagation rule for all wrappers and hooks."
+    },
+    {
+      "id": "93fd4d1998abe15eb163aefd",
+      "grade": "supported",
+      "reason": "CONTRIBUTING.md prefers native instrumentation using the OpenTelemetry API over adding a library to this repo."
+    },
+    {
+      "id": "d6628f16d8c4023f83231b0a",
+      "grade": "unknown",
+      "reason": "The excerpt supports running `tox` from the repo root, but nothing shown covers installing all Python versions or `tox-uv`."
+    },
+    {
+      "id": "e299b6a91ba785020d914bbc",
+      "grade": "supported",
+      "reason": "A PR comment says library maintainers should add instrumentation directly to their library instead of adding a package here."
+    },
+    {
+      "id": "3178c58d57b67cab19b4c13a",
+      "grade": "supported",
+      "reason": "Reviewer comments say Delimited already behaves like OneOf, so a nested OneOf used only for grouping is redundant."
+    },
+    {
+      "id": "ed8125299255c3c70194e95e",
+      "grade": "supported",
+      "reason": "The dialect guide tells contributors to verify test SQL parses in the engine or a same-source CLI parser such as pgsql-parser."
+    }
+  ],
+  "codex": [
+    {
+      "id": "c445c21c2f631894c44e7ac5",
+      "grade": "supported",
+      "reason": "CONTRIBUTING.md explicitly requires named arguments for API Platform attributes and exempts them from ordinary constructor compatibility rules."
+    },
+    {
+      "id": "ede1d66872b1a2851e012cf2",
+      "grade": "supported",
+      "reason": "CONTRIBUTING.md directs component unit tests to component-owned test directories and reserves the top-level test directory for functional tests."
+    },
+    {
+      "id": "ad2c19391eec57d970d72337",
+      "grade": "supported",
+      "reason": "The cited guide’s PR description template explicitly asks contributors to list all modified packages and directories under Affected Packages."
+    },
+    {
+      "id": "388c66fe2954c6195fd3ec00",
+      "grade": "supported",
+      "reason": "The contributing guide explicitly sets an 80-character wrap width for Markdown."
+    },
+    {
+      "id": "6bec39e0e3c9a3e8087107e7",
+      "grade": "supported",
+      "reason": "Groups intentionally disable the setting to avoid ambiguity about which command owns each argument."
+    },
+    {
+      "id": "9e9ba50e52bdb19a890c2f9e",
+      "grade": "supported",
+      "reason": "The review explicitly permits targeting `stable` for type changes that preserve behavior."
+    },
+    {
+      "id": "a09b0614012a6882cf8417c9",
+      "grade": "supported",
+      "reason": "The reviews direct documentation fixes to `stable` so readers can see them immediately."
+    },
+    {
+      "id": "aeaeea2322e17e3ac9e12dba",
+      "grade": "supported",
+      "reason": "The review asks contributors to use their own account's fork rather than another organization's fork."
+    },
+    {
+      "id": "bdf6231138c410d0fa3cdefb",
+      "grade": "supported",
+      "reason": "The review says usage information belongs in the main docstring rather than the changelog entry."
+    },
+    {
+      "id": "cdacab2f418572e78f62c731",
+      "grade": "supported",
+      "reason": "The review notes that `shell=True` was removed throughout Click and advises against bringing it back."
+    },
+    {
+      "id": "f896ee83cfd99da00867e586",
+      "grade": "overreach",
+      "reason": "The review expresses a general preference for `currentmodule`, not a rule against prefixed references."
+    },
+    {
+      "id": "f947bfc22469a380717edebb",
+      "grade": "supported",
+      "reason": "The review says users should never pass or receive `UNSET` and explicitly calls for hiding it from `to_info_dict()`."
+    },
+    {
+      "id": "fc772b42de7401c3a4d800b4",
+      "grade": "supported",
+      "reason": "The review explicitly says test-suite changes do not need a changelog entry."
+    },
+    {
+      "id": "287c21ec1a324e4f950f5aac",
+      "grade": "supported",
+      "reason": "The project structure lists `functions/` as the location for serverless edge functions implementing custom business logic."
+    },
+    {
+      "id": "d2f77c1a818a4c2674ad1088",
+      "grade": "supported",
+      "reason": "The guide requires appropriate tests for all contributions, points to the test README, and calls for unit tests for new features."
+    },
+    {
+      "id": "10f4a1f7a6950ea4bf91260e",
+      "grade": "supported",
+      "reason": "The pull request template’s Test plan includes a checkbox for running that exact command locally."
+    },
+    {
+      "id": "2423fe02c5ceb138d5647ae4",
+      "grade": "supported",
+      "reason": "CONTRIBUTING.md documents the stated format, optional body and footer, and all nine listed commit types."
+    },
+    {
+      "id": "2d275b9dacfd141d98d417e4",
+      "grade": "supported",
+      "reason": "The guide calls for spec-compliant behavior while preferring Python idioms over exact API names and argument patterns."
+    },
+    {
+      "id": "36c9aaa8bc77be173cc9fb7f",
+      "grade": "supported",
+      "reason": "The review explicitly asks contributors to import existing semantic-convention attribute constants instead of hard-coding their keys."
+    },
+    {
+      "id": "3cde1afe3043bad32cc8843f",
+      "grade": "supported",
+      "reason": "The review recommends postponed annotations with built-in generics and `| None` in new code."
+    },
+    {
+      "id": "579275327a5ae93bc3939442",
+      "grade": "supported",
+      "reason": "The guide explicitly lists both removals and the workflow regeneration command when raising the Python baseline."
+    },
+    {
+      "id": "5ada209e0ca4c705f11ba35d",
+      "grade": "overreach",
+      "reason": "The review suggests moving particular shared helpers into `opentelemetry-util-http`, not banning all instrumentation-independent HTTP helpers from instrumentor packages."
+    },
+    {
+      "id": "6b1f08289f1f4b1757bca489",
+      "grade": "supported",
+      "reason": "The contribution guide asks prospective contributors to read the linked OpenTelemetry Contributor Guide."
+    },
+    {
+      "id": "91e9d3452b6336344d46a9bd",
+      "grade": "unknown",
+      "reason": "The excerpt predicts an SDK failure but does not say how wrappers or hooks should handle the resulting exception."
+    },
+    {
+      "id": "93fd4d1998abe15eb163aefd",
+      "grade": "supported",
+      "reason": "The guide prefers native instrumentation and recommends using the OpenTelemetry API directly to emit traces, metrics, and logs."
+    },
+    {
+      "id": "d6628f16d8c4023f83231b0a",
+      "grade": "unknown",
+      "reason": "The excerpt supports running `tox` from the repo root for all packages but does not establish the extra prerequisites or coverage of every environment."
+    },
+    {
+      "id": "e299b6a91ba785020d914bbc",
+      "grade": "supported",
+      "reason": "The review explicitly directs library maintainers to instrument their own libraries rather than add a contrib instrumentation package."
+    },
+    {
+      "id": "3178c58d57b67cab19b4c13a",
+      "grade": "supported",
+      "reason": "The review excerpts confirm that Delimited can take alternatives directly when OneOf only groups them."
+    },
+    {
+      "id": "ed8125299255c3c70194e95e",
+      "grade": "supported",
+      "reason": "The dialect guide requires verifying parseability and explicitly permits a CLI using the engine's parser, such as pgsql-parser."
+    }
+  ]
+}

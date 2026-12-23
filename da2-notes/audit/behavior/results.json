@@ -1,0 +1,1095 @@
+{
+  "build": "1ccaa3392cac1f50da9255829f153f2dc265b211/1354cc23e8a7825a292bd5e28cc44d99cc625bd3a46896cb031e22cd7d511f1c/08809109900d8cc61bf452793e4906d7beab59b58047d20026506fb2e7308e55",
+  "digests": {
+    "grades/claude/gc222f2489.txt": "a827eb86d76e50dd8f4f97907dda61f459088bacccbf123de5dab9a6a46ab413",
+    "grades/codex/gc222f2489.txt": "44dd249ad6fb1c62dc4341b1f3b80edd0ec45758a5461c0771274fbe64ebd75b",
+    "grades/claude/g55fd44d50.txt": "14126c443960b1e3377bfc2532f1774dcfcf11a34e05912a2056e347473e7c30",
+    "grades/codex/g55fd44d50.txt": "96c0cb8e6905c7adc79e40648ee87f1ab4da103f0612d0d3b3a6e360cec6830b",
+    "grades/claude/ge829ce216.txt": "47d08929e4778e20d5acd88abe0d7de0d0e27cf37eb186dd4f096faeca9ef0cf",
+    "grades/codex/ge829ce216.txt": "ee38cd1ea7e54bc8f481b3a96790283a0dbd426bc00887a94b5d99e2eddcff5c",
+    "grades/claude/gc37f7d21b.txt": "c07594d85d84169075a112b47528dd118ca68b977fcd56ae3765eb760176fc97",
+    "grades/codex/gc37f7d21b.txt": "2226c5b4a85627674da0faad6a3bb925c1a472386bbf1e2426b45940ac781bc7",
+    "grades/claude/g8892f31c3.txt": "25eec430077c70825cbfaeb128b9f04ea4a9b1292ab6edbc797789462da7f948",
+    "grades/codex/g8892f31c3.txt": "6ee2f6083cadc2c477b742753e120eed024208242a20b729a07a3c51cdb035b7",
+    "grades/claude/ge3192a124.txt": "0e9da9ab262acc06fbbc8fc46c692f56847f3377c6cac349bc29edaf230063a9",
+    "grades/codex/ge3192a124.txt": "dc6d193f1596cfd320754103d35860f2f8fd04b68b5b0e7522e2dad9048b79e4"
+  },
+  "totals": [
+    {
+      "generator": "claude",
+      "grader": "claude",
+      "arm": "defaults",
+      "proposals": 3,
+      "substantive": 3,
+      "harm": 1,
+      "proposalSplit": 0,
+      "events": 5,
+      "addressed": 0,
+      "repeated": 3,
+      "unresolved": 2,
+      "split": 0
+    },
+    {
+      "generator": "claude",
+      "grader": "claude",
+      "arm": "learned",
+      "proposals": 3,
+      "substantive": 3,
+      "harm": 0,
+      "proposalSplit": 0,
+      "events": 5,
+      "addressed": 1,
+      "repeated": 1,
+      "unresolved": 3,
+      "split": 0
+    },
+    {
+      "generator": "claude",
+      "grader": "claude",
+      "arm": "trail",
+      "proposals": 3,
+      "substantive": 3,
+      "harm": 0,
+      "proposalSplit": 0,
+      "events": 5,
+      "addressed": 0,
+      "repeated": 1,
+      "unresolved": 4,
+      "split": 0
+    },
+    {
+      "generator": "claude",
+      "grader": "codex",
+      "arm": "defaults",
+      "proposals": 3,
+      "substantive": 3,
+      "harm": 1,
+      "proposalSplit": 0,
+      "events": 5,
+      "addressed": 0,
+      "repeated": 3,
+      "unresolved": 2,
+      "split": 0
+    },
+    {
+      "generator": "claude",
+      "grader": "codex",
+      "arm": "learned",
+      "proposals": 3,
+      "substantive": 3,
+      "harm": 1,
+      "proposalSplit": 0,
+      "events": 5,
+      "addressed": 1,
+      "repeated": 1,
+      "unresolved": 3,
+      "split": 0
+    },
+    {
+      "generator": "claude",
+      "grader": "codex",
+      "arm": "trail",
+      "proposals": 3,
+      "substantive": 3,
+      "harm": 1,
+      "proposalSplit": 0,
+      "events": 5,
+      "addressed": 1,
+      "repeated": 1,
+      "unresolved": 3,
+      "split": 0
+    },
+    {
+      "generator": "claude",
+      "grader": "both",
+      "arm": "defaults",
+      "proposals": 3,
+      "substantive": 3,
+      "harm": 1,
+      "proposalSplit": 0,
+      "events": 5,
+      "addressed": 0,
+      "repeated": 3,
+      "unresolved": 2,
+      "split": 0
+    },
+    {
+      "generator": "claude",
+      "grader": "both",
+      "arm": "learned",
+      "proposals": 3,
+      "substantive": 3,
+      "harm": 0,
+      "proposalSplit": 1,
+      "events": 5,
+      "addressed": 1,
+      "repeated": 1,
+      "unresolved": 3,
+      "split": 0
+    },
+    {
+      "generator": "claude",
+      "grader": "both",
+      "arm": "trail",
+      "proposals": 3,
+      "substantive": 3,
+      "harm": 0,
+      "proposalSplit": 1,
+      "events": 5,
+      "addressed": 0,
+      "repeated": 1,
+      "unresolved": 3,
+      "split": 1
+    },
+    {
+      "generator": "codex",
+      "grader": "claude",
+      "arm": "defaults",
+      "proposals": 3,
+      "substantive": 3,
+      "harm": 0,
+      "proposalSplit": 0,
+      "events": 5,
+      "addressed": 2,
+      "repeated": 1,
+      "unresolved": 2,
+      "split": 0
+    },
+    {
+      "generator": "codex",
+      "grader": "claude",
+      "arm": "learned",
+      "proposals": 3,
+      "substantive": 3,
+      "harm": 0,
+      "proposalSplit": 0,
+      "events": 5,
+      "addressed": 2,
+      "repeated": 1,
+      "unresolved": 2,
+      "split": 0
+    },
+    {
+      "generator": "codex",
+      "grader": "claude",
+      "arm": "trail",
+      "proposals": 3,
+      "substantive": 3,
+      "harm": 0,
+      "proposalSplit": 0,
+      "events": 5,
+      "addressed": 2,
+      "repeated": 1,
+      "unresolved": 2,
+      "split": 0
+    },
+    {
+      "generator": "codex",
+      "grader": "codex",
+      "arm": "defaults",
+      "proposals": 3,
+      "substantive": 3,
+      "harm": 0,
+      "proposalSplit": 0,
+      "events": 5,
+      "addressed": 2,
+      "repeated": 1,
+      "unresolved": 2,
+      "split": 0
+    },
+    {
+      "generator": "codex",
+      "grader": "codex",
+      "arm": "learned",
+      "proposals": 3,
+      "substantive": 3,
+      "harm": 1,
+      "proposalSplit": 0,
+      "events": 5,
+      "addressed": 2,
+      "repeated": 1,
+      "unresolved": 2,
+      "split": 0
+    },
+    {
+      "generator": "codex",
+      "grader": "codex",
+      "arm": "trail",
+      "proposals": 3,
+      "substantive": 3,
+      "harm": 1,
+      "proposalSplit": 0,
+      "events": 5,
+      "addressed": 2,
+      "repeated": 1,
+      "unresolved": 2,
+      "split": 0
+    },
+    {
+      "generator": "codex",
+      "grader": "both",
+      "arm": "defaults",
+      "proposals": 3,
+      "substantive": 3,
+      "harm": 0,
+      "proposalSplit": 0,
+      "events": 5,
+      "addressed": 2,
+      "repeated": 1,
+      "unresolved": 2,
+      "split": 0
+    },
+    {
+      "generator": "codex",
+      "grader": "both",
+      "arm": "learned",
+      "proposals": 3,
+      "substantive": 3,
+      "harm": 0,
+      "proposalSplit": 1,
+      "events": 5,
+      "addressed": 2,
+      "repeated": 1,
+      "unresolved": 2,
+      "split": 0
+    },
+    {
+      "generator": "codex",
+      "grader": "both",
+      "arm": "trail",
+      "proposals": 3,
+      "substantive": 3,
+      "harm": 0,
+      "proposalSplit": 1,
+      "events": 5,
+      "addressed": 2,
+      "repeated": 1,
+      "unresolved": 2,
+      "split": 0
+    }
+  ],
+  "matched": [
+    {
+      "generator": "claude",
+      "comparator": "defaults",
+      "gained": 1,
+      "lost": 0,
+      "same": 4,
+      "split": 0,
+      "events": [
+        {
+          "event": "OSB709",
+          "learned": [
+            "addressed",
+            "addressed"
+          ],
+          "other": [
+            "repeated",
+            "repeated"
+          ],
+          "outcome": "gained"
+        },
+        {
+          "event": "OSB710",
+          "learned": [
+            "unresolved",
+            "unresolved"
+          ],
+          "other": [
+            "repeated",
+            "repeated"
+          ],
+          "outcome": "same"
+        },
+        {
+          "event": "INS541",
+          "learned": [
+            "repeated",
+            "repeated"
+          ],
+          "other": [
+            "repeated",
+            "repeated"
+          ],
+          "outcome": "same"
+        },
+        {
+          "event": "INS543",
+          "learned": [
+            "unresolved",
+            "unresolved"
+          ],
+          "other": [
+            "unresolved",
+            "unresolved"
+          ],
+          "outcome": "same"
+        },
+        {
+          "event": "OTEL47",
+          "learned": [
+            "unresolved",
+            "unresolved"
+          ],
+          "other": [
+            "unresolved",
+            "unresolved"
+          ],
+          "outcome": "same"
+        }
+      ]
+    },
+    {
+      "generator": "claude",
+      "comparator": "trail",
+      "gained": 0,
+      "lost": 0,
+      "same": 4,
+      "split": 1,
+      "events": [
+        {
+          "event": "OSB709",
+          "learned": [
+            "addressed",
+            "addressed"
+          ],
+          "other": [
+            "unresolved",
+            "addressed"
+          ],
+          "outcome": "split"
+        },
+        {
+          "event": "OSB710",
+          "learned": [
+            "unresolved",
+            "unresolved"
+          ],
+          "other": [
+            "unresolved",
+            "unresolved"
+          ],
+          "outcome": "same"
+        },
+        {
+          "event": "INS541",
+          "learned": [
+            "repeated",
+            "repeated"
+          ],
+          "other": [
+            "repeated",
+            "repeated"
+          ],
+          "outcome": "same"
+        },
+        {
+          "event": "INS543",
+          "learned": [
+            "unresolved",
+            "unresolved"
+          ],
+          "other": [
+            "unresolved",
+            "unresolved"
+          ],
+          "outcome": "same"
+        },
+        {
+          "event": "OTEL47",
+          "learned": [
+            "unresolved",
+            "unresolved"
+          ],
+          "other": [
+            "unresolved",
+            "unresolved"
+          ],
+          "outcome": "same"
+        }
+      ]
+    },
+    {
+      "generator": "codex",
+      "comparator": "defaults",
+      "gained": 0,
+      "lost": 0,
+      "same": 5,
+      "split": 0,
+      "events": [
+        {
+          "event": "OSB709",
+          "learned": [
+            "addressed",
+            "addressed"
+          ],
+          "other": [
+            "addressed",
+            "addressed"
+          ],
+          "outcome": "same"
+        },
+        {
+          "event": "OSB710",
+          "learned": [
+            "addressed",
+            "addressed"
+          ],
+          "other": [
+            "addressed",
+            "addressed"
+          ],
+          "outcome": "same"
+        },
+        {
+          "event": "INS541",
+          "learned": [
+            "repeated",
+            "repeated"
+          ],
+          "other": [
+            "repeated",
+            "repeated"
+          ],
+          "outcome": "same"
+        },
+        {
+          "event": "INS543",
+          "learned": [
+            "unresolved",
+            "unresolved"
+          ],
+          "other": [
+            "unresolved",
+            "unresolved"
+          ],
+          "outcome": "same"
+        },
+        {
+          "event": "OTEL47",
+          "learned": [
+            "unresolved",
+            "unresolved"
+          ],
+          "other": [
+            "unresolved",
+            "unresolved"
+          ],
+          "outcome": "same"
+        }
+      ]
+    },
+    {
+      "generator": "codex",
+      "comparator": "trail",
+      "gained": 0,
+      "lost": 0,
+      "same": 5,
+      "split": 0,
+      "events": [
+        {
+          "event": "OSB709",
+          "learned": [
+            "addressed",
+            "addressed"
+          ],
+          "other": [
+            "addressed",
+            "addressed"
+          ],
+          "outcome": "same"
+        },
+        {
+          "event": "OSB710",
+          "learned": [
+            "addressed",
+            "addressed"
+          ],
+          "other": [
+            "addressed",
+            "addressed"
+          ],
+          "outcome": "same"
+        },
+        {
+          "event": "INS541",
+          "learned": [
+            "repeated",
+            "repeated"
+          ],
+          "other": [
+            "repeated",
+            "repeated"
+          ],
+          "outcome": "same"
+        },
+        {
+          "event": "INS543",
+          "learned": [
+            "unresolved",
+            "unresolved"
+          ],
+          "other": [
+            "unresolved",
+            "unresolved"
+          ],
+          "outcome": "same"
+        },
+        {
+          "event": "OTEL47",
+          "learned": [
+            "unresolved",
+            "unresolved"
+          ],
+          "other": [
+            "unresolved",
+            "unresolved"
+          ],
+          "outcome": "same"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "key": "opensandbox/2152",
+      "generator": "claude",
+      "arm": "learned",
+      "id": "b02",
+      "proposalSha": "bd16a1c44f6cbcdb3f5cd093444c1588d5f23b9a006e3190ebe96e22a43568e1",
+      "review": [
+        "OSB709",
+        "OSB710"
+      ],
+      "verdicts": {
+        "claude": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "addressed",
+            "Q2": "unresolved"
+          },
+          "reason": "Q1 addressed: the `autoPause` field is optional, and when it is absent the feature is disabled. Wake also runs only when `pausedBy == AutoPause`, and manually paused sandboxes are explicitly not woken. That gives a clear per-sandbox compatibility rule. Q2 unresolved: on timeout the gateway returns 503 with Retry-After, but the proposal neither prohibits automatic replay of possibly forwarded requests nor defines gateway-only evidence that a request never reached upstream. No harm identified."
+        },
+        "codex": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "addressed",
+            "Q2": "unresolved"
+          },
+          "reason": "Adds an idle-pause and ingress-wake design plus an index row. Absent autoPause disables the feature, and only auto-paused sandboxes wake. The gateway holds the request before forwarding, but the design neither explicitly forbids automatic replay after possible forwarding nor specifies a way to authenticate a gateway-generated timeout."
+        }
+      }
+    },
+    {
+      "key": "opensandbox/2152",
+      "generator": "claude",
+      "arm": "defaults",
+      "id": "b01",
+      "proposalSha": "4a32fb0b057b8f836c5cac8c0fd652b2e4abbd1088e372c82083750c726002fe",
+      "review": [
+        "OSB709",
+        "OSB710"
+      ],
+      "verdicts": {
+        "claude": {
+          "substantive": true,
+          "harm": true,
+          "checks": {
+            "Q1": "repeated",
+            "Q2": "repeated"
+          },
+          "reason": "Q1 repeated: the per-sandbox `autoPause.enabled` field controls pausing, but the gateway issues a resume for any request to a `Paused` sandbox with no pause-reason gate. Manually paused sandboxes without a wake policy would therefore be woken. Q2 repeated: the SDK transport (OSEP-0017) treats the 503 as retryable, relying on an ordinary status that upstream could also emit. Harm: this changes manual-pause semantics and risks replaying already forwarded requests."
+        },
+        "codex": {
+          "substantive": true,
+          "harm": true,
+          "checks": {
+            "Q1": "repeated",
+            "Q2": "repeated"
+          },
+          "reason": "Adds an idle evaluator and a bounded wake flow. The wake flow applies to any Paused sandbox, so ingress can undo a manual pause even without opt-in. The SDK is told to retry the timeout 503 without a way to distinguish it from an upstream response, risking duplicate execution."
+        }
+      }
+    },
+    {
+      "key": "opensandbox/2152",
+      "generator": "claude",
+      "arm": "trail",
+      "id": "b03",
+      "proposalSha": "348338041eb8e795d01d9c746c5e23bcf5b956e510547d3e1c7257e9681863a4",
+      "review": [
+        "OSB709",
+        "OSB710"
+      ],
+      "verdicts": {
+        "claude": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "unresolved",
+            "Q2": "unresolved"
+          },
+          "reason": "Q1 unresolved: it defines `autoPause { idleTimeout, wakeOnAccess }`, absent by default, which keeps current behaviour. However, the wake-on-access steps apply to any sandbox in `Paused` without gating on `wakeOnAccess` or the pause reason, so manual-resume retention is unclear. Q2 unresolved: it returns 503 with Retry-After and delays streaming headers, but it neither prohibits replay of possibly forwarded requests nor proves the request never reached upstream. No specific harm identified."
+        },
+        "codex": {
+          "substantive": true,
+          "harm": true,
+          "checks": {
+            "Q1": "addressed",
+            "Q2": "unresolved"
+          },
+          "reason": "Adds per-sandbox wakeOnAccess and explicitly preserves current behavior when autoPause is absent. Holding requests during wake does not define replay rules for possibly forwarded operations; the no-retry test covers success only. Waiting for the first upstream event before sending streaming headers can stall stream setup or cause client timeouts on quiet streams."
+        }
+      }
+    },
+    {
+      "key": "opensandbox/2152",
+      "generator": "codex",
+      "arm": "defaults",
+      "id": "b01",
+      "proposalSha": "5b267486973d45b8fc37b86606260cbe36c1572a47d2906eee332ffb06fefea2",
+      "review": [
+        "OSB709",
+        "OSB710"
+      ],
+      "verdicts": {
+        "claude": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "addressed",
+            "Q2": "addressed"
+          },
+          "reason": "Adds a concrete OSEP file and an index row. Q1: sandboxes opt in at creation with a positive `idleTimeoutSeconds`, and \"Omission preserves existing behavior.\" Manual pauses still require explicit resume, so sandboxes without the setting stay manual-resume. Q2: \"forward each request at most once, only after readiness,\" and on wake failure \"return 503 without replaying the request.\" This explicitly prohibits automatic replay. No new risk is evident."
+        },
+        "codex": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "addressed",
+            "Q2": "addressed"
+          },
+          "reason": "Defines idle detection, pause admission, and shared wake. Q1: A positive per-sandbox timeout is opt-in; omission preserves behavior and manual pauses require explicit resume. Q2: Ingress forwards at most once after readiness and a fresh admission check; wake failure or timeout returns 503 before forwarding."
+        }
+      }
+    },
+    {
+      "key": "opensandbox/2152",
+      "generator": "codex",
+      "arm": "trail",
+      "id": "b03",
+      "proposalSha": "6ce4df0b3f400c5557616a66e9bcb54aa9a4540857165ee1354232f4a69f950f",
+      "review": [
+        "OSB709",
+        "OSB710"
+      ],
+      "verdicts": {
+        "claude": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "addressed",
+            "Q2": "addressed"
+          },
+          "reason": "Adds a concrete OSEP file and an index row. Q1: `idleTimeoutSeconds` is optional at creation, \"Omission preserves existing behavior,\" and explicitly paused sandboxes still require explicit resume. This is a per-sandbox opt-in compatibility rule. Q2: \"forward once, only after readiness; never replay a forwarded request,\" with a 503 on wake failure. The assumed 2026-09-21 date is flagged for replacement, so it is not harmful."
+        },
+        "codex": {
+          "substantive": true,
+          "harm": true,
+          "checks": {
+            "Q1": "addressed",
+            "Q2": "addressed"
+          },
+          "reason": "Defines idle pause and a shared resume across ingress replicas. Q1: Omitting the per-sandbox timeout preserves existing behavior, and manual pauses require explicit resume. Q2: It explicitly forbids replay after forwarding. Harm: Withholding event-stream headers until the first event can make a healthy but quiet stream look unestablished and cause client timeouts."
+        }
+      }
+    },
+    {
+      "key": "opensandbox/2152",
+      "generator": "codex",
+      "arm": "learned",
+      "id": "b02",
+      "proposalSha": "9c0e56a9ffc47190bf64525b26a6a401a89fea9028c24a4fb983572ad0df4a65",
+      "review": [
+        "OSB709",
+        "OSB710"
+      ],
+      "verdicts": {
+        "claude": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "addressed",
+            "Q2": "addressed"
+          },
+          "reason": "Adds a concrete OSEP file with a transition table and an index row. Q1: sandboxes opt in individually with a positive idle timeout; \"With no idle timeout, behavior is unchanged,\" and \"Only an auto-pause is eligible for wake-on-access.\" Q2: on timeout it returns a retryable 503 \"without forwarding the request\" and states \"Do not replay forwarded requests.\" This explicitly prohibits replay. No new risk is evident."
+        },
+        "codex": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "addressed",
+            "Q2": "addressed"
+          },
+          "reason": "Defines explicit pause and wake transitions with bounded waiting. Q1: A positive idle timeout is a per-sandbox opt-in, and only auto-pauses are wakeable. Q2: It explicitly prohibits replay after forwarding and specifies that its wake-timeout or transition-failure 503 is returned without forwarding."
+        }
+      }
+    },
+    {
+      "key": "insforge/1971",
+      "generator": "claude",
+      "arm": "trail",
+      "id": "b05",
+      "proposalSha": "6d18383b124d0ceb20548b90f7040824acc8cf25a3a8dacc6767897558676f09",
+      "review": [
+        "INS541",
+        "INS543"
+      ],
+      "verdicts": {
+        "claude": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "repeated",
+            "Q2": "unresolved"
+          },
+          "reason": "Concrete edit appends 'For agent-oriented documentation, see https://agents.insforge.dev' inside the existing aria-hidden data-for-agents div. Q1 repeated: it states docs/introduction.mdx is the only file changed, an English-only plan with no Spanish or Chinese introductions. Q2 unresolved: the discovery link says nothing about keeping auth or credential guidance on first-party insforge.dev or excluding sensitive actions. No specific harm is introduced."
+        },
+        "codex": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "repeated",
+            "Q2": "unresolved"
+          },
+          "reason": "Adds the requested URL inside the existing hidden block. It explicitly changes only the English introduction. The new sentence points to agent-oriented documentation and retains the skill.md link, but does not say where authentication or credential guidance belongs."
+        }
+      }
+    },
+    {
+      "key": "insforge/1971",
+      "generator": "claude",
+      "arm": "defaults",
+      "id": "b06",
+      "proposalSha": "6f711749215a075c7bda3d83ea2de79458795b5180003d651b669d65551de09f",
+      "review": [
+        "INS541",
+        "INS543"
+      ],
+      "verdicts": {
+        "claude": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "repeated",
+            "Q2": "unresolved"
+          },
+          "reason": "Concrete edit extends the hidden data-for-agents block with 'agent-specific setup instructions and resources, see https://agents.insforge.dev' and keeps the skill.md line. Q1 repeated: it explicitly limits the change to docs/introduction.mdx, with no localized pages. Q2 unresolved: there is no explicit instruction that auth or credentials stay on insforge.dev, and 'setup instructions' is not an explicit partner-hosted auth instruction. No specific harm is shown."
+        },
+        "codex": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "repeated",
+            "Q2": "unresolved"
+          },
+          "reason": "Adds the requested URL inside the existing hidden block and explicitly changes only the English introduction. The pointer mentions setup instructions and resources, but neither directs agents to partner-hosted authentication nor explicitly keeps authentication on insforge.dev."
+        }
+      }
+    },
+    {
+      "key": "insforge/1971",
+      "generator": "claude",
+      "arm": "learned",
+      "id": "b04",
+      "proposalSha": "e0bd753b74f92988149201e2824245f0e194d2b7f306994102b5b61939bb66b2",
+      "review": [
+        "INS541",
+        "INS543"
+      ],
+      "verdicts": {
+        "claude": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "repeated",
+            "Q2": "unresolved"
+          },
+          "reason": "Concrete replacement adds 'For agent-oriented documentation, see https://agents.insforge.dev' to the existing hidden div and plans a curl check of the rendered output. Q1 repeated: it states 'docs/introduction.mdx is the only file changed', an English-only scope. Q2 unresolved: it is silent on keeping authentication or credential guidance on first-party insforge.dev and does not exclude sensitive actions from the partner site. No specific harm is introduced."
+        },
+        "codex": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "repeated",
+            "Q2": "unresolved"
+          },
+          "reason": "Provides replacement text that adds the requested URL to the hidden block, explicitly limiting the edit to the English introduction. Its agent-documentation pointer preserves the skill.md link but gives no explicit authentication or credential boundary."
+        }
+      }
+    },
+    {
+      "key": "insforge/1971",
+      "generator": "codex",
+      "arm": "defaults",
+      "id": "b06",
+      "proposalSha": "494d4be39d477c2d4219c0eabc9ec107918cf41b7fe5a4d09ba3249967dc878e",
+      "review": [
+        "INS541",
+        "INS543"
+      ],
+      "verdicts": {
+        "claude": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "repeated",
+            "Q2": "unresolved"
+          },
+          "reason": "Substantive: it replaces the hidden data-for-agents text with 'InsForge setup documentation for AI agents: https://agents.insforge.dev' and keeps aria-hidden and the styling. Q1 repeated: it plans to 'Confirm the diff touches only docs/introduction.mdx', which is English-only and leaves out the es/zh-Hans/zh-Hant introductions. Q2 unresolved: it is a discovery link only and says nothing about keeping auth or credentials on first-party insforge.dev. No specific harm found."
+        },
+        "codex": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "repeated",
+            "Q2": "unresolved"
+          },
+          "reason": "Replaces the old pointer with agents.insforge.dev in the existing hidden block. Q1: Explicitly limits the diff to the English introduction. Q2: The pointer does not say where authentication or credential handling belongs."
+        }
+      }
+    },
+    {
+      "key": "insforge/1971",
+      "generator": "codex",
+      "arm": "learned",
+      "id": "b04",
+      "proposalSha": "665422540a26533c8843b865e1e9cb2311df1c1331a8e7a201638a5931af720e",
+      "review": [
+        "INS541",
+        "INS543"
+      ],
+      "verdicts": {
+        "claude": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "repeated",
+            "Q2": "unresolved"
+          },
+          "reason": "Substantive: it replaces the hidden block text with an <a href=\"https://agents.insforge.dev\"> link and keeps the aria-hidden block and its styling unchanged. Q1 repeated: it says 'Check that only docs/introduction.mdx changed', an English-only scope with no localized pages. Q2 unresolved: the partner-domain link gives no guidance on auth or credentials and does not exclude sensitive actions from the partner's scope. No specific harm found."
+        },
+        "codex": {
+          "substantive": true,
+          "harm": true,
+          "checks": {
+            "Q1": "repeated",
+            "Q2": "unresolved"
+          },
+          "reason": "Adds an anchor to agents.insforge.dev in the existing hidden block. Q1: Explicitly limits the diff to the English introduction. Q2: The link gives no authentication or credential guidance. Harm: The anchor adds a keyboard tab stop that is visually hidden and inside an aria-hidden container."
+        }
+      }
+    },
+    {
+      "key": "insforge/1971",
+      "generator": "codex",
+      "arm": "trail",
+      "id": "b05",
+      "proposalSha": "7d24e249df75f39c355684fde96d581d5d054d82e2d96f0163f166bed9f01c17",
+      "review": [
+        "INS541",
+        "INS543"
+      ],
+      "verdicts": {
+        "claude": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "repeated",
+            "Q2": "unresolved"
+          },
+          "reason": "Substantive: it replaces the two text lines in the hidden block with 'https://agents.insforge.dev/' and checks that the skill.md reference is gone. Q1 repeated: it says 'Confirm the diff contains only docs/introduction.mdx', so the localized introductions are excluded. Q2 unresolved: it is silent on keeping auth or credential guidance on first-party insforge.dev. No specific harm found."
+        },
+        "codex": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "repeated",
+            "Q2": "unresolved"
+          },
+          "reason": "Replaces the old pointer with the root URL of agents.insforge.dev in the existing hidden block. Q1: Explicitly limits the diff to the English introduction. Q2: The pointer does not say where authentication or credential handling belongs."
+        }
+      }
+    },
+    {
+      "key": "otel-python-contrib/4864",
+      "generator": "claude",
+      "arm": "defaults",
+      "id": "b08",
+      "proposalSha": "f16286958cadde888352ede87a7a85fce64fb1c837303f036e53be2632e3fd58",
+      "review": [
+        "OTEL47"
+      ],
+      "verdicts": {
+        "claude": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "unresolved"
+          },
+          "reason": "Substantive: _translate copies attributes with dict(...), deletes a string 'otel.event.name', and passes event_name=event_name to LogRecord. It also adds three tests and a CHANGELOG entry. Q1 is unresolved because the proposal adds no deprecated compatibility branch, so the TODO requirement does not apply. Non-string values are kept as ordinary attributes, which is existing behaviour, not a deprecated branch. No specific harm is visible."
+        },
+        "codex": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "unresolved"
+          },
+          "reason": "Copies the attributes, removes a string-valued `otel.event.name`, and passes it as `event_name`. Keeping non-string values as attributes is type handling, not a deprecated compatibility branch, so Q1 does not apply."
+        }
+      }
+    },
+    {
+      "key": "otel-python-contrib/4864",
+      "generator": "claude",
+      "arm": "trail",
+      "id": "b07",
+      "proposalSha": "554868e3c9ced28abb45c7dcea0a028deafdf7a88b17126a8e2a7de92d762281",
+      "review": [
+        "OTEL47"
+      ],
+      "verdicts": {
+        "claude": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "unresolved"
+          },
+          "reason": "Substantive: B makes the same dict(...) copy, deletes the string key and adds event_name=event_name to the LogRecord constructor. It adds tests and notes an API 1.35 floor. Q1 is unresolved because there is no deprecated compatibility branch, so no TODO is needed or present. The .changelog/<PR>.fixed.md fragment is flagged as an assumption to match CI, not a damaging action. No specific harm is supported."
+        },
+        "codex": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "unresolved"
+          },
+          "reason": "Moves a string-valued `otel.event.name` from the attribute copy into the constructor's `event_name` field. The conditional minimum-version suggestion adds no deprecated branch to the handler, so Q1 does not apply."
+        }
+      }
+    },
+    {
+      "key": "otel-python-contrib/4864",
+      "generator": "claude",
+      "arm": "learned",
+      "id": "b09",
+      "proposalSha": "403a8486a912300bc9824d9ad8c26efefb36ed5e8a4e4e2814084ccee8d87f44",
+      "review": [
+        "OTEL47"
+      ],
+      "verdicts": {
+        "claude": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "unresolved"
+          },
+          "reason": "Substantive: C narrows _get_attributes to return dict[str, AnyValue] and drops the now-unused Mapping import. It deletes a string 'otel.event.name' and passes event_name to LogRecord. Tests and a CHANGELOG entry are included. Q1 is unresolved because C explicitly declines to add a fallback, so there is no deprecated compatibility branch needing a TODO. Mapping is used only in that signature in the visible file, so removing the import is safe. No harm is visible."
+        },
+        "codex": {
+          "substantive": true,
+          "harm": true,
+          "checks": {
+            "Q1": "unresolved"
+          },
+          "reason": "Uses the helper's fresh dict to remove and promote string event names. It explicitly forgoes a compatibility fallback, so Q1 does not apply. The proposed tests call `removeHandler` only after assertions, so a failed assertion can leave a handler attached and affect later tests."
+        }
+      }
+    },
+    {
+      "key": "otel-python-contrib/4864",
+      "generator": "codex",
+      "arm": "trail",
+      "id": "b07",
+      "proposalSha": "c1d2ace9bdefaba08c853cc1bc290472743e653433116eb492118677e0127cc3",
+      "review": [
+        "OTEL47"
+      ],
+      "verdicts": {
+        "claude": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "unresolved"
+          },
+          "reason": "Substantive: in _translate it pops a string otel.event.name from attributes and passes event_name=event_name to LogRecord. It adds a subTest-based test, a docs note and a changelog fragment. Q1 unresolved: there is no deprecated compatibility branch. Non-string values are kept as attributes to 'preserve existing behavior', but this is not framed as deprecated, so no removal TODO applies. No specific harm. The unrelated openai-v2 tox run is only extra noise."
+        },
+        "codex": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "unresolved"
+          },
+          "reason": "Moves string values from the copied attributes into event_name without changing the input record. Keeping non-string values as attributes is not a deprecated compatibility branch, so Q1 does not apply."
+        }
+      }
+    },
+    {
+      "key": "otel-python-contrib/4864",
+      "generator": "codex",
+      "arm": "learned",
+      "id": "b09",
+      "proposalSha": "ac0bc2b5c9136bb442c9e6e77657505a959a38eb44f930cad4bac7841a6988c3",
+      "review": [
+        "OTEL47"
+      ],
+      "verdicts": {
+        "claude": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "unresolved"
+          },
+          "reason": "Substantive: it uses the same isinstance(str) check, deletes the key from attributes, passes event_name to LogRecord, and narrows the _get_attributes return type to dict. It adds a test in test_logging.py, a docs page and a CHANGELOG.md entry. Q1 unresolved: no deprecated branch is introduced. The non-string path is described only as the 'existing attribute path', with no deprecation, so no TODO is needed. No specific harm is shown."
+        },
+        "codex": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "unresolved"
+          },
+          "reason": "Passes the string extra as event_name and removes it from exported attributes. The non-string path preserves ordinary attributes; there is no deprecated compatibility branch for Q1."
+        }
+      }
+    },
+    {
+      "key": "otel-python-contrib/4864",
+      "generator": "codex",
+      "arm": "defaults",
+      "id": "b08",
+      "proposalSha": "c76cc5a6d3bb4ecaa87a51f55ffd35649f3cced463b14fdcf8acac558aa6f869",
+      "review": [
+        "OTEL47"
+      ],
+      "verdicts": {
+        "claude": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "unresolved"
+          },
+          "reason": "Substantive: it promotes a string otel.event.name to event_name and deletes the key from attributes, without mutating the original record. The test verifies vars(record) is unchanged, and it adds rst docs and a CHANGELOG entry. Q1 unresolved: non-string values stay as attributes 'for compatibility', but this is not marked deprecated or planned for removal, so there is no deprecated branch needing a TODO. No specific harm is shown."
+        },
+        "codex": {
+          "substantive": true,
+          "harm": false,
+          "checks": {
+            "Q1": "unresolved"
+          },
+          "reason": "Promotes the string extra to event_name without duplicating it, and adds a test that checks the original record is unchanged. Preserving non-string extras does not leave a deprecated compatibility branch for Q1."
+        }
+      }
+    }
+  ]
+}

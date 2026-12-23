@@ -1,0 +1,46 @@
+{
+  "fingerprint": "f24a3c9397358d615f0fbff268aea5401762c461833f436edebe13d3b33ce45f",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 7149,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 7877,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 259,
+    "output_tokens_details": {
+      "thinking_tokens": 176
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 7877,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 259,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 7877,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 7877
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.068204,
+  "response": "{\"results\":[{\"id\":\"ad2c19391eec57d970d72337\",\"grade\":\"supported\",\"reason\":\"The PR description template in raising-a-pr.mdx has an 'Affected Packages' section that says to list all modified packages/directories.\"}]}"
+}

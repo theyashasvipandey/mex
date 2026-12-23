@@ -1,0 +1,46 @@
+{
+  "fingerprint": "fbcfda7693fff3ce08112e5c1930a5cb78406692eba5c1fe599cf4c39ab079bd",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 29977,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 7155,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3004,
+    "output_tokens_details": {
+      "thinking_tokens": 1258
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 7155,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3004,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 7155,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 7155
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.117328,
+  "response": "{\"policies\":[{\"policy\":\"Changelog entries for unmerged or unreleased changes go under the Unreleased section of CHANGELOG.md, not under an already released version.\",\"support\":[\"o9\",\"o14\",\"o16\",\"o31\",\"o33\"],\"prs\":5},{\"policy\":\"In new code, use `from __future__ import annotations` with built-in generics and `X | None` instead of `typing.Optional`. A later rule overrides the earlier request to use `typing.Optional`.\",\"support\":[\"o1\",\"o4\",\"o17\",\"o22\"],\"prs\":4},{\"policy\":\"Take semantic-convention attribute keys from the semconv package constants instead of writing string literals or defining them locally.\",\"support\":[\"o3\",\"o18\",\"o20\",\"o27\"],\"prs\":4},{\"policy\":\"Use the semconv `_incubating` attribute modules instead of the deprecated `SpanAttributes`.\",\"support\":[\"o10\",\"o27\"],\"prs\":2},{\"policy\":\"When a package's supported or tested dependency versions change, update the package's pyproject.toml to match.\",\"support\":[\"o15\",\"o21\"],\"prs\":2},{\"policy\":\"Put HTTP helpers that are not specific to one instrumentation in `opentelemetry-util-http` once, instead of duplicating them in instrumentor packages.\",\"support\":[\"o19\",\"o23\"],\"prs\":2},{\"policy\":\"Put agent guidance in AGENTS.md files at the right directory scope, with CLAUDE.md only including `@AGENTS.md`.\",\"support\":[\"o30\",\"o35\"],\"prs\":2},{\"policy\":\"New library instrumentation belongs natively in the library, not as a new instrumentation package in this repository (a general rule stated in a single pull request).\",\"support\":[\"o34\"],\"prs\":1}],\"norms\":[{\"text\":\"Add changelog entries for your change under the `Unreleased` section at the top of CHANGELOG.md, never under an already released version heading. Maintainers repeatedly asked contributors to move entries there.\",\"kind\":\"process\",\"scope\":[\"CHANGELOG.md\"],\"support\":[\"o9\",\"o14\",\"o16\",\"o31\",\"o33\"],\"patternable\":false},{\"text\":\"In new or modified Python code, add `from __future__ import annotations` and write `Foo | None` and built-in generics such as `dict[k, v]` instead of `typing.Optional` and `typing.Dict`, then drop the now-unneeded `typing` imports. Maintainers stated this as the preferred style for new code, and it replaces the earlier request to use `typing.Optional` for consistency.\",\"kind\":\"conventions\",\"scope\":\"repo\",\"support\":[\"o1\",\"o4\",\"o17\",\"o22\"],\"patternable\":true,\"lint\":{\"config\":\"ruff\",\"rule\":\"UP007\"}},{\"text\":\"For standard semantic-convention attribute keys and values, import the constants from the OpenTelemetry semantic-conventions package, for example from `_incubating.attributes.http_attributes` or `_incubating.attributes.net_attributes`, instead of writing string literals or defining your own constants. Maintainers said the attributes already exist there and should not be reimplemented locally.\",\"kind\":\"conventions\",\"scope\":\"repo\",\"support\":[\"o3\",\"o18\",\"o20\",\"o27\"],\"patternable\":true},{\"text\":\"Do not use the deprecated `SpanAttributes` in instrumentations. Import attributes from the semconv `_incubating.attributes.*` modules instead, because that is the convention the instrumentations now follow.\",\"kind\":\"api-design\",\"scope\":[\"instrumentation/**\"],\"support\":[\"o10\",\"o27\"],\"patternable\":true},{\"text\":\"When you change the supported or tested dependency versions of an instrumentation package, for example its oldest-test requirements, update the version bounds in that package's `pyproject.toml` to match. Maintainers required the package metadata to stay aligned with the versions that are tested and supported.\",\"kind\":\"dependencies\",\"scope\":[\"instrumentation/**\",\"instrumentation-genai/**\"],\"support\":[\"o15\",\"o21\"],\"patternable\":false},{\"text\":\"Put HTTP helper logic that is not specific to one library, such as header capture or user-agent detection, in `util/opentelemetry-util-http` once, and do not copy it into individual instrumentor packages. This keeps behaviour consistent across instrumentations and avoids duplicated code that needs cleanup later.\",\"kind\":\"placement\",\"scope\":[\"util/opentelemetry-util-http/**\",\"instrumentation/**\"],\"support\":[\"o19\",\"o23\"],\"patternable\":false},{\"text\":\"Write coding-agent guidance in `AGENTS.md`, and keep `CLAUDE.md` to an `@AGENTS.md` include. Put guidance that applies to only one area in that area's file, for example `instrumentation-genai/AGENTS.md`, not the root file. This lets all agents, not just Claude, follow the guidance.\",\"kind\":\"placement\",\"scope\":[\"AGENTS.md\",\"CLAUDE.md\",\"**/AGENTS.md\"],\"support\":[\"o30\",\"o35\"],\"patternable\":false},{\"text\":\"Do not add a new instrumentation package to this repository for a third-party library. Native OpenTelemetry instrumentation should instead be added directly in the library itself. Maintainers stated this gives tighter integration and avoids version coupling.\",\"kind\":\"placement\",\"scope\":\"repo\",\"support\":[\"o34\"],\"patternable\":false}]}"
+}

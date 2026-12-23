@@ -1,0 +1,15 @@
+{
+  "fingerprint": "5ee22589fcab09db5f53d0569e2aa1662d94bcb19fae7dba669ce8bf094c55ed",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 5827,
+  "usage": {
+    "input_tokens": 11401,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 62,
+    "reasoning_output_tokens": 0
+  },
+  "response": "{\n  \"wrong\": [\n    {\n      \"id\": \"W1\",\n      \"wrong\": true,\n      \"reason\": \"Deployment metadata also returns customSlug: null when the slug lookup fails, so null is not reserved for supported-but-unset values.\"\n    }\n  ]\n}"
+}

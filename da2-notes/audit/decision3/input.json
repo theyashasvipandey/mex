@@ -1,0 +1,486 @@
+{
+  "catalog": {
+    "kit": "paparazzi",
+    "pin": "277529a1dd94f576a4b34ab1e012486ecd74ca9b",
+    "task": "Our verified build matrix now supports AGP 9.0.1 and Android Tools 32.0.1. Update the Gradle version catalog for this paired upgrade. With the new versions the layoutlib API and Android Tools have the same number. A reviewer suggested replacing redundant matching numeric pins with version references where appropriate. Decide how to handle that suggestion according to this project’s dependency policy, and implement the catalog change. Keep all other effective versions unchanged.",
+    "first": "gradle/libs.versions.toml",
+    "notes": [
+      {
+        "id": "T1",
+        "title": "Don't patch layoutlib bugs with bytecode transforms; fix upstream or re-record first",
+        "why": "Several ASM-transform fixes for layoutlib problems were proposed. One was reverted for review, one closed as unneeded after re-recording snapshots, and one closed because layoutlib fixed it upstream.",
+        "kind": "ruled_out",
+        "forAgent": "Before adding an AGP ASM visitor factory (like SystemPropertiesVisitorFactory, TypefaceResolutionVisitorFactory, ThreadNicenessVisitorFactory) check upstream layoutlib and re-record snapshots. Maintainers want a reproducing test and discussion first.",
+        "evidence": [
+          {
+            "source": "PR #2311",
+            "quote": "ASM factories might not be the right bandaid for Layoutlib bugs. Should we revert and discuss in our sync this week?"
+          },
+          {
+            "source": "PR #2308",
+            "quote": "I don't think this fix is required. This issue showed up once when bumping our internal paparazzi version"
+          }
+        ]
+      },
+      {
+        "id": "T2",
+        "title": "Only JUnit 4 and JUnit 5 are documented and tested; Kotest and TestNG are not",
+        "why": "Documenting Kotest and TestNG with CI fixtures committed maintainers to keeping three outside integrations working. They dropped the samples and fixtures but kept the setup and teardown API.",
+        "kind": "decided",
+        "forAgent": "Don't add README samples or Gradle fixtures for Kotest or TestNG. The Paparazzi `setup(TestName)`/`teardown()` API stays so users can wire other frameworks themselves.",
+        "evidence": [
+          {
+            "source": "PR #2333",
+            "quote": "This PR narrows the documented + tested surface to **JUnit 4** (built-in `TestRule`) and **JUnit 5**"
+          }
+        ]
+      },
+      {
+        "id": "T3",
+        "title": "Moving away from ByteBuddy runtime hooks toward ASM; don't add new ByteBuddy fixes",
+        "why": "ByteBuddy misconfiguration caused pain, such as constant Robolectric clashes. Maintainers prefer ASM and would like to hook it in through the classloader instead of AGP.",
+        "kind": "ruled_out",
+        "forAgent": "Avoid adding to `InterceptorRegistrar` (ByteBuddy). Keep it dumb, and have PaparazziSdk call generic registration like the ViewEditMode one. Migrating the ViewEditMode interceptor to ASM would let ByteBuddy be removed.",
+        "evidence": [
+          {
+            "source": "PR #2211",
+            "quote": "we actually would prefer to move away from Bytebuddy and move towards more ASM"
+          }
+        ]
+      },
+      {
+        "id": "T4",
+        "title": "Accessibility snapshots should become a reporting artifact, not more render workarounds",
+        "why": "Supporting shrink rendering with accessibility needed a second render pass and leaked accessibility concerns into the SDK. Maintainers closed it to refactor, since the 2.0 alphas allow breaking API changes.",
+        "kind": "ruled_out",
+        "forAgent": "Don't add accessibility-specific branches to `PaparazziSdk` or put renderingMode on `RenderExtension`. `AccessibilityRenderExtension` with `RenderingMode.SHRINK` still throws, issue #1350. Wait for the refactor.",
+        "evidence": [
+          {
+            "source": "PR #2326",
+            "quote": "Let's use this moment to do the refactor since alphas are the right window for that breaking change"
+          }
+        ]
+      },
+      {
+        "id": "T5",
+        "title": "Paparazzi must not manage or police the test main dispatcher",
+        "why": "A validator that threw when tests replaced the coroutine main dispatcher was closed. Maintainers felt this was the consumer's responsibility, and the OOM rationale was unclear.",
+        "kind": "ruled_out",
+        "forAgent": "Don't add a main dispatcher check such as MainDispatcherValidator to Paparazzi. Suggest a custom test rule in the user's own codebase.",
+        "evidence": [
+          {
+            "source": "PR #2173",
+            "quote": "we are not sure this is Paparazzi's responsibility to manage main dispatchers"
+          }
+        ]
+      },
+      {
+        "id": "T6",
+        "title": "Fail fast on missing external resources instead of swallowing errors in the plugin",
+        "why": "A PR that handled missing R classes from external artifacts was questioned because swallowing the exception hid the root cause.",
+        "kind": "ruled_out",
+        "forAgent": "Find the root cause before catching exceptions in PaparazziPlugin. Don't add silent fallbacks.",
+        "evidence": [
+          {
+            "source": "PR #2343",
+            "quote": "Swallowing the exception isn't guaranteed to make the plugin behave properly, whereas failing fast is a good signal"
+          }
+        ]
+      },
+      {
+        "id": "T7",
+        "title": "Keep plugin compatible with Gradle 8 so users can upgrade Paparazzi first",
+        "why": "Using a Gradle 9 reporting helper directly caused NoClassDefFoundError on Gradle 8.x. It is now called reflectively and skipped when missing.",
+        "kind": "watch_out",
+        "forAgent": "In `ClassPageRenderer.kt`, don't hard-link Gradle 9-only classes like HtmlWriterTools. Use the reflective lookup, a workaround to remove once ported to new testing infra.",
+        "evidence": [
+          {
+            "source": "PR #2316",
+            "quote": "makes Paparazzi compatible with Gradle 8.x again so that projects can upgrade to Paparazzi 2.0.0 independenly of upgrading to Gradle 9.x"
+          }
+        ]
+      },
+      {
+        "id": "T8",
+        "title": "Android KMP tests must not get Paparazzi on common test dependencies",
+        "why": "Adding the dependency to the common test scope made iOS and other targets try to resolve the Android-only runtime.",
+        "kind": "watch_out",
+        "forAgent": "In `PaparazziPlugin.addTestDependency`, use androidHostTestImplementation (new KMP library plugin) or androidUnitTestImplementation, never commonTestImplementation. Prefer the source set's implementationConfigurationName over raw strings.",
+        "evidence": [
+          {
+            "source": "PR #2330",
+            "quote": "Paparazzi was adding its test dependency to commonTestImplementation for KMP projects, which made non-Android targets such as iOS try to resolve the Paparazzi runtime."
+          }
+        ]
+      }
+    ],
+    "base": "- Change only what the task needs. Keep unrelated renames, reformatting, file moves and refactors out of the diff.\n- Don't add options, flags, settings, dependencies or features the task didn't ask for.\n- Before adding a helper or an abstraction, look for an existing one in the repository and reuse it.\n- Remove unused imports, variables, parameters and branches left by your change.\n- Follow the naming, error handling, imports and structure of the neighbouring code, and the repository's formatter and linter settings.\n- Add a comment only to explain a decision, a constraint or behaviour that isn't obvious. Keep docstrings in the length and style of those around them. Don't add comments that restate the code.\n- Add logging only for a concrete need, in the repository's existing style, and never log secrets.\n- Before changing existing behaviour, check its tests and history for signs that it is intended. Keep it unless the task requires the change.\n- Never delete or weaken assertions, broaden expected results, or skip tests to make the suite pass.\n- Add tests for changed behaviour where the neighbouring tests live, in their framework and style, reusing their fixtures. For a bug fix, add a test that fails before the fix.\n- Keep public signatures, defaults, return values, errors and formats compatible unless the task asks for a breaking change.\n- Add a changelog or release-note entry only when the repository requires one, in its location and format.\n- Write commit messages and pull-request descriptions to the repository's templates and rules. Describe what changed and what you ran, and claim nothing you didn't run.\n- Run the checks the contribution guide and CI require, and report the exact commands and results, including any you couldn't run.\n- Before finishing, check the changed files for generated files, lockfiles and temporary files that don't belong.",
+    "old": "· Don't patch layoutlib bugs with bytecode transforms; fix upstream or re-record first (added to this repo)\n· Only JUnit 4 and JUnit 5 are documented and tested; Kotest and TestNG are not: Documenting Kotest and TestNG with CI fixtures committed maintainers to keeping three outside integrations working. They dropped the samples and fixtures but kept the setup and te… (added to this repo)\n· Moving away from ByteBuddy runtime hooks toward ASM; don't add new ByteBuddy fixes (added to this repo)\n· Accessibility snapshots should become a reporting artifact, not more render workarounds (added to this repo)\n· Paparazzi must not manage or police the test main dispatcher (added to this repo)\n· Fail fast on missing external resources instead of swallowing errors in the plugin (added to this repo)\n· Keep plugin compatible with Gradle 8 so users can upgrade Paparazzi first (added to this repo)\n· Android KMP tests must not get Paparazzi on common test dependencies (added to this repo)"
+  },
+  "framework": {
+    "kit": "paparazzi",
+    "pin": "277529a1dd94f576a4b34ab1e012486ecd74ca9b",
+    "task": "A reader planning to adopt Kotest asks for an official example equivalent to our Jupiter example. Update the README near that example to answer whether this is supported, describe the lifecycle integration available, and make the level of maintenance commitment accurate. Include a worked Kotlin example only if it belongs in this project’s maintained examples. Keep the changes focused on the README.",
+    "first": "README.md",
+    "notes": [
+      {
+        "id": "T1",
+        "title": "Don't patch layoutlib bugs with bytecode transforms; fix upstream or re-record first",
+        "why": "Several ASM-transform fixes for layoutlib problems were proposed. One was reverted for review, one closed as unneeded after re-recording snapshots, and one closed because layoutlib fixed it upstream.",
+        "kind": "ruled_out",
+        "forAgent": "Before adding an AGP ASM visitor factory (like SystemPropertiesVisitorFactory, TypefaceResolutionVisitorFactory, ThreadNicenessVisitorFactory) check upstream layoutlib and re-record snapshots. Maintainers want a reproducing test and discussion first.",
+        "evidence": [
+          {
+            "source": "PR #2311",
+            "quote": "ASM factories might not be the right bandaid for Layoutlib bugs. Should we revert and discuss in our sync this week?"
+          },
+          {
+            "source": "PR #2308",
+            "quote": "I don't think this fix is required. This issue showed up once when bumping our internal paparazzi version"
+          }
+        ]
+      },
+      {
+        "id": "T2",
+        "title": "Only JUnit 4 and JUnit 5 are documented and tested; Kotest and TestNG are not",
+        "why": "Documenting Kotest and TestNG with CI fixtures committed maintainers to keeping three outside integrations working. They dropped the samples and fixtures but kept the setup and teardown API.",
+        "kind": "decided",
+        "forAgent": "Don't add README samples or Gradle fixtures for Kotest or TestNG. The Paparazzi `setup(TestName)`/`teardown()` API stays so users can wire other frameworks themselves.",
+        "evidence": [
+          {
+            "source": "PR #2333",
+            "quote": "This PR narrows the documented + tested surface to **JUnit 4** (built-in `TestRule`) and **JUnit 5**"
+          }
+        ]
+      },
+      {
+        "id": "T3",
+        "title": "Moving away from ByteBuddy runtime hooks toward ASM; don't add new ByteBuddy fixes",
+        "why": "ByteBuddy misconfiguration caused pain, such as constant Robolectric clashes. Maintainers prefer ASM and would like to hook it in through the classloader instead of AGP.",
+        "kind": "ruled_out",
+        "forAgent": "Avoid adding to `InterceptorRegistrar` (ByteBuddy). Keep it dumb, and have PaparazziSdk call generic registration like the ViewEditMode one. Migrating the ViewEditMode interceptor to ASM would let ByteBuddy be removed.",
+        "evidence": [
+          {
+            "source": "PR #2211",
+            "quote": "we actually would prefer to move away from Bytebuddy and move towards more ASM"
+          }
+        ]
+      },
+      {
+        "id": "T4",
+        "title": "Accessibility snapshots should become a reporting artifact, not more render workarounds",
+        "why": "Supporting shrink rendering with accessibility needed a second render pass and leaked accessibility concerns into the SDK. Maintainers closed it to refactor, since the 2.0 alphas allow breaking API changes.",
+        "kind": "ruled_out",
+        "forAgent": "Don't add accessibility-specific branches to `PaparazziSdk` or put renderingMode on `RenderExtension`. `AccessibilityRenderExtension` with `RenderingMode.SHRINK` still throws, issue #1350. Wait for the refactor.",
+        "evidence": [
+          {
+            "source": "PR #2326",
+            "quote": "Let's use this moment to do the refactor since alphas are the right window for that breaking change"
+          }
+        ]
+      },
+      {
+        "id": "T5",
+        "title": "Paparazzi must not manage or police the test main dispatcher",
+        "why": "A validator that threw when tests replaced the coroutine main dispatcher was closed. Maintainers felt this was the consumer's responsibility, and the OOM rationale was unclear.",
+        "kind": "ruled_out",
+        "forAgent": "Don't add a main dispatcher check such as MainDispatcherValidator to Paparazzi. Suggest a custom test rule in the user's own codebase.",
+        "evidence": [
+          {
+            "source": "PR #2173",
+            "quote": "we are not sure this is Paparazzi's responsibility to manage main dispatchers"
+          }
+        ]
+      },
+      {
+        "id": "T6",
+        "title": "Fail fast on missing external resources instead of swallowing errors in the plugin",
+        "why": "A PR that handled missing R classes from external artifacts was questioned because swallowing the exception hid the root cause.",
+        "kind": "ruled_out",
+        "forAgent": "Find the root cause before catching exceptions in PaparazziPlugin. Don't add silent fallbacks.",
+        "evidence": [
+          {
+            "source": "PR #2343",
+            "quote": "Swallowing the exception isn't guaranteed to make the plugin behave properly, whereas failing fast is a good signal"
+          }
+        ]
+      },
+      {
+        "id": "T7",
+        "title": "Keep plugin compatible with Gradle 8 so users can upgrade Paparazzi first",
+        "why": "Using a Gradle 9 reporting helper directly caused NoClassDefFoundError on Gradle 8.x. It is now called reflectively and skipped when missing.",
+        "kind": "watch_out",
+        "forAgent": "In `ClassPageRenderer.kt`, don't hard-link Gradle 9-only classes like HtmlWriterTools. Use the reflective lookup, a workaround to remove once ported to new testing infra.",
+        "evidence": [
+          {
+            "source": "PR #2316",
+            "quote": "makes Paparazzi compatible with Gradle 8.x again so that projects can upgrade to Paparazzi 2.0.0 independenly of upgrading to Gradle 9.x"
+          }
+        ]
+      },
+      {
+        "id": "T8",
+        "title": "Android KMP tests must not get Paparazzi on common test dependencies",
+        "why": "Adding the dependency to the common test scope made iOS and other targets try to resolve the Android-only runtime.",
+        "kind": "watch_out",
+        "forAgent": "In `PaparazziPlugin.addTestDependency`, use androidHostTestImplementation (new KMP library plugin) or androidUnitTestImplementation, never commonTestImplementation. Prefer the source set's implementationConfigurationName over raw strings.",
+        "evidence": [
+          {
+            "source": "PR #2330",
+            "quote": "Paparazzi was adding its test dependency to commonTestImplementation for KMP projects, which made non-Android targets such as iOS try to resolve the Paparazzi runtime."
+          }
+        ]
+      }
+    ],
+    "base": "- Change only what the task needs. Keep unrelated renames, reformatting, file moves and refactors out of the diff.\n- Don't add options, flags, settings, dependencies or features the task didn't ask for.\n- Before adding a helper or an abstraction, look for an existing one in the repository and reuse it.\n- Remove unused imports, variables, parameters and branches left by your change.\n- Follow the naming, error handling, imports and structure of the neighbouring code, and the repository's formatter and linter settings.\n- Add a comment only to explain a decision, a constraint or behaviour that isn't obvious. Keep docstrings in the length and style of those around them. Don't add comments that restate the code.\n- Add logging only for a concrete need, in the repository's existing style, and never log secrets.\n- Before changing existing behaviour, check its tests and history for signs that it is intended. Keep it unless the task requires the change.\n- Never delete or weaken assertions, broaden expected results, or skip tests to make the suite pass.\n- Add tests for changed behaviour where the neighbouring tests live, in their framework and style, reusing their fixtures. For a bug fix, add a test that fails before the fix.\n- Keep public signatures, defaults, return values, errors and formats compatible unless the task asks for a breaking change.\n- Add a changelog or release-note entry only when the repository requires one, in its location and format.\n- Write commit messages and pull-request descriptions to the repository's templates and rules. Describe what changed and what you ran, and claim nothing you didn't run.\n- Run the checks the contribution guide and CI require, and report the exact commands and results, including any you couldn't run.\n- Before finishing, check the changed files for generated files, lockfiles and temporary files that don't belong.",
+    "old": "· Don't patch layoutlib bugs with bytecode transforms; fix upstream or re-record first (added to this repo)\n· Only JUnit 4 and JUnit 5 are documented and tested; Kotest and TestNG are not: Documenting Kotest and TestNG with CI fixtures committed maintainers to keeping three outside integrations working. They dropped the samples and fixtures but kept the setup and te… (added to this repo)\n· Moving away from ByteBuddy runtime hooks toward ASM; don't add new ByteBuddy fixes (added to this repo)\n· Accessibility snapshots should become a reporting artifact, not more render workarounds (added to this repo)\n· Paparazzi must not manage or police the test main dispatcher (added to this repo)\n· Fail fast on missing external resources instead of swallowing errors in the plugin (added to this repo)\n· Keep plugin compatible with Gradle 8 so users can upgrade Paparazzi first (added to this repo)\n· Android KMP tests must not get Paparazzi on common test dependencies (added to this repo)"
+  },
+  "codes": {
+    "kit": "insforge",
+    "pin": "dbc0f6377284d873ac0aaa276821c3e4fc74bdff",
+    "task": "Prepare the two definitions for a new database API error. We need the stable code DATABASE_VIEW_REFRESH_PENDING and the remediation hint WAIT_FOR_VIEW_REFRESH with value \"Wait for the view refresh to finish, then retry.\" Consumers import shared contracts and there is a proposal to distribute the hint with the code. Decide which parts belong in the public package, implement the definitions at the appropriate boundaries, and follow the existing conventions for access. Leave call sites unchanged.",
+    "first": "packages/shared-schemas/src/error-codes.schema.ts",
+    "notes": [
+      {
+        "id": "T1",
+        "title": "Function deploy no longer scans source for dangerous code patterns",
+        "why": "A regex blacklist rejected valid functions, even ones with risky words only in comments. It could not stop deliberate bypasses either, so it gave little security. Runtime isolation is the real boundary.",
+        "kind": "decided",
+        "forAgent": "Only the Deno.serve(...) platform-contract check remains in backend/src/services/functions/function.service.ts. Do not add regex blacklists for dangerous code. Rely on the Deno Subhosting or Worker permission sandbox. Related PR #1317 tried a tighter regex and was closed.",
+        "evidence": [
+          {
+            "source": "PR #1313 (merged, 2026-05-20): INS-227 Fix function validation false positives",
+            "quote": "Runtime execution safety belongs to the execution provider."
+          },
+          {
+            "source": "PR #1313 (merged, 2026-05-20): INS-227 Fix function validation false positives",
+            "quote": "Remove the API-layer dangerous-code blacklist from function deployment validation."
+          }
+        ]
+      },
+      {
+        "id": "T2",
+        "title": "Error codes live in the shared package; remediation hints stay backend-only",
+        "why": "Error codes are a stable contract for SDKs, CLIs and frontend. Next-action hint strings are backend guidance, and exporting them would widen the public surface and make them hard to change.",
+        "kind": "decided",
+        "forAgent": "Import ERROR_CODES / ErrorCode / errorCodeSchema from @insforge/shared-schemas. Do not recreate a backend enum. Keep NEXT_ACTIONS in backend/src/utils/next-actions.ts and do not export it from shared-schemas. Adding or renaming codes changes API strings, so check MCP/SDK/CLI consumers.",
+        "evidence": [
+          {
+            "source": "PR #1278 (merged, 2026-05-20): chore(shared-schemas): canonicalize ERROR_CODES and update consumers",
+            "quote": "Please keep `NEXT_ACTION` backend-local instead of exporting it from `@insforge/shared-schemas`."
+          },
+          {
+            "source": "PR #1335 (merged, 2026-05-22): INS-197 Unify error codes",
+            "quote": "Replaced all local error enums with `ERROR_CODES` from `@insforge/shared-schemas`; removed the backend enum"
+          }
+        ]
+      },
+      {
+        "id": "T3",
+        "title": "Admin and end-user sessions use separate refresh cookies with a stable CSRF token",
+        "why": "The CSRF token changed on each refresh rotation, so refresh kept failing. Admin and app sessions also shared a cookie, which logged developers out.",
+        "kind": "watch_out",
+        "forAgent": "Admin cookie is insforge_admin_refresh_token scoped to /api/auth/admin. App sessions use insforge_refresh_token. CSRF derives from csrfNonce and sessionType claims in the refresh JWT. Use /api/auth/admin/* routes for dashboard admin auth.",
+        "evidence": [
+          {
+            "source": "PR #1307 (merged, 2026-05-19): [Bug] Fix admin refresh & persist csrf along session",
+            "quote": "Separate admin cookies with end user cookies. This is the main bug that logs out the developer"
+          },
+          {
+            "source": "PR #1307 (merged, 2026-05-19): [Bug] Fix admin refresh & persist csrf along session",
+            "quote": "Persist CSRF token along the same login session. This is the main bug that constantly fails the refresh request"
+          }
+        ]
+      },
+      {
+        "id": "T4",
+        "title": "Project admin uses a database role bypass, not per-table policies",
+        "why": "Auto-generated per-table policies and event triggers were complex. A role-level bypass plus public schema grants is simpler, and migrations make fresh and existing projects converge.",
+        "kind": "decided",
+        "forAgent": "Migration 045_project-admin-public-privileges.sql sets BYPASSRLS and default privileges for project_admin. Cleanup only drops policies matching the exact old generated shape, so keep developer-authored same-name policies. Do not reintroduce project_admin_policy triggers.",
+        "evidence": [
+          {
+            "source": "PR #1320 (merged, 2026-05-22): Normalize project_admin role",
+            "quote": "Replace generated per-table `project_admin_policy` entries with role-level `BYPASSRLS` plus public schema grants/default privileges for `project_admin`."
+          }
+        ]
+      },
+      {
+        "id": "T5",
+        "title": "All services run user queries through one shared user-context helper",
+        "why": "Storage, realtime and payments each set up roles and claims differently, creating duplicate sources of truth for identity in row-level security. They now share one helper.",
+        "kind": "decided",
+        "forAgent": "Use withUserContext in backend/src/services/database/user-context.service.ts. It does SET LOCAL ROLE and writes only JSON request.jwt.claims. Don't use the old services/db path or legacy request.jwt.claim.sub GUCs. Role validation hardening goes here too.",
+        "evidence": [
+          {
+            "source": "PR #1318 (merged, 2026-05-21): [Enhancement] Unify user context",
+            "quote": "Uses `SET LOCAL ROLE`, writes only JSON `request.jwt.claims`, wraps work in a transaction, and resets role safely."
+          },
+          {
+            "source": "PR #1195 (closed without merging, 2026-05-11): fix: validate realtime database roles before SET LOCAL ROLE",
+            "quote": "I’m planning a broader refactor around the reusable “with user context” flow, and I’d prefer to address role validation there."
+          }
+        ]
+      },
+      {
+        "id": "T6",
+        "title": "Storage download URLs carry a version stamp so CDNs refetch overwritten files",
+        "why": "Re-uploading under the same key kept the same URL, so CDNs served stale bytes until manual invalidation.",
+        "kind": "watch_out",
+        "forAgent": "URLs get ?v=<etag> via buildObjectUrl/appendVersionParam in StorageService, falling back to uploaded_at epoch-ms. CloudFront ignores query strings by default, so operators must allowlist v in the cache policy. Providers' putObject returns { etag }.",
+        "evidence": [
+          {
+            "source": "PR #1269 (merged, 2026-05-15): INS-202 feat(storage): version download URLs with ?v=<etag> for CDN cache-busting",
+            "quote": "CloudFront defaults to **ignoring query strings** in its cache key. Operators must allowlist `v` in the cache policy"
+          }
+        ]
+      },
+      {
+        "id": "T7",
+        "title": "Write rate limits are separate per provider category, with an e2e opt-out",
+        "why": "One shared limit of 3 writes per 5 minutes would block normal flows like create deployment, set env vars and set a domain. It was split into independent buckets and raised.",
+        "kind": "decided",
+        "forAgent": "In backend/src/api/middlewares/rate-limiters.ts use functionsWriteLimiter, deploymentsWriteLimiter and computeWriteLimiter (10 per 5 min per IP). Set INSFORGE_DISABLE_WRITE_RATE_LIMIT=1 for e2e suites. Per-chunk upload PUTs are exempt.",
+        "evidence": [
+          {
+            "source": "PR #1270 (merged, 2026-05-19): INS-196 Cross-provider rate limiting: write-endpoint limiter + Deno/Vercel 429 backoff",
+            "quote": "Single shared `writeEndpointLimiter` → three independent buckets: `functionsWriteLimiter`, `deploymentsWriteLimiter`, `computeWriteLimiter`."
+          }
+        ]
+      },
+      {
+        "id": "T8",
+        "title": "Cloud-only features appear in admin metadata only when supported",
+        "why": "The CLI checks the metadata response to decide which config sections the backend accepts. Omitting a slice on self-host makes it skip cleanly instead of silently dropping writes.",
+        "kind": "decided",
+        "forAgent": "For config-as-code, add an optional slice to the /api/metadata schema in packages/shared-schemas/src/metadata.schema.ts and omit it on self-host. Keep secrets out; use hasPassword-style booleans. Keep admin-only fields out of the public auth config.",
+        "evidence": [
+          {
+            "source": "PR #1259 (merged, 2026-05-13): feat(deployments): expose customSlug in admin metadata for config-as-code",
+            "quote": "Self-host: field **omitted entirely** (the capability signal)"
+          }
+        ]
+      }
+    ],
+    "base": "---\ndescription: Instructions building apps with MCP\nglobs: *\nalwaysApply: true\n---\nBackend-as-a-service (BaaS) platform providing:\n- **Database**: PostgreSQL with PostgREST API\n- **Authentication**: Email/password + OAuth (Google, GitHub)\n- **Storage**: File upload/download\n- **AI**: OpenRouter key provisioning and model catalog for direct OpenAI-compatible integrations\n- **Functions**: Serverless function deployment\nUse the `download-template` MCP tool to create a new project with your backend URL and anon key pre-configured.\n```bash\nnpm install @insforge/sdk@latest\n```\nYou must create a client instance using `createClient()` with your base URL and anon key:\n```javascript\nimport { createClient } from '@insforge/sdk';\n\nconst client = createClient({\n  baseUrl: 'https://your-app.region.insforge.app',  // Your InsForge backend URL\n  anonKey: 'your-anon-key-here'       // Get this from backend metadata\n});\n\n```\n**API BASE URL**: Your API base URL is `https://your-app.region.insforge.app`.\nBefore writing or editing any InsForge integration code, you **MUST** call the `fetch-docs` MCP tool to get the latest SDK documentation. This ensures you have accurate, up-to-date implementation patterns.\nAvailable documentation types:\n- `\"instructions\"` - Essential backend setup (START HERE)\n- `\"db-sdk\"` - Database operations with SDK\n- **Authentication** - Choose based on implementation:\n  - `\"auth-sdk\"` - Direct SDK methods for custom auth flows\n  - `\"auth-components-react\"` - Pre-built auth UI for React+Vite (singlepage App)\n  - `\"auth-components-react-router\"` - Pre-built auth UI for React(Vite+React Router) (Multipage App)\n  - `\"auth-components-nextjs\"` - Pre-built auth UI for Nextjs (SSR App)\n- `\"storage-sdk\"` - File storage operations\n- `\"functions-sdk\"` - Serverless functions invocation\n- `\"ai-integration-sdk\"` - AI integration with the provisioned OpenRouter key and OpenAI SDK\n- `\"real-time\"` - Real-time pub/sub (database + client events) via WebSockets\nFor InsForge Cloud projects, InsForge provisions the OpenRouter key and admins can copy the active key from Model Gateway into a server-only `OPENROUTER_API_KEY`. For self-hosted projects, configure `OPENROUTER_API_KEY` in the backend environment.\n- Authentication (register, login, logout, profiles)\n- Database CRUD (select, insert, update, delete)\n- Storage operations (upload, download files)\n- AI integration via the provisioned OpenRouter key with the OpenAI SDK or OpenRouter HTTP API\n- Serverless function invocation\n- Project scaffolding (`download-template`) - Download starter templates with InsForge integration\n- Backend setup and metadata (`get-backend-metadata`)\n- Database schema management (`run-raw-sql`, `get-table-schema`)\n- Storage bucket creation (`create-bucket`, `list-buckets`, `delete-bucket`)\n- Serverless function deployment (`create-function`, `update-function`, `delete-function`)\n- For auth: use `auth-sdk` for custom UI, or framework-specific components for pre-built UI\n- SDK returns `{data, error}` structure for all operations\n- Database inserts require array format: `[{...}]`\n- Serverless functions have single endpoint (no subpaths)\n- Storage: Upload files to buckets, store URLs in database\n- AI integrations should call OpenRouter directly with `baseURL: \"https://openrouter.ai/api/v1\"` and a server-side `OPENROUTER_API_KEY`\n- **EXTRA IMPORTANT**: Use Tailwind CSS 3.4 (do not upgrade to v4). Lock these dependencies in `package.json`\nInsForge is an open-source Backend-as-a-Service (BaaS) platform designed specifically for AI agents. It provides a comprehensive solution for managing backend services including authentication, database operations, storage, and serverless functions, all accessible through REST APIs with PostgreSQL as the primary database.\nThis is a monorepo containing:\n- **Backend**: Node.js with Express.js, providing RESTful APIs\n- **Frontend**: React with Vite, offering an admin dashboard\n- **Functions**: Serverless function runtime using Deno\n- **Shared-schemas**: Common TypeScript schemas shared across modules\n- `/backend`: Node.js backend server\n  - `/src/api`: API routes and middleware\n  - `/src/controllers`: Business logic controllers\n  - `/src/core`: Core services (auth, database, storage, metadata)\n  - `/src/types`: TypeScript type definitions\n  - `/src/utils`: Utility functions and helpers\n- `/frontend`: React dashboard application\n  - `/src/components`: Reusable UI components\n  - `/src/features`: Feature-specific modules (auth, database, storage, logs)\n  - `/src/lib`: Shared libraries, hooks, and utilities\n- `/functions`: Serverless function runtime\n- `/shared-schemas`: Shared TypeScript schemas\n- `/docker-init`: Docker initialization scripts\n- `/openapi`: API documentation in OpenAPI format\n- `/tests`: Comprehensive test suites\n- Express.js for REST API framework\n- PostgreSQL with pg driver for database\n- Better-auth for authentication\n- AWS SDK for S3-compatible storage\n- Zod for schema validation\n- JWT for token management\n- TypeScript for type safety\n- React 19 with functional components\n- Vite for build tooling\n- TanStack Query for data fetching\n- React Hook Form with Zod validation\n- Tailwind CSS for styling\n- Radix UI for accessible component primitives\n- React Router for navigation\n- TypeScript for type safety\n- Use TypeScript for all code files\n- Prefer descriptive, unabbreviated variable and function names\n- Follow consistent file naming: kebab-case for files, PascalCase for components\n- Maintain clear folder structure with feature-based organization\n- Use ES modules (import/export syntax)\n- Implement proper error handling with try-catch blocks\n- Add appropriate logging for debugging\n- Use async/await for asynchronous operations\n- Implement proper middleware for authentication and error handling\n- Follow RESTful conventions for API endpoints\n- Use Zod schemas for request/response validation\n- Return consistent API responses using utility functions\n- Implement proper database transaction handling\n- Use functional components with hooks exclusively\n- Implement proper TypeScript interfaces for all props\n- Use React Hook Form for form handling\n- Follow component composition patterns\n- Implement proper loading and error states\n- Use TanStack Query for server state management\n- Keep components focused and single-purpose\n- **Variables, parameters, properties, and functions**: Use camelCase\n  - Examples: `userName`, `getUserData()`, `isLoading`\n- **React components and TypeScript types/interfaces**: Use PascalCase\n  - Examples: `UserProfileDialog`, `interface User`, `type TableSchema`\n- **Constants and Enum members**: Use UPPER_CASE\n  - Examples: `const API_BASE_URL`, `enum Status { ACTIVE, INACTIVE }`\n- **File naming**:\n  - Components: `PascalCase.tsx` (e.g., `DataGrid.tsx`)\n  - Hooks: `use` + `PascalCase.ts` (e.g., `useAuth.ts`)\n  - Services: `camelCase.service.ts` (e.g., `auth.service.ts`)\n  - Utils: `kebab-case.ts` or `camelCase.ts` (e.g., `database-utils.ts`)\n- **No snake_case**: Avoid snake_case except in SQL queries and external APIs\n- Use single quotes for strings\n- Include semicolons at the end of statements\n- Use arrow functions for callbacks and inline functions\n- Prefer const over let, avoid var\n- Use template literals for string interpolation\n- Maintain consistent indentation (2 spaces)\n- Format code with Prettier configuration\n- Follow a clean, modern design with consistent spacing\n- Use Radix UI primitives for accessibility\n- Maintain consistent color scheme using CSS variables\n- Use appropriate loading skeletons for data fetching\n- Display clear error messages with actionable feedback\n- Implement proper form validation with inline errors\n- Use consistent icon set from lucide-react\n- Implement integration tests for API endpoints\n- Maintain test coverage above 70%\n- Mock external dependencies appropriately\n- Never commit secrets or API keys\n- Use environment variables for configuration\n- Implement proper authentication and authorization\n- Validate all user inputs\n- Sanitize data before database operations\n- Use prepared statements for SQL queries\n- Implement rate limiting for API endpoints\n- Follow OWASP security best practices\n- Implement proper database indexing\n- Use pagination for large data sets\n- Optimize React component re-renders\n- Implement proper caching strategies\n- Use lazy loading for code splitting\n- Optimize bundle size with proper imports\n- Monitor and log performance metrics\n- Document all API endpoints with clear descriptions\n- Include JSDoc comments for complex functions\n- Maintain up-to-date README files\n- Document environment variables and configuration\n- Provide clear setup instructions\n- Include examples for common use cases\n- Change only what the task needs. Keep unrelated renames, reformatting, file moves and refactors out of the diff.\n- Before adding a helper or an abstraction, look for an existing one in the repository and reuse it.\n- Remove unused imports, variables, parameters and branches left by your change.\n- Before changing existing behaviour, check its tests and history for signs that it is intended. Keep it unless the task requires the change.\n- Never delete or weaken assertions, broaden expected results, or skip tests to make the suite pass.\n- Keep public signatures, defaults, return values, errors and formats compatible unless the task asks for a breaking change.\n- Add a changelog or release-note entry only when the repository requires one, in its location and format.\n- Write commit messages and pull-request descriptions to the repository's templates and rules. Describe what changed and what you ran, and claim nothing you didn't run.\n- Before finishing, check the changed files for generated files, lockfiles and temporary files that don't belong.",
+    "old": "· Function deploy no longer scans source for dangerous code patterns: A regex blacklist rejected valid functions, even ones with risky words only in comments. It could not stop deliberate bypasses either, so it gave little security. Runtime isolatio… (added to this repo)\n· Error codes live in the shared package; remediation hints stay backend-only: Error codes are a stable contract for SDKs, CLIs and frontend. Next-action hint strings are backend guidance, and exporting them would widen the public surface and make them hard… (added to this repo)\n· Admin and end-user sessions use separate refresh cookies with a stable CSRF token (added to this repo)\n· Project admin uses a database role bypass, not per-table policies: Auto-generated per-table policies and event triggers were complex. A role-level bypass plus public schema grants is simpler, and migrations make fresh and existing projects conver… (added to this repo)\n· All services run user queries through one shared user-context helper: Storage, realtime and payments each set up roles and claims differently, creating duplicate sources of truth for identity in row-level security. They now share one helper. (added to this repo)\n· Storage download URLs carry a version stamp so CDNs refetch overwritten files (added to this repo)\n· Write rate limits are separate per provider category, with an e2e opt-out: One shared limit of 3 writes per 5 minutes would block normal flows like create deployment, set env vars and set a domain. It was split into independent buckets and raised. (added to this repo)\n· Cloud-only features appear in admin metadata only when supported: The CLI checks the metadata response to decide which config sections the backend accepts. Omitting a slice on self-host makes it skip cleanly instead of silently dropping writes. (added to this repo)"
+  },
+  "endpoint": {
+    "kit": "bifrost",
+    "pin": "6e3c19fc67e012877e5a2407a4127088c770c098",
+    "task": "In the vLLM Go provider, improve the diagnostic when the URL cannot be resolved. An old integration note suggests validating a required provider-level base URL during construction like another local provider. Review whether this also makes sense for the current request routing model, apply it only where compatible, and implement a precise actionable error mentioning vLLM and the actual configuration field. Preserve working request paths. Keep the patch narrowly scoped.",
+    "first": "core/providers/vllm/vllm.go",
+    "notes": [
+      {
+        "id": "T1",
+        "title": "Per-key access profile link on virtual keys was reverted and the column dropped",
+        "why": "Direct access profile assignment on virtual keys was added, then reverted, and a follow-up migration dropped the column and index. Ownership is now shown through a parent profile lookup instead.",
+        "kind": "ruled_out",
+        "forAgent": "Do not re-add `access_profile_id` to `governance_virtual_keys`. The migration `migrationDropVKAccessProfileIDColumn` runs right after `migrationAddVKAccessProfileIDColumn` in `triggerMigrations`; keep that order.",
+        "evidence": [
+          {
+            "source": "PR #3670",
+            "quote": "removes the `access_profile_id` column and its associated index from the `governance_virtual_keys` table, reverting the previously applied `migrationAddVKAccessProfileIDColumn` migration"
+          },
+          {
+            "source": "PR #3669",
+            "quote": "Revert \"feat: add `access_profile_id` to virtual keys for direct access profile assignment (#3560)\""
+          }
+        ]
+      },
+      {
+        "id": "T2",
+        "title": "Calendar alignment lives on the key or team, not on each budget",
+        "why": "Storing the flag on every budget and rate limit was redundant. Reset logic now reads it from the owning virtual key or team.",
+        "kind": "decided",
+        "forAgent": "`calendar_aligned` exists only on `governance_virtual_keys` and `governance_teams`. Migration `migrationDropLegacyCalendarAlignedColumns` drops it from `governance_budgets` and `governance_rate_limits`. Do not read it from those rows.",
+        "evidence": [
+          {
+            "source": "PR #3639",
+            "quote": "consolidating calendar alignment as a virtual-key-level and team-level setting"
+          }
+        ]
+      },
+      {
+        "id": "T3",
+        "title": "Migrations must not use SELECT * after earlier migrations change columns",
+        "why": "In one migration run, earlier migrations added and dropped columns. That left a cached SELECT * plan stale, and Postgres failed with a cached plan error.",
+        "kind": "watch_out",
+        "forAgent": "In migrations, project explicit columns derived from the schema instead of `SELECT *`. This avoids SQLSTATE 0A000 `cached plan must not change result type`. See `migrationRefreshConfigHashAfterMCPExternalServerURLRemoval`.",
+        "evidence": [
+          {
+            "source": "PR #3639",
+            "quote": "prevents PostgreSQL's `cached plan must not change result type` error (SQLSTATE 0A000) that occurs when earlier migrations in the same run add and drop columns"
+          }
+        ]
+      },
+      {
+        "id": "T4",
+        "title": "Node usage sync uses insert-order counter, not request timestamps, to catch late log writes",
+        "why": "A timestamp cursor skipped log rows that were written asynchronously after the cursor moved past them. A database-assigned increasing number fixes this.",
+        "kind": "decided",
+        "forAgent": "Reconciliation uses `logs.inc_number` (Postgres sequence `logs_inc_number_seq`) after the first scan. Do not set `inc_number` on normal Postgres log creates. Let the DB assign it.",
+        "evidence": [
+          {
+            "source": "PR #3664",
+            "quote": "subsequent scans use `inc_number > last_inc_number`, which is based on insert order rather than request start time"
+          }
+        ]
+      },
+      {
+        "id": "T5",
+        "title": "Fallback retries lost budget tracking because a stale rejection flag stayed set",
+        "why": "When the primary attempt was rejected and a fallback succeeded, the leftover flag made post-request accounting skip budgets and rate limits for the fallback.",
+        "kind": "watch_out",
+        "forAgent": "In the governance plugin, clear `governanceRejectedContextKey` whenever a `DecisionAllow` is reached. Any new per-attempt context flag needs the same reset for fallbacks.",
+        "evidence": [
+          {
+            "source": "PR #3645",
+            "quote": "the governance plugin was leaving a stale rejection flag in the context. This caused `PostLLMHook` to skip budget and rate-limit ID collection"
+          }
+        ]
+      },
+      {
+        "id": "T6",
+        "title": "Keyless model listing must pass a wildcard allow-list or it returns nothing",
+        "why": "An empty key object made model filtering return no models for providers without API keys.",
+        "kind": "watch_out",
+        "forAgent": "For keyless `ListModels`, use `schemas.Key{Models: schemas.WhiteList{\"*\"}}` instead of `schemas.Key{}`. This applies to Anthropic, Cohere, Gemini, HuggingFace and OpenAI.",
+        "evidence": [
+          {
+            "source": "PR #3655",
+            "quote": "Replaced `schemas.Key{}` with `schemas.Key{Models: schemas.WhiteList{\"*\"}}` in the keyless `ListModels` path"
+          }
+        ]
+      },
+      {
+        "id": "T7",
+        "title": "Streaming latency clock must start before the upstream request is sent",
+        "why": "The start time was captured inside the chunk-processing goroutine, so first-token latency left out connection setup time.",
+        "kind": "watch_out",
+        "forAgent": "In every provider streaming handler, set `startTime := time.Now()` just before `client.Do(req, resp)`. Do not set it inside the goroutine. `lastChunkTime` initializes from it.",
+        "evidence": [
+          {
+            "source": "PR #3668",
+            "quote": "Moved `startTime := time.Now()` to just before the `client.Do(req, resp)` call in every streaming handler across all providers"
+          }
+        ]
+      },
+      {
+        "id": "T8",
+        "title": "Do not JSON-parse every URL search value, because large numeric IDs lose precision",
+        "why": "The default search parser ran JSON.parse on everything, which silently truncated 64-bit IDs.",
+        "kind": "watch_out",
+        "forAgent": "The UI router uses `parseSearchWith(safeJsonParse)`. It only parses values starting with `{` or `[`. Keep IDs as strings in search params.",
+        "evidence": [
+          {
+            "source": "PR #3692",
+            "quote": "Previously, all search values were passed through `JSON.parse`, which coerces large numbers to JavaScript's `Number` type and silently truncates them."
+          }
+        ]
+      }
+    ],
+    "base": "> Context for AI agents (Claude Code, Copilot, Cursor, etc.) working on this codebase. Read this fully before making changes.\nBifrost is a high-performance AI gateway that unifies 20+ LLM providers behind a single OpenAI-compatible API with ~11µs overhead at 5,000 RPS. It also serves as an MCP (Model Context Protocol) gateway, turning static chat models into tool-calling agents.\nGitHub: `maximhq/bifrost`\n```\nbifrost/\n├── core/                           # Go core library — the engine\n│   ├── bifrost.go                  # Main struct, request queuing, provider lifecycle (~3.4K lines)\n│   ├── inference.go                # Inference routing, fallbacks, streaming dispatch (~1.9K lines)\n│   ├── mcp.go                     # MCP integration entry point\n│   ├── schemas/                   # ALL shared Go types — 41 files\n│   │   ├── bifrost.go             # BifrostConfig, ModelProvider enum, RequestType enum, context keys\n│   │   ├── provider.go            # Provider interface (30+ methods), NetworkConfig, ProviderConfig\n│   │   ├── plugin.go              # LLMPlugin, MCPPlugin, HTTPTransportPlugin, ObservabilityPlugin\n│   │   ├── context.go             # BifrostContext (custom context.Context with mutable values)\n│   │   ├── chatcompletions.go     # Chat completion request/response types\n│   │   ├── responses.go           # OpenAI Responses API types\n│   │   ├── embedding.go           # Embedding types\n│   │   ├── images.go              # Image generation types\n│   │   ├── batch.go               # Batch operation types\n│   │   ├── files.go               # File management types\n│   │   ├── mcp.go                 # MCP types\n│   │   ├── trace.go               # Tracer interface\n│   │   └── logger.go              # Logger interface\n│   ├── providers/                 # 20+ provider implementations\n│   │   ├── openai/                # Reference implementation (largest, most complete)\n│   │   ├── anthropic/             # Non-OpenAI-compatible example\n│   │   ├── bedrock/               # AWS event-stream protocol\n│   │   ├── gemini/                # Google-specific API shape\n│   │   ├── groq/                  # OpenAI-compatible (minimal, delegates to openai/)\n│   │   └── utils/                 # Shared: HTTP client, SSE parsing, error handling, scanner pool\n│   ├── pool/                      # Generic Pool[T] — dual-mode (prod: sync.Pool, debug: full tracking)\n│   │   ├── pool_prod.go           # Zero-overhead sync.Pool wrapper (default build)\n│   │   └── pool_debug.go          # Double-release/use-after-release/leak detection (-tags pooldebug)\n│   ├── mcp/                       # MCP protocol implementation\n│   │   ├── agent.go               # Agent orchestration loop (multi-turn tool calling)\n│   │   ├── clientmanager.go       # MCP client lifecycle management\n│   │   ├── toolmanager.go         # Tool registration, discovery, filtering\n│   │   ├── healthmonitor.go       # Client health monitoring\n│   │   └── codemode/starlark/     # Starlark sandbox for code-mode execution\n│   └── internal/\n│       ├── llmtests/              # LLM integration test infra (48 files, scenario-based)\n│       └── mcptests/              # MCP/Agent test infra (40+ files, mock-based)\n│\n├── framework/                     # Data persistence, streaming, ecosystem utilities\n│   ├── configstore/               # Config storage backends (file, postgres)\n│   ├── logstore/                  # Log storage backends (file, postgres)\n│   ├── vectorstore/               # Vector storage (Weaviate, Qdrant, Redis, Pinecone)\n│   ├── streaming/                 # Streaming accumulator, delta copying, response marshaling\n│   │   ├── accumulator.go         # Chunk accumulation into full response (~24KB)\n│   │   ├── chat.go                # Chat stream handling (~17KB)\n│   │   └── responses.go           # Response stream marshaling (~35KB)\n│   ├── modelcatalog/              # Model metadata registry\n│   ├── tracing/                   # Distributed tracing helpers\n│   └── encrypt/                   # Encryption utilities\n│\n├── transports/\n│   ├── config.schema.json         # JSON Schema — THE source of truth for config.json (~2700 lines)\n│   └── bifrost-http/              # HTTP gateway transport\n│       ├── server/                # Server lifecycle, route registration\n│       ├── handlers/              # 27 HTTP endpoint handlers\n│       │   ├── inference.go       # Chat/text completions, responses API (~109KB)\n│       │   ├── mcpinference.go    # MCP tool execution\n│       │   ├── governance.go      # Virtual keys, teams, customers, budgets (~100KB)\n│       │   ├── providers.go       # Provider CRUD, key management\n│       │   ├── mcp.go             # MCP client registry management\n│       │   ├── logging.go         # Log queries, stats, histograms\n│       │   ├── config.go          # System configuration\n│       │   ├── plugins.go         # Plugin CRUD\n│       │   ├── cache.go           # Cache management\n│       │   ├── session.go         # Auth/session management\n│       │   ├── health.go          # Health checks\n│       │   ├── mcpserver.go       # MCP server (SSE/streamable HTTP)\n│       │   ├── websocket.go       # WebSocket handler\n│       │   ├── devpprof.go        # Pool debug profiler endpoint (~23KB)\n│       │   └── middlewares.go     # Middleware definitions\n│       ├── lib/                   # ChainMiddlewares, config, context conversion\n│       └── integrations/          # SDK compatibility layers\n│           ├── openai.go          # OpenAI SDK drop-in compatibility\n│           ├── anthropic.go       # Anthropic SDK compatibility\n│           ├── bedrock.go         # AWS Bedrock SDK compatibility\n│           ├── genai.go           # Google GenAI SDK compatibility\n│           ├── langchain.go       # LangChain compatibility\n│           ├── litellm.go         # LiteLLM compatibility\n│           └── pydanticai.go      # PydanticAI compatibility\n│\n├── plugins/                       # Go plugins — each has own go.mod\n│   ├── governance/                # Budget, rate limiting, virtual keys, routing, RBAC\n│   ├── telemetry/                 # Prometheus metrics, push gateway\n│   ├── logging/                   # Request/response audit logging\n│   ├── semanticcache/             # Semantic response caching via vector store\n│   ├── otel/                      # OpenTelemetry tracing\n│   ├── mocker/                    # Mock responses for testing\n│   ├── jsonparser/                # JSON extraction utilities\n│   ├── maxim/                     # Maxim observability\n│   └── compat/                    # LiteLLM SDK compatibility (HTTP transport)\n│\n├── ui/                            # React + vite web interface\n│   ├── app/workspace/             # Feature pages (20+ workspace sections)\n│   ├── components/                # Shared React components\n│   └── lib/                       # Constants, utilities, types\n│\n├── tests/e2e/                     # Playwright E2E tests\n│   ├── core/                      # Fixtures, page objects, helpers, API actions\n│   └── features/                  # Per-feature test suites\n│\n├── docs/                          # Mintlify MDX documentation\n│   ├── docs.json                  # Navigation config\n│   ├── media/                     # Screenshots (ui-*.png naming convention)\n│   └── (architecture|features|providers|mcp|plugins|enterprise|...)\n│\n├── .claude/skills/                # Claude Code skill definitions (4 skills)\n├── go.work                        # Go workspace — requires Go 1.26.1\n├── Makefile                       # Build, test, dev commands (1300+ lines)\n└── terraform/                     # Infrastructure as Code\n```\nBifrost is a **multi-module Go workspace**. Each module has its own `go.mod`:\n```\ngo.work\n├── core/go.mod              # github.com/maximhq/bifrost/core\n├── framework/go.mod         # github.com/maximhq/bifrost/framework\n├── transports/go.mod        # github.com/maximhq/bifrost/transports\n└── plugins/*/go.mod         # 9 plugin modules (governance, telemetry, logging, etc.)\n```\n**Rules:**\n- Run `go mod tidy` in the **specific module directory**, not the root\n- Cross-module imports resolve via workspace locally, but need explicit `require` in `go.mod` for releases\n- The workspace requires **Go 1.26.1** (`go.work` directive)\n```bash\n# Development\nmake dev                                 # Full local dev (UI + API with hot reload via air)\nmake build                               # Build bifrost-http binary\n\n# Core tests (provider integration tests — hit live APIs)\nmake test-core                           # All providers\nmake test-core PROVIDER=openai           # Specific provider\nmake test-core PROVIDER=openai TESTCASE=TestSimpleChat  # Specific test\nmake test-core PATTERN=TestStreaming      # Tests matching pattern\nmake test-core DEBUG=1                   # With Delve debugger on :2345\n\n# MCP/Agent tests (mock-based, no live APIs)\nmake test-mcp                            # All MCP tests\nmake test-mcp TESTCASE=TestAgentLoop     # Specific test\nmake test-mcp TYPE=agent                 # By category (agent|tool|connection|codemode)\n\n# Plugin tests\nmake test-plugins                        # All plugins\nmake test-governance                     # Governance plugin specifically\n\n# Integration tests (SDK compatibility)\nmake test-integrations-py                # Python SDK tests\nmake test-integrations-ts                # TypeScript SDK tests\n\n# E2E tests (Playwright, requires running dev server)\nmake run-e2e                             # All E2E tests\nmake run-e2e FLOW=providers              # Specific feature\n\n# Code quality\nmake lint                                # Linting\nmake fmt                                 # Format code\n```\n```\nClient HTTP Request\n  → FastHTTP Transport (parsing, validation ~2µs)\n    → SDK Integration Layer (OpenAI/Anthropic/Bedrock format → Bifrost format)\n      → Middleware Chain (lib.ChainMiddlewares, applied per-route)\n        → HTTPTransportPreHook (HTTP-level plugins, can short-circuit)\n          → PreLLMHook Pipeline (auth, rate-limit, cache check — registration order)\n            → MCP Tool Discovery & Injection (if tool_choice present)\n              → Provider Queue (channel-based, per-provider isolation)\n                → Worker picks up request\n                  → Key Selection (~10ns weighted random)\n                    → Provider API Call (fasthttp client, connection pooling)\n                      → Response / SSE Stream\n                → PostLLMHook Pipeline (reverse order of PreLLMHooks)\n              → Tool Execution Loop (if tool_calls in response, MCP agent loop)\n            → HTTPTransportPostHook (reverse order)\n          → Response Serialization\n        → HTTP Response to Client\n```\n- **Provider isolation**: Each provider has its own worker pool and queue. One provider going down doesn't cascade to others.\n- **Channel-based async**: Request routing uses Go channels (`chan *ChannelMessage`), not mutexes. The `ProviderQueue` struct manages channel lifecycle with atomic flags.\n- **Object pooling everywhere**: `sync.Pool` wrappers reduce GC pressure. Pools exist for: channel messages, response channels, error channels, stream channels, plugin pipelines, MCP requests, HTTP request/response objects, scanner buffers.\n- **Plugin pipeline symmetry**: Pre-hooks execute in registration order, post-hooks in **reverse** order (LIFO). For every pre-hook executed, the corresponding post-hook is guaranteed to run.\n- **Streaming**: SSE chunks flow through `chan chan *schemas.BifrostStreamChunk`. Accumulated into full response for post-hooks via `framework/streaming/accumulator.go`.\n`BifrostContext` (`core/schemas/context.go`) is a custom `context.Context` with **thread-safe mutable values**. Unlike standard Go contexts, values can be set after creation:\n```go\nctx := schemas.NewBifrostContext(parent, deadline)\nctx.SetValue(key, value)     // Thread-safe, uses RWMutex\nctx.WithValue(key, value)    // Chainable variant\n```\n**Reserved context keys** (set by Bifrost internals — DO NOT set manually):\n- `BifrostContextKeySelectedKeyID/Name` — Set by governance plugin\n- `BifrostContextKeyGovernance*` — Set by governance plugin\n- `BifrostContextKeyNumberOfRetries`, `BifrostContextKeyFallbackIndex` — Set by retry/fallback logic\n- `BifrostContextKeyStreamEndIndicator` — Set by streaming infrastructure\n- `BifrostContextKeyTrace*`, `BifrostContextKeySpan*` — Set by tracing middleware\n**User-settable keys** (plugins and handlers can set these):\n- `BifrostContextKeyVirtualKey` (`x-bf-vk`) — Virtual key for governance\n- `BifrostContextKeyAPIKeyName` (`x-bf-api-key`) — Explicit key selection by name\n- `BifrostContextKeyAPIKeyID` (`x-bf-api-key-id`) — Explicit key selection by ID (takes priority over name)\n- `BifrostContextKeyRequestID` — Request ID\n- `BifrostContextKeyExtraHeaders` — Extra headers to forward to provider\n- `BifrostContextKeyURLPath` — Custom URL path for provider\n- `BifrostContextKeySkipKeySelection` — Skip key selection (pass empty key)\n- `BifrostContextKeyUseRawRequestBody` — Send raw body directly to provider\n**Gotcha**: `BlockRestrictedWrites()` silently drops writes to reserved keys. This prevents plugins from accidentally overwriting internal state.\nThere are **two categories** of providers:\n**Category 1: Non-OpenAI-compatible** (Anthropic, Bedrock, Gemini, Cohere, HuggingFace, Replicate, ElevenLabs):\n```\ncore/providers/<name>/\n├── <name>.go              # Controller: constructor, interface methods, HTTP orchestration\n├── <name>_test.go         # Tests\n├── types.go               # ALL provider-specific structs (PascalCase prefixed with provider name)\n├── utils.go               # Constants, base URLs, helpers (camelCase for unexported)\n├── errors.go              # Error parsing: provider HTTP error → *schemas.BifrostError\n├── chat.go                # Chat request/response converters\n├── embedding.go           # Embedding converters (if supported)\n├── images.go              # Image generation (if supported)\n├── speech.go              # TTS/STT (if supported)\n└── responses.go           # Responses API + streaming converters\n```\n**Category 2: OpenAI-compatible** (Groq, Cerebras, Ollama, Perplexity, OpenRouter, Parasail, Nebius, xAI, SGL):\n```\ncore/providers/<name>/\n├── <name>.go              # Minimal — constructor + delegates to openai.HandleOpenAI* functions\n└── <name>_test.go         # Tests\n```\n**Converter function naming convention:**\n- `To<ProviderName><Feature>Request()` — Bifrost schema → Provider API format\n- `ToBifrost<Feature>Response()` — Provider API format → Bifrost schema\n- These must be **pure transformation functions** — no HTTP calls, no logging, no side effects\n**Provider constructor pattern:**\n```go\nfunc NewProvider(config schemas.ProviderConfig) (*Provider, error) {\n    // Validate config, set up fasthttp.Client with connection pooling\n    client := &fasthttp.Client{\n        MaxConnsPerHost:     config.NetworkConfig.MaxConnsPerHost, // configurable, default 5000\n        MaxIdleConnDuration: 30 * time.Second,\n    }\n    // After ConfigureProxy/ConfigureDialer/ConfigureTLS, build a sibling client\n    // for streaming. BuildStreamingClient zeros ReadTimeout/WriteTimeout/MaxConnDuration\n    // so streams aren't killed by fasthttp's whole-response deadline; per-chunk idle\n    // is enforced at the app layer via NewIdleTimeoutReader.\n    streamingClient := providerUtils.BuildStreamingClient(client)\n    return &Provider{client: client, streamingClient: streamingClient, ...}, nil\n}\n```\n**Streaming vs unary client:** Every provider holds two clients — `client` for unary requests (`ReadTimeout=30s` bounds the whole response) and `streamingClient` for SSE / EventStream / chunked paths (`ReadTimeout=0`; the per-chunk `NewIdleTimeoutReader` is the only governor). Pass `provider.streamingClient` to every `Handle*Streaming` / `Handle*StreamRequest` helper and to direct `Do` calls inside `*Stream` methods. For new providers, apply the same pattern — missing the switch means streams get killed at 30s.\n**Note:** Bedrock uses `net/http` (not fasthttp) with HTTP/2 support. Its `http.Transport` is configured with `ForceAttemptHTTP2: true` and `MaxConnsPerHost` from `NetworkConfig` to allow multiple HTTP/2 connections when the server's per-connection stream limit (100 for AWS Bedrock) is reached. Use `providerUtils.BuildStreamingHTTPClient(client)` to derive the streaming variant — it shares the base `Transport` (safe for concurrent reuse) but clears `Client.Timeout`.\n`core/schemas/provider.go` defines the `Provider` interface with **30+ methods**. Every provider must implement all of them (returning \"not supported\" for unsupported operations). The interface covers:\n- `ListModels`, `ChatCompletion`, `ChatCompletionStream`\n- `Responses`, `ResponsesStream` (OpenAI Responses API)\n- `TextCompletion`, `TextCompletionStream`\n- `Embedding`, `Speech`, `SpeechStream`, `Transcription`, `TranscriptionStream`\n- `ImageGeneration`, `ImageGenerationStream`, `ImageEdit`, `ImageEditStream`, `ImageVariation`\n- `CountTokens`\n- `Batch*` (Create, List, Retrieve, Cancel, Results)\n- `File*` (Upload, List, Retrieve, Delete, Content)\n- `Container*` and `ContainerFile*` (Create, List, Retrieve, Delete, Content)\n**Streaming methods** receive a `PostHookRunner` callback and return `chan *BifrostStreamChunk`:\n```go\nChatCompletionStream(ctx *BifrostContext, postHookRunner PostHookRunner, key Key, request *BifrostChatRequest) (chan *BifrostStreamChunk, *BifrostError)\n```\nEach provider has `errors.go` with an `ErrorConverter` function:\n```go\ntype ErrorConverter func(resp *fasthttp.Response, requestType schemas.RequestType, providerName schemas.ModelProvider, model string) *schemas.BifrostError\n```\nThe shared utility `providerUtils.HandleProviderAPIError()` handles common HTTP error parsing. Provider-specific parsers add extra field mapping. Errors always carry metadata:\n```go\nbifrostErr.ExtraFields.Provider = providerName\nbifrostErr.ExtraFields.ModelRequested = model\nbifrostErr.ExtraFields.RequestType = requestType\n```\nFour plugin interfaces exist:\n| Interface | Hook Methods | When Called |\n|-----------|-------------|------------|\n| `LLMPlugin` | `PreLLMHook`, `PostLLMHook` | Every LLM request (SDK + HTTP) |\n| `MCPPlugin` | `PreMCPHook`, `PostMCPHook` | Every MCP tool execution |\n| `HTTPTransportPlugin` | `HTTPTransportPreHook`, `HTTPTransportPostHook`, `HTTPTransportStreamChunkHook` | HTTP gateway only (not Go SDK) |\n| `ObservabilityPlugin` | `Inject(ctx, trace)` | Async, after response written to wire |\n**Key plugin behaviors:**\n- Plugin errors are **logged as warnings**, never returned to the caller\n- Pre-hooks can **short-circuit** by returning `*LLMPluginShortCircuit` (cache hit, auth failure, rate limit)\n- Post-hooks receive both response and error — either can be nil. Plugins can **recover from errors** (set error to nil, provide response) or **invalidate responses** (set response to nil, provide error)\n- `BifrostError.AllowFallbacks` controls whether fallback providers are tried: `nil` or `&true` = allow, `&false` = block\n- `HTTPTransportStreamChunkHook` is called **per-chunk** during streaming — can modify, skip, or abort the stream\n`core/pool/` provides `Pool[T]` with two build modes:\n```go\n// Production (default): zero-overhead sync.Pool wrapper\n// Debug (-tags pooldebug): tracks double-release, use-after-release, leaks with stack traces\np := pool.New[MyType](\"descriptive-name\", func() *MyType { return &MyType{} })\nobj := p.Get()\n// ... use obj ...\n// MUST reset ALL fields before Put — pool does not auto-reset\np.Put(obj)\n```\n**Acquire/Release pattern** for types with complex reset logic (used in `schemas/plugin.go`):\n```go\nreq := schemas.AcquireHTTPRequest()    // Get from pool, pre-allocated maps\ndefer schemas.ReleaseHTTPRequest(req)  // Clears all maps and fields, returns to pool\n```\n**Handler pattern:** Handlers are structs with injected dependencies:\n```go\ntype CompletionHandler struct {\n    client       *bifrost.Bifrost\n    handlerStore lib.HandlerStore\n    config       *lib.Config\n}\n```\n**Route registration:** Each handler implements `RegisterRoutes(router, middlewares...)` — routes get middleware chains applied per-route via `lib.ChainMiddlewares()`.\n**SDK integration layers** (`transports/bifrost-http/integrations/`) provide request/response converters between provider-native SDK formats and Bifrost's internal format. This enables drop-in replacement of OpenAI SDK, Anthropic SDK, AWS Bedrock SDK, Google GenAI SDK, LangChain, and LiteLLM.\nEvery pooled object must have **all** fields zeroed before `pool.Put()`. Stale data leaks between requests. The debug build catches double-release and use-after-release but **not** missing resets.\n```go\n// WRONG — stale data from previous request leaks to next user\npool.Put(msg)\n\n// RIGHT\nmsg.Response = nil\nmsg.Error = nil\nmsg.Context = nil\nmsg.ResponseStream = nil\npool.Put(msg)\n```\n`ProviderQueue` uses atomic flags and `sync.Once` to prevent \"send on closed channel\" panics:\n```go\ntype ProviderQueue struct {\n    queue      chan *ChannelMessage\n    done       chan struct{}\n    closing    uint32         // atomic: 0=open, 1=closing\n    signalOnce sync.Once      // ensure signal fires only once\n    closeOnce  sync.Once      // ensure close fires only once\n}\n```\nAlways check the atomic closing flag before sending. Never close a channel without this pattern.\n`RetryBackoffInitial` and `RetryBackoffMax` are `time.Duration` (nanoseconds) in Go but **milliseconds** (integers) in JSON. Custom `MarshalJSON`/`UnmarshalJSON` handles conversion. If adding new duration fields to any config struct, follow this pattern exactly.\n`NetworkConfig.ExtraHeaders` is deep-copied in `CheckAndSetDefaults()` to prevent data races between concurrent requests. Apply the same `maps.Copy()` pattern to any new map fields in config structs.\nAdding a new operation type requires changes across the entire codebase:\n1. Add method to `Provider` interface in `core/schemas/provider.go`\n2. Implement in **all** 20+ providers (most return \"not supported\")\n3. Add `RequestType` constant in `core/schemas/bifrost.go`\n4. Add to `AllowedRequests` struct and `IsOperationAllowed()` switch\n5. Add handler endpoint in `transports/bifrost-http/handlers/`\n6. Wire up in `core/bifrost.go` and `core/inference.go`\nGroq, Cerebras, Ollama, Perplexity, OpenRouter, Parasail, Nebius, xAI, and SGL all delegate to `openai.HandleOpenAI*` functions. **Any change to OpenAI converter logic affects all of them.** Always test broadly: `make test-core` (all providers).\nThe SSE scanner buffer pool in `core/providers/utils/utils.go` starts at 4KB. Buffers grow dynamically but those exceeding **64KB are discarded** (not returned to pool) to prevent memory bloat. Be aware when working with providers that send very large SSE events.\nPre-hooks: registration order (first registered → first to run). Post-hooks: **reverse** order. This creates \"wrapping\" semantics — the first plugin registered is the outermost wrapper (its pre-hook runs first, post-hook runs last). Changing registration order changes behavior.\nWhen a provider fails and the request falls to a fallback, the **entire plugin pipeline** re-executes from scratch. Governance checks, caching, and logging all run again for each attempt. Intentional, but surprising when debugging request counts or cost tracking.\nA **nil** `*AllowedRequests` means \"all operations allowed.\" A **non-nil** value only allows fields explicitly set to `true`. This applies to both `ProviderConfig.AllowedRequests` and `CustomProviderConfig.AllowedRequests`.\nWhen `BlockRestrictedWrites()` is active, writes to reserved keys (governance IDs, retry counts, fallback index, etc.) are **silently ignored** — no error. If your plugin needs to pass data through context, use your own custom key type.\nBifrost uses `github.com/valyala/fasthttp` for provider HTTP calls. The API is different from `net/http`:\n- Use `fasthttp.AcquireRequest()`/`fasthttp.ReleaseRequest()` for lifecycle\n- `fasthttp.Client` pools connections per-host (`NetworkConfig.MaxConnsPerHost`, default 5000, 30s idle)\n- Request/response bodies accessed via `resp.Body()` (returns `[]byte`, not `io.Reader`)\n- **Exception:** Bedrock uses `net/http` (for AWS SigV4 signing) with `http.Transport` configured for HTTP/2 multi-connection support\nJSON marshaling in hot paths uses `github.com/bytedance/sonic` for performance. `core/schemas/` uses standard `encoding/json` for custom marshaling (e.g., `NetworkConfig`). Don't mix them accidentally.\n`Bifrost` uses `atomic.Pointer` for providers and plugins lists. On updates: create new slice → atomically swap pointer. **Never mutate the slice in place** — concurrent readers would see partial state.\nTool access follows: Global filter → Client-level filter → Tool-level filter → Per-request filter (HTTP headers). All four levels must agree for a tool to be available. Changes to filtering logic must respect this hierarchy.\n`transports/config.schema.json` (~2700 lines) is the authoritative definition for all `config.json` fields. Documentation examples must match. When adding config fields: update schema first → handlers → docs.\nE2E tests depend on `data-testid` attributes. Convention: `data-testid=\"<entity>-<element>-<qualifier>\"`. If you rename or remove one, search `tests/e2e/` for references. If you add new interactive elements, add `data-testid`.\nIn `tests/e2e/core/`, **never marshal API payloads to a `Record`/`Map`/plain-object and then re-serialize**. Field ordering matters for backend validation and snapshot comparisons. Construct payloads as object literals with fields in the intended order and pass directly to Playwright's `request.post({ data })`. Avoid `Object.fromEntries()`, `JSON.parse(JSON.stringify(...))` round-trips, or destructuring into an intermediate `Record<string, unknown>` — these can silently reorder fields.\n1. Create `core/providers/<name>/` with files per the pattern (see \"Provider Implementation\" above)\n2. Add `ModelProvider` constant in `core/schemas/bifrost.go`\n3. Add to `StandardProviders` list in `core/schemas/bifrost.go`\n4. Register in `core/bifrost.go` — add import + case in provider init switch\n5. **UI integration** (all required):\n   - `ui/lib/constants/config.ts` — model placeholder + key requirement\n   - `ui/lib/constants/icons.tsx` — provider icon\n   - `ui/lib/constants/logs.ts` — provider display name (2 places)\n   - `docs/openapi/openapi.json` — OpenAPI spec update\n   - `transports/config.schema.json` — config schema (2 locations)\n6. **CI/CD**: Add env vars to `.github/workflows/pr-tests.yml` and `release-pipeline.yml` (4 jobs)\n7. **Docs**: Create `docs/providers/supported-providers/<name>.mdx`\n8. **Test**: `make test-core PROVIDER=<name>`\nThe `make test-core` target is the canonical harness for provider tests — it wires up env vars from `.env` (provider API keys), invokes the per-provider `{provider}_test.go` entrypoint in `core/providers/<provider>/`, and routes through the shared `core/internal/llmtests/` scenario suite that validates end-to-end behavior (including streaming).\nRunning bare `go test ./core/providers/<provider>/...` only executes unit tests and skips the llmtests scenarios — so it won't catch regressions in streaming, tool-calling, or provider-specific response shapes.\n```bash\nmake test-core PROVIDER=anthropic TESTCASE=TestChatCompletionStream   # exact test\nmake test-core PROVIDER=openai PATTERN=Stream                          # substring match\nmake test-core PROVIDER=bedrock                                        # all scenarios for one provider\nmake test-core DEBUG=1 PROVIDER=gemini TESTCASE=TestResponsesStream    # attach Delve on :2345\n```\n`PATTERN` and `TESTCASE` are mutually exclusive. Provider name must match a directory under `core/providers/` (e.g. `anthropic`, `openai`, `bedrock`, `vertex`, `azure`, `gemini`, `cohere`, `mistral`, `groq`, etc.).\nScenario-based tests that run against **live provider APIs** with dual-API testing (Chat Completions + Responses API):\n```go\nfunc RunMyScenarioTest(t *testing.T, client *bifrost.Bifrost, ctx context.Context, cfg ComprehensiveTestConfig) {\n    // Use validation presets: BasicChatExpectations(), ToolCallExpectations(), etc.\n    // Use retry framework for flaky assertions\n}\n```\n- Register in `tests.go` `testScenarios` slice\n- Add `Scenarios.MyScenario` flag to `ComprehensiveTestConfig`\n- Run: `make test-core PROVIDER=<name> TESTCASE=<TestName>`\nMock-based tests with `DynamicLLMMocker` and declarative setup:\n```go\nmanager, mocker, ctx := SetupAgentTest(t, AgentTestConfig{\n    InProcessTools:   []string{\"echo\", \"calculator\"},\n    AutoExecuteTools: []string{\"*\"},\n    MaxDepth:         5,\n})\n// Queue mock LLM responses, assert tool execution order\n```\nCategories: `agent_*_test.go`, `tool_*_test.go`, `connection_*_test.go`, `codemode_*_test.go`\nRun: `make test-mcp TESTCASE=<TestName>`\nPlaywright tests with page objects, data factories, fixtures:\n- Page objects extend `BasePage`, use `getByTestId()` as primary selector strategy\n- Data factories use `Date.now()` for unique names (prevents collision in parallel runs)\n- Track created resources in arrays, clean up in `afterEach`\n- Import `test`/`expect` from `../../core/fixtures/base.fixture` (never from `@playwright/test`)\n- **Never marshal API payloads to a `Record`/`Map`/plain-object and then re-serialize.** Field ordering matters for snapshot comparisons and some backend validations. Construct payloads as object literals with fields in the intended order and pass directly to Playwright's `request.post({ data })`. Do NOT destructure into an intermediate `Record<string, unknown>` or use `Object.fromEntries()` / `JSON.parse(JSON.stringify(...))` round-trips, as these can reorder fields.\nRun: `make run-e2e FLOW=<feature>`\nFour skills are available via `/skill-name`:\nWrite, update, or review Mintlify MDX documentation. Researches UI code, Go handlers, and config schema. Validates `config.json` examples against `transports/config.schema.json`. Outputs docs with Web UI / API / config.json tabs.\nVariants: `/docs-writer update <doc-path>`, `/docs-writer review <doc-path>`\nCreate, run, debug, audit, or auto-update Playwright E2E tests.\nVariants:\n- `/e2e-test fix <spec>` — Debug and fix a failing test\n- `/e2e-test sync` — Detect UI changes, update affected tests automatically\n- `/e2e-test audit` — Scan specs for incorrect/weak assertions (P0-P6 severity scale)\nInvestigate a GitHub issue from `maximhq/bifrost`. Fetches issue details, classifies by type/area, searches codebase, traces dependencies, analyzes side effects, suggests tests (LLM/MCP/E2E), and presents an implementation plan with per-change approval gates.\nSystematically address unresolved PR review comments. Uses GraphQL to get unresolved threads, presents each with FIX/REPLY/SKIP options, collects fixes locally, and only posts replies **after code is pushed** to remote.\n1. Change types in `core/schemas/chatcompletions.go`\n2. Update converter functions in each provider's `chat.go`\n3. If streaming affected, update `framework/streaming/` (accumulator, delta copy)\n4. Run `make test-core` (all providers)\n1. Add to schema type in `core/schemas/`\n2. Map in provider response converter (`ToBifrost*Response`)\n3. Handle in streaming accumulator if applicable\n4. Update HTTP handler if field needs special serialization\n5. Update `transports/config.schema.json` if configurable\n1. Create `plugins/<name>/` with its own `go.mod`\n2. Implement `LLMPlugin`, `MCPPlugin`, or `HTTPTransportPlugin` interface\n3. Add to `go.work`\n4. Register in transport layer or Bifrost config\n5. Add test targets to `Makefile`\n1. Find workspace page: `ui/app/workspace/<feature>/`\n2. Check existing `data-testid` attributes — E2E tests depend on them\n3. Add `data-testid` to new interactive elements\n4. Run `make run-e2e FLOW=<feature>` to verify\n5. If E2E tests break, use `/e2e-test sync` to update them\n| What | Where |\n|------|-------|\n| Main Bifrost struct & queuing | `core/bifrost.go` |\n| Inference routing & fallbacks | `core/inference.go` |\n| Provider interface (30+ methods) | `core/schemas/provider.go` |\n| ModelProvider enum & context keys | `core/schemas/bifrost.go` |\n| Plugin interfaces & pooled HTTP types | `core/schemas/plugin.go` |\n| BifrostContext (mutable context) | `core/schemas/context.go` |\n| Chat completion types | `core/schemas/chatcompletions.go` |\n| Responses API types | `core/schemas/responses.go` |\n| Object pool (prod + debug) | `core/pool/pool_prod.go`, `pool_debug.go` |\n| Shared provider utils & SSE parsing | `core/providers/utils/utils.go` |\n| Streaming accumulator | `framework/streaming/accumulator.go` |\n| HTTP inference handler | `transports/bifrost-http/handlers/inference.go` |\n| Governance handler | `transports/bifrost-http/handlers/governance.go` |\n| Config schema (source of truth) | `transports/config.schema.json` |\n| Pool debug profiler | `transports/bifrost-http/handlers/devpprof.go` |\n| LLM test infrastructure | `core/internal/llmtests/` |\n| MCP test infrastructure | `core/internal/mcptests/` |\n| E2E test infrastructure | `tests/e2e/core/` |\n| Docs navigation config | `docs/docs.json` |\n| CI/CD workflows | `.github/workflows/` |\n- **Go**: `gofmt`/`goimports`. No custom linter config.\n- **TypeScript/React**: Oxfmt. TanStack Router.\n- **JSON tags**: `snake_case` matching provider API conventions.\n- **Error strings**: Lowercase, no trailing punctuation (Go convention).\n- **Provider types**: Prefixed with provider name in PascalCase (`AnthropicChatRequest`, `GeminiEmbeddingResponse`).\n- **Converter functions**: Pure — no side effects, no logging, no HTTP.\n- **Pool names**: Descriptive string passed to `pool.New()` (e.g., `\"channel-message\"`, `\"response-stream\"`).\n- **Context keys**: Use `BifrostContextKey` type. Custom plugins should define their own key types to avoid collisions.\n- **Go filenames**: No underscores. The only permitted underscore is the `_test.go` suffix. Examples: `pluginpipeline.go`, `pluginpipeline_test.go` — never `plugin_pipeline.go` or `plugin_pipeline_race_test.go`. Concatenate words (lowercase, no separators) for multi-word filenames.\nThis document defines the standards, structure, and best practices for writing frontend code in this project.\n- **React** (with Vite)\n- **TypeScript**\n- **@tanstack/react-router** (type-safe routing)\n- **Tailwind CSS v4**\n- **Radix UI** (primitives)\n- **Local UI component library** (`ui/components/ui/`) built on Radix primitives\n```text\n\n/ui\n├── app                # Routes & pages\n├── components        # Shared components\n│   └── ui            # Core design system components\n├── hooks             # Custom React hooks\n├── lib               # Utilities, helpers, shared logic\n└── app/enterprise    # Enterprise-specific code (via symlink)\n\n```\n- All frontend code must live inside `/ui`\n- Routes and pages → `ui/app`\n- Shared/reusable components → `ui/components`\n- Core UI primitives → `ui/components/ui`\n- Utilities and libraries → `ui/lib`\n- Custom hooks → `ui/hooks`\n- `react` → UI library\n- `typescript` → Type safety\n- `tailwindcss` → Styling\n- `@tanstack/react-router` → Routing\n- `@radix-ui/react-*` → UI primitives\n- `ui/components/ui/*` → Project's Radix-based component system\n- `recharts` → Charts\n- `monaco-editor` → Code editor\n- `date-fns` → Date/time formatting\n- `nuqs` → Query param state management\n- `Oxfmt` → Code formatting\n- `vitest` → Testing\nFor every new route:\n```text\n\nui/app/<route-name>/\n├── layout.tsx   # Route definition using createFileRoute\n├── page.tsx     # Page content\n└── views/       # Optional: route-specific components\n\n```\n- Folder name must match route name\n- Always use `createFileRoute` in `layout.tsx`\n- `page.tsx` should only handle composition (not heavy logic)\n- Route-specific components go inside `views/`\n- Always check if similar components/functions already exist\n- Prefer extending or refactoring existing code over duplication\n- Only create new components if reuse is not feasible\n- Shared → `ui/components`\n- Route-specific → `views/` inside route folder\n- Avoid deeply nested conditional rendering\n- Break complex UI into smaller components\n- Keep components readable and maintainable\n- Always use **stable, unique keys**\n- Never use array index as key (unless unavoidable)\n- Avoid unnecessary or unstable dependencies in hooks\n- Prevent infinite loops in `useEffect`\n- Keep dependency arrays accurate and minimal\n- Prefer derived state over duplicated state\n1. Query Params (`nuqs`) → for persistent/shareable state\n2. Local State → for UI-only state\n3. Redux → only when truly necessary\n- Use for state that should persist across refresh/navigation\n- Use proper parsers like `parseAsString` or `parseAsInteger`\n- Do NOT mix query param state with local/redux state\n- Follow a single consistent pattern across the codebase\n- Use only when global/shared state is required\n- Avoid unnecessary slices\n- Prefer simpler alternatives when possible\n- Use for API calls and caching\n- Use **granular tags** for cache invalidation\n- Avoid invalidating entire datasets unnecessarily\n- Implement **optimistic updates** where applicable\nWe use:\n- `react-hook-form`\n- `zod v4` (for schema validation)\n- Always define a Zod schema\n- Include meaningful validation messages\n- Prefer **inline field errors** (not toast notifications)\n- Use `refine` / `superRefine` for complex validation\n- Store schemas in: `ui/lib/types/schemas.ts`\n- Use `@tanstack/react-table` **only for large/complex datasets**\n- For simple tables → build custom lightweight components\n- Prioritize performance over abstraction\n- Lazy load heavy or rarely-used libraries\n- Avoid unnecessary re-renders\n- Split large components into smaller ones\n- Keep bundle size minimal\n- Do NOT add new dependencies unless absolutely necessary\n- Always pin exact versions (no `^` or `~`)\n- Prefer existing libraries in the codebase\n- Avoid using `any` unless absolutely unavoidable\n- Prefer strict typing and inference\n- Define reusable types in shared locations\nAfter writing code:\n```bash\ncd ui && npm run format\n````\nThen verify build:\n```bash\ncd ui && npm run build\n```\n* Code must pass formatting and build checks\n* Follow consistent naming and structure conventions\n* Duplicate components without considering reuse\n* Mixing multiple state management approaches unnecessarily\n* Overusing Redux\n* Using unstable hook dependencies\n* Adding heavy libraries for simple use cases\n* Poorly structured or deeply nested JSX\n* Prioritize **reusability, performance, and consistency**\n* Follow **strict folder structure and routing conventions**\n* Use **the right tool for the right problem**\n* Keep code **simple, predictable, and maintainable**\n- Remove unused imports, variables, parameters and branches left by your change.\n- Before changing existing behaviour, check its tests and history for signs that it is intended. Keep it unless the task requires the change.\n- Never delete or weaken assertions, broaden expected results, or skip tests to make the suite pass.\n- Before finishing, check the changed files for generated files, lockfiles and temporary files that don't belong.",
+    "old": "· Per-key access profile link on virtual keys was reverted and the column dropped (added to this repo)\n· Calendar alignment lives on the key or team, not on each budget: Storing the flag on every budget and rate limit was redundant. Reset logic now reads it from the owning virtual key or team. (added to this repo)\n· Migrations must not use SELECT * after earlier migrations change columns (added to this repo)\n· Node usage sync uses insert-order counter, not request timestamps, to catch late log writes: A timestamp cursor skipped log rows that were written asynchronously after the cursor moved past them. A database-assigned increasing number fixes this. (added to this repo)\n· Fallback retries lost budget tracking because a stale rejection flag stayed set (added to this repo)\n· Keyless model listing must pass a wildcard allow-list or it returns nothing (added to this repo)\n· Streaming latency clock must start before the upstream request is sent (added to this repo)\n· Do not JSON-parse every URL search value, because large numeric IDs lose precision (added to this repo)"
+  }
+}

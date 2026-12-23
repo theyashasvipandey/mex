@@ -1,0 +1,39 @@
+{
+  "rev": "ec066b37c4742dbf1700f92da81a6e2945846c10",
+  "binary": "180b2c3c2464573f50e0878f874400f0fb2203c3c59e4130bda3a8b96dd6ac73",
+  "cli": "bf3a4ad91a4c8c77ce0fa1276a2a5c0dc70729cde288f96b3769df72632d8dde",
+  "base": "c89544601e28422a74daa19e279a99c2cf002d83",
+  "calls": [
+    "6e64f3d103c89f494e197cef12eeb8f5d94863593599c73e5fdc3141635b780f",
+    "f0e8f98277b87ef27ac49b1fe6517b1242ce8387e095c346c7a9fecc3bf77faf"
+  ],
+  "inventories": [
+    "4a78248f8573eba79af344b327e1b6426a2af79187082c18f3ce3738620102ff",
+    "01350c8271d5538b8b8ea7873c4ae889d62328a4f778eb5d0727059947451bbc"
+  ],
+  "diffs": [
+    7,
+    13
+  ],
+  "firstWrite": 8,
+  "notice": 7,
+  "read": "util/opentelemetry-util-genai/tests/test_handler_metrics.py",
+  "tokens": [
+    1205,
+    1238
+  ],
+  "moved": [
+    {
+      "line": "[learned, trial] Log a warning when `util/opentelemetry-util-genai` receives an invalid content-capture setting. (mx_deep97ec82651b9c7a4951e787c7fb6a68aa)",
+      "from": 7,
+      "to": 13
+    }
+  ],
+  "lost": [],
+  "added": [
+    {
+      "line": "[learned, trial] Package guidance · util/opentelemetry-util-genai/README.rst#L4-L8 (mx_deepc85e7d05c29444407e6bd44b9701ad9d)",
+      "seq": 7
+    }
+  ]
+}

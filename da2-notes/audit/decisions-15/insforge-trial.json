@@ -1,0 +1,2931 @@
+[
+  {
+    "name": "insforge",
+    "arm": "v33",
+    "drops": {
+      "invalid-claim-or-scope": 6,
+      "unnamed": 8,
+      "decision-evidence": 1,
+      "support": 2
+    },
+    "costs": [
+      {
+        "id": "de041a4f26c2b426",
+        "family": "codex",
+        "ms": 358320,
+        "usage": {
+          "input_tokens": 23963,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 17653,
+          "reasoning_output_tokens": 10833
+        }
+      }
+    ],
+    "parsed": 48,
+    "count": 48,
+    "out": [
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "dc79a2202070db86ef6c37dfb3b7decd2735417d253c34aedfe87217c44f642e",
+          "text": "Make behavior or design changes intended for all usages in the shared frontend component itself.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "frontend/**"
+          ],
+          "source": "review",
+          "support": [
+            "refactor debounce logic into the Search component itself, so it applies to everywhere automatically",
+            "Checkbox is a common component that is used in multiple places. You should change the design of the common component and re-use it here"
+          ]
+        },
+        "action": "Make behavior or design changes intended for all usages in the shared frontend component itself.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh53863PrZF",
+            "pr": 23,
+            "kind": "review-summary",
+            "q": "refactor debounce logic into the Search component itself, so it applies to everywhere automatically"
+          },
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh53863XZeg",
+            "pr": 19,
+            "kind": "review-summary",
+            "q": "Checkbox is a common component that is used in multiple places. You should change the design of the common component and re-use it here"
+          }
+        ],
+        "key": "e87c5f5"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "ea03ab3b06e4701d2764a7535badb19c7c58b10fdef4d4bd470c4d625d8e5bb7",
+          "text": "Include the matching `frontend` changes in the same development PR when a backend change would otherwise break the frontend.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "frontend/**"
+          ],
+          "source": "review",
+          "support": [
+            "This will create unwanted behaviour in the main stream branch. Can you organize your changes so they are isolated and not depending on each other?",
+            "Can you push corresponding frontend fixes to this branch? We want to make sure dev branch is working properly."
+          ]
+        },
+        "action": "Include the matching `frontend` changes in the same development PR when a backend change would otherwise break the frontend.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385Zwlr0",
+            "pr": 204,
+            "kind": "review-thread",
+            "q": "This will create unwanted behaviour in the main stream branch. Can you organize your changes so they are isolated and not depending on each other?"
+          },
+          {
+            "id": "gh:conversation:IC_kwDOPUh5387G1ujU",
+            "pr": 289,
+            "kind": "conversation",
+            "q": "Can you push corresponding frontend fixes to this branch? We want to make sure dev branch is working properly."
+          }
+        ],
+        "key": "a58d91a"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "dab856e8bee709972a599d49bdd62ec2fdcd8983c7a9fba3cb6d4f6004a32088",
+          "text": "Reuse a single definition for constants shared across modules, such as table field types or `reservedBuiltInProviderSlugs` from `shared-schemas`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "currently we need to touch so many places when we are just editing 1 constant",
+            "You can get the reservedBuiltInProviderSlugs from shared-schemas, instead of hardcoding them in here"
+          ]
+        },
+        "action": "Reuse a single definition for constants shared across modules, such as table field types or `reservedBuiltInProviderSlugs` from `shared-schemas`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385WYibB",
+            "pr": 34,
+            "kind": "review-thread",
+            "q": "currently we need to touch so many places when we are just editing 1 constant"
+          },
+          {
+            "id": "gh:thread:PRRT_kwDOPUh53850wOX3",
+            "pr": 859,
+            "kind": "review-thread",
+            "q": "You can get the reservedBuiltInProviderSlugs from shared-schemas, instead of hardcoding them in here"
+          }
+        ],
+        "key": "b393984"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "97d9f38a6d6c5b6b846107e2be1e09ad6628bfbd7c04b51acb49ce19ff92858f",
+          "text": "Use `shared-schemas` for the table, record, and storage endpoint contracts so the APIs follow a consistent standard.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "Use shared-schemas for tables, records, storages endpoints"
+          ]
+        },
+        "action": "Use `shared-schemas` for the table, record, and storage endpoint contracts so the APIs follow a consistent standard.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh53867_0os",
+            "pr": 51,
+            "kind": "conversation",
+            "q": "Use shared-schemas for tables, records, storages endpoints"
+          }
+        ],
+        "key": "ece12ab"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "272d8caa394e0b9430f29a27ec5b0febb0bef0e569856349c4c3dc17d1e8518e",
+          "text": "Put types consumed by both the backend and frontend in `shared-schemas`. Both sides should use the same definition.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/**",
+            "frontend/**"
+          ],
+          "source": "review",
+          "support": [
+            "Use shared-schemas for tables, records, storages endpoints",
+            "We can put these types in shared-schemas so both backend & frontend can utilize it. I highly recommend you to try it",
+            "Please keep `NEXT_ACTION` backend-local instead of exporting it from `@insforge/shared-schemas`.",
+            "Use shared-schemas for tables, records, storages endpoints",
+            "We can put these types in shared-schemas so both backend & frontend can utilize it. I highly recommend you to try it",
+            "Please keep `NEXT_ACTION` backend-local instead of exporting it from `@insforge/shared-schemas`."
+          ]
+        },
+        "action": "Put types consumed by both the backend and frontend in `shared-schemas`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh53867_0os",
+            "pr": 51,
+            "kind": "conversation",
+            "q": "Use shared-schemas for tables, records, storages endpoints"
+          },
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385WqoDB",
+            "pr": 58,
+            "kind": "review-thread",
+            "q": "We can put these types in shared-schemas so both backend & frontend can utilize it. I highly recommend you to try it"
+          },
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh5388AAAABAJDl1w",
+            "pr": 1278,
+            "kind": "review-summary",
+            "q": "Please keep `NEXT_ACTION` backend-local instead of exporting it from `@insforge/shared-schemas`."
+          }
+        ],
+        "key": "65b3bf3"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "96f66ebd9c0bf316373fe77d7831649d55cc9e7c96237c0730dbf3bec7abc337",
+          "text": "Keep backend-only response hints such as `NEXT_ACTION` out of `@insforge/shared-schemas`. Exporting them unnecessarily enlarges the shared contract and makes backend messaging harder to change.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "packages/shared-schemas/**"
+          ],
+          "source": "review",
+          "support": [
+            "We can put these types in shared-schemas so both backend & frontend can utilize it. I highly recommend you to try it",
+            "Please keep `NEXT_ACTION` backend-local instead of exporting it from `@insforge/shared-schemas`.",
+            "We can put these types in shared-schemas so both backend & frontend can utilize it. I highly recommend you to try it",
+            "Please keep `NEXT_ACTION` backend-local instead of exporting it from `@insforge/shared-schemas`."
+          ]
+        },
+        "action": "Keep backend-only response hints such as `NEXT_ACTION` out of `@insforge/shared-schemas`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385WqoDB",
+            "pr": 58,
+            "kind": "review-thread",
+            "q": "We can put these types in shared-schemas so both backend & frontend can utilize it. I highly recommend you to try it"
+          },
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh5388AAAABAJDl1w",
+            "pr": 1278,
+            "kind": "review-summary",
+            "q": "Please keep `NEXT_ACTION` backend-local instead of exporting it from `@insforge/shared-schemas`."
+          }
+        ],
+        "key": "1c00c34"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "06152d7abcd9648ee257f0b3b6efec34b596208e34950b42581414ba7458c21a",
+          "text": "Use `camelCase` for API endpoint paths. It matches the repository's TypeScript and OpenAPI use cases.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/src/api/routes/**"
+          ],
+          "source": "review",
+          "support": [
+            "if you are developing an endpoint, make sure that the endpoint path uses cameCase, and the request body parameters use camelCase as well",
+            "if you are developing an endpoint, make sure that the endpoint path uses cameCase, and the request body parameters use camelCase as well"
+          ]
+        },
+        "action": "Use `camelCase` for API endpoint paths.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh53867_0os",
+            "pr": 51,
+            "kind": "conversation",
+            "q": "if you are developing an endpoint, make sure that the endpoint path uses cameCase, and the request body parameters use camelCase as well"
+          }
+        ],
+        "key": "fcc3ff9"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "07e2a6d1db8fe7777800a7a547904ec406de79df18ad42d05012ca0b9aa468b9",
+          "text": "Use `camelCase` for API request-body parameters, retaining `redirect_uri` where it is the OAuth parameter.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "if you are developing an endpoint, make sure that the endpoint path uses cameCase, and the request body parameters use camelCase as well",
+            "Need to switch to camelCase in auth router-level",
+            "for interface or parameter, we should use redirect_uri"
+          ]
+        },
+        "action": "Use `camelCase` for API request-body parameters, retaining `redirect_uri` where it is the OAuth parameter.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh53867_0os",
+            "pr": 51,
+            "kind": "conversation",
+            "q": "if you are developing an endpoint, make sure that the endpoint path uses cameCase, and the request body parameters use camelCase as well"
+          },
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh53864Laka",
+            "pr": 52,
+            "kind": "review-summary",
+            "q": "Need to switch to camelCase in auth router-level"
+          },
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385XuBCZ",
+            "pr": 117,
+            "kind": "review-thread",
+            "q": "for interface or parameter, we should use redirect_uri"
+          }
+        ],
+        "key": "7acc4aa"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "4406edb6eff8724aba7710c6887b85c0da82a5d155ebcb48f2073b0d1d987924",
+          "text": "Use `redirect_uri` in OAuth interfaces and parameters.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "for interface or parameter, we should use redirect_uri"
+          ]
+        },
+        "action": "Use `redirect_uri` in OAuth interfaces and parameters.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385XuBCZ",
+            "pr": 117,
+            "kind": "review-thread",
+            "q": "for interface or parameter, we should use redirect_uri"
+          }
+        ],
+        "key": "c1dac84"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "06b4935c3a9ea5703442597b3bcf2bea810e0932c6469154611ebc83c57b3197",
+          "text": "Keep data returned from the database in `snake_case` in `backend`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/**"
+          ],
+          "source": "review",
+          "support": [
+            "Our database uses snake_case, so all data returned from db should be snake_case."
+          ]
+        },
+        "action": "Keep data returned from the database in `snake_case` in `backend`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:pr:171",
+            "pr": 171,
+            "kind": "pr-text",
+            "q": "Our database uses snake_case, so all data returned from db should be snake_case."
+          }
+        ],
+        "key": "81aae54"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "b70db98ece9898c828a72318f7bffa1831fb658561f7f6b0c5931b614f50a591",
+          "text": "Name routes in `backend/src/api/routes` with a plural final noun and singular words before it.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/src/api/routes/**"
+          ],
+          "source": "review",
+          "support": [
+            "Let's make the convention to be `End with a plural but everything in the front singular`"
+          ]
+        },
+        "action": "Name routes in `backend/src/api/routes` with a plural final noun and singular words before it.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385ZFP9C",
+            "pr": 178,
+            "kind": "review-thread",
+            "q": "Let's make the convention to be `End with a plural but everything in the front singular`"
+          }
+        ],
+        "key": "f9a4a24"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "2db353d2e43b2d5ed35bf4e740fe924bc05bcd9549babbfdf760fdb9a1e77726",
+          "text": "Put main application logic in `backend`, not in the Deno server. The Deno server is for running workers, and its environment differs from regular TypeScript.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/**",
+            "functions/server.ts"
+          ],
+          "source": "review",
+          "support": [
+            "we should rarely change deno server. It's just a place to run workers. Main logic is still our backend",
+            "keep only platform-contract validation, such as rejecting direct `Deno.serve(...)` usage",
+            "we should rarely change deno server. It's just a place to run workers. Main logic is still our backend",
+            "keep only platform-contract validation, such as rejecting direct `Deno.serve(...)` usage"
+          ]
+        },
+        "action": "Put main application logic in `backend`, not in the Deno server.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh53868MDrX",
+            "pr": 61,
+            "kind": "conversation",
+            "q": "we should rarely change deno server. It's just a place to run workers. Main logic is still our backend"
+          },
+          {
+            "id": "gh:conversation:IC_kwDOPUh5388AAAABDFMc8g",
+            "pr": 1313,
+            "kind": "conversation",
+            "q": "keep only platform-contract validation, such as rejecting direct `Deno.serve(...)` usage"
+          }
+        ],
+        "key": "d85d650"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "ed906a6840f166ef00bbbc421967970ff3f5d0443b4b8ac0622a47772aed81a6",
+          "text": "In `backend/src/services/functions/`, limit API-layer function validation to platform-contract checks, such as rejecting direct `Deno.serve(...)` calls. Runtime isolation belongs to the execution provider; broad regex checks are hard to maintain and cause false positives.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/src/services/functions/**"
+          ],
+          "source": "review",
+          "support": [
+            "we should rarely change deno server. It's just a place to run workers. Main logic is still our backend",
+            "keep only platform-contract validation, such as rejecting direct `Deno.serve(...)` usage",
+            "we should rarely change deno server. It's just a place to run workers. Main logic is still our backend",
+            "keep only platform-contract validation, such as rejecting direct `Deno.serve(...)` usage"
+          ]
+        },
+        "action": "In `backend/src/services/functions/`, limit API-layer function validation to platform-contract checks, such as rejecting direct `Deno.serve(...)` calls.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh53868MDrX",
+            "pr": 61,
+            "kind": "conversation",
+            "q": "we should rarely change deno server. It's just a place to run workers. Main logic is still our backend"
+          },
+          {
+            "id": "gh:conversation:IC_kwDOPUh5388AAAABDFMc8g",
+            "pr": 1313,
+            "kind": "conversation",
+            "q": "keep only platform-contract validation, such as rejecting direct `Deno.serve(...)` usage"
+          }
+        ],
+        "key": "be6204d"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "6f3f4bc09cb88f3b5db9a2aacc500443ffa841e32d7808f34dd03e635f66af42",
+          "text": "Drop unrelated `package-lock.json` changes when the PR does not change packages.",
+          "kind": "decision",
+          "route": "decision",
+          "scope": [
+            "package-lock.json"
+          ],
+          "source": "review",
+          "support": [
+            "please try to only commit the issue relevant files, from the package.json file changes I see you are just changing the package orders.",
+            "Let's discard the package-lock change since you are not changing the packages"
+          ]
+        },
+        "action": "Drop unrelated `package-lock.json` changes when the PR does not change packages.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh5387H_dDb",
+            "pr": 484,
+            "kind": "review-summary",
+            "q": "please try to only commit the issue relevant files, from the package.json file changes I see you are just changing the package orders."
+          },
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385fHYOW",
+            "pr": 500,
+            "kind": "review-thread",
+            "q": "Let's discard the package-lock change since you are not changing the packages"
+          }
+        ],
+        "key": "3a18c81"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "20fe89b1cdac91fc22201daa84c73958ac5f307978982b31c1ed7beb8606d1e7",
+          "text": "Put database operations in a `backend/src/services` file rather than writing them inline in `backend/src/api/routes`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/src/api/routes/**",
+            "backend/src/services/**"
+          ],
+          "source": "review",
+          "support": [
+            "database operations should go into a service file instead of writing inline in the router layer"
+          ]
+        },
+        "action": "Put database operations in a `backend/src/services` file rather than writing them inline in `backend/src/api/routes`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh53872eBTY",
+            "pr": 1115,
+            "kind": "review-summary",
+            "q": "database operations should go into a service file instead of writing inline in the router layer"
+          }
+        ],
+        "key": "910df35"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "c917499c58cdc7603fd10450918e7ca6e8647b8320a515ca3daa53f45d23694c",
+          "text": "Put frontend helpers used by many modules in `lib/utils/` for now, so those modules can use a common implementation.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "frontend/**"
+          ],
+          "source": "review",
+          "support": [
+            "If a helper function is shared/used by many modules, then it should be placed in the common folder (lib/utils/) for now"
+          ]
+        },
+        "action": "Put frontend helpers used by many modules in `lib/utils/` for now, so those modules can use a common implementation.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385bnIm8",
+            "pr": 275,
+            "kind": "review-thread",
+            "q": "If a helper function is shared/used by many modules, then it should be placed in the common folder (lib/utils/) for now"
+          }
+        ],
+        "key": "3b84a44"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "37561658d04a3a387b11c13cb58ea20e5464167896034c26590f26e1fa9c00d4",
+          "text": "Do not target the bare `dev` branch for pull requests.",
+          "kind": "rule",
+          "route": "process-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "We should not use dev branch itself anymore. And all dev branch will start with the date"
+          ]
+        },
+        "action": "Do not target the bare `dev` branch for pull requests.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh5386-nlG6",
+            "pr": 117,
+            "kind": "conversation",
+            "q": "We should not use dev branch itself anymore. And all dev branch will start with the date"
+          }
+        ],
+        "key": "d42f81c"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "694b027e11d984dcb6e2e93ce65ab862f04513665e35c5849e155d8fa42ad11b",
+          "text": "Update the specification in `openapi/` when changing the API contract.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "openapi/**"
+          ],
+          "source": "review",
+          "support": [
+            "Update docs, yaml files and test scripts to reflect this change.",
+            "The API/docs are still stale after removing signInRedirectTo.",
+            "needed to update opeapi spec doc, and review it for further prs"
+          ]
+        },
+        "action": "Update the specification in `openapi/` when changing the API contract.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh53867_0os",
+            "pr": 51,
+            "kind": "conversation",
+            "q": "Update docs, yaml files and test scripts to reflect this change."
+          },
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh5387s1S_f",
+            "pr": 918,
+            "kind": "review-summary",
+            "q": "The API/docs are still stale after removing signInRedirectTo."
+          },
+          {
+            "id": "gh:conversation:IC_kwDOPUh5388AAAABB56CCg",
+            "pr": 1244,
+            "kind": "conversation",
+            "q": "needed to update opeapi spec doc, and review it for further prs"
+          }
+        ],
+        "key": "5a1c986"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "03146a28b9f3b02f3123f168253db017e8432297b35bf0e275e55dbba13d5f3a",
+          "text": "Update the corresponding user documentation when changing public auth behavior, AI SDK usage, or realtime retention.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "we also need to change the doc to account for this new change",
+            "we would need to update the ai sdk reference doc right?",
+            "update the doc accordingly",
+            "The API/docs are still stale after removing signInRedirectTo."
+          ]
+        },
+        "action": "Update the corresponding user documentation when changing public auth behavior, AI SDK usage, or realtime retention.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385pD5sm",
+            "pr": 694,
+            "kind": "review-thread",
+            "q": "we also need to change the doc to account for this new change"
+          },
+          {
+            "id": "gh:conversation:IC_kwDOPUh5387grEMj",
+            "pr": 706,
+            "kind": "conversation",
+            "q": "we would need to update the ai sdk reference doc right?"
+          },
+          {
+            "id": "gh:thread:PRRT_kwDOPUh53850tkux",
+            "pr": 885,
+            "kind": "review-thread",
+            "q": "update the doc accordingly"
+          },
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh5387s1S_f",
+            "pr": 918,
+            "kind": "review-summary",
+            "q": "The API/docs are still stale after removing signInRedirectTo."
+          }
+        ],
+        "key": "b22e599"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "fec0ff78d97b5f3820b7b342c1286ffbffabee032a5d323cd4ec8b5661d2e188",
+          "text": "Avoid emerald or green visual feedback in the frontend light theme.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "frontend/**"
+          ],
+          "source": "review",
+          "support": [
+            "The visual feedback in light theme shouldn't be emerald. We have no green in the light theme palette"
+          ]
+        },
+        "action": "Avoid emerald or green visual feedback in the frontend light theme.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh5387Dkayh",
+            "pr": 312,
+            "kind": "review-summary",
+            "q": "The visual feedback in light theme shouldn't be emerald. We have no green in the light theme palette"
+          }
+        ],
+        "key": "8ccd7c5"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "15e32b134b8a0704e4b4017eb59fb3c86bb38c9eebf86ffecb2254e86e814df2",
+          "text": "Name shared contract files in `packages/shared-schemas` using the existing `*.schema.ts` or `*-api.schema.ts` format.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "packages/shared-schemas/**"
+          ],
+          "source": "review",
+          "support": [
+            "The rest of this package uses `*.schema.ts` / `*-api.schema.ts` for shared contracts"
+          ]
+        },
+        "action": "Name shared contract files in `packages/shared-schemas` using the existing `*.schema.ts` or `*-api.schema.ts` format.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh5388AAAABAJDl1w",
+            "pr": 1278,
+            "kind": "review-summary",
+            "q": "The rest of this package uses `*.schema.ts` / `*-api.schema.ts` for shared contracts"
+          }
+        ],
+        "key": "50956ff"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "f43f1823cdd8d2d1ac9f5dce89709dd4dc136b1f68b438955d91290f6661db1f",
+          "text": "Use the existing `system.update_updated_at()` trigger function in migrations that need to maintain `updated_at`. The database should update the timestamp automatically on changes.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/src/infra/database/migrations/**"
+          ],
+          "source": "review",
+          "support": [
+            "it's better to add a trigger for updated_at at pgsql database level?",
+            "there is a pre-defined handy update trigger in migration file 000. You can check other migration files to understand how to use it. I would like to reuse that",
+            "use system.update_updated_at() to update update_at automatically on changes",
+            "it's better to add a trigger for updated_at at pgsql database level?",
+            "there is a pre-defined handy update trigger in migration file 000. You can check other migration files to understand how to use it. I would like to reuse that",
+            "use system.update_updated_at() to update update_at automatically on changes"
+          ]
+        },
+        "action": "Use the existing `system.update_updated_at()` trigger function in migrations that need to maintain `updated_at`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh5387Ldpic",
+            "pr": 447,
+            "kind": "conversation",
+            "q": "it's better to add a trigger for updated_at at pgsql database level?"
+          },
+          {
+            "id": "gh:conversation:IC_kwDOPUh5387LgrqW",
+            "pr": 447,
+            "kind": "conversation",
+            "q": "there is a pre-defined handy update trigger in migration file 000. You can check other migration files to understand how to use it. I would like to reuse that"
+          },
+          {
+            "id": "gh:thread:PRRT_kwDOPUh53850thGL",
+            "pr": 885,
+            "kind": "review-thread",
+            "q": "use system.update_updated_at() to update update_at automatically on changes"
+          }
+        ],
+        "key": "64203d2"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "a01aba4ce8316587e295e73466e3d0afbab4715d6bf3a83a26628c555250bfe6",
+          "text": "Make every migration in `backend/src/infra/database/migrations` idempotent.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/src/infra/database/migrations/**"
+          ],
+          "source": "review",
+          "support": [
+            "all migration files need to be idemponent"
+          ]
+        },
+        "action": "Make every migration in `backend/src/infra/database/migrations` idempotent.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh5388AAAABB6aDrA",
+            "pr": 1246,
+            "kind": "conversation",
+            "q": "all migration files need to be idemponent"
+          }
+        ],
+        "key": "972fb01"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "f505e742effa8938900802e0c099b429c141fb4a0505da0f4c83318f93145084",
+          "text": "Set cookie security in `backend/src/utils/cookies.ts` from the request's `secure` property or an environment variable, not from `isCloud`.",
+          "kind": "pitfall",
+          "route": "pitfall",
+          "scope": [
+            "backend/src/utils/cookies.ts"
+          ],
+          "source": "review",
+          "support": [
+            "You should use the secure property from request or environment variable",
+            "Self hosted project will have https protocol as well, only local development use http",
+            "we should not do it in any of the basic infra"
+          ]
+        },
+        "action": "Set cookie security in `backend/src/utils/cookies.ts` from the request's `secure` property or an environment variable, not from `isCloud`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385mL3qv",
+            "pr": 622,
+            "kind": "review-thread",
+            "q": "You should use the secure property from request or environment variable"
+          },
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh5387WBbJp",
+            "pr": 649,
+            "kind": "review-summary",
+            "q": "Self hosted project will have https protocol as well, only local development use http"
+          },
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh5387WPl9I",
+            "pr": 649,
+            "kind": "review-summary",
+            "q": "we should not do it in any of the basic infra"
+          }
+        ],
+        "key": "ed2c26e"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "46b8444c14d3e34c39ed4ec05830a7a0c387ff48841a54674d294836e4c64e3a",
+          "text": "Keep `isCloudEnvironment` out of basic backend infrastructure.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/**"
+          ],
+          "source": "review",
+          "support": [
+            "we should not do it in any of the basic infra"
+          ]
+        },
+        "action": "Keep `isCloudEnvironment` out of basic backend infrastructure.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh5387WPl9I",
+            "pr": 649,
+            "kind": "review-summary",
+            "q": "we should not do it in any of the basic infra"
+          }
+        ],
+        "key": "ecb35fd"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "d73e1cbcc7e2a4ae02ff2a8d7b8ff425ec3364cb926931c1db8c397859d524b4",
+          "text": "Use a single create/edit form dialog in `frontend` when the create form is a superset of the edit form, hiding create-only fields in edit mode.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "frontend/**"
+          ],
+          "source": "review",
+          "support": [
+            "This follows other form conventions too.",
+            "use a create/edit mode which follows the pattern of similar form dialogs in other features"
+          ]
+        },
+        "action": "Use a single create/edit form dialog in `frontend` when the create form is a superset of the edit form, hiding create-only fields in edit mode.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385bVDbk",
+            "pr": 267,
+            "kind": "review-thread",
+            "q": "This follows other form conventions too."
+          },
+          {
+            "id": "gh:thread:PRRT_kwDOPUh53850Tcrh",
+            "pr": 838,
+            "kind": "review-thread",
+            "q": "use a create/edit mode which follows the pattern of similar form dialogs in other features"
+          }
+        ],
+        "key": "d80c283"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "ed1a516490531f03e200f9c6183abaf0d936caad760176e37bdc3307f049fe26",
+          "text": "Use the existing `useConfirm` hook for confirmation prompts in `frontend` instead of the system confirm dialog.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "frontend/**"
+          ],
+          "source": "review",
+          "support": [
+            "We should have a useConfrim utility hook",
+            "Don't use system confirm, there is a useConfirm hook"
+          ]
+        },
+        "action": "Use the existing `useConfirm` hook for confirmation prompts in `frontend` instead of the system confirm dialog.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385iIYhK",
+            "pr": 573,
+            "kind": "review-thread",
+            "q": "We should have a useConfrim utility hook"
+          },
+          {
+            "id": "gh:thread:PRRT_kwDOPUh53850tahs",
+            "pr": 885,
+            "kind": "review-thread",
+            "q": "Don't use system confirm, there is a useConfirm hook"
+          }
+        ],
+        "key": "9eecc51"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "cc11d7411ccd07804b89c71910331fa7e4da6d3319de248d7f34ea5ece20f1f0",
+          "text": "Prefer mirroring security settings that apply to both environments in `docker-compose.yml` and `docker-compose.prod.yml`, so the protection is consistent in development and production.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "docker-compose.yml",
+            "docker-compose.prod.yml"
+          ],
+          "source": "review",
+          "support": [
+            "Maybe we should add to docker-compose.prod.yml too.",
+            "--allow-read` without a path argument grants the Deno server process read access to the **entire container filesystem"
+          ]
+        },
+        "action": "Prefer mirroring security settings that apply to both environments in `docker-compose.yml` and `docker-compose.prod.yml`, so the protection is consistent in development and production.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh53850TSWo",
+            "pr": 839,
+            "kind": "review-thread",
+            "q": "Maybe we should add to docker-compose.prod.yml too."
+          },
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh53875BmbH",
+            "pr": 1137,
+            "kind": "review-summary",
+            "q": "--allow-read` without a path argument grants the Deno server process read access to the **entire container filesystem"
+          }
+        ],
+        "key": "8470bf4"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "9c7029d9fa75fd75e104099027b371a2669ea917a1507f95bd04b339561066e1",
+          "text": "Add at least one test for each new behavior, as required by the `insforge-development` skill.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "The `insforge-development` skill requires at least one test per new behavior, and a regression test for any bug fix.",
+            "The insforge-development skill requires every new behavior to have at least one test.",
+            "Per project TDD conventions (\"every new behavior has at least one test\")"
+          ]
+        },
+        "action": "Add at least one test for each new behavior, as required by the `insforge-development` skill.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh53878oqb9",
+            "pr": 1208,
+            "kind": "review-summary",
+            "q": "The `insforge-development` skill requires at least one test per new behavior, and a regression test for any bug fix."
+          },
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh5387_5kSg",
+            "pr": 1268,
+            "kind": "review-summary",
+            "q": "The insforge-development skill requires every new behavior to have at least one test."
+          },
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh5388AAAABAbYkig",
+            "pr": 1310,
+            "kind": "review-summary",
+            "q": "Per project TDD conventions (\"every new behavior has at least one test\")"
+          }
+        ],
+        "key": "6069de3"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "cdecf009eb6c8b29e90908c37f3767a8144d75468d147060685107a95b94bca4",
+          "text": "Add a regression test for every bug fix that fails on `main` and passes on the fix branch.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "The project's TDD discipline requires a regression test for every bug fix",
+            "The `insforge-development` skill requires that every bug fix have a regression test that fails on `main` and passes on the branch.",
+            "The `insforge-development` skill requires at least one test per new behavior, and a regression test for any bug fix."
+          ]
+        },
+        "action": "Add a regression test for every bug fix that fails on `main` and passes on the fix branch.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh53874zyCb",
+            "pr": 1149,
+            "kind": "review-summary",
+            "q": "The project's TDD discipline requires a regression test for every bug fix"
+          },
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh53874_CLg",
+            "pr": 1153,
+            "kind": "review-summary",
+            "q": "The `insforge-development` skill requires that every bug fix have a regression test that fails on `main` and passes on the branch."
+          },
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh53878oqb9",
+            "pr": 1208,
+            "kind": "review-summary",
+            "q": "The `insforge-development` skill requires at least one test per new behavior, and a regression test for any bug fix."
+          }
+        ],
+        "key": "7c2041f"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "3dc2f9e3f243e09af6d8c330dcb9937eed1f2cf501827ad94e2ffab5a1b6d5a0",
+          "text": "In `backend/tests`, clean up database resources created by integration tests after each test, whether it passes or fails.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/tests/**"
+          ],
+          "source": "review",
+          "support": [
+            "Since these integrations actually populates the current db, we want to clean it up after every tests(no matter if it succeeded or failed) else it would affect my subsequent tests."
+          ]
+        },
+        "action": "In `backend/tests`, clean up database resources created by integration tests after each test, whether it passes or fails.",
+        "status": "proposed",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh5387NdFuq",
+            "pr": 518,
+            "kind": "conversation",
+            "q": "Since these integrations actually populates the current db, we want to clean it up after every tests(no matter if it succeeded or failed) else it would affect my subsequent tests."
+          }
+        ],
+        "key": "e86c9bf"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "688970f7df4de1ecf416f664542af8647ac881b23dbd6e44be37cc8afb6193ce",
+          "text": "Exercise complete affected auth flows when changing authentication behavior.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "can you make sure auth component still works with this change?",
+            "A complete authentication flow should be the following",
+            "Double check every auth flow where redirect is involved, like sign-in, sign-up, oauth, verify-email, reset-password, etc."
+          ]
+        },
+        "action": "Exercise complete affected auth flows when changing authentication behavior.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh5387bTR2W",
+            "pr": 712,
+            "kind": "review-summary",
+            "q": "can you make sure auth component still works with this change?"
+          },
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh5387r4cR7",
+            "pr": 859,
+            "kind": "review-summary",
+            "q": "A complete authentication flow should be the following"
+          },
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh5387sRN9h",
+            "pr": 918,
+            "kind": "review-summary",
+            "q": "Double check every auth flow where redirect is involved, like sign-in, sign-up, oauth, verify-email, reset-password, etc."
+          }
+        ],
+        "key": "17cc657"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "e0c91c27b6abd33ccd84ee296ed2293b8c66d5ac9e8fee70de08b272ef29b36d",
+          "text": "For SDK methods that match OpenAI in `docs/sdks/typescript/ai.mdx`, document the input and output parameters and give one short, generic example. Coding agents should be able to extrapolate from it.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "docs/sdks/typescript/ai.mdx"
+          ],
+          "source": "review",
+          "support": [
+            "if the sdk matches openai just give the input,output param and 1 example is enough.",
+            "keep it short and generic. Ideally coding agents should be able to extrapolate the inforamtion",
+            "if the sdk matches openai just give the input,output param and 1 example is enough.",
+            "keep it short and generic. Ideally coding agents should be able to extrapolate the inforamtion"
+          ]
+        },
+        "action": "For SDK methods that match OpenAI in `docs/sdks/typescript/ai.mdx`, document the input and output parameters and give one short, generic example.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385qpA1M",
+            "pr": 726,
+            "kind": "review-thread",
+            "q": "if the sdk matches openai just give the input,output param and 1 example is enough."
+          },
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385vMZq1",
+            "pr": 794,
+            "kind": "review-thread",
+            "q": "keep it short and generic. Ideally coding agents should be able to extrapolate the inforamtion"
+          }
+        ],
+        "key": "3e44389"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "cc491f33e9a6fb1a981acdd81533492bfbe1863e10f7073d108e1c87efad9ada",
+          "text": "Explicitly flag breaking changes in the affected documentation when altering REST API response shapes or restricting external network access in `functions/server.ts`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "docs/sdks/rest/ai.mdx",
+            "functions/server.ts"
+          ],
+          "source": "review",
+          "support": [
+            "must be explicitly documented as a breaking change and validated with the product team",
+            "A `<Warning>` block noting the shape change (and the old format for reference) would help clients who upgrade."
+          ]
+        },
+        "action": "Explicitly flag breaking changes in the affected documentation when altering REST API response shapes or restricting external network access in `functions/server.ts`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh53879SuNh",
+            "pr": 1137,
+            "kind": "review-summary",
+            "q": "must be explicitly documented as a breaking change and validated with the product team"
+          },
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh5388AAAABAFAryQ",
+            "pr": 1276,
+            "kind": "review-summary",
+            "q": "A `<Warning>` block noting the shape change (and the old format for reference) would help clients who upgrade."
+          }
+        ],
+        "key": "b3629f7"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "360aa54003fd6b984201cc6e90637f47f7cb47edd4dbc4f8ccefda8853ce3c1b",
+          "text": "Check MCP, SDK, and CLI consumers before changing strings returned as error codes by live API endpoints.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "backward compatible, this is very important for a stable release.",
+            "has not yet verified whether the MCP, SDK, or CLI consume those strings programmatically. That gap must be resolved before merge."
+          ]
+        },
+        "action": "Check MCP, SDK, and CLI consumers before changing strings returned as error codes by live API endpoints.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh5387rgBg6",
+            "pr": 859,
+            "kind": "review-summary",
+            "q": "backward compatible, this is very important for a stable release."
+          },
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh5388AAAABAHoe2w",
+            "pr": 1278,
+            "kind": "review-summary",
+            "q": "has not yet verified whether the MCP, SDK, or CLI consume those strings programmatically. That gap must be resolved before merge."
+          }
+        ],
+        "key": "d348a62"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "34fef489b91d37b47c24be2bd29fcc8783adad9fec4b31c34ab479c65c1e5511",
+          "text": "Run query sanitization before executing raw SQL in `backend/src/services/database/database-advance.service.ts`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/src/services/database/database-advance.service.ts"
+          ],
+          "source": "review",
+          "support": [
+            "we always run sanitize query before execute raw sql"
+          ]
+        },
+        "action": "Run query sanitization before executing raw SQL in `backend/src/services/database/database-advance.service.ts`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385n2FYf",
+            "pr": 671,
+            "kind": "review-thread",
+            "q": "we always run sanitize query before execute raw sql"
+          }
+        ],
+        "key": "4f2f24a"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "06c31a4922b9fb931a400b08c5e035d28f15640995e1106eb271aaa5de8d9156",
+          "text": "Enforce fine-grained restrictions on the `raw-sql` MCP tool in the application layer.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "the issue ticket only wants to forbid user deletions from coding agent using raw-sql mcp tool. We still need to allow agent to access the auth schema in different ways",
+            "I treat database restrictions as foundational safeguards, while the more fine grained restirciton lives at the application layer."
+          ]
+        },
+        "action": "Enforce fine-grained restrictions on the `raw-sql` MCP tool in the application layer.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh5387cyueM",
+            "pr": 671,
+            "kind": "conversation",
+            "q": "the issue ticket only wants to forbid user deletions from coding agent using raw-sql mcp tool. We still need to allow agent to access the auth schema in different ways"
+          },
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385o2FFn",
+            "pr": 699,
+            "kind": "review-thread",
+            "q": "I treat database restrictions as foundational safeguards, while the more fine grained restirciton lives at the application layer."
+          }
+        ],
+        "key": "697ce6d"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "94d708b29df0be6b8c3edcf44bcba82ba4ec7f1454cf6ab07795c445fbbe1998",
+          "text": "Keep an empty allowed redirect URL list permissive in `backend/src/services/auth/`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/src/services/auth/**"
+          ],
+          "source": "review",
+          "support": [
+            "we allow empty allowed list to be permissive to improve DX and lower development frictions"
+          ]
+        },
+        "action": "Keep an empty allowed redirect URL list permissive in `backend/src/services/auth/`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh5388AAAABBkPpjw",
+            "pr": 1214,
+            "kind": "conversation",
+            "q": "we allow empty allowed list to be permissive to improve DX and lower development frictions"
+          }
+        ],
+        "key": "7263855"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "2458416f619364e96c2838fb5e02abdc41c956191fe8981560c1c18d87d8d7b1",
+          "text": "In `packages/shared-schemas/src/metadata.schema.ts`, keep new admin-only `authConfigSchema` fields in the `publicAuthConfigSchema` omit list unless they are deliberately exposed. The safer default is admin-only.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "packages/shared-schemas/src/metadata.schema.ts"
+          ],
+          "source": "review",
+          "support": [
+            "we should let authMetadataSchema returns the full authConfigSchema, and let publicAuthConfigSchema omits the sensitives ones",
+            "new admin-only fields go in `authConfigSchema` and appear in admin automatically. To expose a field publicly you have to actively REMOVE it from the omit list",
+            "we should let authMetadataSchema returns the full authConfigSchema, and let publicAuthConfigSchema omits the sensitives ones",
+            "new admin-only fields go in `authConfigSchema` and appear in admin automatically. To expose a field publicly you have to actively REMOVE it from the omit list"
+          ]
+        },
+        "action": "In `packages/shared-schemas/src/metadata.schema.ts`, keep new admin-only `authConfigSchema` fields in the `publicAuthConfigSchema` omit list unless they are deliberately exposed.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5386Aciff",
+            "pr": 1216,
+            "kind": "review-thread",
+            "q": "we should let authMetadataSchema returns the full authConfigSchema, and let publicAuthConfigSchema omits the sensitives ones"
+          },
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5386Aciff",
+            "pr": 1216,
+            "kind": "review-thread",
+            "q": "new admin-only fields go in `authConfigSchema` and appear in admin automatically. To expose a field publicly you have to actively REMOVE it from the omit list"
+          }
+        ],
+        "key": "b62be2b"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "3a9a6957a8e897585bbdf7d20b223392a2a3abe6905b4a0b8ad6aab64f030a71",
+          "text": "Do not add explicit TypeScript `any` types.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "Also don't use any type to increase our tech debt, it's already high"
+          ]
+        },
+        "action": "Do not add explicit TypeScript `any` types.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385Zb28M",
+            "pr": 188,
+            "kind": "review-thread",
+            "q": "Also don't use any type to increase our tech debt, it's already high"
+          }
+        ],
+        "key": "9dda5f6"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "7adbcf55b5c23e38ec0597232a44bf36b9a36d1a11b24d5e32c6171ea0996c30",
+          "text": "Do not guard React rendering in `frontend` with `items.length && <Component />`. React renders `0` when the length is zero.",
+          "kind": "pitfall",
+          "route": "pitfall",
+          "scope": [
+            "frontend/**"
+          ],
+          "source": "review",
+          "support": [
+            "We can't use `{sth.length && < .../>}` to do conditional rendering because react will render 0 if the length is 0.",
+            "We can't use `{sth.length && < .../>}` to do conditional rendering because react will render 0 if the length is 0."
+          ]
+        },
+        "action": "Do not guard React rendering in `frontend` with `items.length && <Component />`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:pr:498",
+            "pr": 498,
+            "kind": "pr-text",
+            "q": "We can't use `{sth.length && < .../>}` to do conditional rendering because react will render 0 if the length is 0."
+          }
+        ],
+        "key": "6c8b27b"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "f6e15edaff15034f02019ae62909e2423e44b1a3d66aaf40c24160c7b2ccc920",
+          "text": "Return arrays from database records API GET endpoints, including queries for a single record.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "yup that is the pattern."
+          ]
+        },
+        "action": "Return arrays from database records API GET endpoints, including queries for a single record.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh5387AUpJG",
+            "pr": 154,
+            "kind": "conversation",
+            "q": "yup that is the pattern."
+          }
+        ],
+        "key": "feb0ab8"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "ec93714a027e399fcb5349c70b825e32d897b94287af049824b9d00390ad2738",
+          "text": "Prefer the header `Prefer: return=representation` for database API write requests.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "Prefer: return=representation"
+          ]
+        },
+        "action": "Prefer the header `Prefer: return=representation` for database API write requests.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh5387AUpJG",
+            "pr": 154,
+            "kind": "conversation",
+            "q": "Prefer: return=representation"
+          }
+        ],
+        "key": "2d226c4"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "9527520438c2441328fb2cc1c98b013df22d37634fecca85813e3f57b6229763",
+          "text": "In `docs/insforge-instructions-sdk.md`, use the URL returned by the upload to access the uploaded file.",
+          "kind": "pitfall",
+          "route": "pitfall",
+          "scope": [
+            "docs/insforge-instructions-sdk.md"
+          ],
+          "source": "review",
+          "support": [
+            "You MUST use the returned url for accessing the file after upload"
+          ]
+        },
+        "action": "In `docs/insforge-instructions-sdk.md`, use the URL returned by the upload to access the uploaded file.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh5387JZDVK",
+            "pr": 328,
+            "kind": "conversation",
+            "q": "You MUST use the returned url for accessing the file after upload"
+          }
+        ],
+        "key": "464866a"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "df8912e9f10b132babcaf31a6c09dd7c8d19f12484b9dada92817769557fe7d4",
+          "text": "Keep RPC routes in `rpc.routes.ts` under `backend/src/api/routes/database/`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/src/api/routes/database/rpc.routes.ts"
+          ],
+          "source": "review",
+          "support": [
+            "Can we move this router to a separate file rpc.routes.ts?"
+          ]
+        },
+        "action": "Keep RPC routes in `rpc.routes.ts` under `backend/src/api/routes/database/`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385o2eFh",
+            "pr": 678,
+            "kind": "review-thread",
+            "q": "Can we move this router to a separate file rpc.routes.ts?"
+          }
+        ],
+        "key": "8ce2662"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "e55714ce2c298d007e4de37935e5dd912559024aa612b73640e9e993c2869607",
+          "text": "Soft-delete secrets in `backend/src/api/routes/secrets` rather than hard-deleting them.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/src/api/routes/secrets/**"
+          ],
+          "source": "review",
+          "support": [
+            "we would still what to use soft delete overall"
+          ]
+        },
+        "action": "Soft-delete secrets in `backend/src/api/routes/secrets` rather than hard-deleting them.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh5387kJ7UG",
+            "pr": 755,
+            "kind": "conversation",
+            "q": "we would still what to use soft delete overall"
+          }
+        ],
+        "key": "ee2a83d"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "2fd91ca55dcaff6f0ddb3dc081ec4d2f8d038021227009e1a4db00d6ab7bcd2f",
+          "text": "Mark local MCP configuration as recommended in `docs/mcp-setup.mdx` while it remains the preferred configuration.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "docs/mcp-setup.mdx"
+          ],
+          "source": "review",
+          "support": [
+            "to signify we prefer local mcp right now"
+          ]
+        },
+        "action": "Mark local MCP configuration as recommended in `docs/mcp-setup.mdx` while it remains the preferred configuration.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385v5IQx",
+            "pr": 803,
+            "kind": "review-thread",
+            "q": "to signify we prefer local mcp right now"
+          }
+        ],
+        "key": "c14b075"
+      },
+      {
+        "name": "insforge",
+        "arm": "v33",
+        "gate": {
+          "id": "e35e93e6d9da961e56ee056e2d2c5273b4bbe1f5dd4277e2819e688b56078602",
+          "text": "Preserve `config_id` on AI usage records rather than setting it to `null`.",
+          "kind": "pitfall",
+          "route": "pitfall",
+          "scope": [
+            "backend/src/services/ai/**",
+            "backend/src/infra/database/migrations/**"
+          ],
+          "source": "review",
+          "support": [
+            "config_id should never be set to null which is the standard audit design"
+          ]
+        },
+        "action": "Preserve `config_id` on AI usage records rather than setting it to `null`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh5387qxcjS",
+            "pr": 804,
+            "kind": "conversation",
+            "q": "config_id should never be set to null which is the standard audit design"
+          }
+        ],
+        "key": "082a779"
+      }
+    ]
+  },
+  {
+    "name": "insforge",
+    "arm": "rev",
+    "drops": {
+      "unnamed": 14,
+      "support": 4,
+      "invalid-claim-or-scope": 5,
+      "decision-evidence": 1
+    },
+    "costs": [
+      {
+        "id": "98d2b597913d5aa9",
+        "family": "codex",
+        "ms": 264246,
+        "usage": {
+          "input_tokens": 23493,
+          "cached_input_tokens": 4480,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 12968,
+          "reasoning_output_tokens": 9393
+        }
+      }
+    ],
+    "parsed": 42,
+    "count": 42,
+    "out": [
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "2e7bcb9c2a38b9d2ebf83f8ed2837e61382dddb11d95b9410847da63dfd8e540",
+          "text": "When changing frontend styling, keep added styles to a minimum.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "frontend/**"
+          ],
+          "source": "review",
+          "support": [
+            "Let's keep styles as minimum as possible."
+          ]
+        },
+        "action": "When changing frontend styling, keep added styles to a minimum.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385WMgND",
+            "pr": 24,
+            "kind": "review-thread",
+            "q": "Let's keep styles as minimum as possible."
+          }
+        ],
+        "key": "6687302"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "5522a7a9358d4699340999a43f4ffb6503702210f584db13d2ab58c0b026a375",
+          "text": "Keep pull requests focused on the issue; leave out unrelated edits such as reordering unchanged dependencies in `package.json`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "please try to only commit the issue relevant files, from the package.json file changes I see you are just changing the package orders.",
+            "please focus on the issue, try to avoid un-related changes"
+          ]
+        },
+        "action": "Keep pull requests focused on the issue; leave out unrelated edits such as reordering unchanged dependencies in `package.json`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh5387H_dDb",
+            "pr": 484,
+            "kind": "review-summary",
+            "q": "please try to only commit the issue relevant files, from the package.json file changes I see you are just changing the package orders."
+          },
+          {
+            "id": "gh:thread:PRRT_kwDOPUh53850Ta5E",
+            "pr": 838,
+            "kind": "review-thread",
+            "q": "please focus on the issue, try to avoid un-related changes"
+          }
+        ],
+        "key": "5a8ae3b"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "439d10a85dc2fd90fa8e67323f2d151e158fba65f11a77fb27339a80a86a565a",
+          "text": "Use `shared-schemas` for the tables, records, and storage endpoints.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/src/api/routes/**"
+          ],
+          "source": "review",
+          "support": [
+            "Use shared-schemas for tables, records, storages endpoints"
+          ]
+        },
+        "action": "Use `shared-schemas` for the tables, records, and storage endpoints.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh53867_0os",
+            "pr": 51,
+            "kind": "conversation",
+            "q": "Use shared-schemas for tables, records, storages endpoints"
+          }
+        ],
+        "key": "c9ed188"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "1ab1a8d14940703e6e2fbce774c72578029602a5d762adc2a372b695a3bb7f6a",
+          "text": "When developing an API endpoint, use `camelCase` for its path and request-body parameters, preserving `redirect_uri` where the OAuth parameter convention applies.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/src/api/routes/**"
+          ],
+          "source": "review",
+          "support": [
+            "if you are developing an endpoint, make sure that the endpoint path uses cameCase, and the request body parameters use camelCase as well",
+            "for interface or parameter, we should use redirect_uri"
+          ]
+        },
+        "action": "When developing an API endpoint, use `camelCase` for its path and request-body parameters, preserving `redirect_uri` where the OAuth parameter convention applies.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh53867_0os",
+            "pr": 51,
+            "kind": "conversation",
+            "q": "if you are developing an endpoint, make sure that the endpoint path uses cameCase, and the request body parameters use camelCase as well"
+          },
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385XuBCZ",
+            "pr": 117,
+            "kind": "review-thread",
+            "q": "for interface or parameter, we should use redirect_uri"
+          }
+        ],
+        "key": "be86cff"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "a422d71221c3894309da4ab0f8861c217aad6f62a1a3cd609b7b901c08b61a88",
+          "text": "Use `redirect_uri` for the redirect field in OAuth interfaces and parameters.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/src/types/auth.ts"
+          ],
+          "source": "review",
+          "support": [
+            "for interface or parameter, we should use redirect_uri"
+          ]
+        },
+        "action": "Use `redirect_uri` for the redirect field in OAuth interfaces and parameters.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385XuBCZ",
+            "pr": 117,
+            "kind": "review-thread",
+            "q": "for interface or parameter, we should use redirect_uri"
+          }
+        ],
+        "key": "14f9809"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "f0805503aba15c1b543ffdf36348781ed31f5ccfc3a989f77c1358ca30ddb279",
+          "text": "Keep the Deno server focused on running workers; put main application logic in the backend instead of the Deno server, which should rarely need changes.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "functions/server.ts",
+            "backend/**"
+          ],
+          "source": "review",
+          "support": [
+            "we should rarely change deno server. It's just a place to run workers. Main logic is still our backend"
+          ]
+        },
+        "action": "Keep the Deno server focused on running workers; put main application logic in the backend instead of the Deno server, which should rarely need changes.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh53868MDrX",
+            "pr": 61,
+            "kind": "conversation",
+            "q": "we should rarely change deno server. It's just a place to run workers. Main logic is still our backend"
+          }
+        ],
+        "key": "d97be40"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "6bb8000a68386edb3ab8420c7a8bf46b3febc12d6237a91c80a52fd5467c3891",
+          "text": "When no packages are changing, discard incidental changes to `package-lock.json`.",
+          "kind": "decision",
+          "route": "decision",
+          "scope": [
+            "package-lock.json"
+          ],
+          "source": "review",
+          "support": [
+            "Let's discard the package-lock change since you are not changing the packages"
+          ]
+        },
+        "action": "When no packages are changing, discard incidental changes to `package-lock.json`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385fHYOW",
+            "pr": 500,
+            "kind": "review-thread",
+            "q": "Let's discard the package-lock change since you are not changing the packages"
+          }
+        ],
+        "key": "88a8e9d"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "da6cf51e56fe21a6292ca2353bea8782bbb70f64201a753e477e5fe5af8cf93a",
+          "text": "Do not use the bare `dev` branch anymore, including as a pull request base.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "We should not use dev branch itself anymore. And all dev branch will start with the date"
+          ]
+        },
+        "action": "Do not use the bare `dev` branch anymore, including as a pull request base.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh5386-nlG6",
+            "pr": 117,
+            "kind": "conversation",
+            "q": "We should not use dev branch itself anymore. And all dev branch will start with the date"
+          }
+        ],
+        "key": "f4e1347"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "85ba1ff6f483249d1885918310484097ad9b11203947139393f3080b8883ce05",
+          "text": "For `GET` queries in the database records API, return an array of records even when the query matches one record, rather than unwrapping it to a single object.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/src/api/routes/database/**"
+          ],
+          "source": "review",
+          "support": [
+            "yup that is the pattern."
+          ]
+        },
+        "action": "For `GET` queries in the database records API, return an array of records even when the query matches one record, rather than unwrapping it to a single object.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh5387AUpJG",
+            "pr": 154,
+            "kind": "conversation",
+            "q": "yup that is the pattern."
+          }
+        ],
+        "key": "eb64c56"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "3f4934a772a1afa94780f7e393f73ead95d843d480dd06c34b26176e82131590",
+          "text": "For database write requests, prefer the `Prefer: return=representation` header.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/src/api/routes/database/**"
+          ],
+          "source": "review",
+          "support": [
+            "Prefer: return=representation"
+          ]
+        },
+        "action": "For database write requests, prefer the `Prefer: return=representation` header.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh5387AUpJG",
+            "pr": 154,
+            "kind": "conversation",
+            "q": "Prefer: return=representation"
+          }
+        ],
+        "key": "0f9d0b4"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "fe8071987d46f9f2de9d7ae99c37542ee33ef6c77e33bf515d6ba8a8a0aaef21",
+          "text": "Keep field names in data returned from the database in `snake_case`, rather than converting database result keys to `camelCase`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/**"
+          ],
+          "source": "review",
+          "support": [
+            "Our database uses snake_case, so all data returned from db should be snake_case."
+          ]
+        },
+        "action": "Keep field names in data returned from the database in `snake_case`, rather than converting database result keys to `camelCase`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:pr:171",
+            "pr": 171,
+            "kind": "pr-text",
+            "q": "Our database uses snake_case, so all data returned from db should be snake_case."
+          }
+        ],
+        "key": "be048ef"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "bcb25100c0222563c873643d978d2686bfbbd8c8bf2fdc9975027f057e5c8687",
+          "text": "When naming API routes, make the final noun plural and keep the preceding nouns singular.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/src/api/routes/**"
+          ],
+          "source": "review",
+          "support": [
+            "Let's make the convention to be `End with a plural but everything in the front singular`"
+          ]
+        },
+        "action": "When naming API routes, make the final noun plural and keep the preceding nouns singular.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385ZFP9C",
+            "pr": 178,
+            "kind": "review-thread",
+            "q": "Let's make the convention to be `End with a plural but everything in the front singular`"
+          }
+        ],
+        "key": "ec0e8c3"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "2831f423e845e6a8b7fb7beb3844d253c3f12507e3e293f4fed216d5aed28b2e",
+          "text": "Do not introduce explicit TypeScript `any` types.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "Also don't use any type to increase our tech debt, it's already high"
+          ]
+        },
+        "action": "Do not introduce explicit TypeScript `any` types.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385Zb28M",
+            "pr": 188,
+            "kind": "review-thread",
+            "q": "Also don't use any type to increase our tech debt, it's already high"
+          }
+        ],
+        "key": "c778f37"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "2d66e18c626439ff9a224211f60639addee73ce043bd0f93a4387e1d4ab63693",
+          "text": "When a form dialog's create fields are a superset of its edit fields, use one dialog with create and edit modes rather than separate dialogs, and hide create-only fields in edit mode.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "frontend/**"
+          ],
+          "source": "review",
+          "support": [
+            "This follows other form conventions too.",
+            "use a create/edit mode which follows the pattern of similar form dialogs in other features"
+          ]
+        },
+        "action": "When a form dialog's create fields are a superset of its edit fields, use one dialog with create and edit modes rather than separate dialogs, and hide create-only fields in edit mode.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385bVDbk",
+            "pr": 267,
+            "kind": "review-thread",
+            "q": "This follows other form conventions too."
+          },
+          {
+            "id": "gh:thread:PRRT_kwDOPUh53850Tcrh",
+            "pr": 838,
+            "kind": "review-thread",
+            "q": "use a create/edit mode which follows the pattern of similar form dialogs in other features"
+          }
+        ],
+        "key": "d290780"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "d49c409bc13ef5ad083febe05c08eb6d04182e9ab6596903d957f0f382ea0d3f",
+          "text": "For now, put frontend helpers shared by many modules in `lib/utils/` rather than keeping them in an individual feature.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "frontend/**"
+          ],
+          "source": "review",
+          "support": [
+            "If a helper function is shared/used by many modules, then it should be placed in the common folder (lib/utils/) for now"
+          ]
+        },
+        "action": "For now, put frontend helpers shared by many modules in `lib/utils/` rather than keeping them in an individual feature.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385bnIm8",
+            "pr": 275,
+            "kind": "review-thread",
+            "q": "If a helper function is shared/used by many modules, then it should be placed in the common folder (lib/utils/) for now"
+          }
+        ],
+        "key": "022265b"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "1feaf472ed2e561e1f97aa44919c205587e99da21c5aa1546f82495d8812c9b2",
+          "text": "Do not use emerald or other green styles for visual feedback in the light theme. Green is not in the light-theme palette.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "frontend/**"
+          ],
+          "source": "review",
+          "support": [
+            "The visual feedback in light theme shouldn't be emerald. We have no green in the light theme palette",
+            "The visual feedback in light theme shouldn't be emerald. We have no green in the light theme palette"
+          ]
+        },
+        "action": "Do not use emerald or other green styles for visual feedback in the light theme.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh5387Dkayh",
+            "pr": 312,
+            "kind": "review-summary",
+            "q": "The visual feedback in light theme shouldn't be emerald. We have no green in the light theme palette"
+          }
+        ],
+        "key": "0a3a687"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "14c47c4f1ace35682895e0cf7585fc478d0531847769596f6a827d1ffdef8e7d",
+          "text": "After uploading a file, use the URL returned by the upload command to access it.",
+          "kind": "pitfall",
+          "route": "pitfall",
+          "scope": [
+            "docs/insforge-instructions-sdk.md"
+          ],
+          "source": "review",
+          "support": [
+            "You MUST use the returned url for accessing the file after upload"
+          ]
+        },
+        "action": "After uploading a file, use the URL returned by the upload command to access it.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh5387JZDVK",
+            "pr": 328,
+            "kind": "conversation",
+            "q": "You MUST use the returned url for accessing the file after upload"
+          }
+        ],
+        "key": "8600486"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "a41a283df7b1db6a20e058aad414f7c62008378497c6bc659795c2f510f07ec3",
+          "text": "When maintaining `updated_at` for a PostgreSQL table, prefer updating it with a database trigger rather than in application code.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/src/infra/database/migrations/**"
+          ],
+          "source": "review",
+          "support": [
+            "it's better to add a trigger for updated_at at pgsql database level?",
+            "use system.update_updated_at() to update update_at automatically on changes"
+          ]
+        },
+        "action": "When maintaining `updated_at` for a PostgreSQL table, prefer updating it with a database trigger rather than in application code.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh5387Ldpic",
+            "pr": 447,
+            "kind": "conversation",
+            "q": "it's better to add a trigger for updated_at at pgsql database level?"
+          },
+          {
+            "id": "gh:thread:PRRT_kwDOPUh53850thGL",
+            "pr": 885,
+            "kind": "review-thread",
+            "q": "use system.update_updated_at() to update update_at automatically on changes"
+          }
+        ],
+        "key": "7be0d32"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "d49fc89d5b27bdaee508664316c7d32f75519079660996d550e80fe7046e5c1d",
+          "text": "When adding a PostgreSQL trigger to maintain `updated_at`, prefer reusing the existing `system.update_updated_at()` trigger function rather than defining a new timestamp-update function.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/src/infra/database/migrations/**"
+          ],
+          "source": "review",
+          "support": [
+            "there is a pre-defined handy update trigger in migration file 000. You can check other migration files to understand how to use it. I would like to reuse that",
+            "use system.update_updated_at() to update update_at automatically on changes"
+          ]
+        },
+        "action": "When adding a PostgreSQL trigger to maintain `updated_at`, prefer reusing the existing `system.update_updated_at()` trigger function rather than defining a new timestamp-update function.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh5387LgrqW",
+            "pr": 447,
+            "kind": "conversation",
+            "q": "there is a pre-defined handy update trigger in migration file 000. You can check other migration files to understand how to use it. I would like to reuse that"
+          },
+          {
+            "id": "gh:thread:PRRT_kwDOPUh53850thGL",
+            "pr": 885,
+            "kind": "review-thread",
+            "q": "use system.update_updated_at() to update update_at automatically on changes"
+          }
+        ],
+        "key": "f8b65ce"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "ce4bd550af2be6d77b88fc5a927615795fad160bd0c3dfab834d95376f35aa26",
+          "text": "For React conditional rendering based on a collection's `length`, use a boolean check such as `items.length > 0` instead of passing `items.length` directly to `&&`.",
+          "kind": "pitfall",
+          "route": "pitfall",
+          "scope": [
+            "frontend/**"
+          ],
+          "source": "review",
+          "support": [
+            "We can't use `{sth.length && < .../>}` to do conditional rendering because react will render 0 if the length is 0."
+          ]
+        },
+        "action": "For React conditional rendering based on a collection's `length`, use a boolean check such as `items.length > 0` instead of passing `items.length` directly to `&&`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:pr:498",
+            "pr": 498,
+            "kind": "pr-text",
+            "q": "We can't use `{sth.length && < .../>}` to do conditional rendering because react will render 0 if the length is 0."
+          }
+        ],
+        "key": "20d9d6d"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "6b60aa4afa53b06123d69427dafae205a42c05cee8bbcb217e63835c22a8c2d0",
+          "text": "For integration tests that populate the database, clean up the database resources after every test, whether it passes or fails.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/tests/**"
+          ],
+          "source": "review",
+          "support": [
+            "Since these integrations actually populates the current db, we want to clean it up after every tests(no matter if it succeeded or failed) else it would affect my subsequent tests."
+          ]
+        },
+        "action": "For integration tests that populate the database, clean up the database resources after every test, whether it passes or fails.",
+        "status": "proposed",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh5387NdFuq",
+            "pr": 518,
+            "kind": "conversation",
+            "q": "Since these integrations actually populates the current db, we want to clean it up after every tests(no matter if it succeeded or failed) else it would affect my subsequent tests."
+          }
+        ],
+        "key": "734e085"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "a31e4b58bf53188c8a4262632575dadf741dbb86bd424900468b85e3388fc538",
+          "text": "For frontend confirmation dialogs, use the existing `useConfirm` hook instead of the browser's system confirmation dialog.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "frontend/**"
+          ],
+          "source": "review",
+          "support": [
+            "We should have a useConfrim utility hook",
+            "Don't use system confirm, there is a useConfirm hook"
+          ]
+        },
+        "action": "For frontend confirmation dialogs, use the existing `useConfirm` hook instead of the browser's system confirmation dialog.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385iIYhK",
+            "pr": 573,
+            "kind": "review-thread",
+            "q": "We should have a useConfrim utility hook"
+          },
+          {
+            "id": "gh:thread:PRRT_kwDOPUh53850tahs",
+            "pr": 885,
+            "kind": "review-thread",
+            "q": "Don't use system confirm, there is a useConfirm hook"
+          }
+        ],
+        "key": "6eaf419"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "ab38a5d1bcb807e8ee5bed3662d6e6f637375d1060919ac77c9ee1a6fcab8f9f",
+          "text": "Avoid single-character variable names in backend code unless the name is extremely common in that context.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/**"
+          ],
+          "source": "review",
+          "support": [
+            "try to avoid single character variable names unless it's extremely common"
+          ]
+        },
+        "action": "Avoid single-character variable names in backend code unless the name is extremely common in that context.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385iIZSN",
+            "pr": 573,
+            "kind": "review-thread",
+            "q": "try to avoid single character variable names unless it's extremely common"
+          }
+        ],
+        "key": "5a2e943"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "ace80522434b72cef76685152006089651494b84e510b974e8d7c0e80843a023",
+          "text": "When setting the cookie `Secure` attribute in `cookies.ts`, use the request's `secure` property or an environment variable instead of `isCloud`. Self-hosted projects also use HTTPS; HTTP is for local development.",
+          "kind": "pitfall",
+          "route": "pitfall",
+          "scope": [
+            "backend/src/utils/cookies.ts"
+          ],
+          "source": "review",
+          "support": [
+            "You should use the secure property from request or environment variable",
+            "Self hosted project will have https protocol as well, only local development use http",
+            "You should use the secure property from request or environment variable",
+            "Self hosted project will have https protocol as well, only local development use http"
+          ]
+        },
+        "action": "When setting the cookie `Secure` attribute in `cookies.ts`, use the request's `secure` property or an environment variable instead of `isCloud`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385mL3qv",
+            "pr": 622,
+            "kind": "review-thread",
+            "q": "You should use the secure property from request or environment variable"
+          },
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh5387WBbJp",
+            "pr": 649,
+            "kind": "review-summary",
+            "q": "Self hosted project will have https protocol as well, only local development use http"
+          }
+        ],
+        "key": "be77739"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "d6182165675469a7eb395e8bdf82126ace5d03a38d3568f35a47343d0cb01f2d",
+          "text": "Keep `isCloudEnvironment` out of basic backend infrastructure; reserve it for cloud-specific configuration or customization.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/**"
+          ],
+          "source": "review",
+          "support": [
+            "we should not do it in any of the basic infra"
+          ]
+        },
+        "action": "Keep `isCloudEnvironment` out of basic backend infrastructure; reserve it for cloud-specific configuration or customization.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh5387WPl9I",
+            "pr": 649,
+            "kind": "review-summary",
+            "q": "we should not do it in any of the basic infra"
+          }
+        ],
+        "key": "b755e21"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "25d0972ec2f1b9684b7f07386548ebb97cb356aaf5c93c721ff84f9e6161af65",
+          "text": "Always sanitize the query before executing raw SQL in `backend/src/services/database/database-advance.service.ts`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/src/services/database/database-advance.service.ts"
+          ],
+          "source": "review",
+          "support": [
+            "we always run sanitize query before execute raw sql"
+          ]
+        },
+        "action": "Always sanitize the query before executing raw SQL in `backend/src/services/database/database-advance.service.ts`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385n2FYf",
+            "pr": 671,
+            "kind": "review-thread",
+            "q": "we always run sanitize query before execute raw sql"
+          }
+        ],
+        "key": "2101cac"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "01667161f567b5553804fec102f67d231290f5da6dac70aea113b013173f8840",
+          "text": "When designing database access controls, use database restrictions as foundational safeguards and put finer-grained restrictions in the application layer.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/**"
+          ],
+          "source": "review",
+          "support": [
+            "I treat database restrictions as foundational safeguards, while the more fine grained restirciton lives at the application layer."
+          ]
+        },
+        "action": "When designing database access controls, use database restrictions as foundational safeguards and put finer-grained restrictions in the application layer.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385o2FFn",
+            "pr": 699,
+            "kind": "review-thread",
+            "q": "I treat database restrictions as foundational safeguards, while the more fine grained restirciton lives at the application layer."
+          }
+        ],
+        "key": "7bc150b"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "b960c7f037d070606a9649b63ba555dc556ead4be0e21ec63325d644ec2b3180",
+          "text": "Keep database RPC routes in a separate `rpc.routes.ts` file rather than bundling them into another database router.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/src/api/routes/database/rpc.routes.ts"
+          ],
+          "source": "review",
+          "support": [
+            "Can we move this router to a separate file rpc.routes.ts?"
+          ]
+        },
+        "action": "Keep database RPC routes in a separate `rpc.routes.ts` file rather than bundling them into another database router.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385o2eFh",
+            "pr": 678,
+            "kind": "review-thread",
+            "q": "Can we move this router to a separate file rpc.routes.ts?"
+          }
+        ],
+        "key": "8074f98"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "e8a8f709dce02279b13eb425036366b9269ed7a0d3ab33107c37e2fac538f59e",
+          "text": "When changing the public auth API, update the auth documentation to match, including removing references to superseded fields such as `signInRedirectTo`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "docs/**"
+          ],
+          "source": "review",
+          "support": [
+            "we also need to change the doc to account for this new change",
+            "The API/docs are still stale after removing signInRedirectTo."
+          ]
+        },
+        "action": "When changing the public auth API, update the auth documentation to match, including removing references to superseded fields such as `signInRedirectTo`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385pD5sm",
+            "pr": 694,
+            "kind": "review-thread",
+            "q": "we also need to change the doc to account for this new change"
+          },
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh5387s1S_f",
+            "pr": 918,
+            "kind": "review-summary",
+            "q": "The API/docs are still stale after removing signInRedirectTo."
+          }
+        ],
+        "key": "2d5c877"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "efce9fbbeeb38ba56873de01e1dff7c1941209b3e023ec1fa5b6e03b600c7382",
+          "text": "When deleting secrets, keep using soft deletion rather than hard-deleting their records.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/src/api/routes/secrets/**"
+          ],
+          "source": "review",
+          "support": [
+            "we would still what to use soft delete overall"
+          ]
+        },
+        "action": "When deleting secrets, keep using soft deletion rather than hard-deleting their records.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh5387kJ7UG",
+            "pr": 755,
+            "kind": "conversation",
+            "q": "we would still what to use soft delete overall"
+          }
+        ],
+        "key": "1ec9d68"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "ddd2a27c5f063e694046002fa0f96b0450ad2269cc8eeb85aec04f3b1028f683",
+          "text": "Mark local MCP configuration as recommended in `docs/mcp-setup.mdx` while local MCP is the preferred option.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "docs/mcp-setup.mdx"
+          ],
+          "source": "review",
+          "support": [
+            "to signify we prefer local mcp right now"
+          ]
+        },
+        "action": "Mark local MCP configuration as recommended in `docs/mcp-setup.mdx` while local MCP is the preferred option.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5385v5IQx",
+            "pr": 803,
+            "kind": "review-thread",
+            "q": "to signify we prefer local mcp right now"
+          }
+        ],
+        "key": "11bf5be"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "d2c4a3df038fa6677eca98ed4b43cd38506d4a488997fdf1535e67906445af06",
+          "text": "Preserve `config_id` on AI usage records for audit history instead of setting it to `null`.",
+          "kind": "pitfall",
+          "route": "pitfall",
+          "scope": [
+            "backend/src/services/ai/**",
+            "backend/src/infra/database/migrations/**"
+          ],
+          "source": "review",
+          "support": [
+            "config_id should never be set to null which is the standard audit design"
+          ]
+        },
+        "action": "Preserve `config_id` on AI usage records for audit history instead of setting it to `null`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh5387qxcjS",
+            "pr": 804,
+            "kind": "conversation",
+            "q": "config_id should never be set to null which is the standard audit design"
+          }
+        ],
+        "key": "4283e29"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "5cd5aabefbd086f12561d22ffda14ece63d77aa282be94c84c3ac7739322815b",
+          "text": "When adding a security setting to `docker-compose.yml` that also applies in production, consider adding it to `docker-compose.prod.yml` as well.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "docker-compose.yml",
+            "docker-compose.prod.yml"
+          ],
+          "source": "review",
+          "support": [
+            "Maybe we should add to docker-compose.prod.yml too."
+          ]
+        },
+        "action": "When adding a security setting to `docker-compose.yml` that also applies in production, consider adding it to `docker-compose.prod.yml` as well.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh53850TSWo",
+            "pr": 839,
+            "kind": "review-thread",
+            "q": "Maybe we should add to docker-compose.prod.yml too."
+          }
+        ],
+        "key": "4f44e9c"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "47966d4c3c6ac5a3f1226e2f0c7e863cd957076a9b5cd36442a5f6f89a9a1589",
+          "text": "While the frontend testing module is under construction, skip adding frontend test files and leave those files to the maintainers.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "frontend/**"
+          ],
+          "source": "review",
+          "support": [
+            "So meanwhile please skip writing the test files, and our team will handle that soon.",
+            "Do you mind remove the test file?"
+          ]
+        },
+        "action": "While the frontend testing module is under construction, skip adding frontend test files and leave those files to the maintainers.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh53850X7Vv",
+            "pr": 871,
+            "kind": "review-thread",
+            "q": "So meanwhile please skip writing the test files, and our team will handle that soon."
+          },
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh5387r1C4_",
+            "pr": 867,
+            "kind": "review-summary",
+            "q": "Do you mind remove the test file?"
+          }
+        ],
+        "key": "b8ac40b"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "584c85e00414b909d52fc4126d36a993ab9bd0f5d956b608e86c6a713708c558",
+          "text": "Put database operations in a service file instead of writing them inline in a router.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/src/api/routes/**",
+            "backend/src/services/**"
+          ],
+          "source": "review",
+          "support": [
+            "database operations should go into a service file instead of writing inline in the router layer"
+          ]
+        },
+        "action": "Put database operations in a service file instead of writing them inline in a router.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh53872eBTY",
+            "pr": 1115,
+            "kind": "review-summary",
+            "q": "database operations should go into a service file instead of writing inline in the router layer"
+          }
+        ],
+        "key": "4c5e7a0"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "4d7c47a92cd3b08d78f6f380588db14ae3a956915b5a1bd405dcadb9a77e8e7d",
+          "text": "For every bug fix, add a regression test that fails on `main` and passes on the fix branch.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "The project's TDD discipline requires a regression test for every bug fix",
+            "The `insforge-development` skill requires that every bug fix have a regression test that fails on `main` and passes on the branch.",
+            "The `insforge-development` skill requires at least one test per new behavior, and a regression test for any bug fix."
+          ]
+        },
+        "action": "For every bug fix, add a regression test that fails on `main` and passes on the fix branch.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh53874zyCb",
+            "pr": 1149,
+            "kind": "review-summary",
+            "q": "The project's TDD discipline requires a regression test for every bug fix"
+          },
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh53874_CLg",
+            "pr": 1153,
+            "kind": "review-summary",
+            "q": "The `insforge-development` skill requires that every bug fix have a regression test that fails on `main` and passes on the branch."
+          },
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh53878oqb9",
+            "pr": 1208,
+            "kind": "review-summary",
+            "q": "The `insforge-development` skill requires at least one test per new behavior, and a regression test for any bug fix."
+          }
+        ],
+        "key": "b24134a"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "b0a81031aa17a2657b2542ad7433e2e16b453d232a29e78ea33090bfec69caef",
+          "text": "When the allowed redirect URL list is empty, keep redirect validation permissive rather than treating the list as denying every URL.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/src/services/auth/**"
+          ],
+          "source": "review",
+          "support": [
+            "we allow empty allowed list to be permissive to improve DX and lower development frictions"
+          ]
+        },
+        "action": "When the allowed redirect URL list is empty, keep redirect validation permissive rather than treating the list as denying every URL.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh5388AAAABBkPpjw",
+            "pr": 1214,
+            "kind": "conversation",
+            "q": "we allow empty allowed list to be permissive to improve DX and lower development frictions"
+          }
+        ],
+        "key": "5cd167b"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "4226804a5beeb6e28e625400025d8cbbe839cd20d1ea443cf58884386aeb11c2",
+          "text": "In `metadata.schema.ts`, put new admin-only fields in the full `authConfigSchema` returned by `authMetadataSchema` and keep them omitted from `publicAuthConfigSchema`, removing a field from the omit list only when intentionally exposing it.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "packages/shared-schemas/src/metadata.schema.ts"
+          ],
+          "source": "review",
+          "support": [
+            "we should let authMetadataSchema returns the full authConfigSchema, and let publicAuthConfigSchema omits the sensitives ones",
+            "new admin-only fields go in `authConfigSchema` and appear in admin automatically. To expose a field publicly you have to actively REMOVE it from the omit list"
+          ]
+        },
+        "action": "In `metadata.schema.ts`, put new admin-only fields in the full `authConfigSchema` returned by `authMetadataSchema` and keep them omitted from `publicAuthConfigSchema`, removing a field from the omit list only when intentionally exposing it.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5386Aciff",
+            "pr": 1216,
+            "kind": "review-thread",
+            "q": "we should let authMetadataSchema returns the full authConfigSchema, and let publicAuthConfigSchema omits the sensitives ones"
+          },
+          {
+            "id": "gh:thread:PRRT_kwDOPUh5386Aciff",
+            "pr": 1216,
+            "kind": "review-thread",
+            "q": "new admin-only fields go in `authConfigSchema` and appear in admin automatically. To expose a field publicly you have to actively REMOVE it from the omit list"
+          }
+        ],
+        "key": "a626da7"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "474340d7a076b7e7f6a22bf68619d93bd302d062264e56ee87c15845780ff320",
+          "text": "When changing the API, update and review the corresponding OpenAPI specification in `openapi/`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "openapi/**"
+          ],
+          "source": "review",
+          "support": [
+            "needed to update opeapi spec doc, and review it for further prs"
+          ]
+        },
+        "action": "When changing the API, update and review the corresponding OpenAPI specification in `openapi/`.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh5388AAAABB56CCg",
+            "pr": 1244,
+            "kind": "conversation",
+            "q": "needed to update opeapi spec doc, and review it for further prs"
+          }
+        ],
+        "key": "ea97a4a"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "882f146d2fc7c7cb2118ae5d6e6c62581e0931c1dcc59ead1c2529a155d88a6d",
+          "text": "Make every migration file idempotent.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/src/infra/database/migrations/**"
+          ],
+          "source": "review",
+          "support": [
+            "all migration files need to be idemponent"
+          ]
+        },
+        "action": "Make every migration file idempotent.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh5388AAAABB6aDrA",
+            "pr": 1246,
+            "kind": "conversation",
+            "q": "all migration files need to be idemponent"
+          }
+        ],
+        "key": "a5fbd60"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "3a450dc9ff098b300be0efcd1ce8bb222ecdc118686bdaa93d03c088804c9735",
+          "text": "Name shared contract files using the package's `*.schema.ts` or `*-api.schema.ts` convention.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "packages/shared-schemas/**"
+          ],
+          "source": "review",
+          "support": [
+            "The rest of this package uses `*.schema.ts` / `*-api.schema.ts` for shared contracts"
+          ]
+        },
+        "action": "Name shared contract files using the package's `*.schema.ts` or `*-api.schema.ts` convention.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:review-summary:PRR_kwDOPUh5388AAAABAJDl1w",
+            "pr": 1278,
+            "kind": "review-summary",
+            "q": "The rest of this package uses `*.schema.ts` / `*-api.schema.ts` for shared contracts"
+          }
+        ],
+        "key": "b68c5fe"
+      },
+      {
+        "name": "insforge",
+        "arm": "rev",
+        "gate": {
+          "id": "4b96e59850bc9fd504644bf81b2f917e697a02ac2c301893a6dd308d24184b2d",
+          "text": "In the serverless functions service, limit API-layer validation to platform-contract checks such as rejecting direct `Deno.serve(...)` usage, rather than trying to enforce runtime isolation in API validation.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/src/services/functions/**"
+          ],
+          "source": "review",
+          "support": [
+            "keep only platform-contract validation, such as rejecting direct `Deno.serve(...)` usage"
+          ]
+        },
+        "action": "In the serverless functions service, limit API-layer validation to platform-contract checks such as rejecting direct `Deno.serve(...)` usage, rather than trying to enforce runtime isolation in API validation.",
+        "status": "active",
+        "sources": [
+          {
+            "id": "gh:conversation:IC_kwDOPUh5388AAAABDFMc8g",
+            "pr": 1313,
+            "kind": "conversation",
+            "q": "keep only platform-contract validation, such as rejecting direct `Deno.serve(...)` usage"
+          }
+        ],
+        "key": "528309c"
+      }
+    ]
+  }
+]

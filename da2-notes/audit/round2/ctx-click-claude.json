@@ -1,0 +1,46 @@
+{
+  "fingerprint": "5d597530962959b10b6fe5a28d3d94e61314a39b03a69313950557ab99533ed0",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 13430,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3224,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 994,
+    "output_tokens_details": {
+      "thinking_tokens": 360
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 3224,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 994,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 3224,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3224
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.04568,
+  "response": "{\"results\":[{\"id\":\"388c66fe2954c6195fd3ec00\",\"grade\":\"supported\",\"reason\":\"docs/contributing.md says to wrap lines in Markdown files at 80 characters.\"},{\"id\":\"6bec39e0e3c9a3e8087107e7\",\"grade\":\"supported\",\"reason\":\"Maintainers say groups intentionally disable allow_interspersed_args to avoid ambiguous parsing.\"},{\"id\":\"9e9ba50e52bdb19a890c2f9e\",\"grade\":\"supported\",\"reason\":\"Maintainers say type changes may target stable if they do not change behavior.\"},{\"id\":\"a09b0614012a6882cf8417c9\",\"grade\":\"supported\",\"reason\":\"Maintainers repeatedly say docs fixes go on stable so they are visible immediately.\"},{\"id\":\"aeaeea2322e17e3ac9e12dba\",\"grade\":\"supported\",\"reason\":\"Maintainers ask contributors not to open PRs from forks owned by another organization.\"},{\"id\":\"bdf6231138c410d0fa3cdefb\",\"grade\":\"supported\",\"reason\":\"Maintainers say change entries need less explanation and usage information belongs in the main docstring.\"},{\"id\":\"cdacab2f418572e78f62c731\",\"grade\":\"supported\",\"reason\":\"Maintainers say shell=True was removed from Click and should not be reintroduced.\"},{\"id\":\"f896ee83cfd99da00867e586\",\"grade\":\"supported\",\"reason\":\"Maintainers say to prefer a currentmodule directive over click. or click.sub. prefixes on references.\"},{\"id\":\"f947bfc22469a380717edebb\",\"grade\":\"supported\",\"reason\":\"Maintainers say UNSET is an internal detail users should never pass or receive, including in to_info_dict().\"},{\"id\":\"fc772b42de7401c3a4d800b4\",\"grade\":\"supported\",\"reason\":\"Maintainers say there is no changelog entry for test suite changes.\"}]}"
+}

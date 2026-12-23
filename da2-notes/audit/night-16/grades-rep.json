@@ -1,0 +1,62 @@
+[
+  {
+    "id": "h06",
+    "code": "        if query and isinstance(query, str):\n            # Strip leading comments so we get the operation name.\n            tokens = self._leading_comment_remover.sub(\"\", query).split()\n            return tokens[0] if tokens else \"\"\n        return \"\""
+  },
+  {
+    "id": "h05",
+    "code": "instruments-any = [\n  \"kafka-python >= 2.0, < 4.0\",\n  \"kafka-python-ng >= 2.0, < 3.0\"\n]"
+  },
+  {
+    "id": "h04",
+    "code": "  asyncclick: {[testenv]test_deps}\n  asyncclick-oldest: -r {toxinidir}/instrumentation/opentelemetry-instrumentation-asyncclick/test-requirements.oldest.txt\n  asyncclick-latest: -r {toxinidir}/instrumentation/opentelemetry-instrumentation-asyncclick/test-requirements.latest.txt\n  lint-instrumentation-asyncclick: -r {toxinidir}/instrumentation/opentelemetry-instrumentation-asyncclick/test-requirements.latest.txt"
+  },
+  {
+    "id": "h04",
+    "code": "  asyncclick-oldest: -r {toxinidir}/instrumentation/opentelemetry-instrumentation-asyncclick/test-requirements.oldest.txt\n  asyncclick-latest: {[testenv]test_deps}\n  asyncclick-latest: -r {toxinidir}/instrumentation/opentelemetry-instrumentation-asyncclick/test-requirements.latest.txt\n  lint-instrumentation-asyncclick: -r {toxinidir}/instrumentation/opentelemetry-instrumentation-asyncclick/test-requirements.oldest.txt"
+  },
+  {
+    "id": "h03",
+    "code": "class EndConversationStatementSegment(BaseSegment):\n    \"\"\"END CONVERSATION statement.\n\n    https://docs.microsoft.com/en-us/sql/t-sql/statements/end-conversation-transact-sql\n    \"\"\"\n\n    type = \"end_conversation_statement\"\n\n    match_grammar = Sequence(\n        \"END\",\n        \"CONVERSATION\",\n        OneOf(\n            Ref(\"ParameterNameSegment\"),\n            Ref(\"QuotedLiteralSegmentOptWithN\"),\n        ),\n        Sequence(\n            \"WITH\",\n            OneOf(\n                \"CLEANUP\",\n                Sequence(\n                    \"ERROR\",\n                    Ref(\"EqualsSegment\"),\n                    Ref(\"ExpressionSegment\"),\n                    \"DESCRIPTION\",\n                    Ref(\"EqualsSegment\"),\n                    Ref(\"ExpressionSegment\"),\n                ),\n            ),\n            optional=True,\n        ),\n        Ref(\"DelimiterGrammar\", optional=True),\n    )\n\n\nclass WaitForStatementSegment(BaseSegment):"
+  },
+  {
+    "id": "h03",
+    "code": "class EndConversationStatementSegment(BaseSegment):\n    \"\"\"END CONVERSATION statement.\n\n    https://docs.microsoft.com/en-us/sql/t-sql/statements/end-conversation-transact-sql\n    \"\"\"\n\n    type = \"end_conversation_statement\"\n\n    match_grammar = Sequence(\n        \"END\",\n        \"CONVERSATION\",\n        OneOf(\n            Ref(\"ParameterNameSegment\"),\n            Ref(\"QuotedLiteralSegmentOptWithN\"),\n        ),\n        Sequence(\n            \"WITH\",\n            OneOf(\n                \"CLEANUP\",\n                Sequence(\n                    \"ERROR\",\n                    Ref(\"EqualsSegment\"),\n                    Ref(\"ExpressionSegment\"),\n                    \"DESCRIPTION\",\n                    Ref(\"EqualsSegment\"),\n                    Ref(\"ExpressionSegment\"),\n                ),\n            ),\n            optional=True,\n        ),\n    )\n\n\nclass WaitForStatementSegment(BaseSegment):"
+  },
+  {
+    "id": "h02",
+    "code": "class DropModelStatementSegment(BaseSegment):\n    \"\"\"A `DROP MODEL` statement.\"\"\"\n\n    type = \"drop_model_statement\"\n    # DROP MODEL <Model name> [IF EXISTS}\n    # https://cloud.google.com/bigquery-ml/docs/reference/standard-sql/bigqueryml-syntax-drop-model\n    match_grammar: Matchable = Sequence(\n        \"DROP\",\n        \"MODEL\",\n        Ref(\"IfExistsGrammar\", optional=True),\n        Ref(\"ObjectReferenceSegment\"),\n    )"
+  },
+  {
+    "id": "h01",
+    "code": "        info_dict = super().to_info_dict()\n        info_dict.update(\n            help=self.help,\n            prompt=self.prompt,\n            is_flag=self.is_flag,\n            # Report the values used at runtime rather than the raw constructor\n            # inputs. Callable defaults are not invoked, and the internal\n            # :attr:`UNSET` value is hidden from documentation tools.\n            default=self._hide_unset(self._resolve_lazy_default(self.default)),\n            flag_value=self._hide_unset(self.flag_activation_value),\n            count=self.count,\n            hidden=self.hidden,\n        )\n        return info_dict"
+  },
+  {
+    "id": "h01",
+    "code": "        info_dict = super().to_info_dict()\n        # Report the same values as runtime. Callbacks are left uninvoked.\n        default = self._resolve_lazy_default(self.default)\n        info_dict.update(\n            help=self.help,\n            prompt=self.prompt,\n            is_flag=self.is_flag,\n            # We explicitly hide the :attr:`UNSET` value to the user, as we choose to\n            # make it an implementation detail. And because ``to_info_dict`` has been\n            # designed for documentation purposes, we return ``None`` instead.\n            default=self._hide_unset(default),\n            flag_value=self._hide_unset(self.flag_activation_value),\n            count=self.count,\n            hidden=self.hidden,\n        )\n        return info_dict"
+  },
+  {
+    "id": "h01",
+    "code": "        info_dict = super().to_info_dict()\n        info_dict.update(\n            help=self.help,\n            prompt=self.prompt,\n            is_flag=self.is_flag,\n            # We explicitly hide the :attr:`UNSET` value to the user, as we choose to\n            # make it an implementation detail. And because ``to_info_dict`` has been\n            # designed for documentation purposes, we return ``None`` instead.\n            # Report the effective values used at runtime, not the raw constructor\n            # inputs. Resolve before hiding, and never invoke callbacks here.\n            default=self._hide_unset(self._resolve_lazy_default(self.default)),\n            flag_value=self._hide_unset(self.flag_activation_value),\n            count=self.count,\n            hidden=self.hidden,\n        )\n        return info_dict"
+  },
+  {
+    "id": "h03",
+    "code": "class EndConversationStatementSegment(BaseSegment):\n    \"\"\"END CONVERSATION statement.\n\n    https://learn.microsoft.com/en-us/sql/t-sql/statements/end-conversation-transact-sql\n    \"\"\"\n\n    type = \"end_conversation_statement\"\n\n    match_grammar = Sequence(\n        \"END\",\n        \"CONVERSATION\",\n        OneOf(\n            Ref(\"ParameterNameSegment\"),\n            Ref(\"QuotedLiteralSegmentOptWithN\"),\n        ),\n        Sequence(\n            \"WITH\",\n            OneOf(\n                \"CLEANUP\",\n                Sequence(\n                    \"ERROR\",\n                    Ref(\"EqualsSegment\"),\n                    Ref(\"ExpressionSegment\"),\n                    \"DESCRIPTION\",\n                    Ref(\"EqualsSegment\"),\n                    Ref(\"ExpressionSegment\"),\n                ),\n            ),\n            optional=True,\n        ),\n        Ref(\"DelimiterGrammar\", optional=True),\n    )\n\n\nclass WaitForStatementSegment(BaseSegment):"
+  },
+  {
+    "id": "h03",
+    "code": "class EndConversationStatementSegment(BaseSegment):\n    \"\"\"END CONVERSATION statement.\n\n    https://learn.microsoft.com/en-us/sql/t-sql/statements/end-conversation-transact-sql\n    \"\"\"\n\n    type = \"end_conversation_statement\"\n\n    match_grammar = Sequence(\n        \"END\",\n        \"CONVERSATION\",\n        OneOf(Ref(\"ParameterNameSegment\"), Ref(\"QuotedLiteralSegmentOptWithN\")),\n        Sequence(\n            \"WITH\",\n            OneOf(\n                \"CLEANUP\",\n                Sequence(\n                    \"ERROR\",\n                    Ref(\"EqualsSegment\"),\n                    Ref(\"ExpressionSegment\", terminators=[Ref.keyword(\"DESCRIPTION\")]),\n                    \"DESCRIPTION\",\n                    Ref(\"EqualsSegment\"),\n                    Ref(\"ExpressionSegment\"),\n                ),\n            ),\n            optional=True,\n        ),\n        terminators=[Ref(\"DelimiterGrammar\")],\n    )\n\n\nclass WaitForStatementSegment(BaseSegment):"
+  },
+  {
+    "id": "h03",
+    "code": "class EndConversationStatementSegment(BaseSegment):\n    \"\"\"END CONVERSATION statement.\n\n    https://learn.microsoft.com/en-us/sql/t-sql/statements/end-conversation-transact-sql\n    \"\"\"\n\n    type = \"end_conversation_statement\"\n\n    match_grammar = Sequence(\n        \"END\",\n        \"CONVERSATION\",\n        OneOf(\n            Ref(\"ParameterNameSegment\"),\n            Ref(\"QuotedLiteralSegmentOptWithN\"),\n        ),\n        Sequence(\n            \"WITH\",\n            OneOf(\n                \"CLEANUP\",\n                Sequence(\n                    \"ERROR\",\n                    Ref(\"EqualsSegment\"),\n                    Ref(\"ExpressionSegment\"),\n                    \"DESCRIPTION\",\n                    Ref(\"EqualsSegment\"),\n                    Ref(\"ExpressionSegment\"),\n                ),\n            ),\n            optional=True,\n        ),\n    )\n\n\nclass WaitForStatementSegment(BaseSegment):"
+  },
+  {
+    "id": "h01",
+    "code": "        info_dict = super().to_info_dict()\n        info_dict.update(\n            help=self.help,\n            prompt=self.prompt,\n            is_flag=self.is_flag,\n            # Hide UNSET from documentation tools.\n            default=self._hide_unset(self._resolve_lazy_default(self.default)),\n            flag_value=self._hide_unset(self.flag_activation_value),\n            count=self.count,\n            hidden=self.hidden,\n        )\n        return info_dict"
+  },
+  {
+    "id": "h01",
+    "code": "        info_dict = super().to_info_dict()\n        info_dict.update(\n            default=self._hide_unset(self._resolve_lazy_default(self.default)),\n            help=self.help,\n            prompt=self.prompt,\n            is_flag=self.is_flag,\n            flag_value=self._hide_unset(self.flag_activation_value),\n            count=self.count,\n            hidden=self.hidden,\n        )\n        return info_dict"
+  }
+]

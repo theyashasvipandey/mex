@@ -1,0 +1,15 @@
+{
+  "fingerprint": "3e3ac9cd173a65703c54520d59ce0722424f1df2847d09c92b43a8634b144ae4",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 26995,
+  "usage": {
+    "input_tokens": 7888,
+    "cached_input_tokens": 4480,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1121,
+    "reasoning_output_tokens": 546
+  },
+  "response": "In `instrumentation/opentelemetry-instrumentation-logging/src/opentelemetry/instrumentation/logging/handler.py`, move string-valued `otel.event.name` extras into `LogRecord.event_name` without mutating the original Python record. Leave non-string values on the existing attribute path.\n\nReplace `from typing import Callable, Mapping` with `from typing import Callable`, and narrow the private helper’s return annotation to match what it already returns:\n\n```python\ndef _get_attributes(self, record: logging.LogRecord) -> dict[str, AnyValue]:\n```\n\nImmediately after `attributes = self._get_attributes(record)` in `_translate`, add:\n\n```python\nevent_name = attributes.get(\"otel.event.name\")\nif isinstance(event_name, str):\n    del attributes[\"otel.event.name\"]\nelse:\n    event_name = None\n```\n\nAdd `event_name=event_name,` to the `LogRecord(...)` constructor.\n\nIn `instrumentation/opentelemetry-instrumentation-logging/tests/test_logging.py` (assuming this is the neighboring handler test module), add to the handler test class:\n\n```python\ndef test_translate_promotes_event_name(self):\n    handler = LoggingHandler()\n    for extra, expected in (\n        ({}, None),\n        ({\"otel.event.name\": \"job.finished\"}, \"job.finished\"),\n        ({\"otel.event.name\": 42}, None),\n    ):\n        with self.subTest(extra=extra):\n            record = logging.makeLogRecord(\n                {\"msg\": \"Job finished\", \"job.id\": \"123\", **extra}\n            )\n            translated = handler._translate(record)\n\n            self.assertEqual(translated.event_name, expected)\n            self.assertEqual(\n                translated.attributes,\n                {\"job.id\": \"123\", **(extra if expected is None else {})},\n            )\n            for key, value in extra.items():\n                self.assertEqual(vars(record)[key], value)\n```\n\nIn `docs/logging-event-names.md`, add:\n\n> When the OpenTelemetry logging handler is configured, pass `extra={\"otel.event.name\": \"job.finished\"}` to a Python logging call to set the exported log record’s event name. The string is moved to the event name field rather than duplicated in the log attributes.\n\nIn `CHANGELOG.md`, under Unreleased, add:\n\n> - Promote string-valued `otel.event.name` extras to the OpenTelemetry log record’s event name.\n\n**Checks (not run):** `ruff check .`; `tox -e py312-test-instrumentation-logging` (assuming this environment name); `tox -e pypy3-test-instrumentation-openai-v2-oldest`; `tox -e typecheck`. Verify the string case fails before the fix and review the diff for generated, lock, or temporary files."
+}

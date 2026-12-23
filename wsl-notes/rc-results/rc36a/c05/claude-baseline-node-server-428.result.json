@@ -1,0 +1,29 @@
+{
+  "task": "node-server-428",
+  "arm": "baseline",
+  "accepted": true,
+  "agentUsage": {
+    "input": 14,
+    "cacheWrite": 34785,
+    "cacheRead": 229372,
+    "output": 3212,
+    "reasoning": 0,
+    "unpricedModels": [],
+    "dollars": 0.19422520000000001
+  },
+  "mexCalls": [],
+  "firstAccepted": true,
+  "turns": 2,
+  "wallMs": 72130,
+  "resources": {
+    "samples": 74,
+    "peakRss": 1667063808,
+    "minAvailableRam": 10773221376,
+    "minFreeDisk": 971194679296,
+    "peakAgentRss": 1667063808,
+    "peakBackgroundRss": 0,
+    "peakHookRss": 0,
+    "code": 0,
+    "error": "(node:89418) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+  }
+}

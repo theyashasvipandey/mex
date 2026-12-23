@@ -1,0 +1,12 @@
+--- a/docs/deployment-guides/config-json/client.mdx
++++ b/docs/deployment-guides/config-json/client.mdx
+@@ -1,3 +1,9 @@
++---
++title: "Client Configuration"
++description: "Configure Bifrost's worker pool, request logging, authentication, header policies, SDK compatibility, and MCP agent behaviour."
++icon: "sliders"
++---
++
+ The `client` block controls how Bifrost manages its internal worker pool, request logging, authentication enforcement, header policies, SDK compatibility shims, and MCP agent behaviour.
+ 
+ ---

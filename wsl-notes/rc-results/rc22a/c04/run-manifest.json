@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "suite": "guard-c04",
+  "agent": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "timeoutMs": 600000,
+  "credential": "file",
+  "node": "v24.11.1",
+  "os": "linux",
+  "osRelease": "6.18.58.1-microsoft-standard-WSL2",
+  "arch": "x64",
+  "mexCommit": "1056d181ed037d99962fbe6a854e495f044624c8",
+  "mexVersion": "0.9.0",
+  "fixtures": false,
+  "mexCliSha256": "420ceeea73b44e7d0b19d45c19fd1b38aa16d957621df0327217b030b7668cb7",
+  "prices": {
+    "profile": "saved-session-reference-2026-11-16",
+    "date": "2026-11-16",
+    "source": "MEX saved-session reference rates from the delivery replay table. Codex uses the budget reference dated 2026-11-14."
+  },
+  "contrast": "mex",
+  "checkpoints": true,
+  "forgetLearned": false,
+  "suiteSha256": "e7017a104ab7aa283a0e3787f422674ded7169e6892d34bbf75d2f7f51b06401",
+  "order": [
+    {
+      "task": "hono-5189",
+      "arms": [
+        "mex",
+        "baseline"
+      ]
+    },
+    {
+      "task": "hono-5236",
+      "arms": [
+        "baseline",
+        "mex"
+      ]
+    },
+    {
+      "task": "hono-5266",
+      "arms": [
+        "mex",
+        "baseline"
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "codex",
+      "file": "recordings/codex-mex-hono-5189.jsonl",
+      "subjectRepo": "honojs/hono",
+      "commit": "192768fbaf9aa99a45404dc2f171541227c11d20",
+      "arm": "mex",
+      "task": "hono-5189"
+    },
+    {
+      "agent": "codex",
+      "file": "recordings/codex-baseline-hono-5189.jsonl",
+      "subjectRepo": "honojs/hono",
+      "commit": "192768fbaf9aa99a45404dc2f171541227c11d20",
+      "arm": "baseline",
+      "task": "hono-5189"
+    },
+    {
+      "agent": "codex",
+      "file": "recordings/codex-baseline-hono-5236.jsonl",
+      "subjectRepo": "honojs/hono",
+      "commit": "ef0739d5f6e83242ba2b64c1365c9f96738933a1",
+      "arm": "baseline",
+      "task": "hono-5236"
+    },
+    {
+      "agent": "codex",
+      "file": "recordings/codex-mex-hono-5236.jsonl",
+      "subjectRepo": "honojs/hono",
+      "commit": "ef0739d5f6e83242ba2b64c1365c9f96738933a1",
+      "arm": "mex",
+      "task": "hono-5236"
+    },
+    {
+      "agent": "codex",
+      "file": "recordings/codex-mex-hono-5266.jsonl",
+      "subjectRepo": "honojs/hono",
+      "commit": "48e360fcaa107c7706fcf8adccb93505876791dc",
+      "arm": "mex",
+      "task": "hono-5266"
+    },
+    {
+      "agent": "codex",
+      "file": "recordings/codex-baseline-hono-5266.jsonl",
+      "subjectRepo": "honojs/hono",
+      "commit": "48e360fcaa107c7706fcf8adccb93505876791dc",
+      "arm": "baseline",
+      "task": "hono-5266"
+    }
+  ],
+  "agentVersion": "codex-cli 0.179.0",
+  "hookRuntime": "native",
+  "refresh": [
+    {
+      "task": "hono-5189",
+      "commit": "192768fbaf9aa99a45404dc2f171541227c11d20",
+      "checks": "073340df814349d745de5afa2320394125aee6f94b90b9f901b96694c4a69bd6",
+      "index": 473,
+      "files": 383,
+      "ms": 14654.712652
+    },
+    {
+      "task": "hono-5236",
+      "commit": "ef0739d5f6e83242ba2b64c1365c9f96738933a1",
+      "checks": "26ae65bf657984cfb09a3f43d888b52f04d3007a12f5b9a64ef54a936fb3c9a6",
+      "index": 474,
+      "files": 384,
+      "ms": 9218.907697999966
+    },
+    {
+      "task": "hono-5266",
+      "commit": "48e360fcaa107c7706fcf8adccb93505876791dc",
+      "checks": "6831acdb790a0ce3b42f604eb83ca17090eb8ce82cbf3ccc5e663207072755b6",
+      "index": 474,
+      "files": 384,
+      "ms": 12600.67164299998
+    }
+  ],
+  "setupMs": 36474.29199299995
+}

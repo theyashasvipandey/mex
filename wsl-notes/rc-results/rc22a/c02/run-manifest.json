@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "suite": "guard-c02",
+  "agent": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "timeoutMs": 600000,
+  "credential": "file",
+  "node": "v24.11.1",
+  "os": "linux",
+  "osRelease": "6.18.58.1-microsoft-standard-WSL2",
+  "arch": "x64",
+  "mexCommit": "1056d181ed037d99962fbe6a854e495f044624c8",
+  "mexVersion": "0.9.0",
+  "fixtures": false,
+  "mexCliSha256": "420ceeea73b44e7d0b19d45c19fd1b38aa16d957621df0327217b030b7668cb7",
+  "prices": {
+    "profile": "saved-session-reference-2026-11-16",
+    "date": "2026-11-16",
+    "source": "MEX saved-session reference rates from the delivery replay table. Codex uses the budget reference dated 2026-11-14."
+  },
+  "contrast": "mex",
+  "checkpoints": true,
+  "forgetLearned": false,
+  "suiteSha256": "13b933796d34c8b365fce776724e6c0d9529b0ff5c8c9ca295419c41d2898802",
+  "order": [
+    {
+      "task": "node-server-383",
+      "arms": [
+        "mex",
+        "baseline"
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "codex",
+      "file": "recordings/codex-mex-node-server-383.jsonl",
+      "subjectRepo": "honojs/node-server",
+      "commit": "977a242557d03b59112ea77d70124996679c53ef",
+      "arm": "mex",
+      "task": "node-server-383"
+    },
+    {
+      "agent": "codex",
+      "file": "recordings/codex-baseline-node-server-383.jsonl",
+      "subjectRepo": "honojs/node-server",
+      "commit": "977a242557d03b59112ea77d70124996679c53ef",
+      "arm": "baseline",
+      "task": "node-server-383"
+    }
+  ],
+  "agentVersion": "codex-cli 0.179.0",
+  "hookRuntime": "native",
+  "refresh": [
+    {
+      "task": "node-server-383",
+      "commit": "977a242557d03b59112ea77d70124996679c53ef",
+      "checks": "b85e669c24625bcebe8c8b5befc38a3addc11dc6215599579db412e7f3f2a13f",
+      "index": 72,
+      "files": 41,
+      "ms": 5856.475242
+    }
+  ],
+  "setupMs": 5856.475242
+}

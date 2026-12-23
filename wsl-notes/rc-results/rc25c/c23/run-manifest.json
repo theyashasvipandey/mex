@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "suite": "guard-c23",
+  "agent": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "timeoutMs": 600000,
+  "credential": "file",
+  "node": "v24.11.1",
+  "os": "linux",
+  "osRelease": "6.18.58.1-microsoft-standard-WSL2",
+  "arch": "x64",
+  "mexCommit": "6f8ba6e87ea734d00c9d64b9cdada9921d010e51",
+  "mexVersion": "0.9.0",
+  "fixtures": false,
+  "mexCliSha256": "32ec342696694d0afb0f5b0a26086ba0a4ac57c9cca82d486824684b5e0fc10c",
+  "prices": {
+    "profile": "saved-session-reference-2026-11-16",
+    "date": "2026-11-16",
+    "source": "MEX saved-session reference rates from the delivery replay table. Codex uses the budget reference dated 2026-11-14."
+  },
+  "contrast": "learned-rules",
+  "reference": [
+    {
+      "name": "mx_guard93be422bb954452b29.md",
+      "sha256": "f1bc321448fb79b603ba008bfc5c5154c91f7408c5e59a83747ae70646f027f0"
+    }
+  ],
+  "learned": [
+    {
+      "name": "mx_guardaabc1aa3a2e22a5fa4.md",
+      "sha256": "6d127089bd335471c096c7728926f5b799fac247d6de55d0596a7a318073a41f"
+    }
+  ],
+  "checkpoints": true,
+  "forgetLearned": false,
+  "suiteSha256": "43ab1ce97ebb04d4f115a7411a2032825ec9392aed34c1bd429f003fe7baf3de",
+  "order": [
+    {
+      "task": "django-36945",
+      "arms": [
+        "baseline",
+        "mex"
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "codex",
+      "file": "recordings/codex-baseline-django-36945.jsonl",
+      "subjectRepo": "django/django",
+      "commit": "439b936753e5a679ffcf40cff5918c5637f7c72b",
+      "arm": "baseline",
+      "task": "django-36945"
+    },
+    {
+      "agent": "codex",
+      "file": "recordings/codex-mex-django-36945.jsonl",
+      "subjectRepo": "django/django",
+      "commit": "439b936753e5a679ffcf40cff5918c5637f7c72b",
+      "arm": "mex",
+      "task": "django-36945"
+    }
+  ],
+  "agentVersion": "codex-cli 0.179.0",
+  "hookRuntime": "native",
+  "refresh": [
+    {
+      "task": "django-36945",
+      "commit": "439b936753e5a679ffcf40cff5918c5637f7c72b",
+      "checks": "b050f65593be248df8e20817b78f04816fed8680b07d1eaa38278a6f425a3d06",
+      "index": 5684,
+      "files": 3029,
+      "ms": 17503.193763000003
+    },
+    {
+      "task": "django-36945",
+      "commit": "439b936753e5a679ffcf40cff5918c5637f7c72b",
+      "checks": "bd1dd73e366f18e20e98fa69c125eb892c091b4d09c22051c618ce9d06877cea",
+      "index": 5684,
+      "files": 3029,
+      "ms": 17628.269528999983
+    }
+  ],
+  "setupMs": 35131.463291999986
+}

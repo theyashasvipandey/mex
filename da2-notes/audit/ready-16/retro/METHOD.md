@@ -1,0 +1,34 @@
+# Historical review-objection check
+
+This is a private development replay of saved inventories and archived development grades. It does not run a model, install Trail Code, submit edits to an upstream repository, or estimate a user's coding success.
+
+## Units and selection
+
+Use all 139 non-AI review objections from 108 historical public pull requests in the existing Click, SQLFluff and OpenTelemetry Python contrib development comparison. Preserve both families' original human-objection classifications. The Claude and Codex columns refer to two independent grading caches on a single set of Claude Code-format hook traces. They are correlated. A paired objection is covered when a visible item has a positive archived match for that objection, a passing archived correctness verdict, and no archived contradiction against any eligible objection on its PR.
+
+The historical protocol replays only a PR with a known, approved MEX coverage alternative beyond common instructions under at least one family. Exactly 18 PRs qualify. This saves work and limits the attribution. The other 90 receive common-instruction credit alone for MEX. This assumes the old inventory and proof cache remain fixed. It cannot detect improvements for previously ungraded text or newly learned knowledge. The comparator starts with the identical common instructions plus the eight standing items from that repository's historical interpreter outputs. [The display check](../competitor/README.md) reproduced all 24 released startup lines. Prompt lookup, graph search, active learning and read-time delivery by an installed comparator were outside the original 139-objection method.
+
+| Project | Objections | Distinct PRs | Replayed PRs | Native events | Historical MEX entries |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Click | 41 | 23 | 4 | 118 | 47 |
+| SQLFluff | 63 | 59 | 12 | 327 | 51 |
+| OpenTelemetry Python contrib | 35 | 26 | 2 | 122 | 96 |
+| Total | 139 | 108 | 18 | 567 | 194 |
+
+The time and overlap checks use the exact frozen PR bases. Six objections on Click PRs 3160, 3173 and 3627 and SQLFluff PR 7807 predate the learning pin. None of those four PRs passed the pre-existing opportunity filter. All 18 replayed bases descend from the learning pin. Three PRs account for another 11 objections and also appear as h06, h07 and h08 in the historical repair work. Report the original 139 for comparison, 133 for time eligibility, 128 for non-overlap alone and 122 with both restrictions. No PR in this archive is one of the PRs cited in the 24 comparator items. PR titles here are archived metadata. Their exact wording before the first real edit is unknown.
+
+## Replay procedure
+
+[The plan](plan.json) pins the RC7 CLI, graph binary, graph entry point, native hook, bundled JS, serializers, archived entry and source databases, PR metadata, scripts, earlier call files and prior traces. [The worker](run.mjs) uses the historical local checkout and event drivers. Only local Git objects were allowed. The CLI, graph and hooks were restricted to isolated copies, offline mode and one worker. Source paths and repository files were verified before the simulated edit. No shell command embedded in an event was run. The original driver writes the known historical changes and stages them solely inside each throwaway repository. It supplies a simulated commit request to the hook. Nothing was committed.
+
+Replay installation serializes each archived entry through the product serializer, uses the source database only after copying it with zero outstanding WAL bytes, and rejects missing source-proof rows. No absent URL proof is manufactured. Captured dates shift by the original simulator's frozen clock. Existing URL observations move to three days before the simulated session and retain their recorded state. This is evidence about the historical simulation, not present-day upstream status. OpenTelemetry's archived recent-decision lease ran through 2099. The other two projects used their original June 19 expiry. A separate summary excludes OpenTelemetry. SQLFluff has a mined folder-mirror rule in its 51-entry scored inventory, which the 50-entry original learned home lacks. Its source c5d1be3f4921fa98710a5a210826ee064532422a is a verified ancestor of the SQLFluff learning pin. The sensitivity without this note is a credit-only subtraction. It cannot reconstruct a different delivery order.
+
+[The score](score.mjs) verifies the old and current raw calls and source inventory fingerprints. It rederives all original eligibility decisions and archived coverage on all 139 objections with both stored grading families. Only original full-claim matches visible through the first read sequence count. It leaves edit-time responses, pointers, simulated rule files, malformed evidence, unknown grade keys and changed claims out of the primary count. A second calculation removes exactly one recognized provider attribution only when the stated PR equals the stored source URL's PR and the displayed text equals the complete stored text or its recorded line. The original full-claim criterion must still pass.
+
+[Additional checks](quality.mjs) revalidate 22 prior supplemental grade receipts and reuse only exact matches. Separately, [an earlier adjudication](../../decision3/report.md) found that the graders' reason for rejecting the SQLFluff dual-documentation instruction was factually wrong. A sensitivity credits only those seven existing objections on six PRs. It rechecks both documentation roots at the exact six bases. The primary score retains every original verdict. [The destination check](targets.py) verifies path-specific reminders separately without borrowing a grade for longer generic wording.
+
+## Reproduction
+
+Use the local Windows development environment and Node v24.11.0. From this directory, `python -B start.py verify` rechecks the original plan against the current files. A later rebuild can change that check. `python -B chronology.py`, `node score.mjs`, `node quality.mjs` and `python -B targets.py` verify archived outputs without relaunching hooks. New captures require a fresh scratch directory and rebinding the explicit path safeguards. Do not overwrite historical evidence.
+
+The initial capture used `python -B start.py plan` then `python -B start.py run 9d8945cf15b18138273195ef76dcdf1e42a43888d210434db4a614819306c0ee 0 1`. Windows initially refused to remove an open private database directory after the first successful receipt. Only the specific verified scratch folder was released after the process exited. The remaining run used `python -B batch.py 1 18`, which accepts a post-exit cleanup retry only after verifying the final receipt, directory identity and the exact cleanup error. It releases only that fresh folder and never repeats a hook trace. Worker logs retain these cleanup errors. Keep them separate from hook warnings or mismatches.

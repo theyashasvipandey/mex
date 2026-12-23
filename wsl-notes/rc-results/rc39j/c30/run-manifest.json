@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "suite": "guard-c30",
+  "agent": "claude",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "timeoutMs": 600000,
+  "credential": "file",
+  "node": "v24.11.1",
+  "os": "linux",
+  "osRelease": "6.18.58.1-microsoft-standard-WSL2",
+  "arch": "x64",
+  "mexCommit": "07ddfec4ffa1bc47da6256f001cb24f03ed33c95",
+  "mexVersion": "0.9.0",
+  "fixtures": false,
+  "mexCliSha256": "32ec342696694d0afb0f5b0a26086ba0a4ac57c9cca82d486824684b5e0fc10c",
+  "prices": {
+    "profile": "saved-session-reference-2026-11-16",
+    "date": "2026-11-16",
+    "source": "MEX saved-session reference rates from the delivery replay table. Codex uses the budget reference dated 2026-11-14."
+  },
+  "contrast": "learned-rules",
+  "learned": [
+    {
+      "name": "mx_guard9f09144e8aa525faea.md",
+      "sha256": "c64890e61d9f6d4c682a4e64c8409793005d9e6a8180721d54631f05fbb61d42"
+    }
+  ],
+  "checkpoints": true,
+  "forgetLearned": false,
+  "suiteSha256": "32cb7fe39dc7a7106d159ca6d03cf54d750580e59204dfa0bb30a125b2b6dede",
+  "order": [
+    {
+      "task": "novu-chat-reopen",
+      "arms": [
+        "mex",
+        "baseline"
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "claude",
+      "file": "recordings/claude-mex-novu-chat-reopen.jsonl",
+      "subjectRepo": "novuhq/novu",
+      "commit": "cf875fce446410807aa4dc166d2891d4ba65d1e9",
+      "arm": "mex",
+      "task": "novu-chat-reopen"
+    },
+    {
+      "agent": "claude",
+      "file": "recordings/claude-baseline-novu-chat-reopen.jsonl",
+      "subjectRepo": "novuhq/novu",
+      "commit": "cf875fce446410807aa4dc166d2891d4ba65d1e9",
+      "arm": "baseline",
+      "task": "novu-chat-reopen"
+    }
+  ],
+  "agentVersion": "2.1.351 (Claude Code)",
+  "hookRuntime": "native",
+  "refresh": [
+    {
+      "task": "novu-chat-reopen",
+      "commit": "cf875fce446410807aa4dc166d2891d4ba65d1e9",
+      "checks": "1fd8a272f2bee7302927f9243ca351c274532946faa641cf8142aa6d82cf604f",
+      "index": 10845,
+      "files": 9229,
+      "ms": 45120.154286000005
+    },
+    {
+      "task": "novu-chat-reopen",
+      "commit": "cf875fce446410807aa4dc166d2891d4ba65d1e9",
+      "checks": "099beab1f0e6f1485de72fdb055c4dc544b67607cc7b16401f30945d6b4b39ed",
+      "index": 10845,
+      "files": 9229,
+      "ms": 42619.161147999985
+    }
+  ],
+  "setupMs": 87739.31543399999
+}

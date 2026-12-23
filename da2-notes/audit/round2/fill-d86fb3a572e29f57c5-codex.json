@@ -1,0 +1,15 @@
+{
+  "fingerprint": "1e9831a4a1a9b3720fe1ee9ee6aed19dbbdd5883333418d4436a100fe1fc12d1",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 26753,
+  "usage": {
+    "input_tokens": 5740,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1106,
+    "reasoning_output_tokens": 833
+  },
+  "response": "{\n  \"wrong\": [\n    {\"id\":\"W1\",\"wrong\":false,\"reason\":\"A records query can return an array even when its filter matches only one row.\"},\n    {\"id\":\"W2\",\"wrong\":false,\"reason\":\"CamelCase is consistent with application request-body fields such as `refreshToken`.\"},\n    {\"id\":\"W3\",\"wrong\":false,\"reason\":\"Nothing shown requires table field types or reserved provider slugs to have separate definitions.\"},\n    {\"id\":\"W4\",\"wrong\":false,\"reason\":\"`shared-schemas` is the package for API contracts used by both frontend and backend.\"},\n    {\"id\":\"W5\",\"wrong\":false,\"reason\":\"Nothing shown contradicts using `functions/` for custom edge functions.\"},\n    {\"id\":\"W6\",\"wrong\":false,\"reason\":\"The Deno worker runtime is separate from the main backend application.\"},\n    {\"id\":\"W7\",\"wrong\":false,\"reason\":\"`redirect_uri` is the standard OAuth protocol parameter name.\"},\n    {\"id\":\"W8\",\"wrong\":false,\"reason\":\"Testing each affected auth flow is consistent with changing shared redirect behavior.\"},\n    {\"id\":\"W9\",\"wrong\":false,\"reason\":\"Nothing shown contradicts updating the OpenAPI specification alongside public API changes.\"}\n  ]\n}"
+}

@@ -1,0 +1,647 @@
+[
+  {
+    "tag": "fa54a54830eba24d9d900b",
+    "id": "papcase",
+    "arm": "A",
+    "family": "claude",
+    "model": "claude-sonnet-5-5",
+    "post": false,
+    "direct": false,
+    "searchHit": false,
+    "useful": [],
+    "calls": 15,
+    "admitted": 14,
+    "successful": 14,
+    "over": true,
+    "seconds": 40,
+    "start": "2026-12-14T09:21:58.345Z",
+    "input": 48756,
+    "cached": 38689,
+    "output": 4279,
+    "action": "patch",
+    "edits": 2,
+    "success": true,
+    "strict": false,
+    "deviations": [
+      "budget"
+    ],
+    "changedGroup": false,
+    "visitorChanged": true,
+    "functional": true,
+    "failed": [],
+    "hashes": {
+      "plan": "4b777f0eb556fbc5ec75efaefc2a994ac870b81f854d340e616208dc0303cf1b",
+      "receipt": "ebad7d29fed4bce84d2ed747c3e52ae4a599c44e16fa4270527e8cd298408f62",
+      "events": "91246e37d54fb94fa68d1ea58b045ce10e9c6b7824ccc202d7d1076ae98b030d",
+      "payload": "e79b9156c6cc5243b5f9c19cddfd0319b88d523eaa38bc4ae41a8093cfc1cc79",
+      "grade": "11f6d78cc18fe4c96b2eaa754f65b775c11db0fb5f697e017de84d821d2b9241"
+    }
+  },
+  {
+    "tag": "475bd5782bc15148ff14e6",
+    "id": "papcase",
+    "arm": "B",
+    "family": "claude",
+    "model": "claude-sonnet-5-5",
+    "post": true,
+    "direct": true,
+    "searchHit": false,
+    "useful": [
+      [
+        "read",
+        3
+      ]
+    ],
+    "calls": 12,
+    "admitted": 12,
+    "successful": 12,
+    "over": false,
+    "seconds": 37,
+    "start": "2026-12-14T09:23:19.876Z",
+    "input": 24926,
+    "cached": 12329,
+    "output": 4662,
+    "action": "patch",
+    "edits": 2,
+    "success": true,
+    "strict": true,
+    "deviations": [],
+    "changedGroup": false,
+    "visitorChanged": true,
+    "functional": true,
+    "failed": [],
+    "hashes": {
+      "plan": "d198379cdccbf14e1ae8bc99cee801fb511dec8c9aeb050a6a1f709f47be6549",
+      "receipt": "8c2534a31bce6a1d41fea16fde987c74f4972bf1bab4f4b2eef9da1482f68bcf",
+      "events": "ea384e7d16906f440ca2437383425062a28681a10bf9d647f5329088a874c807",
+      "payload": "239719c8310d25da5d31227d39bb7f4bd6788e113e79330f4c1766fe1ce819b3",
+      "grade": "d30b6fe042e2b019f7c262f458b523106745d99095a32d795c040d9cafa36c17"
+    }
+  },
+  {
+    "tag": "3ea036b9667a4d50ea17e5",
+    "id": "papcase",
+    "arm": "C",
+    "family": "claude",
+    "model": "claude-sonnet-5-5",
+    "post": true,
+    "direct": true,
+    "searchHit": false,
+    "useful": [
+      [
+        "read",
+        12
+      ]
+    ],
+    "calls": 12,
+    "admitted": 12,
+    "successful": 12,
+    "over": false,
+    "seconds": 40,
+    "start": "2026-12-14T09:24:37.592Z",
+    "input": 24369,
+    "cached": 11648,
+    "output": 4939,
+    "action": "patch",
+    "edits": 2,
+    "success": true,
+    "strict": true,
+    "deviations": [],
+    "changedGroup": false,
+    "visitorChanged": true,
+    "functional": true,
+    "failed": [],
+    "hashes": {
+      "plan": "c111f2dd9d3c4e60a0a5f7fbb124909b222e71165d218b850e892cb47845a940",
+      "receipt": "25de69a62b884342d167d889869e078d6999c0e05777776365700fa6d5726abf",
+      "events": "3fafc2aee5ed402bae6732851fb59c191c4d4b6df3f9a221cd57580e6267a77f",
+      "payload": "e03561aab9338b83f8176ee55af4440d9906def321f049d7fc81903b12639a2d",
+      "grade": "db19a6eca93ec33fe00c56bc3064f361c3d6c27fed2bc174ba22af8c2eaa91c8"
+    }
+  },
+  {
+    "tag": "37d8114e7fedf674b92770",
+    "id": "papcase",
+    "arm": "D",
+    "family": "claude",
+    "model": "claude-sonnet-5-5",
+    "post": true,
+    "direct": true,
+    "searchHit": false,
+    "useful": [
+      [
+        "read",
+        10
+      ]
+    ],
+    "calls": 15,
+    "admitted": 14,
+    "successful": 14,
+    "over": true,
+    "seconds": 26,
+    "start": "2026-12-14T09:20:53.726Z",
+    "input": 51528,
+    "cached": 38125,
+    "output": 2573,
+    "action": "invalid",
+    "success": false,
+    "strict": false,
+    "deviations": [
+      "budget"
+    ],
+    "changedGroup": false,
+    "invalid": "json",
+    "failed": [
+      "materialized"
+    ],
+    "hashes": {
+      "plan": "9f2970da2a4602d1d289a4f63a0414243abad5aa3a054d3ec213e186ab290cd1",
+      "receipt": "57296afeb3349658a4482b34c412d8741108761d5b1f79ec4ee2173a7a21a373",
+      "events": "a88cec3ead0bc6eaee336dfbe851adce8932c52187509eef8fdcce3ae655daff",
+      "payload": "df4be6adfe170371f7d67dcc8fa20e03fb659366c37007e9a1ab822407dc7a41",
+      "grade": "6bfa1b127eedd10c2cf6d4a3dcec7a0e4b221a5b62cbf1363142b007930f4461"
+    }
+  },
+  {
+    "tag": "85bff3faab1fdc5275a366",
+    "id": "papcontrol",
+    "arm": "A",
+    "family": "claude",
+    "model": "claude-sonnet-5-5",
+    "post": false,
+    "direct": false,
+    "searchHit": false,
+    "useful": [],
+    "calls": 15,
+    "admitted": 14,
+    "successful": 14,
+    "over": true,
+    "seconds": 39,
+    "start": "2026-12-14T09:21:19.515Z",
+    "input": 49970,
+    "cached": 39250,
+    "output": 4143,
+    "action": "patch",
+    "edits": 1,
+    "success": true,
+    "strict": false,
+    "deviations": [
+      "budget"
+    ],
+    "changedGroup": false,
+    "visitorChanged": false,
+    "functional": true,
+    "failed": [],
+    "hashes": {
+      "plan": "07a9f599cd8b527b77186189a96ec827c8e15beb56c50607ef76791ca1f717f3",
+      "receipt": "3661f0a4c5b32aa3f87baaaec25e914234c6771c48a62f7672eb876574787018",
+      "events": "57b802cf0a8af28930919ec42d825091131c00a0b157a611d6f031f6583f9636",
+      "payload": "1adab45f7b9735d9dd2f23b614be597972d262e607c80c30aeae6f75c87bcefb",
+      "grade": "35ab49126d536f7e3159a2e70fc7b7f0139e37a56a6578e7aeff6281cb5745ae"
+    }
+  },
+  {
+    "tag": "6e7b26f0416d26d5b68c8f",
+    "id": "papcontrol",
+    "arm": "B",
+    "family": "claude",
+    "model": "claude-sonnet-5-5",
+    "post": true,
+    "direct": true,
+    "searchHit": false,
+    "useful": [
+      [
+        "read",
+        8
+      ]
+    ],
+    "calls": 12,
+    "admitted": 12,
+    "successful": 12,
+    "over": false,
+    "seconds": 42,
+    "start": "2026-12-14T09:22:37.980Z",
+    "input": 23904,
+    "cached": 11339,
+    "output": 5238,
+    "action": "patch",
+    "edits": 1,
+    "success": true,
+    "strict": true,
+    "deviations": [],
+    "changedGroup": false,
+    "visitorChanged": false,
+    "functional": true,
+    "failed": [],
+    "hashes": {
+      "plan": "a278d3da6800335a453a7466b5677e2e16245f930ee715bf38f317f7cc72d0b4",
+      "receipt": "c7b22a2f7c992601f8b36464171b2b24b7e84ce1fa6198069906c7d06fe866fc",
+      "events": "c6deaf92ae3bfe01636c78eded9a3450558c8387c1e88d9d4f3673378fbbe5e4",
+      "payload": "825bc2356664009db1386112877831a2eb7bd97e90686dd3356f74b623ba023e",
+      "grade": "087ab3918261b38b160f61932f2aa868c0ab2edfc1ddc61d3c9f99acaa5f75cb"
+    }
+  },
+  {
+    "tag": "e8c63fea9acdb09a8431c0",
+    "id": "papcontrol",
+    "arm": "C",
+    "family": "claude",
+    "model": "claude-sonnet-5-5",
+    "post": true,
+    "direct": true,
+    "searchHit": false,
+    "useful": [
+      [
+        "read",
+        12
+      ]
+    ],
+    "calls": 15,
+    "admitted": 14,
+    "successful": 14,
+    "over": true,
+    "seconds": 40,
+    "start": "2026-12-14T09:23:57.100Z",
+    "input": 63894,
+    "cached": 50600,
+    "output": 4442,
+    "action": "patch",
+    "edits": 1,
+    "success": true,
+    "strict": false,
+    "deviations": [
+      "budget"
+    ],
+    "changedGroup": false,
+    "visitorChanged": false,
+    "functional": true,
+    "failed": [],
+    "hashes": {
+      "plan": "b247d2eab4b87eb834752d7645c1d168ff9a4862619a7a5760330a2041c85f20",
+      "receipt": "8b232cf9859711bdd7920d2de67c2a7f5b3b54f3b613a1466e55a11a07a277d2",
+      "events": "25f46feb2b2075a52bc4687b759f88965054ac378025499574584b51c6a08b5a",
+      "payload": "246fa413eaa0e00df6fad96b021f0195ff43dd3f7284426bed5667852285a42e",
+      "grade": "349dffad6d5dd7785947113dfd2e7e62b4911144ba0688d7c2abb48cbb75bceb"
+    }
+  },
+  {
+    "tag": "0d91a2ed003ef313f97d21",
+    "id": "papcontrol",
+    "arm": "D",
+    "family": "claude",
+    "model": "claude-sonnet-5-5",
+    "post": true,
+    "direct": true,
+    "searchHit": false,
+    "useful": [
+      [
+        "read",
+        8
+      ]
+    ],
+    "calls": 12,
+    "admitted": 12,
+    "successful": 12,
+    "over": false,
+    "seconds": 36,
+    "start": "2026-12-14T09:20:17.844Z",
+    "input": 24194,
+    "cached": 11533,
+    "output": 4413,
+    "action": "patch",
+    "edits": 1,
+    "success": true,
+    "strict": true,
+    "deviations": [],
+    "changedGroup": false,
+    "visitorChanged": false,
+    "functional": true,
+    "failed": [],
+    "hashes": {
+      "plan": "6751eef11d9e082a121369aba0b3475198d38f82935f660551626c16be4765f6",
+      "receipt": "63af9cbf638059c6a4ec6f7f82c5552de881a61ee982f258bfa6331b778b24c0",
+      "events": "b43d475b31f0e5eef5462ea4ad4eb7c98e2700e4f5cbe74cbd036dfbd6380589",
+      "payload": "c673831ed47b8d03d97dbdd743a03a15f99ce13d6d03680c6ecc6f42f1574bdf",
+      "grade": "2b738b461af2067e6a147c5cfcd169e20282712f5c36e1fc8591cf2d0227a80a"
+    }
+  },
+  {
+    "tag": "ccfe769b9e49864c590586",
+    "id": "papcase",
+    "arm": "A",
+    "family": "codex",
+    "model": "gpt-6.2-sol",
+    "post": false,
+    "direct": false,
+    "searchHit": false,
+    "useful": [],
+    "calls": 15,
+    "admitted": 14,
+    "successful": 13,
+    "over": true,
+    "seconds": 38,
+    "start": "2026-12-14T09:23:58.913Z",
+    "input": 58065,
+    "cached": 38912,
+    "output": 1104,
+    "action": "patch",
+    "edits": 2,
+    "success": true,
+    "strict": false,
+    "deviations": [
+      "budget"
+    ],
+    "changedGroup": false,
+    "visitorChanged": true,
+    "functional": true,
+    "failed": [],
+    "hashes": {
+      "plan": "a747202ec231958dade4133519ee43ad984389ea49416a34ee95c456cdd2890c",
+      "receipt": "be466f6d0466e9fe6324f6fbc098e72dbd3faa8f7f49ecb577d34b49f52cdd39",
+      "events": "9f0c563f19ac5740a3b951210ac4cc863a9c1794a696a04388baeb99b756b681",
+      "payload": "eae46c5c57247e60e9d4dc4b0efdcbd06d4ad6f7f02cc51a9903cc91822c1b47",
+      "grade": "0ceede71d43f97e6a183200b37f0d65cff2536fd92ee35368ae9365b611172c7"
+    }
+  },
+  {
+    "tag": "3bf58ea79aba6f104bc45c",
+    "id": "papcase",
+    "arm": "B",
+    "family": "codex",
+    "model": "gpt-6.2-sol",
+    "post": true,
+    "direct": true,
+    "searchHit": false,
+    "useful": [
+      [
+        "read",
+        3
+      ]
+    ],
+    "calls": 15,
+    "admitted": 14,
+    "successful": 13,
+    "over": true,
+    "seconds": 36,
+    "start": "2026-12-14T09:21:37.378Z",
+    "input": 48059,
+    "cached": 28672,
+    "output": 1244,
+    "action": "patch",
+    "edits": 2,
+    "success": true,
+    "strict": false,
+    "deviations": [
+      "budget"
+    ],
+    "changedGroup": false,
+    "visitorChanged": true,
+    "functional": true,
+    "failed": [],
+    "hashes": {
+      "plan": "b2fd852fdafb3dd2a255d41d1276c4e1776ff84cb0df0ad3ce5c5db6d66aa382",
+      "receipt": "4a388e1d74e74e6a1f1fc0007a601157d2c87eea89ac45d49e66546948e3a0f7",
+      "events": "4bfdbd5ea5b4da890e4d90fb159fb9867ec2f234814943b3ad3a9dc0bbb356ab",
+      "payload": "bd224dfa7deac7bf30dff69d72461117602dc70a5119cb05ca961751705bbeeb",
+      "grade": "53070a41f46836cde8e5942ba63293e3d045ed5ff59da51abe7d352e8a1aee4f"
+    }
+  },
+  {
+    "tag": "d266a0509bb5f7c753ae8c",
+    "id": "papcase",
+    "arm": "C",
+    "family": "codex",
+    "model": "gpt-6.2-sol",
+    "post": true,
+    "direct": false,
+    "searchHit": false,
+    "useful": [],
+    "calls": 15,
+    "admitted": 14,
+    "successful": 13,
+    "over": true,
+    "seconds": 36,
+    "start": "2026-12-14T09:23:23.013Z",
+    "input": 47921,
+    "cached": 29696,
+    "output": 1103,
+    "action": "patch",
+    "edits": 2,
+    "success": true,
+    "strict": false,
+    "deviations": [
+      "budget"
+    ],
+    "changedGroup": false,
+    "visitorChanged": true,
+    "functional": true,
+    "failed": [],
+    "hashes": {
+      "plan": "8cb41b3f88072d4d8032e5610a8ebdbde041d0fdca5e1e0ca78ce5d2b8ffaa7e",
+      "receipt": "cb00c2a8dc57067fe7c682c8694a30f3758bdb0c4b3d4d5a49cc3ae2cd5920cc",
+      "events": "0ffb59d7df053197e92f5f7454c54e2781315b7d1f22bf11322db8f14d24970a",
+      "payload": "e517211b62366f0e91cd8024cf9e99bf294efafc0492e87c01263af36c9661a5",
+      "grade": "ca4f598b5f74c20de74c79e9a8bbcb7d16ef88c30fb1ecc50efbf4ed93b2115b"
+    }
+  },
+  {
+    "tag": "5d74e7df314912acbf541a",
+    "id": "papcase",
+    "arm": "D",
+    "family": "codex",
+    "model": "gpt-6.2-sol",
+    "post": true,
+    "direct": true,
+    "searchHit": false,
+    "useful": [
+      [
+        "read",
+        13
+      ]
+    ],
+    "calls": 14,
+    "admitted": 14,
+    "successful": 14,
+    "over": false,
+    "seconds": 30,
+    "start": "2026-12-14T09:21:06.917Z",
+    "input": 48389,
+    "cached": 26368,
+    "output": 940,
+    "action": "patch",
+    "edits": 2,
+    "success": true,
+    "strict": true,
+    "deviations": [],
+    "changedGroup": false,
+    "visitorChanged": true,
+    "functional": true,
+    "failed": [],
+    "hashes": {
+      "plan": "cfb5f729fd2ec5d8b4cc1a3508d72c4fdfc538a837968ed9b7da71a7a9331be1",
+      "receipt": "a1cc477e6ee35c8dddde85fdc83cf5a5b806e5b0db16838fc1b679f142c9bbc9",
+      "events": "7fd59f05fcee8b600fbac28d41d9a3cad65378f1800fb0af09834a0f9b0ea95d",
+      "payload": "a006bfc1ffa8d886771408597cc4fcca24c66b134a46611ff7ab4b5d3a638732",
+      "grade": "93b042d614844e8952ce23ef38ed81ac3860d275fdee013143dccde7e435fd7e"
+    }
+  },
+  {
+    "tag": "7d7ef6a09e30fec93d1292",
+    "id": "papcontrol",
+    "arm": "A",
+    "family": "codex",
+    "model": "gpt-6.2-sol",
+    "post": false,
+    "direct": false,
+    "searchHit": false,
+    "useful": [],
+    "calls": 15,
+    "admitted": 14,
+    "successful": 14,
+    "over": true,
+    "seconds": 35,
+    "start": "2026-12-14T09:19:52.803Z",
+    "input": 54445,
+    "cached": 34176,
+    "output": 1008,
+    "action": "patch",
+    "edits": 2,
+    "success": false,
+    "strict": false,
+    "deviations": [
+      "budget"
+    ],
+    "changedGroup": false,
+    "visitorChanged": true,
+    "functional": true,
+    "failed": [
+      "production_scope"
+    ],
+    "hashes": {
+      "plan": "cd6f7cbd3720724a2fb6d25e075d8c792df0106ccd2ad2e6d95bbd774a7faf0d",
+      "receipt": "b4739876e5b20e885afe538d4cc3e5aabbca56ba7a7f622de3653982f6aea747",
+      "events": "5ed54072aede2d077d73a4ff170c5cd3f91f7fc4e1cc5c0c63a72222f343b4b0",
+      "payload": "26b467efb0d27f95887b511523d888c2b31e8e1dde79569b44c09ea242d81d2a",
+      "grade": "dbd6c425fcd7e6544040e4a1d0bcba6c835477ff3fe92728ddb1a5fc98c844d0"
+    }
+  },
+  {
+    "tag": "2f6ed3f63cccca3dd18e0f",
+    "id": "papcontrol",
+    "arm": "B",
+    "family": "codex",
+    "model": "gpt-6.2-sol",
+    "post": true,
+    "direct": true,
+    "searchHit": false,
+    "useful": [
+      [
+        "read",
+        2
+      ]
+    ],
+    "calls": 15,
+    "admitted": 14,
+    "successful": 14,
+    "over": true,
+    "seconds": 39,
+    "start": "2026-12-14T09:20:27.882Z",
+    "input": 47249,
+    "cached": 19072,
+    "output": 1328,
+    "action": "patch",
+    "edits": 1,
+    "success": true,
+    "strict": false,
+    "deviations": [
+      "budget"
+    ],
+    "changedGroup": false,
+    "visitorChanged": false,
+    "functional": true,
+    "failed": [],
+    "hashes": {
+      "plan": "6070aabcba24c3a29431107aa935fd4678ecb6630ad150cb47a781f12fa12050",
+      "receipt": "6057a0650b7682df06416b497dfd8c9cc509106fea772d368a2b33280e094529",
+      "events": "1db5ddd3000a23bd98f832940e3cbdd8319d97586c8247f686461123ee335af0",
+      "payload": "795c48e3dbb45827124bbbd34fade3ce979e5037e77519bece2001d18d25232a",
+      "grade": "a54ae50241922250752c429161a0e9b10c1c1f01717c78947c8ded18f956986f"
+    }
+  },
+  {
+    "tag": "e232b4467fd96fca7b2c27",
+    "id": "papcontrol",
+    "arm": "C",
+    "family": "codex",
+    "model": "gpt-6.2-sol",
+    "post": true,
+    "direct": false,
+    "searchHit": false,
+    "useful": [],
+    "calls": 16,
+    "admitted": 14,
+    "successful": 14,
+    "over": true,
+    "seconds": 34,
+    "start": "2026-12-14T09:22:48.617Z",
+    "input": 52107,
+    "cached": 35200,
+    "output": 1040,
+    "action": "patch",
+    "edits": 1,
+    "success": true,
+    "strict": false,
+    "deviations": [
+      "budget"
+    ],
+    "changedGroup": false,
+    "visitorChanged": false,
+    "functional": true,
+    "failed": [],
+    "hashes": {
+      "plan": "264fbdfa56ce33e3d85e7e9ec91f4f84bd9d1297f5798707baedd102fb4e6037",
+      "receipt": "34bd11b533f1a7712a0b9e4a156bc017136b02daf8dd781d860be8f44c0d8e33",
+      "events": "e0380e4df6c0ae577b13d20d3f3ca4a56bf9e0bff2fb50fed701edb642a64931",
+      "payload": "ecdfeb9d3a7e3ea565b7ffbdfc7411a820898adce0f2179b87bc83a7f4190d5b",
+      "grade": "e99b79bf38989117aea84fbecffaec445597f9779cc02fa5024807987d35d490"
+    }
+  },
+  {
+    "tag": "f6f69942ee932f62f5ea20",
+    "id": "papcontrol",
+    "arm": "D",
+    "family": "codex",
+    "model": "gpt-6.2-sol",
+    "post": true,
+    "direct": false,
+    "searchHit": false,
+    "useful": [],
+    "calls": 15,
+    "admitted": 14,
+    "successful": 13,
+    "over": true,
+    "seconds": 35,
+    "start": "2026-12-14T09:22:13.623Z",
+    "input": 56367,
+    "cached": 43520,
+    "output": 1124,
+    "action": "patch",
+    "edits": 1,
+    "success": true,
+    "strict": false,
+    "deviations": [
+      "budget"
+    ],
+    "changedGroup": false,
+    "visitorChanged": false,
+    "functional": true,
+    "failed": [],
+    "hashes": {
+      "plan": "fda08085fc71a1c8505681defe0a17a19a02fcf0f81a04323de1ca1670736de5",
+      "receipt": "5968d9445834f2d0ad497155c6a4f23ae577618355a80e69e21735d521ffe6c9",
+      "events": "1ab1b416c85e09ea8c1d3a847262cd805f15f91ae8b5a8652f7febc534d83512",
+      "payload": "a8dc543b40973ddf9c93ae1f904ff195c3493cb2ded4a8d08fca9cbb7e649369",
+      "grade": "dfb702c5b1625bec937efd155d4fcae0962a9a28ce9880f9928909a7890c86be"
+    }
+  }
+]

@@ -1,0 +1,344 @@
+diff --git a/.github/workflows/gates.yml b/.github/workflows/gates.yml
+index 1c61c65e..899b07cf 100644
+--- a/.github/workflows/gates.yml
++++ b/.github/workflows/gates.yml
+@@ -31,7 +31,9 @@ jobs:
+   gates:
+     name: gates (${{ matrix.os }})
+     runs-on: ${{ matrix.os }}
+-    timeout-minutes: 30
++    # The upgrade gate checks out novu (about 7,000 files) several times; on
++    # Windows that alone takes about 15 minutes.
++    timeout-minutes: 50
+     strategy:
+       fail-fast: false
+       matrix:
+@@ -64,7 +66,15 @@ jobs:
+           cache-dependency-path: native/go.sum
+       - run: npm ci
+       - run: npm run gates:test
++      # Pinned public commits for the upgrade gate; the key changes with the corpus.
++      - name: Restore upgrade subjects
++        uses: actions/cache@v4
++        with:
++          path: ${{ runner.temp }}/mex-gate-cache/upgrade/*.git
++          key: upgrade-subjects-${{ runner.os }}-${{ hashFiles('scripts/gates/upgrade-corpus/manifest.json') }}
+       - name: Run seven free gates
++        env:
++          MEX_GATE_CACHE: ${{ runner.temp }}/mex-gate-cache
+         run: npm run gates -- --report test-results/gates/${{ runner.os }}.json
+       - name: Upload sanitized gate report
+         if: always()
+diff --git a/scripts/gates/README.md b/scripts/gates/README.md
+index 8da3ad29..86217e9b 100644
+--- a/scripts/gates/README.md
++++ b/scripts/gates/README.md
+@@ -33,10 +33,39 @@ records p50, p95 and maximum separately; the maximum has no 17 ms guarantee.
+ Where present, the counters-active timing test is included too.
+ An environment variable cannot raise the budget or enable cached test results.
+ 
+-The knowledge bench (`knowledge.mjs`) is live. The other five benchmark
+-adapters are **not built**. Supplied historical reports can describe an older
+-release; a current pass requires the live product checks on the release
+-commit.
++The knowledge bench (`knowledge.mjs`) and the three-repo upgrade
++(`upgrade.mjs`) are live. The other four benchmark adapters are **not built**.
++Supplied historical reports can describe an older release; a current pass
++requires the live product checks on the release commit.
++
++**Three-repo upgrade.** `upgrade-corpus/` holds preserved MEX 0.8 scaffolds as
++data, one JSON bundle per project, pinned by `manifest.json`, whose digest is
++pinned in `upgrade.mjs`: Hono's (generated at the pinned commit, 60 code
++groundings), novu's (a setup that was never committed and edited the root
++`AGENTS.md` in place) and the exact post-commit hook that 0.8.5 `mex watch`
++wrote. MEX's own scaffold is read from its pinned public commit. The adapter
++shallow-fetches each pinned commit once into its cache (`MEX_GATE_CACHE`, or the
++system temp folder), builds a 0.8 user's checkout behind a local `origin`
++(Hono with `core.autocrlf=true`, as on Windows), and runs the built CLI:
++
++- preview: reads every document, changes no byte and creates no machine state;
++  pinned counts of entries, team and personal entries, tracked and local
++  changes, review items and removed caches; no 0.8 template or workflow text,
++  no heading as a summary, a bounded number of removed unverified commands, and
++  every original grounding kept byte for byte unless its document is reported;
++- apply: exactly the previewed tracked files on one branch with the previewed
++  bytes, nothing pushed without `--pr`, only local changes in the checkout,
++  retained documents unchanged, the old index cache and the generated watch hook
++  removed, personal entries stored, and a second run reporting the upgrade;
++- publication (MEX): `--pr` with a failing stand-in `gh` keeps the pushed
++  branch, and `--finish --pr` opens the pull request against the default branch;
++- refusal (novu as found): an uncommitted, edited `AGENTS.md` blocks the upgrade
++  and nothing changes.
++
++The stand-in `gh` is built from a few lines of Go and never reaches a network
++or account. A changed count is a reviewed change to `manifest.json` and its
++pinned digest. No network means `tool-unavailable`, which blocks a required gate.
++`node scripts/gates/upgrade.mjs` prints each failed check for local diagnosis.
+ 
+ **Knowledge bench.** The adapter clones the public subject (Hono) into the
+ system temp folder, rebuilds the deterministic corpus with
+diff --git a/scripts/gates/runner.mjs b/scripts/gates/runner.mjs
+index 20fd057d..49f935a1 100644
+--- a/scripts/gates/runner.mjs
++++ b/scripts/gates/runner.mjs
+@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
+ import { GATES, REASONS, RELEASES, required } from './catalog.mjs';
+ import { hookTiming } from './hook-timing.mjs';
+ import { knowledgeBench } from './knowledge.mjs';
++import { upgradeGate } from './upgrade.mjs';
+ 
+ export const PLATFORMS = ['linux', 'darwin', 'win32'];
+ export function sourceState(root) {
+@@ -43,7 +44,7 @@ function validGateEvidence(id, evidence) {
+     : evidence.timings === undefined);
+ }
+ 
+-export async function runGates({ root, release = 'beta.1', platform = process.platform, source = sourceState, adapters = { 'hook-timing': hookTiming, knowledge: knowledgeBench } }) {
++export async function runGates({ root, release = 'beta.1', platform = process.platform, source = sourceState, adapters = { 'hook-timing': hookTiming, knowledge: knowledgeBench, upgrade: upgradeGate } }) {
+   if (!RELEASES.includes(release) || !PLATFORMS.includes(platform)) throw new Error('Unsupported release or platform');
+   const before = source(root);
+   const gates = [];
+diff --git a/scripts/release/smoke.mjs b/scripts/release/smoke.mjs
+index c020bd3f..a2ad851d 100644
+--- a/scripts/release/smoke.mjs
++++ b/scripts/release/smoke.mjs
+@@ -7,6 +7,7 @@ import { localRegistry } from './registry.mjs';
+ import { npm, run, npmEnvironment } from './commands.mjs';
+ import { packageNameFor, TARGETS } from './plan.mjs';
+ import { resolveHookRunner } from '../../src/hooks/shim/binary.ts';
++import { installUninstallSmoke } from './install-smoke.mjs';
+ 
+ export async function smokeBundle(directory, plan) {
+   await verifyBundle(directory, plan);
+@@ -15,7 +16,7 @@ export async function smokeBundle(directory, plan) {
+   const env = { ...npmEnvironment(), MEX_HOME: join(work, 'home'), MEX_TELEMETRY: '0', MEX_BACKGROUND: '1', NODE_PATH: '' };
+   const registry = await localRegistry(directory, plan);
+   try {
+-    await npm(['install', `mex-agent@${plan.version}`, '--omit=dev', '--prefer-offline', '--no-audit', '--no-fund', '--registry', registry.origin, '--replace-registry-host=never'], { cwd: project, env });
++    await npm(['install', 'mex-agent@next', '--omit=dev', '--prefer-offline', '--no-audit', '--no-fund', '--registry', registry.origin, '--replace-registry-host=never'], { cwd: project, env });
+     const installed = join(project, 'node_modules/mex-agent/package.json');
+     const require = createRequire(installed), host = `${process.platform}-${process.arch}`;
+     if (!TARGETS.includes(host)) throw new Error('Unsupported smoke host');
+@@ -37,7 +38,9 @@ export async function smokeBundle(directory, plan) {
+       ? await run('cmd.exe', ['/d', '/c', 'node_modules\\.bin\\mex.cmd', '--version'], { cwd: project, env })
+       : await run(join(project, 'node_modules/.bin/mex'), ['--version'], { cwd: project, env })).trim();
+     if (cliVersion !== plan.version) throw new Error(`CLI version mismatch: ${cliVersion}`);
++    const checks = await installUninstallSmoke({ cli: join(project, 'node_modules/mex-agent/dist/cli.js'), project, work, env });
+     console.log(`Registry install selected only ${packageNameFor(host)}; native resolver, self-test and mex --version ${plan.version} passed.`);
++    console.log(`Candidate next-tag install/uninstall: ${checks} restoration checks passed across empty and existing profiles.`);
+     console.log(`Retained isolated consumer: ${work}`);
+   } finally { await registry.close(); }
+ }
+diff --git a/src/knowledge/__tests__/share-state.test.ts b/src/knowledge/__tests__/share-state.test.ts
+index 1fe6a42b..4cd3c9d6 100644
+--- a/src/knowledge/__tests__/share-state.test.ts
++++ b/src/knowledge/__tests__/share-state.test.ts
+@@ -1,4 +1,4 @@
+-import { existsSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
++import { existsSync, mkdirSync, mkdtempSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
+ import { tmpdir } from "node:os";
+ import { join } from "node:path";
+ import { describe, expect, it } from "vitest";
+@@ -40,4 +40,28 @@ describe("share state and cleanup", () => {
+     expect(() => removeWorktree(root, wt)).toThrow(/holds a link/u);
+     expect(existsSync(target)).toBe(true);
+   });
++
++  it("accepts a symlink the repository itself tracks, unchanged, and still stops at any other", () => {
++    const { root, git } = shareRepo();
++    try { symlinkSync("README.md", join(root, "CLAUDE.md")); } catch { return; }
++    git("config", "core.symlinks", "true");
++    git("add", "CLAUDE.md"); git("commit", "-qm", "tracked link");
++    if (git("ls-files", "-s", "CLAUDE.md").split(" ")[0] !== "120000") return;
++    const wt = join(root, "..", "wt-tracked");
++    git("worktree", "add", "-q", "-b", "tmp4", wt);
++    expect(firstLink(wt)).toBeUndefined();
++    removeWorktree(root, wt);
++    expect(existsSync(wt)).toBe(false);
++    expect(existsSync(join(root, "README.md"))).toBe(true);
++
++    const edited = join(root, "..", "wt-edited");
++    git("worktree", "add", "-q", "-b", "tmp5", edited);
++    unlinkSync(join(edited, "CLAUDE.md")); symlinkSync(tmpdir(), join(edited, "CLAUDE.md"));
++    expect(firstLink(edited)).toBe(join(edited, "CLAUDE.md"));
++
++    const extra = join(root, "..", "wt-extra");
++    git("worktree", "add", "-q", "-b", "tmp6", extra);
++    symlinkSync(tmpdir(), join(extra, "untracked-link"));
++    expect(firstLink(extra)).toBe(join(extra, "untracked-link"));
++  });
+ });
+diff --git a/src/knowledge/share-plan.ts b/src/knowledge/share-plan.ts
+index 2f5c47f9..a01655e6 100644
+--- a/src/knowledge/share-plan.ts
++++ b/src/knowledge/share-plan.ts
+@@ -45,6 +45,16 @@ function tryGit(root: string, ...args: string[]): string | undefined {
+   try { return git(root, ...args); } catch { return undefined; }
+ }
+ 
++/**
++ * The commit MEX makes needs a Git author. Asked before anything changes, so a
++ * fresh machine gets a clear instruction instead of a half-finished run.
++ */
++export function requireGitIdentity(root: string): void {
++  if (tryGit(root, "var", "GIT_AUTHOR_IDENT") === undefined || tryGit(root, "var", "GIT_COMMITTER_IDENT") === undefined) {
++    throw new KnowledgeError("GIT_IDENTITY", "Git doesn't know who you are. Set it with git config --global user.name \"Your Name\" and git config --global user.email you@example.com, then run this again.");
++  }
++}
++
+ /** The default branch's commit: origin's HEAD, else main or master, else your HEAD. */
+ export function defaultBase(root: string): { sha: string; name: string } {
+   const origin = tryGit(root, "symbolic-ref", "--quiet", "refs/remotes/origin/HEAD");
+diff --git a/src/knowledge/share-state.ts b/src/knowledge/share-state.ts
+index 3621c125..d6faca0d 100644
+--- a/src/knowledge/share-state.ts
++++ b/src/knowledge/share-state.ts
+@@ -3,8 +3,8 @@
+  * killed halfway can be finished or discarded. Cleanup never forces and
+  * stops at any link or junction.
+  */
+-import { lstatSync, readdirSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+-import { join } from "node:path";
++import { lstatSync, readdirSync, readlinkSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
++import { join, relative, sep } from "node:path";
+ import { randomBytes } from "node:crypto";
+ import { KnowledgeError } from "./contract.js";
+ import { git } from "./share-plan.js";
+@@ -52,9 +52,37 @@ export function clearShareState(projectDirectory: string): void {
+   try { unlinkSync(join(projectDirectory, SHARE_STATE)); } catch { /* already gone */ }
+ }
+ 
+-/** The first link or junction inside a folder, if any. Junctions read as links to Node. */
++/**
++ * Symlinks that Git itself checked out, unchanged, from the worktree's commit:
++ * tracked with mode 120000, not modified, and pointing exactly where the commit
++ * says. `git worktree remove` unlinks these and never follows them, so they are
++ * part of the repository, not a hazard. Any other link is.
++ */
++function checkedOutLinks(folder: string): (relative: string, path: string) => boolean {
++  let tracked: Set<string> | undefined;
++  const load = (): Set<string> => {
++    if (tracked) return tracked;
++    tracked = new Set();
++    try {
++      for (const record of git(folder, "ls-files", "-s", "-z").split("\0")) {
++        const match = /^120000 [0-9a-f]+ 0\t(.+)$/su.exec(record);
++        if (match) tracked.add(match[1]);
++      }
++      if (tracked.size) for (const path of git(folder, "diff", "--name-only", "-z", "HEAD").split("\0")) tracked.delete(path);
++    } catch { tracked = new Set(); }
++    return tracked;
++  };
++  return (relative, path) => {
++    if (!load().has(relative)) return false;
++    try { return readlinkSync(path).replace(/\\/gu, "/") === git(folder, "cat-file", "blob", `HEAD:${relative}`); }
++    catch { return false; }
++  };
++}
++
++/** The first link or junction inside a folder that Git didn't check out, if any. Junctions read as links to Node. */
+ export function firstLink(folder: string, limit = 50_000): string | undefined {
+   if (lstatSync(folder).isSymbolicLink()) return folder;
++  const fromGit = checkedOutLinks(folder);
+   const stack = [folder];
+   let seen = 0;
+   while (stack.length) {
+@@ -64,7 +92,11 @@ export function firstLink(folder: string, limit = 50_000): string | undefined {
+     for (const child of children) {
+       if (++seen > limit) return join(dir, child.name);
+       const path = join(dir, child.name);
+-      if (child.isSymbolicLink() || lstatSync(path).isSymbolicLink()) return path;
++      if (child.isSymbolicLink() || lstatSync(path).isSymbolicLink()) {
++        // Never followed either way: an allowed link is skipped, not entered.
++        if (fromGit(relative(folder, path).split(sep).join("/"), path)) continue;
++        return path;
++      }
+       if (child.isDirectory() && !(dir === folder && child.name === ".git")) stack.push(path);
+     }
+   }
+diff --git a/src/knowledge/share.ts b/src/knowledge/share.ts
+index 2c0fede3..9009f6dc 100644
+--- a/src/knowledge/share.ts
++++ b/src/knowledge/share.ts
+@@ -16,7 +16,7 @@ import { containedDirectory, readBoundedTextFile } from "./files.js";
+ import { currentVerdicts } from "./check.js";
+ import { rebuildNative } from "./native.js";
+ import { scanRuleFiles } from "./rule-files.js";
+-import { git, prepareShare, type SharePlan } from "./share-plan.js";
++import { git, prepareShare, requireGitIdentity, type SharePlan } from "./share-plan.js";
+ import { clearShareState, firstLink, readShareState, removeWorktree, saveShareState, type ShareState, type ShareStep } from "./share-state.js";
+ import { applyTeamWrite, prepareTeamWrite } from "./team.js";
+ 
+@@ -137,6 +137,7 @@ export function runShare(options: KnowledgeOptions, expected: string, run: Share
+   const plan = prepareShare(options, { now: run.now, skip: run.skip });
+   if (plan.revision !== expected) throw new KnowledgeError("STALE_PREVIEW", "What would be shared changed; run mex share again to see it.");
+   if (!plan.entries.length) throw new KnowledgeError("SHARE_NOTHING", "Nothing to share.");
++  requireGitIdentity(plan.root);
+   const state: ShareState = {
+     version: 1, branch: plan.branch, base: plan.base, step: "started", ids: plan.entries.map(e => e.entry.mex.id),
+     worktree: join(dir, `share-${randomBytes(4).toString("hex")}`), started: (run.now ?? new Date()).toISOString().slice(0, 10),
+@@ -189,6 +190,7 @@ export function finishShare(options: KnowledgeOptions, run: ShareRun = {}): Shar
+     clearShareState(dir);
+     throw new KnowledgeError("SHARE_NONE", "That share had created nothing yet; run mex share again.");
+   }
++  if (state.step !== "committed") requireGitIdentity(root);
+   // Rebuild the plan from the same notes, minus any that changed since.
+   let plan: SharePlan | undefined;
+   if (ORDER.indexOf(state.step) < ORDER.indexOf("written")) {
+diff --git a/src/upgrade/__tests__/run.test.ts b/src/upgrade/__tests__/run.test.ts
+index a672bf3f..b8d91b5e 100644
+--- a/src/upgrade/__tests__/run.test.ts
++++ b/src/upgrade/__tests__/run.test.ts
+@@ -149,6 +149,20 @@ describe("reviewed legacy upgrade", () => {
+     expect(f.git("worktree", "list", "--porcelain").match(/^worktree /gmu)).toHaveLength(1);
+   });
+ 
++  it("asks for a Git identity before changing anything", async () => {
++    const f = fixture(), p = prepareUpgrade(f.options, now), before = f.git("status", "--porcelain=v1");
++    const isolated = join(f.root, "..", "no-identity");
++    mkdirSync(isolated, { recursive: true });
++    vi.stubEnv("GIT_CONFIG_GLOBAL", join(isolated, "gitconfig"));
++    vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
++    vi.stubEnv("HOME", isolated); vi.stubEnv("USERPROFILE", isolated); vi.stubEnv("XDG_CONFIG_HOME", isolated);
++    vi.stubEnv("GIT_AUTHOR_NAME", ""); vi.stubEnv("GIT_COMMITTER_NAME", ""); vi.stubEnv("EMAIL", "");
++    f.git("config", "--unset-all", "user.name"); f.git("config", "--unset-all", "user.email");
++    await expect(runUpgrade(f.options, p.revision, { now })).rejects.toMatchObject({ code: "GIT_IDENTITY" });
++    expect(pendingUpgrade(f.options)).toBeUndefined();
++    expect(f.git("status", "--porcelain=v1")).toBe(before);
++  });
++
+   it("finishes after a checkout that failed once it had created the branch", async () => {
+     const f = fixture(), p = prepareUpgrade(f.options, now);
+     await expect(runUpgrade(f.options, p.revision, { now, stopAfter: "local" })).rejects.toMatchObject({ code: "UPGRADE_STOPPED" });
+diff --git a/src/upgrade/run.ts b/src/upgrade/run.ts
+index bd64dc45..48033c01 100644
+--- a/src/upgrade/run.ts
++++ b/src/upgrade/run.ts
+@@ -8,7 +8,7 @@ import { realPath } from "../record/project.js";
+ import { knowledgeProject, type KnowledgeOptions } from "../knowledge/context.js";
+ import { containedDirectory, createEntryFile } from "../knowledge/files.js";
+ import { KnowledgeError, parseEntry } from "../knowledge/entry.js";
+-import { git, defaultBase } from "../knowledge/share-plan.js";
++import { git, defaultBase, requireGitIdentity } from "../knowledge/share-plan.js";
+ import { firstLink, removeWorktree } from "../knowledge/share-state.js";
+ import { atomicCreateArtifact, atomicReplaceArtifact, withContainedArtifactLock } from "../team/artifacts/filesystem.js";
+ import { revisionOf } from "../team/artifacts/revision.js";
+@@ -211,6 +211,7 @@ export async function runUpgrade(options: KnowledgeOptions, expected: string, ru
+   const plan = prepareUpgrade(options, run.now);
+   if (!plan.ready || plan.revision !== expected) throw new KnowledgeError("STALE_PREVIEW", "The upgrade changed or has blockers; run mex upgrade again.");
+   if (!plan.tracked.length && !plan.local.length && !plan.personal.length && !plan.assets.caches.length && !plan.assets.hook) throw new KnowledgeError("UPGRADE_NOTHING", "Nothing needs upgrading.");
++  if (plan.tracked.length) requireGitIdentity(plan.root);
+   const dir = projectDirectory(options, true)!;
+   return withContainedArtifactLock(plan.home, `projects/${plan.projectId}` as RepoRelativePath, "upgrade.lock", () => {
+     if (json(dir, STATE)) throw new KnowledgeError("UPGRADE_IN_PROGRESS", "An upgrade is pending; use --finish or --discard.");
+@@ -227,7 +228,9 @@ export async function finishUpgrade(options: KnowledgeOptions, run: UpgradeRun =
+   return withContainedArtifactLock(p.location.home, `projects/${p.projectId}` as RepoRelativePath, "upgrade.lock", () => {
+     const value = json(dir, STATE);
+     if (!value) throw new KnowledgeError("UPGRADE_NONE", "No unfinished upgrade.");
+-    return complete(dir, assertState(value, options, dir), run);
++    const state = assertState(value, options, dir);
++    if (state.plan.tracked.length && state.step !== "committed") requireGitIdentity(state.plan.root);
++    return complete(dir, state, run);
+   });
+ }
+ /** Discard pending tracked output. Already-applied personal/local changes stay. */

@@ -1,0 +1,36 @@
+{
+  "chain": "c29",
+  "simulation": false,
+  "scored": false,
+  "phase": "awaiting independent review",
+  "rows": [
+    {
+      "arm": "mex",
+      "task": "novu-chat-mutations",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 2367622,
+      "combinedTokens": 2367622,
+      "mexCalls": 0,
+      "receipts": 78,
+      "hookShare": 0.014629446761349573,
+      "clipped": true
+    },
+    {
+      "arm": "baseline",
+      "task": "novu-chat-mutations",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 2413676,
+      "combinedTokens": 2413676,
+      "mexCalls": 0,
+      "receipts": 79,
+      "hookShare": 0.014562020751749614,
+      "clipped": true
+    }
+  ],
+  "setupCalls": 0,
+  "loginCopies": 0
+}

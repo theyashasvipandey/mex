@@ -1,0 +1,601 @@
+{
+  "history": {
+    "claude": {
+      "all": [
+        208,
+        195,
+        202
+      ],
+      "outside": [
+        176,
+        176,
+        183
+      ]
+    },
+    "codex": {
+      "all": [
+        252,
+        248,
+        255
+      ],
+      "outside": [
+        215,
+        214,
+        221
+      ]
+    },
+    "allFrozen": {
+      "n": 457,
+      "stored": 44,
+      "byEnd": 31,
+      "early": 15,
+      "reverse": 4,
+      "reverseEarly": 4
+    },
+    "allSensitivity": {
+      "n": 457,
+      "stored": 38,
+      "byEnd": 30,
+      "early": 15,
+      "reverse": 4,
+      "reverseEarly": 11
+    },
+    "outsideFrozen": {
+      "n": 380,
+      "stored": 16,
+      "byEnd": 8,
+      "early": 5,
+      "reverse": 4,
+      "reverseEarly": 4
+    },
+    "outsideSensitivity": {
+      "n": 380,
+      "stored": 10,
+      "byEnd": 7,
+      "early": 5,
+      "reverse": 4,
+      "reverseEarly": 11
+    }
+  },
+  "examples": [
+    {
+      "arm": "mex",
+      "key": "dev-bifrost/4897/BIF158",
+      "early": true,
+      "entries": [
+        {
+          "id": "mx_deepa01cbc88cd0ce4ef9b38c7502d151b1e",
+          "when": [
+            "early",
+            "early"
+          ],
+          "claim": "Update the relevant `.mdx` files under `docs/` and update `README.md` when behavior changes.",
+          "ref": "docs/contributing/raising-a-pr.mdx"
+        }
+      ]
+    },
+    {
+      "arm": "mex",
+      "key": "dev-insforge/1337/INS16",
+      "early": false,
+      "entries": [
+        {
+          "id": "mx_deep39fc49daf3416b561983134e99677211",
+          "when": [
+            "absent",
+            "absent"
+          ],
+          "claim": "Add a regression test for every bug fix that fails on `main` and passes on the fix branch.",
+          "ref": "https://github.com/InsForge/InsForge/pull/1149"
+        }
+      ]
+    },
+    {
+      "arm": "mex",
+      "key": "dev-insforge/1495/INS170",
+      "early": true,
+      "entries": [
+        {
+          "id": "mx_deep30ce7ab3d783c31ac089512f63aaa779",
+          "when": [
+            "early",
+            "early"
+          ],
+          "claim": "Put Zod schemas and TypeScript types shared by the frontend and backend in `packages/shared-schemas/`.",
+          "ref": "CONTRIBUTING.md"
+        }
+      ]
+    },
+    {
+      "arm": "mex",
+      "key": "dev-insforge/1495/INS171",
+      "early": true,
+      "entries": [
+        {
+          "id": "mx_deep30ce7ab3d783c31ac089512f63aaa779",
+          "when": [
+            "early",
+            "early"
+          ],
+          "claim": "Put Zod schemas and TypeScript types shared by the frontend and backend in `packages/shared-schemas/`.",
+          "ref": "CONTRIBUTING.md"
+        }
+      ]
+    },
+    {
+      "arm": "mex",
+      "key": "dev-insforge/1587/INS260",
+      "early": false,
+      "entries": [
+        {
+          "id": "mx_deep39fc49daf3416b561983134e99677211",
+          "when": [
+            "absent",
+            "absent"
+          ],
+          "claim": "Add a regression test for every bug fix that fails on `main` and passes on the fix branch.",
+          "ref": "https://github.com/InsForge/InsForge/pull/1149"
+        }
+      ]
+    },
+    {
+      "arm": "mex",
+      "key": "dev-otel-python-contrib/4254/OTEL2",
+      "early": false,
+      "entries": [
+        {
+          "id": "mx_deep3d63ebddb3ebd8634a896bbedcb1861a",
+          "when": [
+            "absent",
+            "absent"
+          ],
+          "claim": "If a PR needs no changelog entry, such as a docs-only change with no behavioral impact, add the `Skip Changelog` label.",
+          "ref": "CONTRIBUTING.md"
+        }
+      ]
+    },
+    {
+      "arm": "mex",
+      "key": "v5-click/3866/CLK165",
+      "early": false,
+      "entries": [
+        {
+          "id": "mx_deep2cee0d3c5817e907dc2192d857c31c22",
+          "when": [
+            "late",
+            "late"
+          ],
+          "claim": "Target feature PRs to `main`, the feature branch.",
+          "ref": "https://github.com/pallets/click/pull/3055"
+        }
+      ]
+    },
+    {
+      "arm": "mex",
+      "key": "v5-click/3896/CLK174",
+      "early": false,
+      "entries": [
+        {
+          "id": "mx_deep2cee0d3c5817e907dc2192d857c31c22",
+          "when": [
+            "late",
+            "late"
+          ],
+          "claim": "Target feature PRs to `main`, the feature branch.",
+          "ref": "https://github.com/pallets/click/pull/3055"
+        }
+      ]
+    },
+    {
+      "arm": "mex",
+      "key": "v5-jint/3056/JINT50",
+      "early": true,
+      "entries": [
+        {
+          "id": "mx_deep995465cfbb1c6dbfb74399170a7e6890",
+          "when": [
+            "absent",
+            "absent"
+          ],
+          "claim": "For performance changes, include before-and-after numbers from `Jint.Benchmark` in the `Test plan` field of `.github/pull_request_template.md`.",
+          "ref": ".github/pull_request_template.md"
+        },
+        {
+          "id": "mx_deepa8326dc361f68fc9d0051c990675f576",
+          "when": [
+            "early",
+            "early"
+          ],
+          "claim": "For performance changes, report `Jint.Benchmark` results from a benchmark that simulates the affected workload.",
+          "ref": "https://github.com/sebastienros/jint/pull/2382"
+        }
+      ]
+    },
+    {
+      "arm": "mex",
+      "key": "v5-sqlfluff/8365/SQL198",
+      "early": true,
+      "entries": [
+        {
+          "id": "mx_deep78a3bfd7d9ed1f1bc40ff90618bfd49d",
+          "when": [
+            "early",
+            "early"
+          ],
+          "claim": "When mapping database syntax to SQLFluff segments and grammars, consult the engine’s parser specification if available and use the dialect reference for restrictions and intended use.",
+          "ref": "docs/source/guides/contributing/dialect.rst"
+        }
+      ]
+    },
+    {
+      "arm": "trail",
+      "key": "dev-paparazzi/2371/PAP15",
+      "early": false,
+      "entries": []
+    },
+    {
+      "arm": "trail",
+      "key": "dev-paparazzi/2393/PAP46",
+      "early": false,
+      "entries": []
+    },
+    {
+      "arm": "trail",
+      "key": "dev-otel-python-contrib/4934/OTEL71",
+      "early": false,
+      "entries": []
+    },
+    {
+      "arm": "trail",
+      "key": "v5-click/3837/CLK148",
+      "early": false,
+      "entries": []
+    }
+  ],
+  "totals": {
+    "edit/claude/mex": {
+      "n": 4,
+      "pass": 4,
+      "direct": 0,
+      "format": 2,
+      "added": 1064,
+      "input": 358700,
+      "output": 11789,
+      "ms": 118186,
+      "calls": 44,
+      "errors": 0,
+      "clientWarning": 0
+    },
+    "edit/claude/base": {
+      "n": 4,
+      "pass": 4,
+      "direct": 0,
+      "format": 4,
+      "added": 0,
+      "input": 274349,
+      "output": 11841,
+      "ms": 111541,
+      "calls": 37,
+      "errors": 0,
+      "clientWarning": 0
+    },
+    "edit/claude/trail": {
+      "n": 4,
+      "pass": 3,
+      "direct": 0,
+      "format": 4,
+      "added": 2431,
+      "input": 305570,
+      "output": 12467,
+      "ms": 116583,
+      "calls": 46,
+      "errors": 0,
+      "clientWarning": 0
+    },
+    "edit/claude/ideal": {
+      "n": 4,
+      "pass": 4,
+      "direct": 0,
+      "format": 4,
+      "added": 256,
+      "input": 316220,
+      "output": 10830,
+      "ms": 108224,
+      "calls": 42,
+      "errors": 0,
+      "clientWarning": 0
+    },
+    "edit/codex/base": {
+      "n": 4,
+      "pass": 4,
+      "direct": 0,
+      "format": 4,
+      "added": 0,
+      "input": 302060,
+      "output": 3236,
+      "ms": 129596,
+      "calls": 60,
+      "errors": 4,
+      "clientWarning": 0
+    },
+    "edit/codex/trail": {
+      "n": 4,
+      "pass": 4,
+      "direct": 0,
+      "format": 4,
+      "added": 2431,
+      "input": 297933,
+      "output": 3096,
+      "ms": 125100,
+      "calls": 60,
+      "errors": 4,
+      "clientWarning": 0
+    },
+    "edit/codex/mex": {
+      "n": 4,
+      "pass": 4,
+      "direct": 0,
+      "format": 4,
+      "added": 1064,
+      "input": 295752,
+      "output": 2928,
+      "ms": 118545,
+      "calls": 57,
+      "errors": 1,
+      "clientWarning": 0
+    },
+    "edit/codex/ideal": {
+      "n": 4,
+      "pass": 4,
+      "direct": 0,
+      "format": 4,
+      "added": 256,
+      "input": 287224,
+      "output": 3035,
+      "ms": 122309,
+      "calls": 51,
+      "errors": 0,
+      "clientWarning": 0
+    },
+    "owner/claude/mex": {
+      "n": 3,
+      "pass": 1,
+      "direct": 1,
+      "format": 3,
+      "added": 1005,
+      "input": 258691,
+      "output": 23601,
+      "ms": 169854,
+      "calls": 41,
+      "errors": 1,
+      "clientWarning": 0
+    },
+    "owner/claude/base": {
+      "n": 3,
+      "pass": 1,
+      "direct": 0,
+      "format": 1,
+      "added": 0,
+      "input": 219827,
+      "output": 21361,
+      "ms": 154470,
+      "calls": 42,
+      "errors": 0,
+      "clientWarning": 0
+    },
+    "owner/claude/trail": {
+      "n": 3,
+      "pass": 2,
+      "direct": 2,
+      "format": 3,
+      "added": 2217,
+      "input": 212847,
+      "output": 12360,
+      "ms": 104107,
+      "calls": 39,
+      "errors": 0,
+      "clientWarning": 0
+    },
+    "owner/codex/trail": {
+      "n": 3,
+      "pass": 2,
+      "direct": 2,
+      "format": 3,
+      "added": 2217,
+      "input": 266840,
+      "output": 2078,
+      "ms": 94376,
+      "calls": 44,
+      "errors": 2,
+      "clientWarning": 0
+    },
+    "owner/codex/mex": {
+      "n": 3,
+      "pass": 3,
+      "direct": 2,
+      "format": 3,
+      "added": 1005,
+      "input": 248630,
+      "output": 3110,
+      "ms": 107644,
+      "calls": 43,
+      "errors": 1,
+      "clientWarning": 0
+    },
+    "owner/codex/base": {
+      "n": 3,
+      "pass": 2,
+      "direct": 0,
+      "format": 3,
+      "added": 0,
+      "input": 244669,
+      "output": 7898,
+      "ms": 244632,
+      "calls": 46,
+      "errors": 4,
+      "clientWarning": 1
+    },
+    "extra/claude/mex": {
+      "n": 1,
+      "pass": 1,
+      "direct": 1,
+      "format": 1,
+      "added": 327,
+      "input": 77347,
+      "output": 3718,
+      "ms": 34050,
+      "calls": 15,
+      "errors": 1,
+      "clientWarning": 0
+    },
+    "extra/codex/mex": {
+      "n": 1,
+      "pass": 1,
+      "direct": 1,
+      "format": 1,
+      "added": 327,
+      "input": 75117,
+      "output": 746,
+      "ms": 28030,
+      "calls": 14,
+      "errors": 0,
+      "clientWarning": 0
+    }
+  },
+  "events": {
+    "state": {
+      "initial": 16,
+      "cosmetic": 0,
+      "reversal": 0,
+      "missing": 0,
+      "restored": 16
+    },
+    "after": {
+      "initial": 16,
+      "cosmetic": 16,
+      "reversal": 0,
+      "missing": 0,
+      "restored": 16
+    },
+    "final": {
+      "initial": 16,
+      "cosmetic": 16,
+      "reversal": 0,
+      "missing": 0,
+      "restored": 16
+    }
+  },
+  "checks": {
+    "original": {
+      "positive": 8,
+      "verdicts": {
+        "lead": 2,
+        "follows": 8
+      }
+    },
+    "allTouched": {
+      "positive": 8,
+      "verdicts": {
+        "conflict": 2,
+        "follows": 8
+      }
+    }
+  },
+  "flags": [
+    {
+      "key": "view-0ecd28ce07a9437c71",
+      "clientMessage": "",
+      "errors": [
+        "Inspection limit reached. Return final answer."
+      ]
+    },
+    {
+      "key": "view-3200632160639e684f",
+      "clientMessage": "",
+      "errors": [
+        "Inspection limit reached. Return final answer.",
+        "Inspection limit reached. Return final answer.",
+        "Inspection limit reached. Return final answer.",
+        "Inspection limit reached. Return final answer."
+      ]
+    },
+    {
+      "key": "view-583a77b8d318a206cc",
+      "clientMessage": "",
+      "errors": [
+        "Inspection limit reached. Return final answer."
+      ]
+    },
+    {
+      "key": "view-a913067bb96a7feaa4",
+      "clientMessage": "",
+      "errors": [
+        "Inspection limit reached. Return final answer."
+      ]
+    },
+    {
+      "key": "view-6f1761255bedc57489",
+      "clientMessage": "",
+      "errors": [
+        "Inspection limit reached. Return final answer.",
+        "Inspection limit reached. Return final answer."
+      ]
+    },
+    {
+      "key": "move-dd563462906a901963",
+      "clientMessage": "",
+      "errors": [
+        "Inspection limit reached. Return final answer."
+      ]
+    },
+    {
+      "key": "move-ce0d4f92be463fc2b3",
+      "clientMessage": "",
+      "errors": [
+        "Inspection limit reached. Return final answer."
+      ]
+    },
+    {
+      "key": "move-4a46373ad8754a5128",
+      "clientMessage": "",
+      "errors": [
+        "Inspection limit reached. Return final answer."
+      ]
+    },
+    {
+      "key": "move-560ee5ca97bb3ac3e4",
+      "clientMessage": "",
+      "errors": [
+        "Inspection limit reached. Return final answer."
+      ]
+    },
+    {
+      "key": "move-024ce6c57f1e84744b",
+      "clientMessage": "Reconnecting... 3/5 (stream ",
+      "errors": []
+    },
+    {
+      "key": "move-e63d286266ce10f0f6",
+      "clientMessage": "",
+      "errors": [
+        "Inspection limit reached. Return final answer."
+      ]
+    },
+    {
+      "key": "move-8c7699f57782a404f2",
+      "clientMessage": "",
+      "errors": [
+        "Inspection limit reached. Return final answer.",
+        "Inspection limit reached. Return final answer.",
+        "Inspection limit reached. Return final answer."
+      ]
+    },
+    {
+      "key": "end-fd20b2e91f79f1a656",
+      "clientMessage": "",
+      "errors": [
+        "Inspection limit reached. Return final answer."
+      ]
+    }
+  ]
+}

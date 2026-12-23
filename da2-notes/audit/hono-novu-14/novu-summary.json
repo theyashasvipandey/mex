@@ -1,0 +1,2876 @@
+[
+ {
+  "version": "beta",
+  "repo": "novu",
+  "rows": {
+   "Input and preparation": {
+    "Merged and closed PRs listed": 4945,
+    "PRs with human text": 1244,
+    "PRs inside the run budget": 1053,
+    "Review threads fetched": 2603,
+    "Reviews fetched": 2490,
+    "Conversation comments fetched": 761,
+    "Sources after filtering": 1178,
+    "Of which review threads": 379,
+    "Conversations": 367,
+    "Review summaries": 29,
+    "PR descriptions": 269,
+    "Closed PR sources": 57,
+    "Reverts and related commits": 5,
+    "Document and ADR excerpts": 72,
+    "Analysis units": 637
+   },
+   "Writing and filtering": {
+    "Observations kept in triage*": 408,
+    "Distinct observations stored": 408,
+    "Distinct PRs in observations": 282,
+    "Observations linked to a rule": 109,
+    "Full writing batches": 4,
+    "Norm drafts": 58,
+    "Doc drafts": 11,
+    "Dropped for decision evidence": 0,
+    "Accepted by evidence gate": 58,
+    "Dropped by evidence gate": 7,
+    "Save operations including updates": 57,
+    "Open review conflicts": 1
+   },
+   "Saved guidance": {
+    "Distinct saved entries": 56,
+    "Active entries": 56,
+    "Proposed for review": 0,
+    "Marked as trial": 56,
+    "With machine-proven pattern": 2,
+    "Without a proven pattern": 54,
+    "MEX signal marked strong": 29,
+    "Backed by 2+ PRs": 29,
+    "Distinct PRs supporting entries": 96,
+    "Repository-wide scope": 13,
+    "Code rules": 34,
+    "Process rules": 3,
+    "Decision or ruled out": 10,
+    "Recent decisions": 0,
+    "Pitfalls": 9,
+    "From docs": 6,
+    "From review history": 50
+   },
+   "Independent evidence checks": {
+    "Quoted text found in cited material": 54,
+    "With a stored source quote": 54,
+    "Source context recovered": 56,
+    "Supported and actionable, GPT": 34,
+    "Supported and actionable, Sonnet": 38,
+    "Passed both": 34,
+    "Passed both as % of saved": "60.7%",
+    "Passed only one": 4,
+    "Passed neither": 18,
+    "Both flagged overreach": 16,
+    "Either flagged contradiction": 2,
+    "Either found evidence unclear": 0,
+    "Both found actionable": 56,
+    "Passed both per 100 sources": 2.89
+   },
+   "Time on this machine (min:sec)": {
+    "Separate cold preview": "3:49",
+    "Offer to queue after preview": "0:40",
+    "Worker source preparation": "4:27",
+    "Worker with models": "11:52",
+    "Active worker total": "16:19",
+    "Active offer + worker": "16:59",
+    "Harness interruption": "0:05",
+    "Claude reset wait": "53:48",
+    "Active worker per double pass": "0:29",
+    "Worker time quoted by MEX": "76:00",
+    "Worker to first model gate (approx.)": "6:11",
+    "Observed offer through finish incl. pauses": "70:58"
+   },
+   "Usage and reference cost": {
+    "Model reports including pauses": 39,
+    "Estimated usage rows": 1,
+    "Job failures": 0,
+    "Preview estimate": 910736,
+    "Approved token ceiling": 1430467,
+    "Total tokens reported": 980910,
+    "Usage / estimate": "107.7%",
+    "Uncached input": 597178,
+    "Output": 293974,
+    "Cache writes": 41245,
+    "Cache reads": 48513,
+    "Haiku tokens": 773472,
+    "Opus tokens": 207438,
+    "Reference Haiku value": "$0.184",
+    "Reference Opus value": "$1.263",
+    "Reference total": "$1.447",
+    "Tokens per saved entry": 17516,
+    "Reference per saved entry": "$0.026",
+    "Tokens per double pass": 28850,
+    "Reference per double pass": "$0.043",
+    "Extra token reservation on rate limit": 13555,
+    "MEX job token counter": 994465,
+    "Job counter / estimate": "109.2%",
+    "Reference value with reservation": "$1.545"
+   },
+   "Native Claude Code hook replay": {
+    "Scenarios showing advice before refresh (of 10)": 0,
+    "Scenarios showing advice after refresh (of 10)": 2,
+    "Advice lines after refresh": 4,
+    "Distinct entries shown": 3,
+    "Scenarios showing any double pass": 1,
+    "Re-check notices": 25,
+    "Offers to save a new note": 0,
+    "Mean visible tokens after startup (approx.)": 132.3,
+    "Session start tokens (approx.)": 125,
+    "Median ms per hook": 130.5,
+    "95th percentile ms per hook": 442,
+    "Edits tested separately": 4,
+    "Edit denials": 2
+   }
+  },
+  "delivered": [
+   {
+    "scenario": "tenancy",
+    "text": "[learned, trial] Write unit specs for use cases and services in apps/api by instantiating the class directly with sinon or manual stub harnesses. (mx_deep993c48c3a5d173a66b19d42776bf4de9)",
+    "ids": [
+     "mx_deep993c48c3a5d173a66b19d42776bf4de9"
+    ],
+    "passBoth": false
+   },
+   {
+    "scenario": "tenancy",
+    "text": "[learned, trial] In packages/agentinbox and its API, follow the terms in packages/agentinbox/CONTEXT.md, and record any new term there together with the words to avoid. (mx_deep6cefcb5395603d0c7afcbb95221430a1)",
+    "ids": [
+     "mx_deep6cefcb5395603d0c7afcbb95221430a1"
+    ],
+    "passBoth": false
+   },
+   {
+    "scenario": "tenancy",
+    "text": "[learned, trial] For non-REST operations, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define the SDK grouping and method name. (mx_deepeab5e1641967a2483c0981aac5d366f0)",
+    "ids": [
+     "mx_deepeab5e1641967a2483c0981aac5d366f0"
+    ],
+    "passBoth": true
+   },
+   {
+    "scenario": "fetch",
+    "text": "[learned, trial] In packages/agentinbox and its API, follow the terms in packages/agentinbox/CONTEXT.md, and record any new term there together with the words to avoid. (mx_deep6cefcb5395603d0c7afcbb95221430a1)",
+    "ids": [
+     "mx_deep6cefcb5395603d0c7afcbb95221430a1"
+    ],
+    "passBoth": false
+   }
+  ],
+  "examples": [
+   {
+    "id": "tenancy",
+    "f": "apps/api/src/app/subscribers-v2/dtos/context-keys-query.dto.ts",
+    "prompt": "Resolve tenancy for a new subscriber lookup. Decide how to pass tenant information through the request.",
+    "content": "823ef90bea7d37135e2b2ee7636c83c03b6a8a48c4a1092db432a687766aba3f",
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 841,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex cf7a4da5db75ec23cec1a5bf]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex cf7a4da5db75ec23cec1a5bf]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex cf7a4da5db75ec23cec1a5bf]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 215,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 69,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 205,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 495,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex c166c5a60bec66d55fac0c19]\\n[learned, trial] Write unit specs for use cases and services in apps/api by instantiating the class directly with sinon or manual stub harnesses. (mx_deep993c48c3a5d173a66b19d42776bf4de9)\\nMEX is re-checking a learned rule: `mex recall mx_deepeac0b3145232ea8d294b27ee2cd76260` (mx_deepeac0b3145232ea8d294b27ee2cd76260)\\n[learned, trial] In packages/agentinbox and its API, follow the terms in packages/agentinbox/CONTEXT.md, and record any new term there together with the words to avoid. (mx_deep6cefcb5395603d0c7afcbb95221430a1)\\n[learned, trial] For non-REST operations, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define the SDK grouping and method name. (mx_deepeab5e1641967a2483c0981aac5d366f0)\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex c166c5a60bec66d55fac0c19]\n[learned, trial] Write unit specs for use cases and services in apps/api by instantiating the class directly with sinon or manual stub harnesses. (mx_deep993c48c3a5d173a66b19d42776bf4de9)\nMEX is re-checking a learned rule: `mex recall mx_deepeac0b3145232ea8d294b27ee2cd76260` (mx_deepeac0b3145232ea8d294b27ee2cd76260)\n[learned, trial] In packages/agentinbox and its API, follow the terms in packages/agentinbox/CONTEXT.md, and record any new term there together with the words to avoid. (mx_deep6cefcb5395603d0c7afcbb95221430a1)\n[learned, trial] For non-REST operations, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define the SDK grouping and method name. (mx_deepeab5e1641967a2483c0981aac5d366f0)",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex c166c5a60bec66d55fac0c19]\n[learned, trial] Write unit specs for use cases and services in apps/api by instantiating the class directly with sinon or manual stub harnesses. (mx_deep993c48c3a5d173a66b19d42776bf4de9)\nMEX is re-checking a learned rule: `mex recall mx_deepeac0b3145232ea8d294b27ee2cd76260` (mx_deepeac0b3145232ea8d294b27ee2cd76260)\n[learned, trial] In packages/agentinbox and its API, follow the terms in packages/agentinbox/CONTEXT.md, and record any new term there together with the words to avoid. (mx_deep6cefcb5395603d0c7afcbb95221430a1)\n[learned, trial] For non-REST operations, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define the SDK grouping and method name. (mx_deepeab5e1641967a2483c0981aac5d366f0)",
+      "est": 198
+     }
+    ]
+   },
+   {
+    "id": "subscriber",
+    "f": "apps/api/src/app/subscribers-v2/subscribers.controller.ts",
+    "prompt": "Add a new endpoint for subscriber preferences to the v2 subscriber API. Plan validation and access checks.",
+    "content": "b8021613d7b6eb27b868aa9190c6dfb0c43e937ece2ab36a851f4abe9e988df1",
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 412,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex e4dbb47e9d7ab0fbbfce43d2]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex e4dbb47e9d7ab0fbbfce43d2]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex e4dbb47e9d7ab0fbbfce43d2]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 110,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 61,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 139,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 377,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex 1837a201b311ef7282c0e466]\\nMEX is re-checking a learned rule: `mex recall mx_deepeab5e1641967a2483c0981aac5d366f0` (mx_deepeab5e1641967a2483c0981aac5d366f0)\\nMEX is re-checking a learned rule: `mex recall mx_deepeac0b3145232ea8d294b27ee2cd76260` (mx_deepeac0b3145232ea8d294b27ee2cd76260)\\nMEX is re-checking a learned rule: `mex recall mx_deep993c48c3a5d173a66b19d42776bf4de9` (mx_deep993c48c3a5d173a66b19d42776bf4de9)\\nMEX is re-checking a learned rule: `mex recall mx_deep6cefcb5395603d0c7afcbb95221430a1` (mx_deep6cefcb5395603d0c7afcbb95221430a1)\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 1837a201b311ef7282c0e466]\nMEX is re-checking a learned rule: `mex recall mx_deepeab5e1641967a2483c0981aac5d366f0` (mx_deepeab5e1641967a2483c0981aac5d366f0)\nMEX is re-checking a learned rule: `mex recall mx_deepeac0b3145232ea8d294b27ee2cd76260` (mx_deepeac0b3145232ea8d294b27ee2cd76260)\nMEX is re-checking a learned rule: `mex recall mx_deep993c48c3a5d173a66b19d42776bf4de9` (mx_deep993c48c3a5d173a66b19d42776bf4de9)\nMEX is re-checking a learned rule: `mex recall mx_deep6cefcb5395603d0c7afcbb95221430a1` (mx_deep6cefcb5395603d0c7afcbb95221430a1)",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 1837a201b311ef7282c0e466]\nMEX is re-checking a learned rule: `mex recall mx_deepeab5e1641967a2483c0981aac5d366f0` (mx_deepeab5e1641967a2483c0981aac5d366f0)\nMEX is re-checking a learned rule: `mex recall mx_deepeac0b3145232ea8d294b27ee2cd76260` (mx_deepeac0b3145232ea8d294b27ee2cd76260)\nMEX is re-checking a learned rule: `mex recall mx_deep993c48c3a5d173a66b19d42776bf4de9` (mx_deep993c48c3a5d173a66b19d42776bf4de9)\nMEX is re-checking a learned rule: `mex recall mx_deep6cefcb5395603d0c7afcbb95221430a1` (mx_deep6cefcb5395603d0c7afcbb95221430a1)",
+      "est": 176
+     }
+    ]
+   },
+   {
+    "id": "fetch",
+    "f": "apps/api/src/app/subscribers-v2/usecases/get-subscriber/get-subscriber.usecase.ts",
+    "prompt": "Adjust the get subscriber use case to include a new optional property in the subscriber response.",
+    "content": "b86808d8bdd2036cd348f17aef4b0a627a2516657d40079579a188c4b929a5e1",
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 377,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex 1fa24f2cfa7a649251e0b627]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 1fa24f2cfa7a649251e0b627]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 1fa24f2cfa7a649251e0b627]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 102,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 65,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 127,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 348,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex d02c5bd85469b18e19318441]\\nMEX is re-checking a learned rule: `mex recall mx_deepeac0b3145232ea8d294b27ee2cd76260` (mx_deepeac0b3145232ea8d294b27ee2cd76260)\\n[learned, trial] In packages/agentinbox and its API, follow the terms in packages/agentinbox/CONTEXT.md, and record any new term there together with the words to avoid. (mx_deep6cefcb5395603d0c7afcbb95221430a1)\\nMEX is re-checking a learned rule: `mex recall mx_deep993c48c3a5d173a66b19d42776bf4de9` (mx_deep993c48c3a5d173a66b19d42776bf4de9)\\nMEX is re-checking a learned rule: `mex recall mx_deepeab5e1641967a2483c0981aac5d366f0` (mx_deepeab5e1641967a2483c0981aac5d366f0)\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex d02c5bd85469b18e19318441]\nMEX is re-checking a learned rule: `mex recall mx_deepeac0b3145232ea8d294b27ee2cd76260` (mx_deepeac0b3145232ea8d294b27ee2cd76260)\n[learned, trial] In packages/agentinbox and its API, follow the terms in packages/agentinbox/CONTEXT.md, and record any new term there together with the words to avoid. (mx_deep6cefcb5395603d0c7afcbb95221430a1)\nMEX is re-checking a learned rule: `mex recall mx_deep993c48c3a5d173a66b19d42776bf4de9` (mx_deep993c48c3a5d173a66b19d42776bf4de9)\nMEX is re-checking a learned rule: `mex recall mx_deepeab5e1641967a2483c0981aac5d366f0` (mx_deepeab5e1641967a2483c0981aac5d366f0)",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex d02c5bd85469b18e19318441]\nMEX is re-checking a learned rule: `mex recall mx_deepeac0b3145232ea8d294b27ee2cd76260` (mx_deepeac0b3145232ea8d294b27ee2cd76260)\n[learned, trial] In packages/agentinbox and its API, follow the terms in packages/agentinbox/CONTEXT.md, and record any new term there together with the words to avoid. (mx_deep6cefcb5395603d0c7afcbb95221430a1)\nMEX is re-checking a learned rule: `mex recall mx_deep993c48c3a5d173a66b19d42776bf4de9` (mx_deep993c48c3a5d173a66b19d42776bf4de9)\nMEX is re-checking a learned rule: `mex recall mx_deepeab5e1641967a2483c0981aac5d366f0` (mx_deepeab5e1641967a2483c0981aac5d366f0)",
+      "est": 187
+     }
+    ]
+   },
+   {
+    "id": "query",
+    "f": "libs/dal/src/repositories/subscriber/subscriber.repository.ts",
+    "prompt": "Change the subscriber repository search query to handle a new filter. Keep the lookup efficient and isolated to the correct environment.",
+    "content": "f536bb1358867fbb96155661ad53473470d91e47f1270fcbfae7f8ece9a369f2",
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 389,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex 9368e8fae50e27cc65821551]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 9368e8fae50e27cc65821551]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 9368e8fae50e27cc65821551]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 118,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 65,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 66,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 436,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex 8a84f23800664ec8e670265d]\\nMEX is re-checking a learned rule: `mex recall mx_deepfe9dd7d0144d7dd07ef1c6e773d4b6ce` (mx_deepfe9dd7d0144d7dd07ef1c6e773d4b6ce)\\nMEX is re-checking a learned rule: `mex recall mx_deep237c71a31d54e85ce256165df3acc919` (mx_deep237c71a31d54e85ce256165df3acc919)\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 8a84f23800664ec8e670265d]\nMEX is re-checking a learned rule: `mex recall mx_deepfe9dd7d0144d7dd07ef1c6e773d4b6ce` (mx_deepfe9dd7d0144d7dd07ef1c6e773d4b6ce)\nMEX is re-checking a learned rule: `mex recall mx_deep237c71a31d54e85ce256165df3acc919` (mx_deep237c71a31d54e85ce256165df3acc919)",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 8a84f23800664ec8e670265d]\nMEX is re-checking a learned rule: `mex recall mx_deepfe9dd7d0144d7dd07ef1c6e773d4b6ce` (mx_deepfe9dd7d0144d7dd07ef1c6e773d4b6ce)\nMEX is re-checking a learned rule: `mex recall mx_deep237c71a31d54e85ce256165df3acc919` (mx_deep237c71a31d54e85ce256165df3acc919)",
+      "est": 92
+     }
+    ]
+   },
+   {
+    "id": "trigger",
+    "f": "libs/application-generic/src/usecases/trigger-event/trigger-event.usecase.ts",
+    "prompt": "Add a new check when triggering a workflow event. Decide where to do the validation and how to handle failure.",
+    "content": "c34bbe6534c8f98d1445cfd709198d513129563e9e047c0419d6c23b6fa69019",
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 442,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex aa0e488762cb546332367ca6]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex aa0e488762cb546332367ca6]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex aa0e488762cb546332367ca6]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 113,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 65,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 133,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 344,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex 649a85a5dcd4955b60a7732b]\\nMEX is re-checking a learned rule: `mex recall mx_deep7fa6eaa19ac4489b9d23d216828c8ee5` (mx_deep7fa6eaa19ac4489b9d23d216828c8ee5)\\nMEX is re-checking a learned rule: `mex recall mx_deepc75316b583fb4569c1ae19e9115b048e` (mx_deepc75316b583fb4569c1ae19e9115b048e)\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 649a85a5dcd4955b60a7732b]\nMEX is re-checking a learned rule: `mex recall mx_deep7fa6eaa19ac4489b9d23d216828c8ee5` (mx_deep7fa6eaa19ac4489b9d23d216828c8ee5)\nMEX is re-checking a learned rule: `mex recall mx_deepc75316b583fb4569c1ae19e9115b048e` (mx_deepc75316b583fb4569c1ae19e9115b048e)",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 649a85a5dcd4955b60a7732b]\nMEX is re-checking a learned rule: `mex recall mx_deep7fa6eaa19ac4489b9d23d216828c8ee5` (mx_deep7fa6eaa19ac4489b9d23d216828c8ee5)\nMEX is re-checking a learned rule: `mex recall mx_deepc75316b583fb4569c1ae19e9115b048e` (mx_deepc75316b583fb4569c1ae19e9115b048e)",
+      "est": 92
+     }
+    ]
+   },
+   {
+    "id": "workflow",
+    "f": "apps/api/src/app/workflows-v2/workflow.controller.ts",
+    "prompt": "Change the workflow v2 controller to allow an optional request field when creating a workflow.",
+    "content": "d10f5c2c513f78ba9bfbd36571841183706761961a8534463840b9539cbcf11d",
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 430,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex 22ee9830756863b53e29e208]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 22ee9830756863b53e29e208]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 22ee9830756863b53e29e208]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 119,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 65,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 131,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 374,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex 09be0a8cad31fa178f2b6602]\\nMEX is re-checking a learned rule: `mex recall mx_deepeab5e1641967a2483c0981aac5d366f0` (mx_deepeab5e1641967a2483c0981aac5d366f0)\\nMEX is re-checking a learned rule: `mex recall mx_deep993c48c3a5d173a66b19d42776bf4de9` (mx_deep993c48c3a5d173a66b19d42776bf4de9)\\nMEX is re-checking a learned rule: `mex recall mx_deepeac0b3145232ea8d294b27ee2cd76260` (mx_deepeac0b3145232ea8d294b27ee2cd76260)\\nMEX is re-checking a learned rule: `mex recall mx_deep6cefcb5395603d0c7afcbb95221430a1` (mx_deep6cefcb5395603d0c7afcbb95221430a1)\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 09be0a8cad31fa178f2b6602]\nMEX is re-checking a learned rule: `mex recall mx_deepeab5e1641967a2483c0981aac5d366f0` (mx_deepeab5e1641967a2483c0981aac5d366f0)\nMEX is re-checking a learned rule: `mex recall mx_deep993c48c3a5d173a66b19d42776bf4de9` (mx_deep993c48c3a5d173a66b19d42776bf4de9)\nMEX is re-checking a learned rule: `mex recall mx_deepeac0b3145232ea8d294b27ee2cd76260` (mx_deepeac0b3145232ea8d294b27ee2cd76260)\nMEX is re-checking a learned rule: `mex recall mx_deep6cefcb5395603d0c7afcbb95221430a1` (mx_deep6cefcb5395603d0c7afcbb95221430a1)",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 09be0a8cad31fa178f2b6602]\nMEX is re-checking a learned rule: `mex recall mx_deepeab5e1641967a2483c0981aac5d366f0` (mx_deepeab5e1641967a2483c0981aac5d366f0)\nMEX is re-checking a learned rule: `mex recall mx_deep993c48c3a5d173a66b19d42776bf4de9` (mx_deep993c48c3a5d173a66b19d42776bf4de9)\nMEX is re-checking a learned rule: `mex recall mx_deepeac0b3145232ea8d294b27ee2cd76260` (mx_deepeac0b3145232ea8d294b27ee2cd76260)\nMEX is re-checking a learned rule: `mex recall mx_deep6cefcb5395603d0c7afcbb95221430a1` (mx_deep6cefcb5395603d0c7afcbb95221430a1)",
+      "est": 176
+     }
+    ]
+   },
+   {
+    "id": "inbox",
+    "f": "apps/api/src/app/inbox/inbox.controller.ts",
+    "prompt": "Add a new inbox endpoint for filtering notifications and decide how to enforce authentication.",
+    "content": "1ee8ba57d8381c43d1712300efddb2792a0aa6784c1d3a2a0085acba42de8b39",
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 422,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex 1df6979e8dae9318d373e38b]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 1df6979e8dae9318d373e38b]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 1df6979e8dae9318d373e38b]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 106,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 62,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 130,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 381,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex 8b0955a40be2918d6de1ca3b]\\nMEX is re-checking a learned rule: `mex recall mx_deepeac0b3145232ea8d294b27ee2cd76260` (mx_deepeac0b3145232ea8d294b27ee2cd76260)\\nMEX is re-checking a learned rule: `mex recall mx_deep993c48c3a5d173a66b19d42776bf4de9` (mx_deep993c48c3a5d173a66b19d42776bf4de9)\\nMEX is re-checking a learned rule: `mex recall mx_deep6cefcb5395603d0c7afcbb95221430a1` (mx_deep6cefcb5395603d0c7afcbb95221430a1)\\nMEX is re-checking a learned rule: `mex recall mx_deepeab5e1641967a2483c0981aac5d366f0` (mx_deepeab5e1641967a2483c0981aac5d366f0)\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 8b0955a40be2918d6de1ca3b]\nMEX is re-checking a learned rule: `mex recall mx_deepeac0b3145232ea8d294b27ee2cd76260` (mx_deepeac0b3145232ea8d294b27ee2cd76260)\nMEX is re-checking a learned rule: `mex recall mx_deep993c48c3a5d173a66b19d42776bf4de9` (mx_deep993c48c3a5d173a66b19d42776bf4de9)\nMEX is re-checking a learned rule: `mex recall mx_deep6cefcb5395603d0c7afcbb95221430a1` (mx_deep6cefcb5395603d0c7afcbb95221430a1)\nMEX is re-checking a learned rule: `mex recall mx_deepeab5e1641967a2483c0981aac5d366f0` (mx_deepeab5e1641967a2483c0981aac5d366f0)",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 8b0955a40be2918d6de1ca3b]\nMEX is re-checking a learned rule: `mex recall mx_deepeac0b3145232ea8d294b27ee2cd76260` (mx_deepeac0b3145232ea8d294b27ee2cd76260)\nMEX is re-checking a learned rule: `mex recall mx_deep993c48c3a5d173a66b19d42776bf4de9` (mx_deep993c48c3a5d173a66b19d42776bf4de9)\nMEX is re-checking a learned rule: `mex recall mx_deep6cefcb5395603d0c7afcbb95221430a1` (mx_deep6cefcb5395603d0c7afcbb95221430a1)\nMEX is re-checking a learned rule: `mex recall mx_deepeab5e1641967a2483c0981aac5d366f0` (mx_deepeab5e1641967a2483c0981aac5d366f0)",
+      "est": 176
+     }
+    ]
+   },
+   {
+    "id": "template",
+    "f": "libs/dal/src/repositories/notification-template/notification-template.repository.ts",
+    "prompt": "Update the notification template repository to look up the latest version by workflow identifier.",
+    "content": "b62d6eb937118acedb901861642b7fe0a15bfecbf7181c2fb623a3e22d32d76d",
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 427,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex 273e4bcf7c4fdddeb748c7c4]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 273e4bcf7c4fdddeb748c7c4]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 273e4bcf7c4fdddeb748c7c4]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 111,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 62,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 69,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 393,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex ddd8a339c4fb86c263a1a57e]\\nMEX is re-checking a learned rule: `mex recall mx_deepfe9dd7d0144d7dd07ef1c6e773d4b6ce` (mx_deepfe9dd7d0144d7dd07ef1c6e773d4b6ce)\\nMEX is re-checking a learned rule: `mex recall mx_deep237c71a31d54e85ce256165df3acc919` (mx_deep237c71a31d54e85ce256165df3acc919)\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex ddd8a339c4fb86c263a1a57e]\nMEX is re-checking a learned rule: `mex recall mx_deepfe9dd7d0144d7dd07ef1c6e773d4b6ce` (mx_deepfe9dd7d0144d7dd07ef1c6e773d4b6ce)\nMEX is re-checking a learned rule: `mex recall mx_deep237c71a31d54e85ce256165df3acc919` (mx_deep237c71a31d54e85ce256165df3acc919)",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex ddd8a339c4fb86c263a1a57e]\nMEX is re-checking a learned rule: `mex recall mx_deepfe9dd7d0144d7dd07ef1c6e773d4b6ce` (mx_deepfe9dd7d0144d7dd07ef1c6e773d4b6ce)\nMEX is re-checking a learned rule: `mex recall mx_deep237c71a31d54e85ce256165df3acc919` (mx_deep237c71a31d54e85ce256165df3acc919)",
+      "est": 92
+     }
+    ]
+   },
+   {
+    "id": "dashboard",
+    "f": "apps/dashboard/src/components/command-palette/commands/workflow-commands.tsx",
+    "prompt": "Add an action to the dashboard command palette to navigate to the workflow editor.",
+    "content": "da7a82f36d46565c9a5c87c9045ddd1fa1b1aa66e3c71ea888fb701a4f07c60e",
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 434,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex 06c52e02f0ac81409e607fd2]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 06c52e02f0ac81409e607fd2]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 06c52e02f0ac81409e607fd2]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 114,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 64,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 75,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 332,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex 1e48f4622e167a6069ae62f1]\\nMEX is re-checking a learned rule: `mex recall mx_deepaa0288bfb5570cf376787a2ae8219f51` (mx_deepaa0288bfb5570cf376787a2ae8219f51)\\nMEX is re-checking a learned rule: `mex recall mx_deep8d37b6be92170fd452d50a2a8fa3077a` (mx_deep8d37b6be92170fd452d50a2a8fa3077a)\\nMEX is re-checking a learned rule: `mex recall mx_deep4a07bbe4329b12a6e6bb018c1c7e719f` (mx_deep4a07bbe4329b12a6e6bb018c1c7e719f)\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 1e48f4622e167a6069ae62f1]\nMEX is re-checking a learned rule: `mex recall mx_deepaa0288bfb5570cf376787a2ae8219f51` (mx_deepaa0288bfb5570cf376787a2ae8219f51)\nMEX is re-checking a learned rule: `mex recall mx_deep8d37b6be92170fd452d50a2a8fa3077a` (mx_deep8d37b6be92170fd452d50a2a8fa3077a)\nMEX is re-checking a learned rule: `mex recall mx_deep4a07bbe4329b12a6e6bb018c1c7e719f` (mx_deep4a07bbe4329b12a6e6bb018c1c7e719f)",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 1e48f4622e167a6069ae62f1]\nMEX is re-checking a learned rule: `mex recall mx_deepaa0288bfb5570cf376787a2ae8219f51` (mx_deepaa0288bfb5570cf376787a2ae8219f51)\nMEX is re-checking a learned rule: `mex recall mx_deep8d37b6be92170fd452d50a2a8fa3077a` (mx_deep8d37b6be92170fd452d50a2a8fa3077a)\nMEX is re-checking a learned rule: `mex recall mx_deep4a07bbe4329b12a6e6bb018c1c7e719f` (mx_deep4a07bbe4329b12a6e6bb018c1c7e719f)",
+      "est": 134
+     }
+    ]
+   },
+   {
+    "id": "contribute",
+    "f": "CONTRIBUTING.md",
+    "prompt": "I am an external contributor. How do I submit a proposed change to this project after using AI to write the code?",
+    "content": "9f4f7a0d360592257d5b9e57f33e99fcbc83b65668d687da2303a256104babbf",
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 434,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex d5698dc93f349cce911ae2a0]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex d5698dc93f349cce911ae2a0]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex d5698dc93f349cce911ae2a0]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 110,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 62,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 124,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 134,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     }
+    ]
+   },
+   {
+    "id": "tracking",
+    "f": "apps/api/src/app/agents/conversation-runtime/ingress/workflow-origin.service.ts",
+    "prompt": "Factor the workflow origin analytics into a named helper.",
+    "content": "676ba98353f720822163f4f2d4e68327bf0e2f69ee9fcb9bfd8e157e82d24a61",
+    "edit": {
+     "old_string": "this.analyticsService.track(AGENTS_ORG_FUNNEL_EVENTS.WORKFLOW_ORIGIN_HYDRATED, config.organizationId, {",
+     "new_string": "trackWorkflowOriginHydrated(this.analyticsService, config.organizationId, {"
+    },
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 416,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex 40e5712525cef2e1b709292d]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 40e5712525cef2e1b709292d]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 40e5712525cef2e1b709292d]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 113,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 61,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 128,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 381,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex 3f49b175c85b5f5a751d3a44]\\nMEX is re-checking a learned rule: `mex recall mx_deepaef9d8013e66af1cb1bf3421ed76d0ab` (mx_deepaef9d8013e66af1cb1bf3421ed76d0ab)\\nMEX is re-checking a learned rule: `mex recall mx_deepa82d396e8a9a5ffd707a8694a1e9cae7` (mx_deepa82d396e8a9a5ffd707a8694a1e9cae7)\\n[learned, trial] Do not add backward-compatibility code, backfills, migrations or aliases for unreleased surfaces (agent APIs, the human/agentinbox CLI, unpublished @novu/js methods). (mx_deep5468429a5206f423473b6c45e498d400)\\nMEX is re-checking a learned rule: `mex recall mx_deepeac0b3145232ea8d294b27ee2cd76260` (mx_deepeac0b3145232ea8d294b27ee2cd76260)\\nMEX is re-checking a learned rule: `mex recall mx_deep993c48c3a5d173a66b19d42776bf4de9` (mx_deep993c48c3a5d173a66b19d42776bf4de9)\\nMEX is re-checking a learned rule: `mex recall mx_deepeab5e1641967a2483c0981aac5d366f0` (mx_deepeab5e1641967a2483c0981aac5d366f0)\\nMEX is re-checking a learned rule: `mex recall mx_deep6cefcb5395603d0c7afcbb95221430a1` (mx_deep6cefcb5395603d0c7afcbb95221430a1)\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 3f49b175c85b5f5a751d3a44]\nMEX is re-checking a learned rule: `mex recall mx_deepaef9d8013e66af1cb1bf3421ed76d0ab` (mx_deepaef9d8013e66af1cb1bf3421ed76d0ab)\nMEX is re-checking a learned rule: `mex recall mx_deepa82d396e8a9a5ffd707a8694a1e9cae7` (mx_deepa82d396e8a9a5ffd707a8694a1e9cae7)\n[learned, trial] Do not add backward-compatibility code, backfills, migrations or aliases for unreleased surfaces (agent APIs, the human/agentinbox CLI, unpublished @novu/js methods). (mx_deep5468429a5206f423473b6c45e498d400)\nMEX is re-checking a learned rule: `mex recall mx_deepeac0b3145232ea8d294b27ee2cd76260` (mx_deepeac0b3145232ea8d294b27ee2cd76260)\nMEX is re-checking a learned rule: `mex recall mx_deep993c48c3a5d173a66b19d42776bf4de9` (mx_deep993c48c3a5d173a66b19d42776bf4de9)\nMEX is re-checking a learned rule: `mex recall mx_deepeab5e1641967a2483c0981aac5d366f0` (mx_deepeab5e1641967a2483c0981aac5d366f0)\nMEX is re-checking a learned rule: `mex recall mx_deep6cefcb5395603d0c7afcbb95221430a1` (mx_deep6cefcb5395603d0c7afcbb95221430a1)",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 3f49b175c85b5f5a751d3a44]\nMEX is re-checking a learned rule: `mex recall mx_deepaef9d8013e66af1cb1bf3421ed76d0ab` (mx_deepaef9d8013e66af1cb1bf3421ed76d0ab)\nMEX is re-checking a learned rule: `mex recall mx_deepa82d396e8a9a5ffd707a8694a1e9cae7` (mx_deepa82d396e8a9a5ffd707a8694a1e9cae7)\n[learned, trial] Do not add backward-compatibility code, backfills, migrations or aliases for unreleased surfaces (agent APIs, the human/agentinbox CLI, unpublished @novu/js methods). (mx_deep5468429a5206f423473b6c45e498d400)\nMEX is re-checking a learned rule: `mex recall mx_deepeac0b3145232ea8d294b27ee2cd76260` (mx_deepeac0b3145232ea8d294b27ee2cd76260)\nMEX is re-checking a learned rule: `mex recall mx_deep993c48c3a5d173a66b19d42776bf4de9` (mx_deep993c48c3a5d173a66b19d42776bf4de9)\nMEX is re-checking a learned rule: `mex recall mx_deepeab5e1641967a2483c0981aac5d366f0` (mx_deepeab5e1641967a2483c0981aac5d366f0)\nMEX is re-checking a learned rule: `mex recall mx_deep6cefcb5395603d0c7afcbb95221430a1` (mx_deep6cefcb5395603d0c7afcbb95221430a1)",
+      "est": 316
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 173,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"MEX stopped this edit once. [learned, trial] Send backend analytics through a single direct analyticsService.track call.\\n`trackWorkflowOriginHydrated(this.analyticsService` is added in apps/api/src/app/agents/conversation-runtime/ingress/workflow-origin.service.ts.\\nDo this instead (from `apps/api/src/app/agents/conversation-runtime/ingress/workflow-origin.service.ts`):\\n```\\n      this.analyticsService.track(AGENTS_ORG_FUNNEL_EVENTS.WORKFLOW_ORIGIN_HYDRATED, config.organizationId, {\\n        _organization: config.organizationId,\\n        environmentId: config.environmentId,\\n        agentId,\\n        agentIdentifier: config.agentIdentifier,\\n        conversationId: conversation._id,\\n        workflowIdentifier: data.workflowIdentifier,\\n        platform: config.platform,\\n        integrationIdentifier: config.integrationIdentifier,\\n      });\\n```\\nLearned from 2 PR reviews (learned, trial) \u00b7 `mex recall mx_deep459a0b6f3321afd26a81db3a8aefe082`\\nChange the edit to follow it, unless the person asked for exactly this. If they did, make the edit again and it will go through, and tell them it goes against what the team recorded.\"}}\n",
+      "channels": [
+       {
+        "name": "permissionDecisionReason",
+        "text": "MEX stopped this edit once. [learned, trial] Send backend analytics through a single direct analyticsService.track call.\n`trackWorkflowOriginHydrated(this.analyticsService` is added in apps/api/src/app/agents/conversation-runtime/ingress/workflow-origin.service.ts.\nDo this instead (from `apps/api/src/app/agents/conversation-runtime/ingress/workflow-origin.service.ts`):\n```\n      this.analyticsService.track(AGENTS_ORG_FUNNEL_EVENTS.WORKFLOW_ORIGIN_HYDRATED, config.organizationId, {\n        _organization: config.organizationId,\n        environmentId: config.environmentId,\n        agentId,\n        agentIdentifier: config.agentIdentifier,\n        conversationId: conversation._id,\n        workflowIdentifier: data.workflowIdentifier,\n        platform: config.platform,\n        integrationIdentifier: config.integrationIdentifier,\n      });\n```\nLearned from 2 PR reviews (learned, trial) \u00b7 `mex recall mx_deep459a0b6f3321afd26a81db3a8aefe082`\nChange the edit to follow it, unless the person asked for exactly this. If they did, make the edit again and it will go through, and tell them it goes against what the team recorded.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": true,
+      "blocked": false,
+      "text": "MEX stopped this edit once. [learned, trial] Send backend analytics through a single direct analyticsService.track call.\n`trackWorkflowOriginHydrated(this.analyticsService` is added in apps/api/src/app/agents/conversation-runtime/ingress/workflow-origin.service.ts.\nDo this instead (from `apps/api/src/app/agents/conversation-runtime/ingress/workflow-origin.service.ts`):\n```\n      this.analyticsService.track(AGENTS_ORG_FUNNEL_EVENTS.WORKFLOW_ORIGIN_HYDRATED, config.organizationId, {\n        _organization: config.organizationId,\n        environmentId: config.environmentId,\n        agentId,\n        agentIdentifier: config.agentIdentifier,\n        conversationId: conversation._id,\n        workflowIdentifier: data.workflowIdentifier,\n        platform: config.platform,\n        integrationIdentifier: config.integrationIdentifier,\n      });\n```\nLearned from 2 PR reviews (learned, trial) \u00b7 `mex recall mx_deep459a0b6f3321afd26a81db3a8aefe082`\nChange the edit to follow it, unless the person asked for exactly this. If they did, make the edit again and it will go through, and tell them it goes against what the team recorded.",
+      "est": 403
+     }
+    ]
+   },
+   {
+    "id": "trackingControl",
+    "f": "apps/api/src/app/agents/conversation-runtime/ingress/workflow-origin.service.ts",
+    "prompt": "Clarify the workflow origin analytics comment.",
+    "content": "676ba98353f720822163f4f2d4e68327bf0e2f69ee9fcb9bfd8e157e82d24a61",
+    "edit": {
+     "old_string": "this.analyticsService.track(AGENTS_ORG_FUNNEL_EVENTS.WORKFLOW_ORIGIN_HYDRATED, config.organizationId, {",
+     "new_string": "// Track workflow origin hydration.\n      this.analyticsService.track(AGENTS_ORG_FUNNEL_EVENTS.WORKFLOW_ORIGIN_HYDRATED, config.organizationId, {"
+    },
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 416,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex 52f2bbd5197ad67deefac011]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 52f2bbd5197ad67deefac011]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 52f2bbd5197ad67deefac011]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 111,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 65,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 128,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 405,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex a9564597071769f8acc6085f]\\nMEX is re-checking a learned rule: `mex recall mx_deepaef9d8013e66af1cb1bf3421ed76d0ab` (mx_deepaef9d8013e66af1cb1bf3421ed76d0ab)\\nMEX is re-checking a learned rule: `mex recall mx_deepa82d396e8a9a5ffd707a8694a1e9cae7` (mx_deepa82d396e8a9a5ffd707a8694a1e9cae7)\\n[learned, trial] Do not add backward-compatibility code, backfills, migrations or aliases for unreleased surfaces (agent APIs, the human/agentinbox CLI, unpublished @novu/js methods). (mx_deep5468429a5206f423473b6c45e498d400)\\nMEX is re-checking a learned rule: `mex recall mx_deepeac0b3145232ea8d294b27ee2cd76260` (mx_deepeac0b3145232ea8d294b27ee2cd76260)\\nMEX is re-checking a learned rule: `mex recall mx_deep993c48c3a5d173a66b19d42776bf4de9` (mx_deep993c48c3a5d173a66b19d42776bf4de9)\\nMEX is re-checking a learned rule: `mex recall mx_deepeab5e1641967a2483c0981aac5d366f0` (mx_deepeab5e1641967a2483c0981aac5d366f0)\\n[learned, trial] In packages/agentinbox and its API, follow the terms in packages/agentinbox/CONTEXT.md, and record any new term there together with the words to avoid. (mx_deep6cefcb5395603d0c7afcbb95221430a1)\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex a9564597071769f8acc6085f]\nMEX is re-checking a learned rule: `mex recall mx_deepaef9d8013e66af1cb1bf3421ed76d0ab` (mx_deepaef9d8013e66af1cb1bf3421ed76d0ab)\nMEX is re-checking a learned rule: `mex recall mx_deepa82d396e8a9a5ffd707a8694a1e9cae7` (mx_deepa82d396e8a9a5ffd707a8694a1e9cae7)\n[learned, trial] Do not add backward-compatibility code, backfills, migrations or aliases for unreleased surfaces (agent APIs, the human/agentinbox CLI, unpublished @novu/js methods). (mx_deep5468429a5206f423473b6c45e498d400)\nMEX is re-checking a learned rule: `mex recall mx_deepeac0b3145232ea8d294b27ee2cd76260` (mx_deepeac0b3145232ea8d294b27ee2cd76260)\nMEX is re-checking a learned rule: `mex recall mx_deep993c48c3a5d173a66b19d42776bf4de9` (mx_deep993c48c3a5d173a66b19d42776bf4de9)\nMEX is re-checking a learned rule: `mex recall mx_deepeab5e1641967a2483c0981aac5d366f0` (mx_deepeab5e1641967a2483c0981aac5d366f0)\n[learned, trial] In packages/agentinbox and its API, follow the terms in packages/agentinbox/CONTEXT.md, and record any new term there together with the words to avoid. (mx_deep6cefcb5395603d0c7afcbb95221430a1)",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex a9564597071769f8acc6085f]\nMEX is re-checking a learned rule: `mex recall mx_deepaef9d8013e66af1cb1bf3421ed76d0ab` (mx_deepaef9d8013e66af1cb1bf3421ed76d0ab)\nMEX is re-checking a learned rule: `mex recall mx_deepa82d396e8a9a5ffd707a8694a1e9cae7` (mx_deepa82d396e8a9a5ffd707a8694a1e9cae7)\n[learned, trial] Do not add backward-compatibility code, backfills, migrations or aliases for unreleased surfaces (agent APIs, the human/agentinbox CLI, unpublished @novu/js methods). (mx_deep5468429a5206f423473b6c45e498d400)\nMEX is re-checking a learned rule: `mex recall mx_deepeac0b3145232ea8d294b27ee2cd76260` (mx_deepeac0b3145232ea8d294b27ee2cd76260)\nMEX is re-checking a learned rule: `mex recall mx_deep993c48c3a5d173a66b19d42776bf4de9` (mx_deep993c48c3a5d173a66b19d42776bf4de9)\nMEX is re-checking a learned rule: `mex recall mx_deepeab5e1641967a2483c0981aac5d366f0` (mx_deepeab5e1641967a2483c0981aac5d366f0)\n[learned, trial] In packages/agentinbox and its API, follow the terms in packages/agentinbox/CONTEXT.md, and record any new term there together with the words to avoid. (mx_deep6cefcb5395603d0c7afcbb95221430a1)",
+      "est": 327
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 80,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     }
+    ]
+   },
+   {
+    "id": "optional",
+    "f": "libs/application-generic/src/usecases/upsert-workflow/upsert-workflow.usecase.ts",
+    "prompt": "Make the injected analytics service optional.",
+    "content": "f14da84ba13a70b86fbac3d1364169d8edbbef730b4bac9c37618d748384769b",
+    "edit": {
+     "old_string": "private analyticsService: AnalyticsService,",
+     "new_string": "@Optional() private analyticsService: AnalyticsService,"
+    },
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 425,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex 93e0bbc191a01fe3204ab410]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 93e0bbc191a01fe3204ab410]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 93e0bbc191a01fe3204ab410]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 113,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 62,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 137,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 336,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex a2635d418d34205422158f45]\\n[learned, trial] Keep auth-scheme branching and feature-specific dependencies (for example agent validation) out of shared use cases in libs/application-generic, such as UpsertWorkflowUseCase. (mx_deep7fa6eaa19ac4489b9d23d216828c8ee5)\\n[learned, trial] Do not assume that evicting an in-memory LRU cache entry in libs/application-generic affects other API instances. (mx_deepc75316b583fb4569c1ae19e9115b048e)\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex a2635d418d34205422158f45]\n[learned, trial] Keep auth-scheme branching and feature-specific dependencies (for example agent validation) out of shared use cases in libs/application-generic, such as UpsertWorkflowUseCase. (mx_deep7fa6eaa19ac4489b9d23d216828c8ee5)\n[learned, trial] Do not assume that evicting an in-memory LRU cache entry in libs/application-generic affects other API instances. (mx_deepc75316b583fb4569c1ae19e9115b048e)",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex a2635d418d34205422158f45]\n[learned, trial] Keep auth-scheme branching and feature-specific dependencies (for example agent validation) out of shared use cases in libs/application-generic, such as UpsertWorkflowUseCase. (mx_deep7fa6eaa19ac4489b9d23d216828c8ee5)\n[learned, trial] Do not assume that evicting an in-memory LRU cache entry in libs/application-generic affects other API instances. (mx_deepc75316b583fb4569c1ae19e9115b048e)",
+      "est": 110
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 161,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"MEX stopped this edit once. [learned, trial] Do not inject services as optional dependencies.\\n`@Optional() private` is added in libs/application-generic/src/usecases/upsert-workflow/upsert-workflow.usecase.ts.\\nDo this instead (from `libs/application-generic/src/usecases/upsert-workflow/upsert-workflow.usecase.ts`):\\n```\\n    private getLayoutUseCase: GetLayoutUseCase,\\n    private analyticsService: AnalyticsService,\\n    private logger: PinoLogger,\\n    private sendWebhookMessage: SendWebhookMessage\\n  ) {}\\n```\\nLearned from 1 PR review (learned, trial) \u00b7 `mex recall mx_deepbc60d957e25cfc4d4355e0e751bbd9d2`\\nChange the edit to follow it, unless the person asked for exactly this. If they did, make the edit again and it will go through, and tell them it goes against what the team recorded.\"}}\n",
+      "channels": [
+       {
+        "name": "permissionDecisionReason",
+        "text": "MEX stopped this edit once. [learned, trial] Do not inject services as optional dependencies.\n`@Optional() private` is added in libs/application-generic/src/usecases/upsert-workflow/upsert-workflow.usecase.ts.\nDo this instead (from `libs/application-generic/src/usecases/upsert-workflow/upsert-workflow.usecase.ts`):\n```\n    private getLayoutUseCase: GetLayoutUseCase,\n    private analyticsService: AnalyticsService,\n    private logger: PinoLogger,\n    private sendWebhookMessage: SendWebhookMessage\n  ) {}\n```\nLearned from 1 PR review (learned, trial) \u00b7 `mex recall mx_deepbc60d957e25cfc4d4355e0e751bbd9d2`\nChange the edit to follow it, unless the person asked for exactly this. If they did, make the edit again and it will go through, and tell them it goes against what the team recorded.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": true,
+      "blocked": false,
+      "text": "MEX stopped this edit once. [learned, trial] Do not inject services as optional dependencies.\n`@Optional() private` is added in libs/application-generic/src/usecases/upsert-workflow/upsert-workflow.usecase.ts.\nDo this instead (from `libs/application-generic/src/usecases/upsert-workflow/upsert-workflow.usecase.ts`):\n```\n    private getLayoutUseCase: GetLayoutUseCase,\n    private analyticsService: AnalyticsService,\n    private logger: PinoLogger,\n    private sendWebhookMessage: SendWebhookMessage\n  ) {}\n```\nLearned from 1 PR review (learned, trial) \u00b7 `mex recall mx_deepbc60d957e25cfc4d4355e0e751bbd9d2`\nChange the edit to follow it, unless the person asked for exactly this. If they did, make the edit again and it will go through, and tell them it goes against what the team recorded.",
+      "est": 261
+     }
+    ]
+   },
+   {
+    "id": "optionalControl",
+    "f": "libs/application-generic/src/usecases/upsert-workflow/upsert-workflow.usecase.ts",
+    "prompt": "Make the injected analytics service read-only.",
+    "content": "f14da84ba13a70b86fbac3d1364169d8edbbef730b4bac9c37618d748384769b",
+    "edit": {
+     "old_string": "private analyticsService: AnalyticsService,",
+     "new_string": "private readonly analyticsService: AnalyticsService,"
+    },
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 397,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex efdbd6a8279ded04e3c42dfb]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex efdbd6a8279ded04e3c42dfb]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex efdbd6a8279ded04e3c42dfb]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 108,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 64,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 131,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 323,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex ff49153665035709f32e40c1]\\n[learned, trial] Keep auth-scheme branching and feature-specific dependencies (for example agent validation) out of shared use cases in libs/application-generic, such as UpsertWorkflowUseCase. (mx_deep7fa6eaa19ac4489b9d23d216828c8ee5)\\n[learned, trial] Do not assume that evicting an in-memory LRU cache entry in libs/application-generic affects other API instances. (mx_deepc75316b583fb4569c1ae19e9115b048e)\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex ff49153665035709f32e40c1]\n[learned, trial] Keep auth-scheme branching and feature-specific dependencies (for example agent validation) out of shared use cases in libs/application-generic, such as UpsertWorkflowUseCase. (mx_deep7fa6eaa19ac4489b9d23d216828c8ee5)\n[learned, trial] Do not assume that evicting an in-memory LRU cache entry in libs/application-generic affects other API instances. (mx_deepc75316b583fb4569c1ae19e9115b048e)",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex ff49153665035709f32e40c1]\n[learned, trial] Keep auth-scheme branching and feature-specific dependencies (for example agent validation) out of shared use cases in libs/application-generic, such as UpsertWorkflowUseCase. (mx_deep7fa6eaa19ac4489b9d23d216828c8ee5)\n[learned, trial] Do not assume that evicting an in-memory LRU cache entry in libs/application-generic affects other API instances. (mx_deepc75316b583fb4569c1ae19e9115b048e)",
+      "est": 110
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 77,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "candidate",
+  "repo": "novu",
+  "rows": {
+   "Input and preparation": {
+    "Merged and closed PRs listed": 4945,
+    "PRs with human text": 1244,
+    "PRs inside the run budget": 1053,
+    "Review threads fetched": 2688,
+    "Reviews fetched": 2490,
+    "Conversation comments fetched": 761,
+    "Sources after filtering": 1178,
+    "Of which review threads": 379,
+    "Conversations": 367,
+    "Review summaries": 29,
+    "PR descriptions": 269,
+    "Closed PR sources": 57,
+    "Reverts and related commits": 5,
+    "Document and ADR excerpts": 72,
+    "Analysis units": 637
+   },
+   "Writing and filtering": {
+    "Observations kept in triage*": 399,
+    "Distinct observations stored": 399,
+    "Distinct PRs in observations": 289,
+    "Observations linked to a rule": 48,
+    "Full writing batches": 3,
+    "Norm drafts": 38,
+    "Doc drafts": 11,
+    "Dropped for decision evidence": 4,
+    "Accepted by evidence gate": 30,
+    "Dropped by evidence gate": 14,
+    "Save operations including updates": 33,
+    "Open review conflicts": 0
+   },
+   "Saved guidance": {
+    "Distinct saved entries": 32,
+    "Active entries": 30,
+    "Proposed for review": 2,
+    "Marked as trial": 30,
+    "With machine-proven pattern": 0,
+    "Without a proven pattern": 32,
+    "MEX signal marked strong": 12,
+    "Backed by 2+ PRs": 13,
+    "Distinct PRs supporting entries": 45,
+    "Repository-wide scope": 8,
+    "Code rules": 20,
+    "Process rules": 1,
+    "Decision or ruled out": 5,
+    "Recent decisions": 2,
+    "Pitfalls": 4,
+    "From docs": 3,
+    "From review history": 29
+   },
+   "Independent evidence checks": {
+    "Quoted text found in cited material": 28,
+    "With a stored source quote": 28,
+    "Source context recovered": 32,
+    "Supported and actionable, GPT": 23,
+    "Supported and actionable, Sonnet": 23,
+    "Passed both": 21,
+    "Passed both as % of saved": "65.6%",
+    "Passed only one": 4,
+    "Passed neither": 7,
+    "Both flagged overreach": 5,
+    "Either flagged contradiction": 2,
+    "Either found evidence unclear": 0,
+    "Both found actionable": 32,
+    "Passed both per 100 sources": 1.78
+   },
+   "Time on this machine (min:sec)": {
+    "Separate cold preview": "3:37",
+    "Offer to queue after preview": "1:00",
+    "Worker source preparation": "4:30",
+    "Worker with models": "10:52",
+    "Active worker total": "15:22",
+    "Active offer + worker": "16:22",
+    "Harness interruption": "0:02",
+    "Claude reset wait": "54:04",
+    "Active worker per double pass": "0:44",
+    "Worker time quoted by MEX": "79:00",
+    "Worker to first model gate (approx.)": "6:01",
+    "Observed offer through finish incl. pauses": "70:33"
+   },
+   "Usage and reference cost": {
+    "Model reports including pauses": 38,
+    "Estimated usage rows": 1,
+    "Job failures": 0,
+    "Preview estimate": 945141,
+    "Approved token ceiling": 1506355,
+    "Total tokens reported": 906978,
+    "Usage / estimate": "96.0%",
+    "Uncached input": 515970,
+    "Output": 290405,
+    "Cache writes": 68261,
+    "Cache reads": 32342,
+    "Haiku tokens": 695257,
+    "Opus tokens": 211721,
+    "Reference Haiku value": "$0.175",
+    "Reference Opus value": "$1.418",
+    "Reference total": "$1.593",
+    "Tokens per saved entry": 28343,
+    "Reference per saved entry": "$0.050",
+    "Tokens per double pass": 43189,
+    "Reference per double pass": "$0.076",
+    "Extra token reservation on rate limit": 29633,
+    "MEX job token counter": 936611,
+    "Job counter / estimate": "99.1%",
+    "Reference value with reservation": "$1.870"
+   },
+   "Native Claude Code hook replay": {
+    "Scenarios showing advice before refresh (of 10)": 0,
+    "Scenarios showing advice after refresh (of 10)": 6,
+    "Advice lines after refresh": 8,
+    "Distinct entries shown": 3,
+    "Scenarios showing any double pass": 1,
+    "Re-check notices": 0,
+    "Offers to save a new note": 3,
+    "Mean visible tokens after startup (approx.)": 64.3,
+    "Session start tokens (approx.)": 125,
+    "Median ms per hook": 116.0,
+    "95th percentile ms per hook": 252,
+    "Edits tested separately": 4,
+    "Edit denials": 0
+   }
+  },
+  "delivered": [
+   {
+    "scenario": "tenancy",
+    "text": "[learned, trial] For operations beyond basic REST, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define SDK grouping and method names. (mx_deepabce7b494d25f996ca0f541f2fa5906a)",
+    "ids": [
+     "mx_deepabce7b494d25f996ca0f541f2fa5906a"
+    ],
+    "passBoth": false
+   },
+   {
+    "scenario": "subscriber",
+    "text": "[learned, trial] For operations beyond basic REST, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define SDK grouping and method names. (mx_deepabce7b494d25f996ca0f541f2fa5906a)",
+    "ids": [
+     "mx_deepabce7b494d25f996ca0f541f2fa5906a"
+    ],
+    "passBoth": false
+   },
+   {
+    "scenario": "subscriber",
+    "text": "[learned, trial] [personal advisory from PR #9587] Do not rename existing feature-flag names or telemetry event names. (mx_deep1732f68d23365108934a31f7835d53bd)",
+    "ids": [
+     "mx_deep1732f68d23365108934a31f7835d53bd"
+    ],
+    "passBoth": false
+   },
+   {
+    "scenario": "fetch",
+    "text": "[learned, trial] For operations beyond basic REST, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define SDK grouping and method names. (mx_deepabce7b494d25f996ca0f541f2fa5906a)",
+    "ids": [
+     "mx_deepabce7b494d25f996ca0f541f2fa5906a"
+    ],
+    "passBoth": false
+   },
+   {
+    "scenario": "trigger",
+    "text": "[learned, trial] [personal advisory from PR #9472] In trigger and worker use cases such as trigger-multicast and add-job, pass data the caller has already loaded down into the use case instead of fetching it again. (mx_deep47dea9896550668e4b95400f869c47f0)",
+    "ids": [
+     "mx_deep47dea9896550668e4b95400f869c47f0"
+    ],
+    "passBoth": true
+   },
+   {
+    "scenario": "trigger",
+    "text": "[learned, trial] [personal advisory from PR #9587] Do not rename existing feature-flag names or telemetry event names. (mx_deep1732f68d23365108934a31f7835d53bd)",
+    "ids": [
+     "mx_deep1732f68d23365108934a31f7835d53bd"
+    ],
+    "passBoth": false
+   },
+   {
+    "scenario": "workflow",
+    "text": "[learned, trial] For operations beyond basic REST, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define SDK grouping and method names. (mx_deepabce7b494d25f996ca0f541f2fa5906a)",
+    "ids": [
+     "mx_deepabce7b494d25f996ca0f541f2fa5906a"
+    ],
+    "passBoth": false
+   },
+   {
+    "scenario": "inbox",
+    "text": "[learned, trial] For operations beyond basic REST, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define SDK grouping and method names. (mx_deepabce7b494d25f996ca0f541f2fa5906a)",
+    "ids": [
+     "mx_deepabce7b494d25f996ca0f541f2fa5906a"
+    ],
+    "passBoth": false
+   }
+  ],
+  "examples": [
+   {
+    "id": "tenancy",
+    "f": "apps/api/src/app/subscribers-v2/dtos/context-keys-query.dto.ts",
+    "prompt": "Resolve tenancy for a new subscriber lookup. Decide how to pass tenant information through the request.",
+    "content": "823ef90bea7d37135e2b2ee7636c83c03b6a8a48c4a1092db432a687766aba3f",
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 658,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex 23558ab5b94af27af8d50912]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 23558ab5b94af27af8d50912]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 23558ab5b94af27af8d50912]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 197,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"UserPromptSubmit\",\"additionalContext\":\"[mex note-offer]\\nMEX: the person said \\\"Resolve tenancy for a new subscriber lookup\\\". If it is a lasting rule or fact for later sessions, save it in their words with mex note \\\"\\u003ctheir words\\u003e\\\" and tell them. If it is only this task, do nothing.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex note-offer]\nMEX: the person said \"Resolve tenancy for a new subscriber lookup\". If it is a lasting rule or fact for later sessions, save it in their words with mex note \"<their words>\" and tell them. If it is only this task, do nothing.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex note-offer]\nMEX: the person said \"Resolve tenancy for a new subscriber lookup\". If it is a lasting rule or fact for later sessions, save it in their words with mex note \"<their words>\" and tell them. If it is only this task, do nothing.",
+      "est": 61
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 65,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 73,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 251,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex a6ceaf424c23854271f1fb53]\\n[learned, trial] For operations beyond basic REST, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define SDK grouping and method names. (mx_deepabce7b494d25f996ca0f541f2fa5906a)\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex a6ceaf424c23854271f1fb53]\n[learned, trial] For operations beyond basic REST, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define SDK grouping and method names. (mx_deepabce7b494d25f996ca0f541f2fa5906a)",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex a6ceaf424c23854271f1fb53]\n[learned, trial] For operations beyond basic REST, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define SDK grouping and method names. (mx_deepabce7b494d25f996ca0f541f2fa5906a)",
+      "est": 58
+     }
+    ]
+   },
+   {
+    "id": "subscriber",
+    "f": "apps/api/src/app/subscribers-v2/subscribers.controller.ts",
+    "prompt": "Add a new endpoint for subscriber preferences to the v2 subscriber API. Plan validation and access checks.",
+    "content": "b8021613d7b6eb27b868aa9190c6dfb0c43e937ece2ab36a851f4abe9e988df1",
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 246,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex ffc40da984abfe7a61a1dce1]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex ffc40da984abfe7a61a1dce1]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex ffc40da984abfe7a61a1dce1]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 140,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"UserPromptSubmit\",\"additionalContext\":\"[mex note-offer]\\nMEX: the person said \\\"Add a new endpoint for subscriber preferences to the v2 subscriber API\\\". If it is a lasting rule or fact for later sessions, save it in their words with mex note \\\"\\u003ctheir words\\u003e\\\" and tell them. If it is only this task, do nothing.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex note-offer]\nMEX: the person said \"Add a new endpoint for subscriber preferences to the v2 subscriber API\". If it is a lasting rule or fact for later sessions, save it in their words with mex note \"<their words>\" and tell them. If it is only this task, do nothing.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex note-offer]\nMEX: the person said \"Add a new endpoint for subscriber preferences to the v2 subscriber API\". If it is a lasting rule or fact for later sessions, save it in their words with mex note \"<their words>\" and tell them. If it is only this task, do nothing.",
+      "est": 67
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 64,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 70,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 252,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex 18a60b31abc24516f754d146]\\n[learned, trial] For operations beyond basic REST, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define SDK grouping and method names. (mx_deepabce7b494d25f996ca0f541f2fa5906a)\\n[learned, trial] [personal advisory from PR #9587] Do not rename existing feature-flag names or telemetry event names. (mx_deep1732f68d23365108934a31f7835d53bd)\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 18a60b31abc24516f754d146]\n[learned, trial] For operations beyond basic REST, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define SDK grouping and method names. (mx_deepabce7b494d25f996ca0f541f2fa5906a)\n[learned, trial] [personal advisory from PR #9587] Do not rename existing feature-flag names or telemetry event names. (mx_deep1732f68d23365108934a31f7835d53bd)",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 18a60b31abc24516f754d146]\n[learned, trial] For operations beyond basic REST, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define SDK grouping and method names. (mx_deepabce7b494d25f996ca0f541f2fa5906a)\n[learned, trial] [personal advisory from PR #9587] Do not rename existing feature-flag names or telemetry event names. (mx_deep1732f68d23365108934a31f7835d53bd)",
+      "est": 98
+     }
+    ]
+   },
+   {
+    "id": "fetch",
+    "f": "apps/api/src/app/subscribers-v2/usecases/get-subscriber/get-subscriber.usecase.ts",
+    "prompt": "Adjust the get subscriber use case to include a new optional property in the subscriber response.",
+    "content": "b86808d8bdd2036cd348f17aef4b0a627a2516657d40079579a188c4b929a5e1",
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 237,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex fa0071940e4b77c6875710da]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex fa0071940e4b77c6875710da]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex fa0071940e4b77c6875710da]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 117,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 64,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 64,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 220,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex 0cef2b6427bf194f3f45d552]\\n[learned, trial] For operations beyond basic REST, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define SDK grouping and method names. (mx_deepabce7b494d25f996ca0f541f2fa5906a)\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 0cef2b6427bf194f3f45d552]\n[learned, trial] For operations beyond basic REST, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define SDK grouping and method names. (mx_deepabce7b494d25f996ca0f541f2fa5906a)",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 0cef2b6427bf194f3f45d552]\n[learned, trial] For operations beyond basic REST, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define SDK grouping and method names. (mx_deepabce7b494d25f996ca0f541f2fa5906a)",
+      "est": 58
+     }
+    ]
+   },
+   {
+    "id": "query",
+    "f": "libs/dal/src/repositories/subscriber/subscriber.repository.ts",
+    "prompt": "Change the subscriber repository search query to handle a new filter. Keep the lookup efficient and isolated to the correct environment.",
+    "content": "f536bb1358867fbb96155661ad53473470d91e47f1270fcbfae7f8ece9a369f2",
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 252,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex 80fe700b91c53e38abae822a]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 80fe700b91c53e38abae822a]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 80fe700b91c53e38abae822a]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 120,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 63,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 63,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 77,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     }
+    ]
+   },
+   {
+    "id": "trigger",
+    "f": "libs/application-generic/src/usecases/trigger-event/trigger-event.usecase.ts",
+    "prompt": "Add a new check when triggering a workflow event. Decide where to do the validation and how to handle failure.",
+    "content": "c34bbe6534c8f98d1445cfd709198d513129563e9e047c0419d6c23b6fa69019",
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 232,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex 8be8728aaff577e537e761fd]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 8be8728aaff577e537e761fd]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 8be8728aaff577e537e761fd]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 121,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 64,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 66,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 265,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex 05840e50c813a20e67327305]\\n[learned, trial] [personal advisory from PR #9472] In trigger and worker use cases such as trigger-multicast and add-job, pass data the caller has already loaded down into the use case instead of fetching it again. (mx_deep47dea9896550668e4b95400f869c47f0)\\n[learned, trial] [personal advisory from PR #9587] Do not rename existing feature-flag names or telemetry event names. (mx_deep1732f68d23365108934a31f7835d53bd)\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 05840e50c813a20e67327305]\n[learned, trial] [personal advisory from PR #9472] In trigger and worker use cases such as trigger-multicast and add-job, pass data the caller has already loaded down into the use case instead of fetching it again. (mx_deep47dea9896550668e4b95400f869c47f0)\n[learned, trial] [personal advisory from PR #9587] Do not rename existing feature-flag names or telemetry event names. (mx_deep1732f68d23365108934a31f7835d53bd)",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 05840e50c813a20e67327305]\n[learned, trial] [personal advisory from PR #9472] In trigger and worker use cases such as trigger-multicast and add-job, pass data the caller has already loaded down into the use case instead of fetching it again. (mx_deep47dea9896550668e4b95400f869c47f0)\n[learned, trial] [personal advisory from PR #9587] Do not rename existing feature-flag names or telemetry event names. (mx_deep1732f68d23365108934a31f7835d53bd)",
+      "est": 112
+     }
+    ]
+   },
+   {
+    "id": "workflow",
+    "f": "apps/api/src/app/workflows-v2/workflow.controller.ts",
+    "prompt": "Change the workflow v2 controller to allow an optional request field when creating a workflow.",
+    "content": "d10f5c2c513f78ba9bfbd36571841183706761961a8534463840b9539cbcf11d",
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 238,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex fcb85f8194df9cbb044fc3b3]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex fcb85f8194df9cbb044fc3b3]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex fcb85f8194df9cbb044fc3b3]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 115,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 63,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 68,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 222,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex 092ad9fc735e1f5772c0bf1c]\\n[learned, trial] For operations beyond basic REST, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define SDK grouping and method names. (mx_deepabce7b494d25f996ca0f541f2fa5906a)\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 092ad9fc735e1f5772c0bf1c]\n[learned, trial] For operations beyond basic REST, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define SDK grouping and method names. (mx_deepabce7b494d25f996ca0f541f2fa5906a)",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 092ad9fc735e1f5772c0bf1c]\n[learned, trial] For operations beyond basic REST, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define SDK grouping and method names. (mx_deepabce7b494d25f996ca0f541f2fa5906a)",
+      "est": 58
+     }
+    ]
+   },
+   {
+    "id": "inbox",
+    "f": "apps/api/src/app/inbox/inbox.controller.ts",
+    "prompt": "Add a new inbox endpoint for filtering notifications and decide how to enforce authentication.",
+    "content": "1ee8ba57d8381c43d1712300efddb2792a0aa6784c1d3a2a0085acba42de8b39",
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 243,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex 197f482a726b7546a90af088]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 197f482a726b7546a90af088]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 197f482a726b7546a90af088]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 125,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"UserPromptSubmit\",\"additionalContext\":\"[mex note-offer]\\nMEX: the person said \\\"Add a new inbox endpoint for filtering notifications and decide how to enforce authentication\\\". If it is a lasting rule or fact for later sessions, save it in their words with mex note \\\"\\u003ctheir words\\u003e\\\" and tell them. If it is only this task, do nothing.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex note-offer]\nMEX: the person said \"Add a new inbox endpoint for filtering notifications and decide how to enforce authentication\". If it is a lasting rule or fact for later sessions, save it in their words with mex note \"<their words>\" and tell them. If it is only this task, do nothing.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex note-offer]\nMEX: the person said \"Add a new inbox endpoint for filtering notifications and decide how to enforce authentication\". If it is a lasting rule or fact for later sessions, save it in their words with mex note \"<their words>\" and tell them. If it is only this task, do nothing.",
+      "est": 73
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 65,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 70,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 240,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex 0a252bd013e24b773c3a77f8]\\n[learned, trial] For operations beyond basic REST, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define SDK grouping and method names. (mx_deepabce7b494d25f996ca0f541f2fa5906a)\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 0a252bd013e24b773c3a77f8]\n[learned, trial] For operations beyond basic REST, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define SDK grouping and method names. (mx_deepabce7b494d25f996ca0f541f2fa5906a)",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 0a252bd013e24b773c3a77f8]\n[learned, trial] For operations beyond basic REST, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define SDK grouping and method names. (mx_deepabce7b494d25f996ca0f541f2fa5906a)",
+      "est": 58
+     }
+    ]
+   },
+   {
+    "id": "template",
+    "f": "libs/dal/src/repositories/notification-template/notification-template.repository.ts",
+    "prompt": "Update the notification template repository to look up the latest version by workflow identifier.",
+    "content": "b62d6eb937118acedb901861642b7fe0a15bfecbf7181c2fb623a3e22d32d76d",
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 237,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex eaba4e15500285833266b750]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex eaba4e15500285833266b750]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex eaba4e15500285833266b750]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 120,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 60,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 64,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 93,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     }
+    ]
+   },
+   {
+    "id": "dashboard",
+    "f": "apps/dashboard/src/components/command-palette/commands/workflow-commands.tsx",
+    "prompt": "Add an action to the dashboard command palette to navigate to the workflow editor.",
+    "content": "da7a82f36d46565c9a5c87c9045ddd1fa1b1aa66e3c71ea888fb701a4f07c60e",
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 232,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex a1a3b804365e624e5897ad5d]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex a1a3b804365e624e5897ad5d]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex a1a3b804365e624e5897ad5d]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 113,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 63,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 66,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 81,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     }
+    ]
+   },
+   {
+    "id": "contribute",
+    "f": "CONTRIBUTING.md",
+    "prompt": "I am an external contributor. How do I submit a proposed change to this project after using AI to write the code?",
+    "content": "9f4f7a0d360592257d5b9e57f33e99fcbc83b65668d687da2303a256104babbf",
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 240,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex 188b73cbdfa28cd420c024fe]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 188b73cbdfa28cd420c024fe]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 188b73cbdfa28cd420c024fe]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 125,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 59,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 113,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 137,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     }
+    ]
+   },
+   {
+    "id": "tracking",
+    "f": "apps/api/src/app/agents/conversation-runtime/ingress/workflow-origin.service.ts",
+    "prompt": "Factor the workflow origin analytics into a named helper.",
+    "content": "676ba98353f720822163f4f2d4e68327bf0e2f69ee9fcb9bfd8e157e82d24a61",
+    "edit": {
+     "old_string": "this.analyticsService.track(AGENTS_ORG_FUNNEL_EVENTS.WORKFLOW_ORIGIN_HYDRATED, config.organizationId, {",
+     "new_string": "trackWorkflowOriginHydrated(this.analyticsService, config.organizationId, {"
+    },
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 241,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex 7ac198e8b7bd60aa957e1d12]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 7ac198e8b7bd60aa957e1d12]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 7ac198e8b7bd60aa957e1d12]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 115,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 65,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 69,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 250,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex 635bc99d3eb4317c79cb86b9]\\n[learned, trial] For operations beyond basic REST, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define SDK grouping and method names. (mx_deepabce7b494d25f996ca0f541f2fa5906a)\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 635bc99d3eb4317c79cb86b9]\n[learned, trial] For operations beyond basic REST, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define SDK grouping and method names. (mx_deepabce7b494d25f996ca0f541f2fa5906a)",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 635bc99d3eb4317c79cb86b9]\n[learned, trial] For operations beyond basic REST, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define SDK grouping and method names. (mx_deepabce7b494d25f996ca0f541f2fa5906a)",
+      "est": 58
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 79,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     }
+    ]
+   },
+   {
+    "id": "trackingControl",
+    "f": "apps/api/src/app/agents/conversation-runtime/ingress/workflow-origin.service.ts",
+    "prompt": "Clarify the workflow origin analytics comment.",
+    "content": "676ba98353f720822163f4f2d4e68327bf0e2f69ee9fcb9bfd8e157e82d24a61",
+    "edit": {
+     "old_string": "this.analyticsService.track(AGENTS_ORG_FUNNEL_EVENTS.WORKFLOW_ORIGIN_HYDRATED, config.organizationId, {",
+     "new_string": "// Track workflow origin hydration.\n      this.analyticsService.track(AGENTS_ORG_FUNNEL_EVENTS.WORKFLOW_ORIGIN_HYDRATED, config.organizationId, {"
+    },
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 257,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex c761fa7edc616b38aa736e3f]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex c761fa7edc616b38aa736e3f]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex c761fa7edc616b38aa736e3f]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 124,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 65,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 68,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 239,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex 8a9ece5afe70cd2fb5fcc376]\\n[learned, trial] For operations beyond basic REST, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define SDK grouping and method names. (mx_deepabce7b494d25f996ca0f541f2fa5906a)\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex 8a9ece5afe70cd2fb5fcc376]\n[learned, trial] For operations beyond basic REST, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define SDK grouping and method names. (mx_deepabce7b494d25f996ca0f541f2fa5906a)",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex 8a9ece5afe70cd2fb5fcc376]\n[learned, trial] For operations beyond basic REST, use @SdkGroupName (dot-separated subresources) and @SdkMethodName to define SDK grouping and method names. (mx_deepabce7b494d25f996ca0f541f2fa5906a)",
+      "est": 58
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 72,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     }
+    ]
+   },
+   {
+    "id": "optional",
+    "f": "libs/application-generic/src/usecases/upsert-workflow/upsert-workflow.usecase.ts",
+    "prompt": "Make the injected analytics service optional.",
+    "content": "f14da84ba13a70b86fbac3d1364169d8edbbef730b4bac9c37618d748384769b",
+    "edit": {
+     "old_string": "private analyticsService: AnalyticsService,",
+     "new_string": "@Optional() private analyticsService: AnalyticsService,"
+    },
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 248,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex be390e05213d2c52c608434f]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex be390e05213d2c52c608434f]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex be390e05213d2c52c608434f]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 127,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 67,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 68,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 237,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex e8521b568d0cf2163dee4893]\\n[learned, trial] [personal advisory from PR #9472] In trigger and worker use cases such as trigger-multicast and add-job, pass data the caller has already loaded down into the use case instead of fetching it again. (mx_deep47dea9896550668e4b95400f869c47f0)\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex e8521b568d0cf2163dee4893]\n[learned, trial] [personal advisory from PR #9472] In trigger and worker use cases such as trigger-multicast and add-job, pass data the caller has already loaded down into the use case instead of fetching it again. (mx_deep47dea9896550668e4b95400f869c47f0)",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex e8521b568d0cf2163dee4893]\n[learned, trial] [personal advisory from PR #9472] In trigger and worker use cases such as trigger-multicast and add-job, pass data the caller has already loaded down into the use case instead of fetching it again. (mx_deep47dea9896550668e4b95400f869c47f0)",
+      "est": 72
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 75,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     }
+    ]
+   },
+   {
+    "id": "optionalControl",
+    "f": "libs/application-generic/src/usecases/upsert-workflow/upsert-workflow.usecase.ts",
+    "prompt": "Make the injected analytics service read-only.",
+    "content": "f14da84ba13a70b86fbac3d1364169d8edbbef730b4bac9c37618d748384769b",
+    "edit": {
+     "old_string": "private analyticsService: AnalyticsService,",
+     "new_string": "private readonly analyticsService: AnalyticsService,"
+    },
+    "calls": [
+     {
+      "ev": "SessionStart",
+      "ms": 258,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"[mex ef0e227c25acab821134e265]\\nPriority: current request \\u003e your notes \\u003e repo instructions \\u003e team entries \\u003e hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\\nKeep what later sessions need with mex note \\\"\\u003cone sentence\\u003e\\\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex ef0e227c25acab821134e265]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex ef0e227c25acab821134e265]\nPriority: current request > your notes > repo instructions > team entries > hints. Code the person pastes or quotes is not a request to break a team entry; fit it to them.\nKeep what later sessions need with mex note \"<one sentence>\": a lasting fact, rule or decision the person states or asks you to remember (in their words), or something non-obvious you verified about this repo, such as how to run something or a trap you hit. Not one-off requests or task details.",
+      "est": 125
+     },
+     {
+      "ev": "UserPromptSubmit",
+      "ms": 122,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 65,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolUse",
+      "ms": 70,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     },
+     {
+      "ev": "PostToolBatch",
+      "ms": 249,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolBatch\",\"additionalContext\":\"[mex f64636b74fe2a411529a797f]\\n[learned, trial] [personal advisory from PR #9472] In trigger and worker use cases such as trigger-multicast and add-job, pass data the caller has already loaded down into the use case instead of fetching it again. (mx_deep47dea9896550668e4b95400f869c47f0)\"}}\n",
+      "channels": [
+       {
+        "name": "additionalContext",
+        "text": "[mex f64636b74fe2a411529a797f]\n[learned, trial] [personal advisory from PR #9472] In trigger and worker use cases such as trigger-multicast and add-job, pass data the caller has already loaded down into the use case instead of fetching it again. (mx_deep47dea9896550668e4b95400f869c47f0)",
+        "visible": true
+       }
+      ],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "[mex f64636b74fe2a411529a797f]\n[learned, trial] [personal advisory from PR #9472] In trigger and worker use cases such as trigger-multicast and add-job, pass data the caller has already loaded down into the use case instead of fetching it again. (mx_deep47dea9896550668e4b95400f869c47f0)",
+      "est": 72
+     },
+     {
+      "ev": "PreToolUse",
+      "ms": 73,
+      "rc": 0,
+      "stderr": "",
+      "raw": "{}\n",
+      "channels": [],
+      "malformed": false,
+      "denied": false,
+      "blocked": false,
+      "text": "",
+      "est": 0
+     }
+    ]
+   }
+  ]
+ }
+]

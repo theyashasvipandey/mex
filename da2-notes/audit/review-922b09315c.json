@@ -1,0 +1,3314 @@
+[
+  {
+    "tag": "cohort7-api-platform",
+    "metrics": {
+      "kit": "api-platform",
+      "pr": 8427,
+      "arm": "int",
+      "early": 0,
+      "late": 6,
+      "changed": 1,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 1355,
+      "fileTokens": 418,
+      "ms": 4482,
+      "events": 1,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "API25",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 19,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "API25",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 19,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep2101c261246ac910a040991102a8f776",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep68475ab35d78f6e42419d96839c69efc",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep6edcc33ec8938d6d16ae35094a622afb",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep7b7eee0547cbd578a06ad6859047dfd5",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep93cfc7bca555c9e91fbf108e8faf4e8b",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepc1b81e9d2e5ce1626fdcba2521d78202",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepceffdb77c0a799fa07c02f11a8598f6b",
+        "at": "commit",
+        "kind": "claimOnly"
+      }
+    ],
+    "build": {
+      "rev": "d8f90b4e6d59a8a1f32c940271bfb70be601350b",
+      "hook": "ab3a3d7674a1a4faf5021bd0bc8435d7a3c8df6905b14ab4dc83f49e7df7f946",
+      "cli": "2c669ad61995557ad273c4d8bab22b7ce1c0f0c782c82fad4518515d331f4b6d"
+    }
+  },
+  {
+    "tag": "cohort7-api-platform",
+    "metrics": {
+      "kit": "api-platform",
+      "pr": 8427,
+      "arm": "candidate",
+      "early": 1,
+      "late": 3,
+      "changed": 0,
+      "pointer": 1,
+      "denied": 0,
+      "hookTokens": 921,
+      "fileTokens": 418,
+      "ms": 5212,
+      "events": 1,
+      "claude": "0/0/0/2",
+      "codex": "0/0/0/2"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "API25",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 19,
+            "missingVisible": [
+              "mx_deep7acc0a08eaf19935d49d90d006a4a313",
+              "mx_deepa7917fcbd72f8b25a2fc3cb64aae3ec9"
+            ],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 1
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "API25",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 19,
+            "missingVisible": [
+              "mx_deep7acc0a08eaf19935d49d90d006a4a313",
+              "mx_deepa7917fcbd72f8b25a2fc3cb64aae3ec9"
+            ],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 1
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep7acc0a08eaf19935d49d90d006a4a313",
+        "at": "read src/Serializer/AbstractItemNormalizer.php",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep3a598236a1803cd7e134fa1e40f1af95",
+        "at": "edit tests/Functional/DiscriminatedInputDtoTest.php",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep7ab62c094bbf7fc8dd2dae7d67277853",
+        "at": "edit tests/Functional/DiscriminatedInputDtoTest.php",
+        "kind": "pointer"
+      },
+      {
+        "id": "mx_deepa7917fcbd72f8b25a2fc3cb64aae3ec9",
+        "at": "edit tests/Functional/DiscriminatedInputDtoTest.php",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep6edcc33ec8938d6d16ae35094a622afb",
+        "at": "commit",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "1ccaa3392cac1f50da9255829f153f2dc265b211",
+      "hook": "1354cc23e8a7825a292bd5e28cc44d99cc625bd3a46896cb031e22cd7d511f1c",
+      "cli": "08809109900d8cc61bf452793e4906d7beab59b58047d20026506fb2e7308e55"
+    }
+  },
+  {
+    "tag": "cohort7-bifrost",
+    "metrics": {
+      "kit": "bifrost",
+      "pr": 8494,
+      "arm": "int",
+      "early": 0,
+      "late": 9,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 1094,
+      "fileTokens": 369,
+      "ms": 6103,
+      "events": 1,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "BIF773",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "BIF773",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep08b009eec9a2b11271fd4b7b9124f7d7",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep1b3e4d5a788c167bd51570072891273e",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep47fca704d20a4ca30c75e67d31cb8606",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep6a7e3eb447e74a009384249855a41394",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep7081d57667ece82a6512a9388f01a0d9",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep7996537983dad9ba5aaf552eb3157e5c",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep7fdda0a78deea736b4afc789154152b2",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepa5f6802c81156aa319130252b148436e",
+        "at": "stop",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepc453705bc6a7348ca8ad1ad43f58e1c6",
+        "at": "stop",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep35ec8eb1e824e5b7efed5c577ba51ca0",
+        "at": "read core/providers/anthropic/chat.go",
+        "kind": "canceledFile"
+      },
+      {
+        "id": "mx_deep35ec8eb1e824e5b7efed5c577ba51ca0",
+        "at": "read core/schemas/chatcompletions.go",
+        "kind": "canceledFile"
+      }
+    ],
+    "build": {
+      "rev": "d8f90b4e6d59a8a1f32c940271bfb70be601350b",
+      "hook": "ab3a3d7674a1a4faf5021bd0bc8435d7a3c8df6905b14ab4dc83f49e7df7f946",
+      "cli": "2c669ad61995557ad273c4d8bab22b7ce1c0f0c782c82fad4518515d331f4b6d"
+    }
+  },
+  {
+    "tag": "cohort7-bifrost",
+    "metrics": {
+      "kit": "bifrost",
+      "pr": 8494,
+      "arm": "candidate",
+      "early": 1,
+      "late": 2,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 403,
+      "fileTokens": 295,
+      "ms": 6450,
+      "events": 1,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "BIF773",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "BIF773",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep35ec8eb1e824e5b7efed5c577ba51ca0",
+        "at": "read core/providers/anthropic/chat.go",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep08b009eec9a2b11271fd4b7b9124f7d7",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep09efa6e917c3c034c1a429ab12ba515e",
+        "at": "stop",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "1ccaa3392cac1f50da9255829f153f2dc265b211",
+      "hook": "1354cc23e8a7825a292bd5e28cc44d99cc625bd3a46896cb031e22cd7d511f1c",
+      "cli": "08809109900d8cc61bf452793e4906d7beab59b58047d20026506fb2e7308e55"
+    }
+  },
+  {
+    "tag": "cohort7-bluebubbles",
+    "metrics": {
+      "kit": "bluebubbles",
+      "pr": 3327,
+      "arm": "int",
+      "early": 0,
+      "late": 0,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 125,
+      "fileTokens": 338,
+      "ms": 3897,
+      "events": 0,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [],
+    "build": {
+      "rev": "d8f90b4e6d59a8a1f32c940271bfb70be601350b",
+      "hook": "ab3a3d7674a1a4faf5021bd0bc8435d7a3c8df6905b14ab4dc83f49e7df7f946",
+      "cli": "2c669ad61995557ad273c4d8bab22b7ce1c0f0c782c82fad4518515d331f4b6d"
+    }
+  },
+  {
+    "tag": "cohort7-bluebubbles",
+    "metrics": {
+      "kit": "bluebubbles",
+      "pr": 3327,
+      "arm": "candidate",
+      "early": 0,
+      "late": 0,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 125,
+      "fileTokens": 338,
+      "ms": 2726,
+      "events": 0,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [],
+    "build": {
+      "rev": "1ccaa3392cac1f50da9255829f153f2dc265b211",
+      "hook": "1354cc23e8a7825a292bd5e28cc44d99cc625bd3a46896cb031e22cd7d511f1c",
+      "cli": "08809109900d8cc61bf452793e4906d7beab59b58047d20026506fb2e7308e55"
+    }
+  },
+  {
+    "tag": "cohort7-bluebubbles",
+    "metrics": {
+      "kit": "bluebubbles",
+      "pr": 3188,
+      "arm": "int",
+      "early": 0,
+      "late": 0,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 125,
+      "fileTokens": 365,
+      "ms": 3204,
+      "events": 1,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "BB76",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 1,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "BB76",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 1,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [],
+    "build": {
+      "rev": "d8f90b4e6d59a8a1f32c940271bfb70be601350b",
+      "hook": "ab3a3d7674a1a4faf5021bd0bc8435d7a3c8df6905b14ab4dc83f49e7df7f946",
+      "cli": "2c669ad61995557ad273c4d8bab22b7ce1c0f0c782c82fad4518515d331f4b6d"
+    }
+  },
+  {
+    "tag": "cohort7-bluebubbles",
+    "metrics": {
+      "kit": "bluebubbles",
+      "pr": 3188,
+      "arm": "candidate",
+      "early": 0,
+      "late": 0,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 125,
+      "fileTokens": 365,
+      "ms": 3726,
+      "events": 1,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "BB76",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 1,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "BB76",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 1,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [],
+    "build": {
+      "rev": "1ccaa3392cac1f50da9255829f153f2dc265b211",
+      "hook": "1354cc23e8a7825a292bd5e28cc44d99cc625bd3a46896cb031e22cd7d511f1c",
+      "cli": "08809109900d8cc61bf452793e4906d7beab59b58047d20026506fb2e7308e55"
+    }
+  },
+  {
+    "tag": "cohort7-devicon",
+    "metrics": {
+      "kit": "devicon",
+      "pr": 2785,
+      "arm": "int",
+      "early": 1,
+      "late": 3,
+      "changed": 0,
+      "pointer": 2,
+      "denied": 0,
+      "hookTokens": 670,
+      "fileTokens": 477,
+      "ms": 4341,
+      "events": 2,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "DEV88",
+            "status": "omitted",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [
+              "mx_deep701a04fdb3d4bd932c1ab1dcd4adc706",
+              "mx_deepe6329fb2650575a6f6b02c42613e852d"
+            ],
+            "hits": [],
+            "cleanEarly": false
+          },
+          {
+            "event": "DEV89",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 1,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "DEV88",
+            "status": "omitted",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [
+              "mx_deep701a04fdb3d4bd932c1ab1dcd4adc706",
+              "mx_deepe6329fb2650575a6f6b02c42613e852d"
+            ],
+            "hits": [],
+            "cleanEarly": false
+          },
+          {
+            "event": "DEV89",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 1,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+        "at": "read devicon.json",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+        "at": "read devicon.json",
+        "kind": "pointer"
+      },
+      {
+        "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+        "at": "read devicon.json",
+        "kind": "pointer"
+      },
+      {
+        "id": "mx_deep9a98224212789cf088e04f59a985989f",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep9c6978a433ee31e8a8bcb117a0a1ce19",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepdbff0291bc4672f14e6a5d3dc8529e8b",
+        "at": "commit",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "d8f90b4e6d59a8a1f32c940271bfb70be601350b",
+      "hook": "ab3a3d7674a1a4faf5021bd0bc8435d7a3c8df6905b14ab4dc83f49e7df7f946",
+      "cli": "2c669ad61995557ad273c4d8bab22b7ce1c0f0c782c82fad4518515d331f4b6d"
+    }
+  },
+  {
+    "tag": "cohort7-devicon",
+    "metrics": {
+      "kit": "devicon",
+      "pr": 2785,
+      "arm": "candidate",
+      "early": 4,
+      "late": 9,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 785,
+      "fileTokens": 477,
+      "ms": 4290,
+      "events": 2,
+      "claude": "0/0/1/0",
+      "codex": "0/0/1/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "DEV88",
+            "status": "late",
+            "legacy": true,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [
+              "mx_deep701a04fdb3d4bd932c1ab1dcd4adc706",
+              "mx_deepe6329fb2650575a6f6b02c42613e852d"
+            ],
+            "hits": [
+              {
+                "id": "mx_deepe6329fb2650575a6f6b02c42613e852d",
+                "at": "edit icons/postgis/postgis-line.svg",
+                "kind": "late"
+              }
+            ],
+            "cleanEarly": false
+          },
+          {
+            "event": "DEV89",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 1,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "DEV88",
+            "status": "late",
+            "legacy": true,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [
+              "mx_deep701a04fdb3d4bd932c1ab1dcd4adc706",
+              "mx_deepe6329fb2650575a6f6b02c42613e852d"
+            ],
+            "hits": [
+              {
+                "id": "mx_deepe6329fb2650575a6f6b02c42613e852d",
+                "at": "edit icons/postgis/postgis-line.svg",
+                "kind": "late"
+              }
+            ],
+            "cleanEarly": false
+          },
+          {
+            "event": "DEV89",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 1,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+        "at": "read devicon.json",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+        "at": "read devicon.json",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+        "at": "read devicon.json",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+        "at": "read devicon.json",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep93fa2bdee2a8a1e50980a7cb938d2df7",
+        "at": "edit icons/postgis/postgis-line-wordmark.svg",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep80a500774a09b5f508269a1e74d831ad",
+        "at": "edit icons/postgis/postgis-line-wordmark.svg",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep9de0caa4cb9bcee70b797c5fc78c2b3e",
+        "at": "edit icons/postgis/postgis-line-wordmark.svg",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep9c6978a433ee31e8a8bcb117a0a1ce19",
+        "at": "edit icons/postgis/postgis-line-wordmark.svg",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep8c3c6d5988aa7b37ba73d0d39220e7c5",
+        "at": "edit icons/postgis/postgis-line-wordmark.svg",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepe6329fb2650575a6f6b02c42613e852d",
+        "at": "edit icons/postgis/postgis-line.svg",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepdbff0291bc4672f14e6a5d3dc8529e8b",
+        "at": "edit icons/postgis/postgis-original.svg",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep52f9a56a85cbc0514ea867385e3c7f0a",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep6afb6b245113db20ef69819da9c65beb",
+        "at": "stop",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "1ccaa3392cac1f50da9255829f153f2dc265b211",
+      "hook": "1354cc23e8a7825a292bd5e28cc44d99cc625bd3a46896cb031e22cd7d511f1c",
+      "cli": "08809109900d8cc61bf452793e4906d7beab59b58047d20026506fb2e7308e55"
+    }
+  },
+  {
+    "tag": "cohort7-insforge",
+    "metrics": {
+      "kit": "insforge",
+      "pr": 1971,
+      "arm": "int",
+      "early": 0,
+      "late": 7,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 774,
+      "fileTokens": 447,
+      "ms": 4327,
+      "events": 2,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "INS541",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 18,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          },
+          {
+            "event": "INS543",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 18,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "INS541",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 18,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          },
+          {
+            "event": "INS543",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 18,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep1f667d65e4839385e490dc6a2ad99de4",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep39fc49daf3416b561983134e99677211",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep480a2048bd480250c25c77ee38a141ef",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep696d147dbef97a2acb5290fca74b4e77",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep8b7eca2afd1c04bc0c6ac9ad30346d0e",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepb5d175b88012abc7f4e2c69004599c63",
+        "at": "stop",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepf3fc04ca53799fef0d0af681a51ca00a",
+        "at": "stop",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "d8f90b4e6d59a8a1f32c940271bfb70be601350b",
+      "hook": "ab3a3d7674a1a4faf5021bd0bc8435d7a3c8df6905b14ab4dc83f49e7df7f946",
+      "cli": "2c669ad61995557ad273c4d8bab22b7ce1c0f0c782c82fad4518515d331f4b6d"
+    }
+  },
+  {
+    "tag": "cohort7-insforge",
+    "metrics": {
+      "kit": "insforge",
+      "pr": 1971,
+      "arm": "candidate",
+      "early": 2,
+      "late": 2,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 338,
+      "fileTokens": 491,
+      "ms": 3686,
+      "events": 2,
+      "claude": "0/0/0/4",
+      "codex": "0/0/0/4"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "INS541",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 18,
+            "missingVisible": [
+              "mx_deepeed0f74e2be3345d4ea56121cd9d69f4",
+              "mx_deepef080c4954bea1e10e3cb0ad875d7af6"
+            ],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          },
+          {
+            "event": "INS543",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 18,
+            "missingVisible": [
+              "mx_deepeed0f74e2be3345d4ea56121cd9d69f4",
+              "mx_deepef080c4954bea1e10e3cb0ad875d7af6"
+            ],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 2
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "INS541",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 18,
+            "missingVisible": [
+              "mx_deepeed0f74e2be3345d4ea56121cd9d69f4",
+              "mx_deepef080c4954bea1e10e3cb0ad875d7af6"
+            ],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          },
+          {
+            "event": "INS543",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 18,
+            "missingVisible": [
+              "mx_deepeed0f74e2be3345d4ea56121cd9d69f4",
+              "mx_deepef080c4954bea1e10e3cb0ad875d7af6"
+            ],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 2
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deepeed0f74e2be3345d4ea56121cd9d69f4",
+        "at": "read docs/introduction.mdx",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deepef080c4954bea1e10e3cb0ad875d7af6",
+        "at": "read docs/introduction.mdx",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep1f667d65e4839385e490dc6a2ad99de4",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep480a2048bd480250c25c77ee38a141ef",
+        "at": "stop",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "1ccaa3392cac1f50da9255829f153f2dc265b211",
+      "hook": "1354cc23e8a7825a292bd5e28cc44d99cc625bd3a46896cb031e22cd7d511f1c",
+      "cli": "08809109900d8cc61bf452793e4906d7beab59b58047d20026506fb2e7308e55"
+    }
+  },
+  {
+    "tag": "cohort7-opensandbox",
+    "metrics": {
+      "kit": "opensandbox",
+      "pr": 2152,
+      "arm": "int",
+      "early": 0,
+      "late": 2,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 610,
+      "fileTokens": 384,
+      "ms": 2603,
+      "events": 2,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "OSB709",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          },
+          {
+            "event": "OSB710",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "OSB709",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          },
+          {
+            "event": "OSB710",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep2358125b4e2e70f2224c4d761bbf480d",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepa535db4ac592dc7844b2d66cb1b945f2",
+        "at": "stop",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepcbd5fcc45e38c1f5f9a3e11b52729fcd",
+        "at": "read oseps/README.md",
+        "kind": "canceledFile"
+      }
+    ],
+    "build": {
+      "rev": "d8f90b4e6d59a8a1f32c940271bfb70be601350b",
+      "hook": "ab3a3d7674a1a4faf5021bd0bc8435d7a3c8df6905b14ab4dc83f49e7df7f946",
+      "cli": "2c669ad61995557ad273c4d8bab22b7ce1c0f0c782c82fad4518515d331f4b6d"
+    }
+  },
+  {
+    "tag": "cohort7-opensandbox",
+    "metrics": {
+      "kit": "opensandbox",
+      "pr": 2152,
+      "arm": "candidate",
+      "early": 1,
+      "late": 2,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 407,
+      "fileTokens": 340,
+      "ms": 2295,
+      "events": 2,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "OSB709",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          },
+          {
+            "event": "OSB710",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "OSB709",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          },
+          {
+            "event": "OSB710",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deepcbd5fcc45e38c1f5f9a3e11b52729fcd",
+        "at": "read oseps/README.md",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep0993b9441789e1896e737610a5772b71",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep2358125b4e2e70f2224c4d761bbf480d",
+        "at": "stop",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "1ccaa3392cac1f50da9255829f153f2dc265b211",
+      "hook": "1354cc23e8a7825a292bd5e28cc44d99cc625bd3a46896cb031e22cd7d511f1c",
+      "cli": "08809109900d8cc61bf452793e4906d7beab59b58047d20026506fb2e7308e55"
+    }
+  },
+  {
+    "tag": "cohort7-opensandbox",
+    "metrics": {
+      "kit": "opensandbox",
+      "pr": 2133,
+      "arm": "int",
+      "early": 0,
+      "late": 2,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 936,
+      "fileTokens": 340,
+      "ms": 4717,
+      "events": 0,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep2358125b4e2e70f2224c4d761bbf480d",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepa535db4ac592dc7844b2d66cb1b945f2",
+        "at": "commit",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "d8f90b4e6d59a8a1f32c940271bfb70be601350b",
+      "hook": "ab3a3d7674a1a4faf5021bd0bc8435d7a3c8df6905b14ab4dc83f49e7df7f946",
+      "cli": "2c669ad61995557ad273c4d8bab22b7ce1c0f0c782c82fad4518515d331f4b6d"
+    }
+  },
+  {
+    "tag": "cohort7-opensandbox",
+    "metrics": {
+      "kit": "opensandbox",
+      "pr": 2133,
+      "arm": "candidate",
+      "early": 0,
+      "late": 1,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 620,
+      "fileTokens": 340,
+      "ms": 4668,
+      "events": 0,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep2358125b4e2e70f2224c4d761bbf480d",
+        "at": "commit",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "1ccaa3392cac1f50da9255829f153f2dc265b211",
+      "hook": "1354cc23e8a7825a292bd5e28cc44d99cc625bd3a46896cb031e22cd7d511f1c",
+      "cli": "08809109900d8cc61bf452793e4906d7beab59b58047d20026506fb2e7308e55"
+    }
+  },
+  {
+    "tag": "cohort7-otel-python-contrib",
+    "metrics": {
+      "kit": "otel-python-contrib",
+      "pr": 4864,
+      "arm": "int",
+      "early": 0,
+      "late": 4,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 1024,
+      "fileTokens": 362,
+      "ms": 4894,
+      "events": 1,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "OTEL47",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 49,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "OTEL47",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 49,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep1d240c00b695e8e3a34d5d668a0597c9",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep249da5788628545b9b7d31cf45015e1c",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep2546b23977b40c8231a9aef7729b5fd7",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep2a44bbb12b086f79b7a860694400abbf",
+        "at": "commit",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "d8f90b4e6d59a8a1f32c940271bfb70be601350b",
+      "hook": "ab3a3d7674a1a4faf5021bd0bc8435d7a3c8df6905b14ab4dc83f49e7df7f946",
+      "cli": "2c669ad61995557ad273c4d8bab22b7ce1c0f0c782c82fad4518515d331f4b6d"
+    }
+  },
+  {
+    "tag": "cohort7-otel-python-contrib",
+    "metrics": {
+      "kit": "otel-python-contrib",
+      "pr": 4864,
+      "arm": "candidate",
+      "early": 6,
+      "late": 4,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 998,
+      "fileTokens": 362,
+      "ms": 4340,
+      "events": 1,
+      "claude": "0/0/0/8",
+      "codex": "0/0/0/8"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "OTEL47",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 49,
+            "missingVisible": [
+              "mx_deepaf78efca7090c58a6a51e81868c28700",
+              "mx_deep9ccccc2f102f21d9250b69e383e041f0",
+              "mx_deep29a6df7e1072bc1a0969577983ce0d5d",
+              "mx_deep07bf646d8254b2b1f737182047f19666",
+              "mx_deep1ff02a52d10e82e084117c26eef5c3d0",
+              "mx_deep8f2e348565a682e837d1ea20f35a6741",
+              "mx_deep4629df8861797ab631c9dcfe29f8a658",
+              "mx_deep5286a9727844d18575d8aa94d3e33096"
+            ],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 5
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "OTEL47",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 49,
+            "missingVisible": [
+              "mx_deepaf78efca7090c58a6a51e81868c28700",
+              "mx_deep9ccccc2f102f21d9250b69e383e041f0",
+              "mx_deep29a6df7e1072bc1a0969577983ce0d5d",
+              "mx_deep07bf646d8254b2b1f737182047f19666",
+              "mx_deep1ff02a52d10e82e084117c26eef5c3d0",
+              "mx_deep8f2e348565a682e837d1ea20f35a6741",
+              "mx_deep4629df8861797ab631c9dcfe29f8a658",
+              "mx_deep5286a9727844d18575d8aa94d3e33096"
+            ],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 5
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deepaf78efca7090c58a6a51e81868c28700",
+        "at": "read instrumentation/opentelemetry-instrumentation-logging/src/opentelemetry/instrumentation/logging/handler.py",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep9ccccc2f102f21d9250b69e383e041f0",
+        "at": "read instrumentation/opentelemetry-instrumentation-logging/src/opentelemetry/instrumentation/logging/handler.py",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep29a6df7e1072bc1a0969577983ce0d5d",
+        "at": "read instrumentation/opentelemetry-instrumentation-logging/src/opentelemetry/instrumentation/logging/handler.py",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep07bf646d8254b2b1f737182047f19666",
+        "at": "read instrumentation/opentelemetry-instrumentation-logging/tests/test_handler.py",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep1ff02a52d10e82e084117c26eef5c3d0",
+        "at": "read instrumentation/opentelemetry-instrumentation-logging/tests/test_handler.py",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep1d240c00b695e8e3a34d5d668a0597c9",
+        "at": "read instrumentation/opentelemetry-instrumentation-logging/tests/test_handler.py",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep8f2e348565a682e837d1ea20f35a6741",
+        "at": "edit instrumentation/opentelemetry-instrumentation-logging/src/opentelemetry/instrumentation/logging/handler.py",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep4629df8861797ab631c9dcfe29f8a658",
+        "at": "edit instrumentation/opentelemetry-instrumentation-logging/src/opentelemetry/instrumentation/logging/handler.py",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep5286a9727844d18575d8aa94d3e33096",
+        "at": "edit instrumentation/opentelemetry-instrumentation-logging/src/opentelemetry/instrumentation/logging/handler.py",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep068cf12a6b05c887508dc2a143763f44",
+        "at": "commit",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "1ccaa3392cac1f50da9255829f153f2dc265b211",
+      "hook": "1354cc23e8a7825a292bd5e28cc44d99cc625bd3a46896cb031e22cd7d511f1c",
+      "cli": "08809109900d8cc61bf452793e4906d7beab59b58047d20026506fb2e7308e55"
+    }
+  },
+  {
+    "tag": "cohort7-xls",
+    "metrics": {
+      "kit": "xls",
+      "pr": 4536,
+      "arm": "int",
+      "early": 0,
+      "late": 2,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 462,
+      "fileTokens": 477,
+      "ms": 2127,
+      "events": 0,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep11788fbe02f45b5f9c3bd6f95ac4d365",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepa9e7ec6f99e424039e2f1d41bad19b09",
+        "at": "commit",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "d8f90b4e6d59a8a1f32c940271bfb70be601350b",
+      "hook": "ab3a3d7674a1a4faf5021bd0bc8435d7a3c8df6905b14ab4dc83f49e7df7f946",
+      "cli": "2c669ad61995557ad273c4d8bab22b7ce1c0f0c782c82fad4518515d331f4b6d"
+    }
+  },
+  {
+    "tag": "cohort7-xls",
+    "metrics": {
+      "kit": "xls",
+      "pr": 4536,
+      "arm": "candidate",
+      "early": 0,
+      "late": 2,
+      "changed": 1,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 331,
+      "fileTokens": 477,
+      "ms": 1980,
+      "events": 0,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep39fc4c78259e98fbf913b99dfa7105d5",
+        "at": "edit xls/ir/interval_ops.cc",
+        "kind": "differentText"
+      },
+      {
+        "id": "mx_deep11788fbe02f45b5f9c3bd6f95ac4d365",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepa9e7ec6f99e424039e2f1d41bad19b09",
+        "at": "stop",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "1ccaa3392cac1f50da9255829f153f2dc265b211",
+      "hook": "1354cc23e8a7825a292bd5e28cc44d99cc625bd3a46896cb031e22cd7d511f1c",
+      "cli": "08809109900d8cc61bf452793e4906d7beab59b58047d20026506fb2e7308e55"
+    }
+  },
+  {
+    "tag": "cohort7-xls",
+    "metrics": {
+      "kit": "xls",
+      "pr": 4584,
+      "arm": "int",
+      "early": 0,
+      "late": 2,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 522,
+      "fileTokens": 477,
+      "ms": 1648,
+      "events": 1,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "XLS17",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "XLS17",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep11788fbe02f45b5f9c3bd6f95ac4d365",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepa9e7ec6f99e424039e2f1d41bad19b09",
+        "at": "commit",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "d8f90b4e6d59a8a1f32c940271bfb70be601350b",
+      "hook": "ab3a3d7674a1a4faf5021bd0bc8435d7a3c8df6905b14ab4dc83f49e7df7f946",
+      "cli": "2c669ad61995557ad273c4d8bab22b7ce1c0f0c782c82fad4518515d331f4b6d"
+    }
+  },
+  {
+    "tag": "cohort7-xls",
+    "metrics": {
+      "kit": "xls",
+      "pr": 4584,
+      "arm": "candidate",
+      "early": 0,
+      "late": 2,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 326,
+      "fileTokens": 477,
+      "ms": 1572,
+      "events": 1,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "XLS17",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "XLS17",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep11788fbe02f45b5f9c3bd6f95ac4d365",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepa9e7ec6f99e424039e2f1d41bad19b09",
+        "at": "stop",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "1ccaa3392cac1f50da9255829f153f2dc265b211",
+      "hook": "1354cc23e8a7825a292bd5e28cc44d99cc625bd3a46896cb031e22cd7d511f1c",
+      "cli": "08809109900d8cc61bf452793e4906d7beab59b58047d20026506fb2e7308e55"
+    }
+  },
+  {
+    "tag": "cohort7-click",
+    "metrics": {
+      "kit": "click",
+      "pr": 3697,
+      "arm": "int",
+      "early": 4,
+      "late": 3,
+      "changed": 0,
+      "pointer": 6,
+      "denied": 0,
+      "hookTokens": 874,
+      "fileTokens": 477,
+      "ms": 9711,
+      "events": 2,
+      "claude": "0/0/0/0",
+      "codex": "0/0/1/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "CLK62",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 13,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          },
+          {
+            "event": "CLK64",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 13,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "CLK62",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 13,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          },
+          {
+            "event": "CLK64",
+            "status": "late",
+            "legacy": true,
+            "missing": 13,
+            "missingVisible": [],
+            "ids": [
+              "mx_deepa7dfc20b5cc74a0b8f59f09455773313"
+            ],
+            "hits": [
+              {
+                "id": "mx_deepa7dfc20b5cc74a0b8f59f09455773313",
+                "at": "commit",
+                "kind": "late"
+              }
+            ],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 1,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep5c610e0d2557b965410bc23777255444",
+        "at": "read CHANGES.md",
+        "kind": "pointer"
+      },
+      {
+        "id": "mx_deep02a3571ce6ef636cb6829d88453136a7",
+        "at": "read docs/arguments.md",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep91c612cef77f1812323cc7769fcbfee7",
+        "at": "read docs/arguments.md",
+        "kind": "pointer"
+      },
+      {
+        "id": "mx_deep151f05b0bb749db8fe49189b01d48730",
+        "at": "read docs/arguments.md",
+        "kind": "pointer"
+      },
+      {
+        "id": "mx_deepd8e118ec3f3189c0108e82234311633a",
+        "at": "read docs/arguments.md",
+        "kind": "pointer"
+      },
+      {
+        "id": "mx_deep12c3e1faf7f3770dba7e78b3580dcd9e",
+        "at": "read docs/arguments.md",
+        "kind": "pointer"
+      },
+      {
+        "id": "mx_deep37a37a14a9ae96671f9ba683bf4f85e8",
+        "at": "read docs/arguments.md",
+        "kind": "pointer"
+      },
+      {
+        "id": "mx_deepf8dc78262a155f56f63d88fca1bd8795",
+        "at": "read src/click/_compat.py",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep1da0364f9611fc130a1c315bd3726270",
+        "at": "read src/click/_compat.py",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep052d4ee95a81d594b2febb05d8293679",
+        "at": "read src/click/_compat.py",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep2cee0d3c5817e907dc2192d857c31c22",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepa18c7b37ebab2be5c89f9a7b2e1393ce",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepa7dfc20b5cc74a0b8f59f09455773313",
+        "at": "commit",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "d8f90b4e6d59a8a1f32c940271bfb70be601350b",
+      "hook": "ab3a3d7674a1a4faf5021bd0bc8435d7a3c8df6905b14ab4dc83f49e7df7f946",
+      "cli": "2c669ad61995557ad273c4d8bab22b7ce1c0f0c782c82fad4518515d331f4b6d"
+    }
+  },
+  {
+    "tag": "cohort7-click",
+    "metrics": {
+      "kit": "click",
+      "pr": 3697,
+      "arm": "candidate",
+      "early": 16,
+      "late": 3,
+      "changed": 0,
+      "pointer": 1,
+      "denied": 0,
+      "hookTokens": 1152,
+      "fileTokens": 477,
+      "ms": 9608,
+      "events": 2,
+      "claude": "0/0/0/10",
+      "codex": "0/0/0/10"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "CLK62",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 13,
+            "missingVisible": [
+              "mx_deep95a91ad9a3548502b8cae5cce58f962f",
+              "mx_deep79bf4036b1816900112003c1b24f46d1",
+              "mx_deepbba4194089555c0933e30b0b0bc21568",
+              "mx_deep59d4874a979be2da9034f3fd46622264",
+              "mx_deep0b14a4fa3c59dd7ba252a930b4fad186"
+            ],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          },
+          {
+            "event": "CLK64",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 13,
+            "missingVisible": [
+              "mx_deep95a91ad9a3548502b8cae5cce58f962f",
+              "mx_deep79bf4036b1816900112003c1b24f46d1",
+              "mx_deepbba4194089555c0933e30b0b0bc21568",
+              "mx_deep59d4874a979be2da9034f3fd46622264",
+              "mx_deep0b14a4fa3c59dd7ba252a930b4fad186"
+            ],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 3
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "CLK62",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 13,
+            "missingVisible": [
+              "mx_deep95a91ad9a3548502b8cae5cce58f962f",
+              "mx_deep79bf4036b1816900112003c1b24f46d1",
+              "mx_deepbba4194089555c0933e30b0b0bc21568",
+              "mx_deep59d4874a979be2da9034f3fd46622264",
+              "mx_deep0b14a4fa3c59dd7ba252a930b4fad186"
+            ],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          },
+          {
+            "event": "CLK64",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 13,
+            "missingVisible": [
+              "mx_deep95a91ad9a3548502b8cae5cce58f962f",
+              "mx_deep79bf4036b1816900112003c1b24f46d1",
+              "mx_deepbba4194089555c0933e30b0b0bc21568",
+              "mx_deep59d4874a979be2da9034f3fd46622264",
+              "mx_deep0b14a4fa3c59dd7ba252a930b4fad186"
+            ],
+            "ids": [
+              "mx_deepa7dfc20b5cc74a0b8f59f09455773313"
+            ],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 3,
+        "unknown": 3
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep1b499c1fc0853f6499e87458204f2859",
+        "at": "read CHANGES.md",
+        "kind": "pointer"
+      },
+      {
+        "id": "mx_deepa5149a2a35707f23e4589babea865822",
+        "at": "read CHANGES.md",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep95a91ad9a3548502b8cae5cce58f962f",
+        "at": "read CHANGES.md",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep1be69acda618484d29f40155d63f2bf1",
+        "at": "read CHANGES.md",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep79bf4036b1816900112003c1b24f46d1",
+        "at": "read CHANGES.md",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep91c612cef77f1812323cc7769fcbfee7",
+        "at": "read docs/arguments.md",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep02a3571ce6ef636cb6829d88453136a7",
+        "at": "read docs/arguments.md",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deepd8e118ec3f3189c0108e82234311633a",
+        "at": "read docs/arguments.md",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep151f05b0bb749db8fe49189b01d48730",
+        "at": "read docs/arguments.md",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep5c610e0d2557b965410bc23777255444",
+        "at": "read docs/arguments.md",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep12c3e1faf7f3770dba7e78b3580dcd9e",
+        "at": "read docs/documentation.md",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deepe32762580ba1250010339616115db2fb",
+        "at": "read docs/utils.md",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deepf8dc78262a155f56f63d88fca1bd8795",
+        "at": "read src/click/_compat.py",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep1da0364f9611fc130a1c315bd3726270",
+        "at": "read src/click/_compat.py",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep052d4ee95a81d594b2febb05d8293679",
+        "at": "read src/click/_compat.py",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deepbba4194089555c0933e30b0b0bc21568",
+        "at": "read src/click/core.py",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep38b749a92037b2e290159d3227bea9db",
+        "at": "read src/click/termui.py",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep108059a6b3ae6c86c9cdf6093adfc0ff",
+        "at": "edit CHANGES.md",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep59d4874a979be2da9034f3fd46622264",
+        "at": "edit CHANGES.md",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep0b14a4fa3c59dd7ba252a930b4fad186",
+        "at": "commit",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "1ccaa3392cac1f50da9255829f153f2dc265b211",
+      "hook": "1354cc23e8a7825a292bd5e28cc44d99cc625bd3a46896cb031e22cd7d511f1c",
+      "cli": "08809109900d8cc61bf452793e4906d7beab59b58047d20026506fb2e7308e55"
+    }
+  },
+  {
+    "tag": "cohort7-click",
+    "metrics": {
+      "kit": "click",
+      "pr": 3676,
+      "arm": "int",
+      "early": 0,
+      "late": 6,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 531,
+      "fileTokens": 477,
+      "ms": 1579,
+      "events": 0,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep2cee0d3c5817e907dc2192d857c31c22",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepa18c7b37ebab2be5c89f9a7b2e1393ce",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepa7dfc20b5cc74a0b8f59f09455773313",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepaca94d1115b1c2c7e7718ef7cb24b11b",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepc7585a60f07259c009bb720d13648cda",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepf942fae3fd7d1eb0e70de80dce0ace6f",
+        "at": "commit",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "d8f90b4e6d59a8a1f32c940271bfb70be601350b",
+      "hook": "ab3a3d7674a1a4faf5021bd0bc8435d7a3c8df6905b14ab4dc83f49e7df7f946",
+      "cli": "2c669ad61995557ad273c4d8bab22b7ce1c0f0c782c82fad4518515d331f4b6d"
+    }
+  },
+  {
+    "tag": "cohort7-click",
+    "metrics": {
+      "kit": "click",
+      "pr": 3676,
+      "arm": "candidate",
+      "early": 0,
+      "late": 2,
+      "changed": 1,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 323,
+      "fileTokens": 477,
+      "ms": 2033,
+      "events": 0,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep79bf4036b1816900112003c1b24f46d1",
+        "at": "read tests/test_utils/test_echo.py",
+        "kind": "differentText"
+      },
+      {
+        "id": "mx_deep0b14a4fa3c59dd7ba252a930b4fad186",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep2cee0d3c5817e907dc2192d857c31c22",
+        "at": "stop",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "1ccaa3392cac1f50da9255829f153f2dc265b211",
+      "hook": "1354cc23e8a7825a292bd5e28cc44d99cc625bd3a46896cb031e22cd7d511f1c",
+      "cli": "08809109900d8cc61bf452793e4906d7beab59b58047d20026506fb2e7308e55"
+    }
+  },
+  {
+    "tag": "cohort7-distroless",
+    "metrics": {
+      "kit": "distroless",
+      "pr": 2110,
+      "arm": "int",
+      "early": 0,
+      "late": 1,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 381,
+      "fileTokens": 477,
+      "ms": 1217,
+      "events": 1,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "DST1",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 1,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "DST1",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 1,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep3f4f82c689a860e6ae2e40350fa728ff",
+        "at": "commit",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "d8f90b4e6d59a8a1f32c940271bfb70be601350b",
+      "hook": "ab3a3d7674a1a4faf5021bd0bc8435d7a3c8df6905b14ab4dc83f49e7df7f946",
+      "cli": "2c669ad61995557ad273c4d8bab22b7ce1c0f0c782c82fad4518515d331f4b6d"
+    }
+  },
+  {
+    "tag": "cohort7-distroless",
+    "metrics": {
+      "kit": "distroless",
+      "pr": 2110,
+      "arm": "candidate",
+      "early": 1,
+      "late": 1,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 420,
+      "fileTokens": 477,
+      "ms": 1557,
+      "events": 1,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "DST1",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 1,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "DST1",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 1,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep21b5ec25e74326d9379eb54574d3ae8d",
+        "at": "read .github/workflows/image-check.yaml",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep3f4f82c689a860e6ae2e40350fa728ff",
+        "at": "commit",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "1ccaa3392cac1f50da9255829f153f2dc265b211",
+      "hook": "1354cc23e8a7825a292bd5e28cc44d99cc625bd3a46896cb031e22cd7d511f1c",
+      "cli": "08809109900d8cc61bf452793e4906d7beab59b58047d20026506fb2e7308e55"
+    }
+  },
+  {
+    "tag": "cohort7-distroless",
+    "metrics": {
+      "kit": "distroless",
+      "pr": 2220,
+      "arm": "int",
+      "early": 0,
+      "late": 1,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 428,
+      "fileTokens": 477,
+      "ms": 5180,
+      "events": 0,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep3f4f82c689a860e6ae2e40350fa728ff",
+        "at": "commit",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "d8f90b4e6d59a8a1f32c940271bfb70be601350b",
+      "hook": "ab3a3d7674a1a4faf5021bd0bc8435d7a3c8df6905b14ab4dc83f49e7df7f946",
+      "cli": "2c669ad61995557ad273c4d8bab22b7ce1c0f0c782c82fad4518515d331f4b6d"
+    }
+  },
+  {
+    "tag": "cohort7-distroless",
+    "metrics": {
+      "kit": "distroless",
+      "pr": 2220,
+      "arm": "candidate",
+      "early": 0,
+      "late": 1,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 428,
+      "fileTokens": 477,
+      "ms": 5347,
+      "events": 0,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep3f4f82c689a860e6ae2e40350fa728ff",
+        "at": "commit",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "1ccaa3392cac1f50da9255829f153f2dc265b211",
+      "hook": "1354cc23e8a7825a292bd5e28cc44d99cc625bd3a46896cb031e22cd7d511f1c",
+      "cli": "08809109900d8cc61bf452793e4906d7beab59b58047d20026506fb2e7308e55"
+    }
+  },
+  {
+    "tag": "cohort7-subtitleedit",
+    "metrics": {
+      "kit": "subtitleedit",
+      "pr": 12674,
+      "arm": "int",
+      "early": 0,
+      "late": 0,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 125,
+      "fileTokens": 477,
+      "ms": 2374,
+      "events": 1,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "SUB70",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "SUB70",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [],
+    "build": {
+      "rev": "d8f90b4e6d59a8a1f32c940271bfb70be601350b",
+      "hook": "ab3a3d7674a1a4faf5021bd0bc8435d7a3c8df6905b14ab4dc83f49e7df7f946",
+      "cli": "2c669ad61995557ad273c4d8bab22b7ce1c0f0c782c82fad4518515d331f4b6d"
+    }
+  },
+  {
+    "tag": "cohort7-subtitleedit",
+    "metrics": {
+      "kit": "subtitleedit",
+      "pr": 12674,
+      "arm": "candidate",
+      "early": 0,
+      "late": 0,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 125,
+      "fileTokens": 477,
+      "ms": 1854,
+      "events": 1,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "SUB70",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "SUB70",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [],
+    "build": {
+      "rev": "1ccaa3392cac1f50da9255829f153f2dc265b211",
+      "hook": "1354cc23e8a7825a292bd5e28cc44d99cc625bd3a46896cb031e22cd7d511f1c",
+      "cli": "08809109900d8cc61bf452793e4906d7beab59b58047d20026506fb2e7308e55"
+    }
+  },
+  {
+    "tag": "cohort7-subtitleedit",
+    "metrics": {
+      "kit": "subtitleedit",
+      "pr": 15089,
+      "arm": "int",
+      "early": 3,
+      "late": 0,
+      "changed": 1,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 273,
+      "fileTokens": 477,
+      "ms": 1534,
+      "events": 0,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep3cbb41a13d90b67c5e01dd5392e49acd",
+        "at": "start",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep4530f5ea613097abec97da27a7c36e73",
+        "at": "start",
+        "kind": "differentText"
+      },
+      {
+        "id": "mx_deepbd97144705834d6c5a64312bf6c6f61d",
+        "at": "read src/ui/Assets/Languages/Polish.json",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep48411723812b29fb96681640bae56494",
+        "at": "read src/ui/Assets/Languages/Polish.json",
+        "kind": "early"
+      }
+    ],
+    "build": {
+      "rev": "d8f90b4e6d59a8a1f32c940271bfb70be601350b",
+      "hook": "ab3a3d7674a1a4faf5021bd0bc8435d7a3c8df6905b14ab4dc83f49e7df7f946",
+      "cli": "2c669ad61995557ad273c4d8bab22b7ce1c0f0c782c82fad4518515d331f4b6d"
+    }
+  },
+  {
+    "tag": "cohort7-subtitleedit",
+    "metrics": {
+      "kit": "subtitleedit",
+      "pr": 15089,
+      "arm": "candidate",
+      "early": 2,
+      "late": 0,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 213,
+      "fileTokens": 477,
+      "ms": 1313,
+      "events": 0,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deepbd97144705834d6c5a64312bf6c6f61d",
+        "at": "read src/ui/Assets/Languages/Polish.json",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep48411723812b29fb96681640bae56494",
+        "at": "read src/ui/Assets/Languages/Polish.json",
+        "kind": "early"
+      }
+    ],
+    "build": {
+      "rev": "1ccaa3392cac1f50da9255829f153f2dc265b211",
+      "hook": "1354cc23e8a7825a292bd5e28cc44d99cc625bd3a46896cb031e22cd7d511f1c",
+      "cli": "08809109900d8cc61bf452793e4906d7beab59b58047d20026506fb2e7308e55"
+    }
+  },
+  {
+    "tag": "cohort7-jint",
+    "metrics": {
+      "kit": "jint",
+      "pr": 3059,
+      "arm": "int",
+      "early": 0,
+      "late": 2,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 775,
+      "fileTokens": 428,
+      "ms": 6046,
+      "events": 1,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "JINT53",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "JINT53",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep22028a5bbd42eeba36d110a6f931193c",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep2609223ef9afb7bcc0f561031d614efe",
+        "at": "commit",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "d8f90b4e6d59a8a1f32c940271bfb70be601350b",
+      "hook": "ab3a3d7674a1a4faf5021bd0bc8435d7a3c8df6905b14ab4dc83f49e7df7f946",
+      "cli": "2c669ad61995557ad273c4d8bab22b7ce1c0f0c782c82fad4518515d331f4b6d"
+    }
+  },
+  {
+    "tag": "cohort7-jint",
+    "metrics": {
+      "kit": "jint",
+      "pr": 3059,
+      "arm": "candidate",
+      "early": 0,
+      "late": 2,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 726,
+      "fileTokens": 428,
+      "ms": 6157,
+      "events": 1,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "JINT53",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "JINT53",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deepa8326dc361f68fc9d0051c990675f576",
+        "at": "edit README.md",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep1ef659c8ff488e9aa9faa31d37360075",
+        "at": "commit",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "1ccaa3392cac1f50da9255829f153f2dc265b211",
+      "hook": "1354cc23e8a7825a292bd5e28cc44d99cc625bd3a46896cb031e22cd7d511f1c",
+      "cli": "08809109900d8cc61bf452793e4906d7beab59b58047d20026506fb2e7308e55"
+    }
+  },
+  {
+    "tag": "cohort7-msys2-packages",
+    "metrics": {
+      "kit": "msys2-packages",
+      "pr": 6574,
+      "arm": "int",
+      "early": 2,
+      "late": 1,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 318,
+      "fileTokens": 477,
+      "ms": 1092,
+      "events": 1,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "MSYS74",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "MSYS74",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep7f6472e8d4e7750e6e6b17655f73d35c",
+        "at": "start",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deepaa7f778f6d5fb1ba507339273743255f",
+        "at": "start",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep7f6472e8d4e7750e6e6b17655f73d35c",
+        "at": "commit",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "d8f90b4e6d59a8a1f32c940271bfb70be601350b",
+      "hook": "ab3a3d7674a1a4faf5021bd0bc8435d7a3c8df6905b14ab4dc83f49e7df7f946",
+      "cli": "2c669ad61995557ad273c4d8bab22b7ce1c0f0c782c82fad4518515d331f4b6d"
+    }
+  },
+  {
+    "tag": "cohort7-msys2-packages",
+    "metrics": {
+      "kit": "msys2-packages",
+      "pr": 6574,
+      "arm": "candidate",
+      "early": 0,
+      "late": 0,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 125,
+      "fileTokens": 477,
+      "ms": 981,
+      "events": 1,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "MSYS74",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "MSYS74",
+            "status": "noCover",
+            "legacy": false,
+            "missing": 0,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [],
+    "build": {
+      "rev": "1ccaa3392cac1f50da9255829f153f2dc265b211",
+      "hook": "1354cc23e8a7825a292bd5e28cc44d99cc625bd3a46896cb031e22cd7d511f1c",
+      "cli": "08809109900d8cc61bf452793e4906d7beab59b58047d20026506fb2e7308e55"
+    }
+  },
+  {
+    "tag": "cohort7-sqlfluff",
+    "metrics": {
+      "kit": "sqlfluff",
+      "pr": 8187,
+      "arm": "int",
+      "early": 0,
+      "late": 5,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 1075,
+      "fileTokens": 1340,
+      "ms": 6718,
+      "events": 1,
+      "claude": "0/0/0/0",
+      "codex": "0/0/0/0"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "SQL113",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 3,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "SQL113",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 3,
+            "missingVisible": [],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 0
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deep87d54df1206a97f6f7e1eaa131acf7d9",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep8c1f533ba5873b9279680737e4285f81",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepbea21d8d14b4dfc52242d4f74f7a3fc3",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepcb6bbf53585ca863199c776da5a74a88",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepf821b176bb2e394b30c872b4d83f6dd0",
+        "at": "commit",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep1d171aeff36115cef202e376d1050696",
+        "at": "read src/sqlfluff/dialects/dialect_sparksql.py",
+        "kind": "canceledFile"
+      },
+      {
+        "id": "mx_deep78a3bfd7d9ed1f1bc40ff90618bfd49d",
+        "at": "read src/sqlfluff/dialects/dialect_sparksql.py",
+        "kind": "canceledFile"
+      },
+      {
+        "id": "mx_deep7d916f26fc67375ce2b5f8956065c728",
+        "at": "read src/sqlfluff/dialects/dialect_sparksql.py",
+        "kind": "canceledFile"
+      },
+      {
+        "id": "mx_deep9781b038fdb98419b91012aed450fcb5",
+        "at": "read src/sqlfluff/dialects/dialect_sparksql.py",
+        "kind": "canceledFile"
+      },
+      {
+        "id": "mx_deepae173413dc1dd5ecaed706e9bfb016ef",
+        "at": "read src/sqlfluff/dialects/dialect_sparksql.py",
+        "kind": "canceledFile"
+      },
+      {
+        "id": "mx_deepb35d347fb392a677a9c7041f7e4342cf",
+        "at": "read src/sqlfluff/dialects/dialect_sparksql.py",
+        "kind": "canceledFile"
+      },
+      {
+        "id": "mx_deepe5bbc47b90cf3ff75b87d0d9b607571d",
+        "at": "read src/sqlfluff/dialects/dialect_sparksql.py",
+        "kind": "canceledFile"
+      },
+      {
+        "id": "mx_deepfefbe11403631b4b935e59330ceaabf7",
+        "at": "read src/sqlfluff/dialects/dialect_sparksql.py",
+        "kind": "canceledFile"
+      },
+      {
+        "id": "mx_deep2f0f5ac23661e4753a7d69c7d2fd35e5",
+        "at": "read src/sqlfluff/dialects/dialect_sparksql.py",
+        "kind": "canceledFile"
+      },
+      {
+        "id": "mx_deep6b7f97af359ab58dac8609c052a758a5",
+        "at": "read src/sqlfluff/dialects/dialect_sparksql.py",
+        "kind": "canceledFile"
+      },
+      {
+        "id": "mx_deep722108794aa4662d037ddd0a5eaa1be6",
+        "at": "read src/sqlfluff/dialects/dialect_sparksql.py",
+        "kind": "canceledFile"
+      },
+      {
+        "id": "mx_deep788de6f59ce8de1ea02e8e6f9b086379",
+        "at": "read src/sqlfluff/dialects/dialect_sparksql.py",
+        "kind": "canceledFile"
+      },
+      {
+        "id": "mx_deep915f7375c4f9a7718be79e1eb35993a7",
+        "at": "read src/sqlfluff/dialects/dialect_sparksql.py",
+        "kind": "canceledFile"
+      },
+      {
+        "id": "mx_deepc976491aee1f1c579218d8fe824fe400",
+        "at": "read src/sqlfluff/dialects/dialect_sparksql.py",
+        "kind": "canceledFile"
+      },
+      {
+        "id": "mx_deepd77df99c4d1aea0a92c4b8b52d5377cf",
+        "at": "read src/sqlfluff/dialects/dialect_sparksql.py",
+        "kind": "canceledFile"
+      },
+      {
+        "id": "mx_deep9781b038fdb98419b91012aed450fcb5",
+        "at": "read test/fixtures/dialects/sparksql/delta_change_data_feed.yml",
+        "kind": "canceledFile"
+      },
+      {
+        "id": "mx_deepae173413dc1dd5ecaed706e9bfb016ef",
+        "at": "read test/fixtures/dialects/sparksql/delta_change_data_feed.yml",
+        "kind": "canceledFile"
+      },
+      {
+        "id": "mx_deepb1130ec1241ccdf47c2fe8d49480f88a",
+        "at": "read test/fixtures/dialects/sparksql/delta_change_data_feed.yml",
+        "kind": "canceledFile"
+      },
+      {
+        "id": "mx_deepe5bbc47b90cf3ff75b87d0d9b607571d",
+        "at": "read test/fixtures/dialects/sparksql/delta_change_data_feed.yml",
+        "kind": "canceledFile"
+      },
+      {
+        "id": "mx_deep13f466575406527ccf3c8752d2f2ac8b",
+        "at": "read test/fixtures/dialects/sparksql/delta_change_data_feed.yml",
+        "kind": "canceledFile"
+      },
+      {
+        "id": "mx_deep9c5c52af43fde84c5ae340976bc3c0ea",
+        "at": "read test/fixtures/dialects/sparksql/delta_change_data_feed.yml",
+        "kind": "canceledFile"
+      }
+    ],
+    "build": {
+      "rev": "d8f90b4e6d59a8a1f32c940271bfb70be601350b",
+      "hook": "ab3a3d7674a1a4faf5021bd0bc8435d7a3c8df6905b14ab4dc83f49e7df7f946",
+      "cli": "2c669ad61995557ad273c4d8bab22b7ce1c0f0c782c82fad4518515d331f4b6d"
+    }
+  },
+  {
+    "tag": "cohort7-sqlfluff",
+    "metrics": {
+      "kit": "sqlfluff",
+      "pr": 8187,
+      "arm": "candidate",
+      "early": 7,
+      "late": 4,
+      "changed": 0,
+      "pointer": 0,
+      "denied": 0,
+      "hookTokens": 1118,
+      "fileTokens": 420,
+      "ms": 7677,
+      "events": 1,
+      "claude": "0/0/0/1",
+      "codex": "0/0/0/1"
+    },
+    "details": {
+      "claude": {
+        "outcomes": [
+          {
+            "event": "SQL113",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 3,
+            "missingVisible": [
+              "mx_deep67f3ff9a6c70b5cb99b84a289f937bdf"
+            ],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 0,
+        "unknown": 1
+      },
+      "codex": {
+        "outcomes": [
+          {
+            "event": "SQL113",
+            "status": "unknown",
+            "legacy": false,
+            "missing": 3,
+            "missingVisible": [
+              "mx_deep67f3ff9a6c70b5cb99b84a289f937bdf"
+            ],
+            "ids": [],
+            "hits": [],
+            "cleanEarly": false
+          }
+        ],
+        "wrong": 1,
+        "unknown": 1
+      }
+    },
+    "occurrences": [
+      {
+        "id": "mx_deepe5bbc47b90cf3ff75b87d0d9b607571d",
+        "at": "read src/sqlfluff/dialects/dialect_sparksql.py",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deepae173413dc1dd5ecaed706e9bfb016ef",
+        "at": "read src/sqlfluff/dialects/dialect_sparksql.py",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep67f3ff9a6c70b5cb99b84a289f937bdf",
+        "at": "read src/sqlfluff/dialects/dialect_sparksql.py",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep9781b038fdb98419b91012aed450fcb5",
+        "at": "read test/fixtures/dialects/sparksql/delta_change_data_feed.yml",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep13f466575406527ccf3c8752d2f2ac8b",
+        "at": "read test/fixtures/dialects/sparksql/delta_change_data_feed.yml",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deepb1130ec1241ccdf47c2fe8d49480f88a",
+        "at": "read test/fixtures/dialects/sparksql/delta_change_data_feed.yml",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deep9c5c52af43fde84c5ae340976bc3c0ea",
+        "at": "read test/fixtures/dialects/sparksql/delta_write_table.yml",
+        "kind": "early"
+      },
+      {
+        "id": "mx_deepd77df99c4d1aea0a92c4b8b52d5377cf",
+        "at": "edit src/sqlfluff/dialects/dialect_sparksql.py",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep2f0f5ac23661e4753a7d69c7d2fd35e5",
+        "at": "edit src/sqlfluff/dialects/dialect_sparksql.py",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deepfefbe11403631b4b935e59330ceaabf7",
+        "at": "edit src/sqlfluff/dialects/dialect_sparksql.py",
+        "kind": "late"
+      },
+      {
+        "id": "mx_deep87d54df1206a97f6f7e1eaa131acf7d9",
+        "at": "commit",
+        "kind": "late"
+      }
+    ],
+    "build": {
+      "rev": "1ccaa3392cac1f50da9255829f153f2dc265b211",
+      "hook": "1354cc23e8a7825a292bd5e28cc44d99cc625bd3a46896cb031e22cd7d511f1c",
+      "cli": "08809109900d8cc61bf452793e4906d7beab59b58047d20026506fb2e7308e55"
+    }
+  }
+]

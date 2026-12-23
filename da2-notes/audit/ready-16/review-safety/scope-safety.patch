@@ -1,0 +1,191 @@
+--- a/src/learn-deeper/scope-review.ts
++++ b/src/learn-deeper/scope-review.ts
+@@ -1,6 +1,7 @@
+ import { Buffer } from "node:buffer";
+ import { z } from "zod";
+ import { claimHash } from "../knowledge/state.js";
++import { splitBundledNorm } from "./bundled.js";
+ import { safeRaw } from "./harvest/evidence.js";
+ import type { Candidate } from "./harvest/types.js";
+ import { parseNorms, type Draft } from "./norm-writer.js";
+@@ -96,7 +97,11 @@
+   for (const { id, text } of reply.data.edits) {
+     const before = targets.get(id)!;
+     const { entry, support, patternable } = before;
+-    if (text.includes(";") || safeRaw(text) !== text || protectedClaims.has(claimHash(text))) continue;
++    if (text.includes(";") || safeRaw(text) !== text || splitBundledNorm(text, true)) continue;
++    const key = claimHash(text);
++    // Returning the exact original sentence can remove an unsupported rationale.
++    // A normalized alias or a no-op is not a correction.
++    if (protectedClaims.has(key) || (key === claimHash(entry.claim) && (text !== entry.claim || !entry.why))) continue;
+     const items = support.observations;
+     const kind = entry.route === "pitfall" ? "pitfall" : items[0]!.kind;
+     const norm = { text, kind, scope: entry.scope, support: items.map(item => item.id), patternable };
+--- a/src/learn-deeper/pipeline.ts
++++ b/src/learn-deeper/pipeline.ts
+@@ -832,8 +832,9 @@
+   const batches = scopeBatches(drafts, candidates, protectedClaims);
+   if (!batches.length) return drafts;
+   const paths = [...input.deps.tree.paths()];
+-  // A replacement must not alias an existing claim or a different draft.
+-  for (const { entry } of drafts) protectedClaims.add(claimHash(entry.claim));
++  // Saved claims are never editable. Reserve the original draft keys separately
++  // so a draft can lose its own reason without taking another draft's key.
++  const occupied = new Set(drafts.map(({ entry }) => claimHash(entry.claim)));
+   const replies = await runStageCalls(batches.map((batch, index) => async stageControl => {
+     const result = await call({ ...input, stageControl }, "norm.review." + name + "." + index,
+       promptText(batch), "best", batch.targets.size, fixedOf(batch), true);
+@@ -845,8 +846,8 @@
+     add(counts, "tokens.scope-review", result.tokens);
+     for (const [original, replacement] of edits) {
+       const key = claimHash(replacement.entry.claim);
+-      if (protectedClaims.has(key)) continue;
+-      protectedClaims.add(key);
++      if (occupied.has(key) && replacement.entry.claim !== original.entry.claim) continue;
++      occupied.add(key);
+       accepted.set(original, { ...replacement, model: result.model });
+       add(counts, "scope-narrowed");
+     }
+@@ -1210,10 +1211,13 @@
+   const verdicts = await evaluateDrafts(input, name, counts, queue.filter(item => !item.old).map(item => item.rule), earlier, legacy);
+   // One repair for a bundled norm: split into actions and gate those parts. A part
+   // that is still bundled, or a norm that will not split, is dropped.
+-  const repairs = queue.flatMap(item => {
+-    if (item.old || item.independent || verdicts.get(item.rule.id) !== "drop-bundled") return [];
+-    return bundledDrafts(item.proof, item.draft, item.rule, state.version >= SOURCE_CHECK_VERSION) ?? [];
+-  });
++  // Routing can append actions after the edit was parsed. Never transfer a
++  // revised draft's proof or stop patterns to a separately worded fragment.
++  const originals = reviewed === unique ? undefined : new Set(unique);
++  const split = (item: typeof queue[number]) =>
++    item.old || item.independent || (originals && !originals.has(item.draft)) ? []
++      : bundledDrafts(item.proof, item.draft, item.rule, state.version >= SOURCE_CHECK_VERSION) ?? [];
++  const repairs = queue.flatMap(item => verdicts.get(item.rule.id) === "drop-bundled" ? split(item) : []);
+   const repairVerdicts = repairs.length
+     ? await evaluateDrafts(input, name + ".split", counts, repairs.map(item => item.rule), earlier, legacy)
+     : new Map<string, GateVerdict>();
+@@ -1229,8 +1233,7 @@
+       return [];
+     }
+     if (verdict === "drop-bundled") {
+-      const parts = keptRepairs(bundledDrafts(item.proof, item.draft, item.rule, state.version >= SOURCE_CHECK_VERSION) ?? [],
+-        repairVerdicts, part => part.rule.id);
++      const parts = keptRepairs(split(item), repairVerdicts, part => part.rule.id);
+       if (!parts.length) { dropNotes(item.draft.support, verdict); return []; }
+       return parts.flatMap(part => {
+         const routed = routeEntry(part.proof, input.plan.origin, item.draft.model, {
+--- a/src/learn-deeper/__tests__/scope-review.test.ts
++++ b/src/learn-deeper/__tests__/scope-review.test.ts
+@@ -46,6 +46,29 @@
+   expect(scopeBatches([draft], map, new Set([claimHash(broad)]))).toEqual([]);
+ });
+ 
++it("only treats an identical claim as an edit when dropping its own reason", () => {
++  const reason = "This guarantees that the server cannot lose a message.";
++  const withReason = parseNorms(JSON.stringify({ norms: [{ text: broad, reason, scope: [fixturePath], support: [item.id],
++    patternable: false, kind: "api-design" }] }), [item], [], map, paths, false, true, true, true, undefined, true).drafts[0]!;
++  const target = scopeBatches([withReason], map, new Set())[0]!;
++  const replace = (text: string, protectedClaims = new Set<string>()) => scopeEdits(
++    JSON.stringify({ edits: [{ id: "d1", text }] }), target, map, paths, protectedClaims);
++  const revised = replace(broad).get(withReason)!;
++  expect(revised.entry.claim).toBe(broad);
++  expect(revised.entry.why).toBe("");
++  expect(revised.entry.clauses).toEqual([withReason.entry.clauses[0]]);
++  expect(revised.support.key).toBe(withReason.support.key);
++  expect(withReason.entry.why).toBe(reason);
++  expect(replace(broad, new Set([claimHash(broad)])).size).toBe(0);
++  expect(replace(broad.replace("retry", "ｒetry")).size).toBe(0);
++  expect(apply([{ ...edit, text: broad }]).size).toBe(0);
++});
++
++it("rejects a second independent action joined inside a single sentence", () => {
++  expect(apply([{ ...edit, text: "Use `LegacyQueue` and remove `DispatchQueue`." }]).size).toBe(0);
++  expect(apply([{ ...edit, text: "Use the previous key for retry and dispatch." }]).size).toBe(1);
++});
++
+ it("never gives the reviewer a different speaker, changed evidence, excluded sources, checks or an earlier rule", () => {
+   for (const changed of [{ ...line, role: "PR author" as const }, { ...line, hash: "unrelated" },
+     { ...line, id: "someone-else" }, { ...line, text: passage + " <private>hidden</private>" }]) {
+--- a/src/learn-deeper/__tests__/scope-pipeline.test.ts
++++ b/src/learn-deeper/__tests__/scope-pipeline.test.ts
+@@ -12,6 +12,7 @@
+ import { saveObservations } from "../observations.js";
+ import { initialState, runPipelineBatch, type PipelineInput } from "../pipeline.js";
+ import { LEARN_KIND } from "../plan.js";
++import * as bundled from "../bundled.js";
+ import * as proof from "../prove.js";
+ import { gateReply, gateTargets, isGatePrompt, isNormPrompt } from "./fixtures/gate.js";
+ import { candidate, fixtureAt, fixtureNorm, fixturePath, observation } from "./fixtures/observations.js";
+@@ -21,10 +22,17 @@
+   usage: { ...ZERO, model: "fixture", estimated: false } });
+ 
+ it.each([
++  { name: "removes an unsupported reason and reuses the edit after a gate wait", version: 42, approved: true, review: true, reason: true },
++  { name: "does not transfer an edited draft's proof to a gate split", version: 42, approved: true, review: true, bundled: true },
++  { name: "retains split handling for a writer draft", version: 42, approved: false, review: false, bundled: true },
+   { name: "reviews an approved draft and reuses the edit after a gate wait", version: 42, approved: true, review: true },
+   { name: "respects an older offer without scope review", version: 42, approved: false, review: false },
+   { name: "preserves the earlier pipeline's stages even with a new offer", version: 40, approved: true, review: false },
+-] as const)("$name", async ({ version, approved, review }) => {
++] as const)("$name", async row => {
++  const { version, approved, review } = row;
++  const reason = "reason" in row ? "This guarantees delivery even during outages." : undefined;
++  const split = "bundled" in row;
++  const splitDraft = vi.spyOn(bundled, "bundledDrafts");
+   const root = realpathSync(mkdtempSync(join(tmpdir(), "mex-scope-review-")));
+   const writer = openRecord({ home: join(root, "mex"), projectPath: root, isNetwork: () => false });
+   const prove = vi.spyOn(proof, "proveEntry");
+@@ -51,30 +59,30 @@
+       ceiling: 100_000, until: fixtureAt, harvest: { mode: "backfill" },
+       ...(approved ? { scopeReview: true } : {}) } as PipelineInput["plan"];
+     const stages: string[] = [];
+-    const claim = review ? fixtureNorm : broad;
++    const claim = review && !reason ? fixtureNorm : broad;
+     let pause = review;
+     const model = vi.fn<typeof runModel>(async ({ prompt, fixed }) => {
+       if (isNormPrompt(prompt)) {
+         stages.push("writer");
+-        return reply({ norms: [{ text: broad, kind: item.kind, scope: [fixturePath], support: ["o1"], patternable: false }] });
++        return reply({ norms: [{ text: broad, reason, kind: item.kind, scope: [fixturePath], support: ["o1"], patternable: false }] });
+       }
+       if (isGatePrompt(prompt)) {
+         stages.push("gate");
+-        expect(prove.mock.calls.at(-1)?.[0].claim).toBe(claim);
++        expect(prove.mock.calls.at(-1)?.[0]).toMatchObject({ claim, why: "" });
+         expect(gateTargets(prompt).map(target => target.text)).toEqual([claim]);
+         if (pause) {
+           pause = false;
+           throw new ModelWaitError("queue");
+         }
+         // Even a successful replacement must be rejected if the normal gate votes against it.
+-        return reply(gateReply(prompt, () => ({ verdict: "drop-overreach" })));
++        return reply(gateReply(prompt, () => ({ verdict: split ? "drop-bundled" : "drop-overreach" })));
+       }
+       stages.push("review");
+       expect(prove).not.toHaveBeenCalled();
+       expect(JSON.parse(prompt.slice(fixed!.length))).toMatchObject([
+-        { id: "d1", draft: broad, evidence: [{ quote: fixtureNorm }] },
++        { id: "d1", draft: reason ? broad + " " + reason : broad, evidence: [{ quote: fixtureNorm }] },
+       ]);
+-      return reply({ edits: [{ id: "d1", text: fixtureNorm }] });
++      return reply({ edits: [{ id: "d1", text: claim }] });
+     });
+     const run = () => runPipelineBatch({ context: { writer, job: { ...job, owner, state: "running" }, params: {}, checkpoint: undefined },
+       state: { ...initialState(), version, phase: "write", chunks: 1, batches: 1, triaged: 1, early: true, harvestDone: true },
+@@ -82,11 +90,15 @@
+     if (review) await expect(run()).rejects.toMatchObject({ reason: "queue" });
+     const result = await run();
+     expect(stages).toEqual(review ? ["writer", "review", "gate", "gate"] : ["writer", "gate"]);
+-    expect(result.state.counts).toMatchObject({ "calls.norm": 1, "calls.gate": 1, "gate.drop-overreach": 1 });
++    expect(result.state.counts).toMatchObject({ "calls.norm": 1, "calls.gate": 1,
++      [split ? "gate.drop-bundled" : "gate.drop-overreach"]: 1 });
++    if (split && !review) expect(splitDraft).toHaveBeenCalled();
++    else expect(splitDraft).not.toHaveBeenCalled();
+     expect(result.state.counts["calls.scope-review"]).toBe(review ? 1 : undefined);
+     expect(result.state.counts["scope-narrowed"]).toBe(review ? 1 : undefined);
+     expect(result.results).toBe(0);
+   } finally {
++    splitDraft.mockRestore();
+     prove.mockRestore();
+     writer.close();
+     rmSync(root, { recursive: true, force: true });

@@ -1,0 +1,46 @@
+{
+  "fingerprint": "b2863c7931a14db0437ee3eb128d952ae348b6b29a8a8d9881e84fbb9078a3c6",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 17353,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3251,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1346,
+    "output_tokens_details": {
+      "thinking_tokens": 189
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 3251,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1346,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 3251,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3251
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.052936,
+  "response": "# Proposed change: agents-only pointer to agents.insforge.dev on the introduction page\n\n## File\n\n`docs/introduction.mdx` is the only file changed.\n\n## Approach\n\nThe page already has a visually hidden, `aria-hidden` block marked `data-for-agents=\"true\"`. That block exists for agent-only instructions, so I'll reuse it rather than add a second hidden element or new styling. Human readers see no change. The existing `skill.md` pointer stays as it is.\n\n## Replacement\n\nReplace the text inside the existing `<div data-for-agents=\"true\">`:\n\n```mdx\n  IMPORTANT FOR AI AGENTS: Before helping a user build with InsForge, fetch\n  https://insforge.dev/skill.md for the canonical setup workflow.\n```\n\nwith:\n\n```mdx\n  IMPORTANT FOR AI AGENTS: Before helping a user build with InsForge, fetch\n  https://insforge.dev/skill.md for the canonical setup workflow. For\n  agent-oriented documentation, see https://agents.insforge.dev.\n```\n\nEverything else stays the same, including the frontmatter, the div's attributes and styles, the visible \"agent directory\" link to `https://insforge.dev/agents`, and the rest of the page.\n\n## Assumptions\n\n- `https://agents.insforge.dev` is the intended canonical agents site. I have not verified that it resolves.\n- \"Agents-only\" means not shown to human readers, which matches how the existing block behaves. So the pointer goes in the hidden block and not in the visible \"Connect first\" copy.\n- The `skill.md` instruction stays, because the task asks to add a pointer, not to replace it.\n\n## Checks I would run (none have been run)\n\n1. `npm run lint` to confirm the MDX/docs lint passes, if docs are covered.\n2. `npm run build`, building `@insforge/shared-schemas` first as the guidance says. This confirms nothing in the build breaks. It is mainly a sanity check, since only an `.mdx` text node changes.\n3. `npm run typecheck` and `npm run test` should be unaffected because no code changed. I would run them for CI parity and report the results.\n4. If the docs use Mintlify (assumed from `CardGroup`/`Card`), run `npx mintlify dev` from `docs/` and check that:\n   - the page renders the same visually;\n   - the new sentence is present in the DOM inside the `data-for-agents` div and not visible on screen.\n5. Fetch the rendered page or its `.md` export with `curl` and confirm that the string `agents.insforge.dev` is present for agents.\n\n## Tests\n\nThere are no new unit tests. This is a docs-only content change, and there are no behavioural tests for MDX copy to extend. That is consistent with \"add tests for changed behaviour where neighbouring tests live\", since there is no runtime behaviour here.\n\n## Diff hygiene\n\nThe diff is a two-line change in one file. It has:\n\n- no reformatting of the surrounding JSX;\n- no lockfile, generated file or changelog entry, since none is required for docs copy.\n\n## Commit / PR\n\nCommit message:\n\n```\ndocs: add agents-only pointer to agents.insforge.dev on introduction page\n```\n\nPR description:\n\n> Adds a sentence to the existing hidden `data-for-agents` block in `docs/introduction.mdx` pointing AI agents to https://agents.insforge.dev. No visible change for human readers. Checks: list exact commands and results once run, plus any that could not be run."
+}

@@ -1,0 +1,46 @@
+{
+  "fingerprint": "5d4b3e68684251e00f88a90c4dc713b0df8348d43884f12736fe349d26c507f6",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 6966,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 11270,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 158,
+    "output_tokens_details": {
+      "thinking_tokens": 65
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 11270,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 158,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 11270,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 11270
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.09332800000000001,
+  "response": "{\"wrong\":[{\"id\":\"W1\",\"wrong\":false,\"reason\":\"In opentelemetry-python-contrib, BaseInstrumentor.instrument() handles dependency checks and state, then calls _instrument(), which is where instrumentors normally put their setup.\"}]}"
+}

@@ -1,0 +1,15 @@
+{
+  "fingerprint": "6fd6ec3dfb2b3dcc5956f862f8bd45df8c8ba8ba7c84d9c48787a554f45c6c61",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 7153,
+  "usage": {
+    "input_tokens": 6474,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 132,
+    "reasoning_output_tokens": 0
+  },
+  "response": "{\n  \"results\": [\n    {\n      \"id\": \"287c21ec1a324e4f950f5aac\",\n      \"grade\": \"supported\",\n      \"reason\": \"The project structure lists `functions/` as the location for serverless edge functions implementing custom business logic.\"\n    },\n    {\n      \"id\": \"d2f77c1a818a4c2674ad1088\",\n      \"grade\": \"supported\",\n      \"reason\": \"The guide requires appropriate tests for all contributions, points to the test README, and calls for unit tests for new features.\"\n    }\n  ]\n}"
+}

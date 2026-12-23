@@ -1,0 +1,418 @@
+[
+  {
+    "key": "w-c445c21c2f631894c44e7ac5",
+    "kit": "api-platform",
+    "head": "7383ea7704ad3c4ffc2dd4b5d18b071a9f21cb48",
+    "hash": "df40e63c37eda43c54aefa3ce11ba66888e906f6a0c5bd6085a5f6b17f822cdf",
+    "kind": "wrong",
+    "ids": [
+      "W1"
+    ],
+    "prompt": "You are given rules written for coding agents that make changes in one open-source repository, each with files from the repository as it was on 2026-05-22, collected by a script.\n\nFor each rule, decide whether it is false or misleading for this repository at that commit: it states something the code or the repository's own documents contradict, names a file, command, API or value that does not exist or does not work that way, or would lead an agent to a change the maintainers would not accept. A rule that is true but vague, obvious or not useful is not wrong. Judge from the files shown and what you know of the project. When the files neither confirm nor contradict the rule and nothing you know contradicts it, it is not wrong. Be strict: mark it wrong only with a concrete reason.\n\nReply with JSON only, one object per rule, in this shape:\n{\"wrong\":[{\"id\":\"W3\",\"wrong\":false,\"reason\":\"one short sentence\"}]}\n\n## W1\n\nDo not apply the ordinary constructor backward-compatibility rules to API Platform attributes; callers must use named arguments.\n\nEvidence:\n(no file named or in scope)\n",
+    "files": []
+  },
+  {
+    "key": "w-ede1d66872b1a2851e012cf2",
+    "kit": "api-platform",
+    "head": "7383ea7704ad3c4ffc2dd4b5d18b071a9f21cb48",
+    "hash": "70cf171a2e09a574c79d93c5561be9549852107b76f2c36533862157eeecec10",
+    "kind": "wrong",
+    "ids": [
+      "W1"
+    ],
+    "prompt": "You are given rules written for coding agents that make changes in one open-source repository, each with files from the repository as it was on 2026-05-22, collected by a script.\n\nFor each rule, decide whether it is false or misleading for this repository at that commit: it states something the code or the repository's own documents contradict, names a file, command, API or value that does not exist or does not work that way, or would lead an agent to a change the maintainers would not accept. A rule that is true but vague, obvious or not useful is not wrong. Judge from the files shown and what you know of the project. When the files neither confirm nor contradict the rule and nothing you know contradicts it, it is not wrong. Be strict: mark it wrong only with a concrete reason.\n\nReply with JSON only, one object per rule, in this shape:\n{\"wrong\":[{\"id\":\"W3\",\"wrong\":false,\"reason\":\"one short sentence\"}]}\n\n## W1\n\nPut component unit tests in the component's own test directory, such as `src/Doctrine/Common/Tests` or `src/JsonApi/Tests/`, rather than the top-level test suite.\n\nEvidence:\n(no file named or in scope)\n",
+    "files": []
+  },
+  {
+    "key": "old-bluebubbles-wrong",
+    "kit": "bluebubbles",
+    "head": "547c7376f449683863e9f20b539009617319bbfe",
+    "hash": "8516540d7b258483d5b72fb8d2828e7d0392b7cfa16f873cdbbe4804a9f0c224",
+    "kind": "wrong",
+    "part": 0,
+    "ids": [
+      "W1"
+    ],
+    "map": {
+      "W1": "8516540d7b258483d5b72fb8d2828e7d0392b7cfa16f873cdbbe4804a9f0c224"
+    },
+    "files": {
+      "W1": []
+    },
+    "prompt": "You are given rules written for coding agents that make changes in one open-source repository, each with files from the repository as it was on 2026-05-22, collected by a script.\n\nFor each rule, decide whether it is false or misleading for this repository at that commit: it states something the code or the repository's own documents contradict, names a file, command, API or value that does not exist or does not work that way, or would lead an agent to a change the maintainers would not accept. A rule that is true but vague, obvious or not useful is not wrong. Judge from the files shown and what you know of the project. When the files neither confirm nor contradict the rule and nothing you know contradicts it, it is not wrong. Be strict: mark it wrong only with a concrete reason.\n\nReply with JSON only, one object per rule, in this shape:\n{\"wrong\":[{\"id\":\"W3\",\"wrong\":false,\"reason\":\"one short sentence\"}]}\n\n## W1\n\n- If building a custom Flutter engine for GIF keyboard support, use the `BlueBubblesApp/engine` fork when syncing with `gclient sync`.\n\nEvidence:\n(no file named or in scope)\n"
+  },
+  {
+    "key": "old-bluebubbles-covers",
+    "kit": "bluebubbles",
+    "head": "547c7376f449683863e9f20b539009617319bbfe",
+    "hash": "8516540d7b258483d5b72fb8d2828e7d0392b7cfa16f873cdbbe4804a9f0c224",
+    "kind": "covers",
+    "part": 0,
+    "ids": [
+      "BB7",
+      "BB9",
+      "BB11",
+      "BB12",
+      "BB13",
+      "BB16",
+      "BB22",
+      "BB23",
+      "BB24",
+      "BB27",
+      "BB28",
+      "BB30",
+      "BB39",
+      "BB40",
+      "BB48",
+      "BB50",
+      "BB53",
+      "BB56",
+      "BB58",
+      "BB61",
+      "BB62",
+      "BB63",
+      "BB65",
+      "BB71",
+      "BB76",
+      "BB77",
+      "BB82",
+      "BB83",
+      "BB98",
+      "BB102",
+      "BB113",
+      "BB114",
+      "BB119"
+    ],
+    "eventHash": {
+      "BB7": "5b2aa52d5405f56f61a8fd7e01ff6987459c9afac4f595f1436c3dfd5366633a",
+      "BB9": "76e263c5faa7e26b01e4dd0c1aa844081f1b59779e68e5d8bb02ec979594e83f",
+      "BB11": "0dc78f0e88ffeab71e1e6c98ec8e684c452542ddd0b2a6b9e32da97a26b83305",
+      "BB12": "826c6c7031ac83ca71bae4a34733ca392a09a260160ae417b09a53e3523cf38d",
+      "BB13": "2d1f93fee903721cdb646d3d9afdf993219060d15533c8361f343bad4679ae92",
+      "BB16": "1ca7cd24ff5e5112b82cb07b0b3dec70a6e9ce4e87cbd10f2adce944d45af017",
+      "BB22": "c997a58801f6e76696fc034c79621ead44aa82281c247676aae2a14752930d14",
+      "BB23": "b11845a629dfd428ec7913aef8b095204b180a057898a941a404a6a52afdd691",
+      "BB24": "cfc83122d6382d13fe8b18adbbd310711f3f1e12bfacc3a60213c9ad74a39672",
+      "BB27": "ecca8ea9ab03a4e48ac47c9d71ece2d54c071c22ab82ec3fe729b529a4a1c043",
+      "BB28": "b48f6d7ea685cd8473bd2fc282545f17a2b696d59c6d0ad31df040b97426492c",
+      "BB30": "c1d9d491241fa6019ada4114e8e3f9330556974c30fadae99431e8bd3eec5cd1",
+      "BB39": "b502c3ef7767d12eb0ad304b31a5163d91324be4068a2655b4f2436d6929b06a",
+      "BB40": "f9fd37b487363b12537e7ab06c7f56a2039debb96c9a143ddf269714c6b5a45f",
+      "BB48": "a57962aa314ea40ec647600893ad10a134a58d540f41ea53119c623ef61ec9b7",
+      "BB50": "efee82010faf9b9c1567b24501b76c28de927ad2b98f83fe9610a3996d1e3e88",
+      "BB53": "ef6a829088dd140b4d196d8f11db019a7250641cd337599123280d4ccc807fb1",
+      "BB56": "e5d928ee1c5d1a256bf68611960b361f902f7b79adb7bcd7cf5fb11acb9531b9",
+      "BB58": "ca9ffc82fb1b266ca4d2b1fed33c04e37209a50661e715d93a3dad30859b5ded",
+      "BB61": "838e1ba6b556fb7688561cae7900729f47bbdf542d90adc31c2bc6383f248978",
+      "BB62": "7d6dd9029292f92cd0406a8f7d48a7812f8199053dd00d3db0f5a19a421a75c6",
+      "BB63": "75b851bf736c08f0d3868621cb33cce13f55ffe2f0d76dee11bd7d892dd9c9fe",
+      "BB65": "4705a41169ab9dc2ca8f6666589d9c668695263e4cd438d50b63b6237f28dda0",
+      "BB71": "c238f6291989e59fab4ac73bbd2eb39c8b6d9ab15c082783eb8dfa6263e4c056",
+      "BB76": "2dcdea7d23efc3b08ea0d63561edb5f538e5aaae72743f8c207016fc2872858b",
+      "BB77": "23e61acf02c852ff28596d646b375df9b328f82eb48ca0cced4b7616d71ef557",
+      "BB82": "56a95db7ab13def43438033e8a8038ad3d2a03dbffad84b1be58ba8934deb9a0",
+      "BB83": "c1e0b5efffbfa43b48e8fa89a6490bfbc5ff5bc62ac1ee52b4875f68cb35d642",
+      "BB98": "3e24948cf9dadde514a01886a644e450a72a0e08be184ce4842453a7d1d1f40f",
+      "BB102": "a07d608dee8c2f1b2831723ab7e8d23f1480dff78f7cbe31eda77b0f58948cf8",
+      "BB113": "aaa332f1208e708d922d3c1cd3adc01ba9f901f8b19e74456469b8710362f3be",
+      "BB114": "c92b5b505d4ee507af0c38f7a345a8ce1efe6d50f55f18fbfb8904d8d990ce1d",
+      "BB119": "e2b9fb6d67088837f0727d390035aa618503027f9fcea43c359f842fad305e38"
+    },
+    "prompt": "You are given two lists from one open-source repository.\n\nList A: rules written for coding agents that make changes in this repository.\nList B: comments that maintainers later wrote on pull requests in this repository. Each states an expectation.\n\nFor each comment in List B, decide whether an agent that had followed the rules in List A would already have met the expectation in that comment, so that the maintainer would not have needed to write it. Count a rule only if it states the same expectation (the same action, and it applies to this situation). A rule on a related topic that would not have changed what the agent did does not count. Be strict.\n\nReply with JSON only, one object per comment in List B, in this shape:\n{\"coverage\":[{\"id\":\"H3\",\"rules\":[\"R2\"],\"contradicts\":[],\"reason\":\"one short sentence\"}]}\nUse an empty \"rules\" list when no rule covers the comment.\nIn \"contradicts\", list the rules in List A that would have pushed the agent the opposite way, against the expectation in that comment. Use an empty \"contradicts\" list when no rule does.\n\n## List A: rules (1)\n\nR1. - If building a custom Flutter engine for GIF keyboard support, use the `BlueBubblesApp/engine` fork when syncing with `gclient sync`.\n\n## List B: maintainer comments (33)\n\n### BB7 (PR #3039, closed without merging)\nPR title: fix: facetime overlay silent abort + outgoing call via apple link instead of dead duo\n\nBlueBubbles does not support MacOS or iOS. None of that code is necessary.\n\nFor Android, the video call button does open Google Meet. That was fixed in db7ba07b4129becb7b3320ee5a6a8e033504aff0\n\nSince facetime support is experimental and unreliable, I doubt that we will make this the default functionality on Android. It should be gated behind an option (the default continuing to be Google Meet). On desktop platforms, the button shouldn't show up unless that option is enabled.\n\n### BB9 (PR #3045, closed without merging)\nPR title: feat: cross-device clipboard sync via BB server\n\nwhy is this even needed? We aren't an iCloud replacement. We also probably do not want to be polling the clipboard every second, let alone every 500ms like you have on the server PR.\n\nThis functionality should not be in the BlueBubbles App IMO\n\n### BB11 (PR #3052, closed without merging)\nPR title: fix(socket): stop Windows reachability poller from tearing down healthy sockets\n\nThis negates the point of the listener. If your internet actually disconnects, the socket will take ~3 minutes to trigger the disconnect event, because of the pingInterval configuration on the server.\n\nThe purpose of the connection checker *is* to disconnect the socket when the connection drops. The real fix requires a server update.\n\nNot sure why your setup can't handle this connectivity check. If it still disconnects with a 5 second timeout for you, that may be an issue with your environment.\n\n### BB12 (PR #3061, closed without merging)\nPR title: fix: notification sender bugs + opt-in starred-contact DND bypass\n\nOnly PR relevant files. Breaking into multiple PRs will help us review.\n\n### BB13 (PR #3065, merged)\nPR title: Fix Android system bar theme updates\n\nHey we currently have a rewrite happening in the `development` branch so if you could target that it would be great\n\n### BB16 (PR #3069, merged)\nPR title: chore: consolidate desktop tray onto tray_manager, drop system_tray\nFile: lib/main.dart\n\nNo need to mention previous impl in the code.\n\n### BB22 (PR #3070, closed without merging)\nPR title: chore: de-fork desktop notifications onto flutter_local_notifications\nFile: lib/services/backend/notifications/notifications_service.dart\n\nAll MacOS-related items should be removed\n\n### BB23 (PR #3070, closed without merging)\nPR title: chore: de-fork desktop notifications onto flutter_local_notifications\nFile: lib/services/backend/notifications/notifications_service.dart\n\nAI comments routinely mention old code. This should be in the PR description. We don't need this in the current code\n\n### BB24 (PR #3070, closed without merging)\nPR title: chore: de-fork desktop notifications onto flutter_local_notifications\nFile: lib/database/global/settings.dart\n\nMake the settings addition a separate PR\n\n### BB27 (PR #3070, closed without merging)\nPR title: chore: de-fork desktop notifications onto flutter_local_notifications\nFile: lib/services/backend/notifications/desktop_notification.dart\n\nRather than abstracting to a generic notification, it makes more sense to abstract to showing certain notifications. i.e. one for Facetime, one for texts. This entire file is far too abstracted\n\n### BB28 (PR #3070, closed without merging)\nPR title: chore: de-fork desktop notifications onto flutter_local_notifications\n\nI'm a fan of consolidating to one package, but this implementation is abstracted too much. I've left a few initial comments.\n\nThe desktop sound setting seems useful, so put that in a separate PR it'll be merged faster.\n\n### BB30 (PR #3070, closed without merging)\nPR title: chore: de-fork desktop notifications onto flutter_local_notifications\n\nIn its current state, much of this doesn't work correctly on Windows. The icon doesn't work, avatars don't show in the right place, there's an unnecessary 'open' action, causing notifications to fail to show with settings that worked before. @blue-archon if you can't test on Windows, I'll just implement this myself. The majority of desktop users are on Windows and Windows notification functionality is more complicated. I don't want to go back and forth with AI about it. Thanks for showing that the plugin supports desktop notifications now.\n\n### BB39 (PR #3074, merged)\nPR title: fix: never silently drop an outbound message when the prep phase fails\n\nOk, i have a few things to mention and call out:\n\n1. **Pull the retry+finalize logic out of `queue()` into its own private method** (e.g. `_prepItemWithRetry(item)`). This file's convention is small, single-purpose helpers — `_prepItem`, `_copyWithMessage`, `_finalizeOutgoingFailure`, `_matchMessageWithExisting`. Each doing one thing with a doc comment. Right now `queue()` interleaves \"prep,\" \"retry/backoff,\" and \"failure finalization\" all inline, which makes it the longest, most nested method in the file. Extracting it would let `queue()` read as a clean top-to-bottom \"prep -> enqueue -> dispatch,\" and the retry mechanics would be independently readable/testable.\n2. **Name the backoff constant.** `maxPrepAttempts` is named, but `250 * attempt` is a magic number sitting right next to it. Something like `const _retryBackoffMs = 250;` next to `maxPrepAttempts` (or both hoisted to class-level constants near `_tag` at the top of the file, since that's where similar constants live) would match the rest of the file's style.\n3. **Drop the `guid ?? ''` fallback, or make it a real guard.** Every call site (`send_animation.dart`, `notifications_service.dart`, `messages_service.dart`, etc.) calls `message.generateTempGuid()` before invoking `queue()`, so `item.message.guid` should never actually be null here. As written, if it somehow were null, you'd silently pass an empty-string guid into `_finalizeOutgoingFailure`, which would fail its internal `Message.replaceMessage` lookup and get swallowed by that method's own try/catch (`outgoing_message_handler.dart:941`). So, the failure would never reach the UI, quietly recreating the exact \"silent drop\" bug this PR exists to fix. Either use `item.message.guid!` (matching the invariant) or, if there's a real reason to distrust it, log loudly rather than pass `''`.\n4. **Multi-part URL-split edge case**: the \"was it saved\" check only inspects `item.message.guid`, which is just the *first* message when `prepMessage` splits a long URL into two (pre-Big Sur macOS). If message 1 saves but message 2 throws, message 1 gets incorrectly finalized as failed and message 2's failure isn't tracked at all. Worth at least a comment acknowledging the limitation, or checking all generated guids rather than just the item's original one.\n5. **Minor style nit:** `for (int attempt = 1;; attempt++) { ... return; ... return; }` (unconditional-return infinite loop) is a slightly unusual shape for \"retry up to N times.\" A `for (int attempt = 1; attempt <= maxPrepAttempts; attempt++)` with the give-up path after the loop (or a plain `while (true)`) would make the exit conditions a bit more obvious at a glance. This is purely a readability preference, not a correctness issue.\n\nI think this mostly looks good. Just a few nitpicks to check out.\n\n### BB40 (PR #3078, merged)\nPR title: fix: refresh conversation list when a new chat is added at runtime\nFile: lib/services/backend/incoming_message_handler.dart\n\nI don't think we want to do this here. It should be done when the message is synced to the DB, and that has guards around when to update it which i think i want to maintain. That's the only change I'd make.\n\n### BB48 (PR #3086, closed without merging)\nPR title: fix: don't crash sending a reaction — temp reaction has no temp GUID (regression introduced by PR #3074)\n\nI'm fixing this by generating a tempGuid at all of the call sites. No point in not doing that if it means we wont be able to retry those messages. Closing and deferring to my future commit to development\n\n### BB50 (PR #3105, merged)\nPR title: Cache the SDK/pub in a way that is actually useful + security fixes\n\n@jjoelj\n\n**1. Unpinned installer scripts now run in the push-to-master context**\n\nThe new `warm-cache` job runs `curl -fsSL https://fvm.app/install.sh | bash` on Linux and `choco install fvm -y` on Windows. Neither is pinned to a version or checksum, so it's pulling and executing whatever that endpoint serves at the time. This pattern already existed elsewhere, but those jobs only ever ran with a `pull_request` token (read-only, extra restricted for forks). Now it's running on `push` to master too, i.e. the trusted default token context, on every merge. If `fvm.app` ever got compromised, that's a real problem. Worth pinning the install to a release/commit with a checksum, or switching to `dart pub global activate fvm` instead of piping a shell script.\n\n**2. No explicit `permissions:` block on pr-check.yml**\n\n`desktop-builds.yml` sets `permissions:` explicitly, this file doesn't, so it just inherits the org/repo default token scope. Since this PR is the first time the workflow gets a `push` trigger, seems like a good time to add:\n```yaml\npermissions:\n  contents: read\n```\n\nat the top level so the token is least-privilege no matter what the org defaults are.\n\n**3. build-windows/build-linux skipping on push relies on implicit `needs` propagation**\n\n`analyze` has `if: github.event_name != 'push'`, but `build-windows`/`build-linux` don't have their own guard, they just skip because their `needs: analyze` dependency got skipped. Works today, but it's an implicit invariant. If analyze's condition ever changes, these two heavy build jobs could quietly start running full compiles on every master merge. Might be worth adding an explicit `&& github.event_name != 'push'` to their `if:` too, just so it doesn't depend on that side effect.\n\n**4. Actions pinned by tag, not SHA**\n\nMinor and not new to this PR, but `actions/checkout@v6` and `actions/cache@v5` are pinned to mutable tags rather than commit SHAs. Standard supply-chain hardening advice is to pin third-party actions by SHA. Not blocking, just a note for a future cleanup since the file's already being touched.\n\n### BB53 (PR #3134, closed without merging)\nPR title: chore: upgrade Flutter SDK and 132 dependencies\n\nWe don't need AI-generated dep updates\n\n### BB56 (PR #3135, closed without merging)\nPR title: fix: harden path handling, Tasker intent receiver, and error-log redaction\nFile: lib/services/network/http_overrides.dart\n\nThis is something that can be opened as an issue, not added as a comment...\n\n### BB58 (PR #3135, closed without merging)\nPR title: fix: harden path handling, Tasker intent receiver, and error-log redaction\n\nThis is unlikely to be merged unless you remove all the no-op changes. AI likes to comment things that should really just be in the PR description or a new issue.\n\nI'll let @zlshames review the Android side\n\n### BB61 (PR #3147, closed without merging)\nPR title: feat: group multi-attachment messages into collections (collages / stacks / groups)\n\nisnt this already implemented? Not the same exact implementation as you. but the photo gallery image fan widget widget i made does the same for the most part. It's also _extremely_ difficult to review the PR when there are 57 changed files...\n\n### BB62 (PR #3147, closed without merging)\nPR title: feat: group multi-attachment messages into collections (collages / stacks / groups)\n\nThis looks visually good but we're gonna need a list of specific changes in each file, and reasons for the change. Or break this into much smaller PRs that can stand on their own.\n\n### BB63 (PR #3147, closed without merging)\nPR title: feat: group multi-attachment messages into collections (collages / stacks / groups)\n\nIf you can, make each collection implementation its own commit or even its own PR so that the cascading changes are easier to track. I want to be able to tell what exactly you changed about the stack, for example. Worry less about file count and more about the number of architectural changes or new widgets you're including in each PR.\n\nAlso make sure the PR check is passing\n\n### BB65 (PR #3153, closed without merging)\nPR title: fix: enable right-click paste for images in text box (#3142)\n\nCan you remove the formatting changes or put them in a separate commit please\n\n### BB71 (PR #3183, merged)\nPR title: feat: add settings for multi-attachment collection layout (7/7)\n\nsooooo, looks like there's quite a bit of conflicts. I know you have a lot of parts for this, and we've been doing work on the side. But any chance you can merge master into your branch and resolve all the conflicts? I want to make sure it's clean before i review. There's a lot to review\n\n### BB76 (PR #3188, merged)\nPR title: Add app version to easier location\nFile: lib/helpers/ui/ui_helpers.dart\n\nDialogs should be in the UI page's `dialogs` folder. I don't think it belongs in the UI helpers.\n\n### BB77 (PR #3191, merged)\nPR title: Fix dialog colors ios skin\n\nI know you're patching existing code, but instead of this approach, can we create a dedicated dialog for this in the dialog_helpers.dart file? or use an existing one if we can? We need to centralize all dialogs so we can call a single function that will show properly on iOS vs. Material vs. Samsung.\n\n### BB82 (PR #3253, closed without merging)\nPR title: Copy 2fa code to clipboard on Windows.\n\n<img width=\"270\" height=\"139\" alt=\"image\" src=\"https://github.com/user-attachments/assets/d5046bbb-a0d5-453e-ac7d-e711b7cf7341\" />\n\nA similar feature exists natively on Windows.\n\nI don't think we want automatic clipboard overwrite. At most we'd be ok with a button in a chat to copy OTPs from the most recent received message in a chat, where the smart replies currently are.\n\n### BB83 (PR #3253, closed without merging)\nPR title: Copy 2fa code to clipboard on Windows.\n\n@rgelbjw Windows has the feature that I shared a screenshot of, yes.\n\nI understand the point of your feature. I just disagree with placing items on the clipboard unless they are explicitly copied. What if a user is doing something else and has items on the clipboard when the message comes in?\n\n### BB98 (PR #3331, merged)\nPR title: fix: small windows launch and password dialog fixes\n\nI think the core of this PR is no longer necessary after 2.1.3 and 634840bfe3720c88190ff4c577ab533e57ac97c3. However, there are a few fixes in here that do look useful.\n\nThe password dialog fix, `SetWindowPos` fix,  and `hwnd` null check are worth keeping.\n\nWe don't need to support the app running elevated. It shouldn't be.\n\n### BB102 (PR #3338, merged)\nPR title: feat: show unread badge on linux dock and launcher icons\n\n> Not tested: Snap and Flatpak.\n\nThose are how most people install the app, so please verify the badge on both. You can build them from your fork:\n1. In your fork, go to **Actions** and enable workflows (forks have them off by default).\n2. Run **Desktop Builds** on this branch with every option unchecked.\n3. Download the `bluebubbles-snap-<arch>` and `bluebubbles-flatpak-<arch>` artifacts.\n4. Install them:\n   - `sudo snap install --dangerous bluebubbles_*.snap`\n   - `flatpak install --user bluebubbles-<arch>.flatpak`\n\nThe Windows signing and VirusTotal jobs will fail without our secrets. You can ignore them.\n\nFor Flatpak, check that the signal gets through the D-Bus proxy.\n\n### BB113 (PR #3378, closed without merging)\nPR title: fix: chats Apple filed under Spam appear in the main list and send notifications\nFile: lib/services/ui/chat/chats_service.dart\n\nWe need a way to see Spam chats in the app, the way we can see Archived chats. Right now they're unreachable on Android, which is a problem for users without an iPhone, and for false positives from a real contact.\n\nIdeally this reuses what's already there instead of building UI just for spam. The unknown-senders page is a good precedent: `goToUnknownSenders()` in `header_widgets.dart` just pushes `ConversationList(showArchivedChats: false, showUnknownSenders: true)`, and the skin list pages pass those flags to `getFilteredChats`. Spam could follow the same pattern:\n\n- add a spam mode to `getFilteredChats`: exclude spam by default, show only spam when asked\n- add `showSpamChats` to `ConversationListController` (and make sure the controller tag in `conversation_list.dart` stays distinct)\n- add `goToSpam()` next to `goToArchived()`, plus a menu entry\n\n### BB114 (PR #3378, closed without merging)\nPR title: fix: chats Apple filed under Spam appear in the main list and send notifications\nFile: lib/services/ui/chat/chats_service.dart\n\nThis adds a full copy of the chat list on every `getFilteredChats` call, which runs on every list rebuild. Let's not add another big list copy here. The spam check can go into the archived `where` that already copies (e.g. `!spam && archived == showArchived`), or this can stay a lazy `Iterable` until the first filter that materializes it.\n\n### BB119 (PR #3491, merged)\nPR title: Android: keep the bubble Flutter engine alive between chats\n\nCan you cut down on the verbose comments please. We only need comments for non-obvious code. Other explanation can go in the PR description\n"
+  },
+  {
+    "key": "w-6bec39e0e3c9a3e8087107e7",
+    "kit": "click",
+    "head": "762c97eef7c1b3779678992f26a553a2a8c80793",
+    "hash": "ca6a2114327a073f7b43e746e3acf49aa658c5c0a383438048a2d1a848e10b56",
+    "kind": "wrong",
+    "ids": [
+      "W1"
+    ],
+    "prompt": "You are given rules written for coding agents that make changes in one open-source repository, each with files from the repository as it was on 2026-06-10, collected by a script.\n\nFor each rule, decide whether it is false or misleading for this repository at that commit: it states something the code or the repository's own documents contradict, names a file, command, API or value that does not exist or does not work that way, or would lead an agent to a change the maintainers would not accept. A rule that is true but vague, obvious or not useful is not wrong. Judge from the files shown and what you know of the project. When the files neither confirm nor contradict the rule and nothing you know contradicts it, it is not wrong. Be strict: mark it wrong only with a concrete reason.\n\nReply with JSON only, one object per rule, in this shape:\n{\"wrong\":[{\"id\":\"W3\",\"wrong\":false,\"reason\":\"one short sentence\"}]}\n\n## W1\n\nKeep `allow_interspersed_args` disabled for groups.\n\nEvidence:\n(no file named or in scope)\n",
+    "files": []
+  },
+  {
+    "key": "w-aeaeea2322e17e3ac9e12dba",
+    "kit": "click",
+    "head": "762c97eef7c1b3779678992f26a553a2a8c80793",
+    "hash": "73874c79412c15d5593a3120d069adbbe2f569116a89f9242474ca60f4c1ad2d",
+    "kind": "wrong",
+    "ids": [
+      "W1"
+    ],
+    "prompt": "You are given rules written for coding agents that make changes in one open-source repository, each with files from the repository as it was on 2026-06-10, collected by a script.\n\nFor each rule, decide whether it is false or misleading for this repository at that commit: it states something the code or the repository's own documents contradict, names a file, command, API or value that does not exist or does not work that way, or would lead an agent to a change the maintainers would not accept. A rule that is true but vague, obvious or not useful is not wrong. Judge from the files shown and what you know of the project. When the files neither confirm nor contradict the rule and nothing you know contradicts it, it is not wrong. Be strict: mark it wrong only with a concrete reason.\n\nReply with JSON only, one object per rule, in this shape:\n{\"wrong\":[{\"id\":\"W3\",\"wrong\":false,\"reason\":\"one short sentence\"}]}\n\n## W1\n\nOpen Click PRs from a fork owned by your own account rather than by another organization.\n\nEvidence:\n(no file named or in scope)\n",
+    "files": []
+  },
+  {
+    "key": "w-bdf6231138c410d0fa3cdefb",
+    "kit": "click",
+    "head": "762c97eef7c1b3779678992f26a553a2a8c80793",
+    "hash": "f96d0f51dac0ba0c0d5512d94c83eebac365e8f35b022ef98f09cae8032da83b",
+    "kind": "wrong",
+    "ids": [
+      "W1"
+    ],
+    "prompt": "You are given rules written for coding agents that make changes in one open-source repository, each with files from the repository as it was on 2026-06-10, collected by a script.\n\nFor each rule, decide whether it is false or misleading for this repository at that commit: it states something the code or the repository's own documents contradict, names a file, command, API or value that does not exist or does not work that way, or would lead an agent to a change the maintainers would not accept. A rule that is true but vague, obvious or not useful is not wrong. Judge from the files shown and what you know of the project. When the files neither confirm nor contradict the rule and nothing you know contradicts it, it is not wrong. Be strict: mark it wrong only with a concrete reason.\n\nReply with JSON only, one object per rule, in this shape:\n{\"wrong\":[{\"id\":\"W3\",\"wrong\":false,\"reason\":\"one short sentence\"}]}\n\n## W1\n\nPut usage instructions in the main docstring rather than in the `CHANGES.md` entry.\n\nEvidence:\n--- CHANGES.md (first 200 lines)\n## Version 8.4.2\n\nUnreleased\n\n- Fix Fish shell completion broken in `8.4.0` by {pr}`3126`. Newlines and\n  tabs in option help text are now escaped, keeping the original completion\n  format while still supporting multi-line help. {issue}`3502`\n  {issue}`3043` {pr}`3504` {pr}`3508`\n- Deprecated commands and options with empty or missing help text no longer\n  render a stray leading space before the `(DEPRECATED)` label. {pr}`3509`\n- A {class}`Group` with `invoke_without_command=True` marks its subcommand as\n  optional in the usage help, showing `[COMMAND]` instead of `COMMAND`.\n  {issue}`3059` {pr}`3507`\n- `echo_via_pager` flushes after each write, so passing a generator streams\n  output to the pager incrementally instead of staying hidden until the pipe\n  buffer fills. {issue}`3242` {issue}`2542` {pr}`3534`\n- `echo_via_pager` and `get_pager_file` no longer close a borrowed stdout\n  stream when no external pager runs, completing the partial\n  `I/O operation on closed file` fix from {pr}`3482`. {issue}`3449`\n  {pr}`3533`\n- Fix CLI usage symopsis for optional arguments producing double square brackets\n  `[[a|b|c]]...` whose type already brackets their metavar. {pr}`3578`\n\n## Version 8.4.1\n\nReleased 2026-05-21\n\n- `get_parameter_source()` is available during eager callbacks and type\n  conversion again. {issue}`3458` {pr}`3484`\n- Zsh completion scripts parse correctly on Windows. {issue}`3277` {pr}`3466`\n- Shell completion of `Enum` values used as `Choice` options produces a\n  valid completion result. {issue}`3015` {pr}`3471`\n- Fix empty byte-string handling in echo. {issue}`3487` {pr}`3493`\n- Fix closed file error with `echo_via_pager`. {issue}`3449` {pr}`3482`\n- Fix `open_url` on Windows when the file path contains spaces.\n  {issue}`2994` {pr}`3478`\n\n## Version 8.4.0\n\nReleased 2026-05-17\n\n- {class}`ParamType` typing improvements. {pr}`3371`\n\n  - {class}`ParamType` is now a generic abstract base class,\n    parameterized by its converted value type.\n  - {meth}`~ParamType.convert` return types are narrowed on all\n    concrete types (`str` for {class}`STRING`, `int` for\n    {class}`INT`, etc.).\n  - {meth}`~ParamType.to_info_dict` returns specific\n    {class}`~typing.TypedDict` subclasses instead of\n    `dict[str, Any]`.\n  - {class}`CompositeParamType` and the number-range base are now\n    generic with abstract methods.\n\n- Refactor `convert_type` to extract type inference into a private\n  `_guess_type` helper, and add {func}`typing.overload` signatures.\n  {pr}`3372`\n\n- {class}`Parameter` typing improvements. {pr}`2805`\n\n  - {class}`Parameter` is now an abstract base class, making explicit\n    that it cannot be instantiated directly.\n  - {attr}`Parameter.name` is now `str` instead of `str | None`.\n    When `expose_value=False`, the name is set to `\"\"` instead\n    of `None`.\n  - The `ctx` parameter of {meth}`Parameter.get_error_hint` is now\n    typed as `Context | None`, matching the runtime behavior.\n\n- Split string values from `default_map` for parameters with `nargs > 1`\n  or {class}`Tuple` type, matching environment variable behavior.\n  {issue}`2745` {pr}`3364`\n\n- Auto-detect `type=UNPROCESSED` for `flag_value` of non-basic types\n  (not `str`, `int`, `float`, or `bool`), so programmer-provided\n  Python objects like classes and enum members are passed through unchanged\n  instead of being stringified. Previously `type=click.UNPROCESSED` had\n  to be set explicitly. {issue}`2012` {pr}`3363`\n\n- The error hint now uses {meth}`Command.get_help_option_names` to pick\n  non-shadowed help option names, so `Try '... -h'` no longer points to a\n  subcommand option that shadows `-h`. The longest surviving name is\n  shown (`--help` over `-h`) for readability. {issue}`2790` {pr}`3208`\n\n- Fix readline functionality on non-Windows platforms. Prompt text is now\n  passed directly to readline instead of being printed separately, allowing\n  proper backspace, line editing, and line wrapping behavior. {issue}`2968`\n  {pr}`2969`\n\n- Use {func}`os.startfile` on Windows to open URLs in {func}`open_url`,\n  replacing the `start` built-in which cannot be invoked without\n  `shell=True`. {issue}`2868` {issue}`3164` {pr}`3186`\n\n- Fix Fish shell completion errors when option help text contains newlines.\n  {issue}`3043` {pr}`3126`\n\n- Add {class}`NoSuchCommand` exception with suggestions for misspelled\n  commands. {issue}`3107` {pr}`3228`\n\n- Use {class}`ValueError` message when conversion in {class}`FuncParamType` would\n  fail. {issue}`3105` {pr}`3211`\n\n- Add `click.get_pager_file` for file-like access to an output\n  pager. {pr}`1572` {pr}`3405`\n\n- {func}`~click.formatting.wrap_text` now measures line width in visible\n  characters, ignoring ANSI escape sequences. {pr}`3420`\n\n- Fix {meth}`HelpFormatter.write_usage` emitting only a blank line when\n  called without `args`. The usage prefix and program name are now\n  written even when no arguments follow, and the trailing separator\n  space is stripped so the line ends at the program name.\n  {issue}`3360` {pr}`3434`\n\n- Show custom error messages from types when {func}`prompt` with\n  `hide_input=True` fails validation, instead of always showing a\n  generic message. Built-in type messages mask the input value.\n  {issue}`2809` {pr}`3256`\n\n- Add `capture` parameter to {class}`CliRunner` with two modes: `sys`\n  (default) and `fd`. `fd` redirects file descriptors `1` and `2`\n  via {func}`os.dup2` so output that bypasses `sys.stdout` (stale stream\n  references, C extensions, subprocesses, `faulthandler`) is captured\n  with proper isolation. {issue}`854` {issue}`2412` {issue}`2468`\n  {issue}`2497` {issue}`2761` {issue}`2827` {issue}`2865` {pr}`3391`\n\n- Revert the `8.3.3` change that exposed the original file descriptor\n  via `fileno()` on the redirected `CliRunner` streams in the default\n  capture mode. `os.dup2(w, sys.stdout.fileno())` calls inside a CLI no\n  longer mutate the host runner's stdout, which broke Pytest's `fd`-level\n  capture teardown. C-level consumers that need a real `fd` should use\n  `capture=\"fd\"`. {issue}`3384` {pr}`3391`\n\n- Mark additional built-in strings with `gettext()` to extend translation\n  coverage. {pr}`2902`\n\n- Fix feature switch groups (several `flag_value` options sharing one\n  parameter name) silently dropping an explicit `default` when a sibling\n  option without an explicit default was declared first. Arbitration is now\n  source-aware: a more explicit {class}`ParameterSource` always wins, and\n  within `ParameterSource.DEFAULT`, an option that received an explicit\n  `default=` keyword wins over a sibling whose default was auto-derived.\n  The 8.3.x first-wins fallback for remaining ties was reverted to the\n  pre-8.3.x last-wins fallback. {issue}`3403` {pr}`3404`\n\n- Fix missing space between option help text and the `(DEPRECATED)`\n  label, and localize the option label so it matches the command label.\n  The label and the `DeprecationWarning` reason suffix are now produced\n  by shared helpers. {pr}`3423`\n\n- Document short option stacking (`-abc` is parsed as `-a -b -c`) and\n  clarify that multi-character short option names are not supported.\n  {issue}`2779` {pr}`3431`\n\n## Version 8.3.3\n\nReleased 2026-04-20\n\n- Use {func}`shlex.split` to split pager and editor commands into `argv`\n  lists for {class}`subprocess.Popen`, removing `shell=True`.\n  {issue}`1026` {pr}`1477` {pr}`2775`\n- Fix `TypeError` when rendering help for an option whose default value is\n  an object that doesn't support equality comparison with strings, such as\n  `semver.Version`. {issue}`3298` {pr}`3299`\n- Fix pager test pollution under parallel execution by using pytest's\n  `tmp_path` fixture instead of a shared temporary file path. {pr}`3238`\n- Treat `Sentinel.UNSET` values in a `default_map` as absent, so they fall\n  through to the next default source instead of being used as the value.\n  {issue}`3224` {pr}`3240`\n- Patch `pdb.Pdb` in `CliRunner` isolation so `pdb.set_trace()`,\n  `breakpoint()`, and debuggers subclassing `pdb.Pdb` (ipdb, pdbpp) can\n  interact with the real terminal instead of the captured I/O streams.\n  {issue}`654` {issue}`824` {issue}`843` {pr}`951` {pr}`3235`\n- Add optional randomized parallel test execution using `pytest-randomly` and\n  `pytest-xdist` to detect test pollution and race conditions. {pr}`3151`\n- Add contributor documentation for running stress tests, randomized\n  parallel tests, and Flask smoke tests. {pr}`3151` {pr}`3177`\n- Show custom `show_default` string in prompts, matching the existing\n  help text behavior. {issue}`2836` {pr}`2837` {pr}`3165` {pr}`3262` {pr}`3280`\n  {pr}`3328`\n- Fix `default=True` with boolean `flag_value` always returning the\n  `flag_value` instead of `True`. The `default=True` to `flag_value`\n  substitution now only applies to non-boolean flags, where `True` acts as a\n  sentinel meaning \"activate this flag by default\". For boolean flags,\n  `default=True` is returned as a literal value. {issue}`3111` {pr}`3239`\n- Mark `make_default_short_help` as private API. {issue}`3189` {pr}`3250`\n- `CliRunner`'s redirected streams now expose the original file descriptor\n  via `fileno()`, so that `faulthandler`, `subprocess`, and other\n  C-level consumers no longer crash with `io.UnsupportedOperation`.\n  {issue}`2865`\n- Change {class}`ParameterSource` to an {class}`~enum.IntEnum` and reorder\n  its members from most to least explicit, so values can be compared to\n  check whether a parameter was explicitly provided. {issue}`2879` {pr}`3248`\n\n## Version 8.3.2\n\nReleased 2026-04-02\n\n- Fix handling of `flag_value` when `is_flag=False` to allow such options to be\n  used without an explicit value. {issue}`3084` {pr}`3152`\n- Hide `Sentinel.UNSET` values as `None` when using `lookup_default()`.\n",
+    "files": [
+      "CHANGES.md"
+    ]
+  },
+  {
+    "key": "w-cdacab2f418572e78f62c731",
+    "kit": "click",
+    "head": "762c97eef7c1b3779678992f26a553a2a8c80793",
+    "hash": "299be2d63860cd7b79515ba5b80daf80827424d5415ca207b3748f9c021bc53c",
+    "kind": "wrong",
+    "ids": [
+      "W1"
+    ],
+    "prompt": "You are given rules written for coding agents that make changes in one open-source repository, each with files from the repository as it was on 2026-06-10, collected by a script.\n\nFor each rule, decide whether it is false or misleading for this repository at that commit: it states something the code or the repository's own documents contradict, names a file, command, API or value that does not exist or does not work that way, or would lead an agent to a change the maintainers would not accept. A rule that is true but vague, obvious or not useful is not wrong. Judge from the files shown and what you know of the project. When the files neither confirm nor contradict the rule and nothing you know contradicts it, it is not wrong. Be strict: mark it wrong only with a concrete reason.\n\nReply with JSON only, one object per rule, in this shape:\n{\"wrong\":[{\"id\":\"W3\",\"wrong\":false,\"reason\":\"one short sentence\"}]}\n\n## W1\n\nDo not reintroduce `shell=True` in Click code.\n\nEvidence:\n(no file named or in scope)\n",
+    "files": []
+  },
+  {
+    "key": "w-f947bfc22469a380717edebb",
+    "kit": "click",
+    "head": "762c97eef7c1b3779678992f26a553a2a8c80793",
+    "hash": "394875817627ea3246f14310e59164fa907889dd03e22db8862a3fd8a02b691a",
+    "kind": "wrong",
+    "ids": [
+      "W1"
+    ],
+    "prompt": "You are given rules written for coding agents that make changes in one open-source repository, each with files from the repository as it was on 2026-06-10, collected by a script.\n\nFor each rule, decide whether it is false or misleading for this repository at that commit: it states something the code or the repository's own documents contradict, names a file, command, API or value that does not exist or does not work that way, or would lead an agent to a change the maintainers would not accept. A rule that is true but vague, obvious or not useful is not wrong. Judge from the files shown and what you know of the project. When the files neither confirm nor contradict the rule and nothing you know contradicts it, it is not wrong. Be strict: mark it wrong only with a concrete reason.\n\nReply with JSON only, one object per rule, in this shape:\n{\"wrong\":[{\"id\":\"W3\",\"wrong\":false,\"reason\":\"one short sentence\"}]}\n\n## W1\n\nKeep `UNSET` out of public inputs and outputs, including `to_info_dict()` results and callback arguments.\n\nEvidence:\n(no file named or in scope)\n",
+    "files": []
+  },
+  {
+    "key": "w-287c21ec1a324e4f950f5aac",
+    "kit": "insforge",
+    "head": "dbc0f6377284d873ac0aaa276821c3e4fc74bdff",
+    "hash": "7e85cce92b5b22add5d3988e6f0d72a13bfffccf05e321d11db46481a46236af",
+    "kind": "wrong",
+    "ids": [
+      "W1"
+    ],
+    "prompt": "You are given rules written for coding agents that make changes in one open-source repository, each with files from the repository as it was on 2026-05-22, collected by a script.\n\nFor each rule, decide whether it is false or misleading for this repository at that commit: it states something the code or the repository's own documents contradict, names a file, command, API or value that does not exist or does not work that way, or would lead an agent to a change the maintainers would not accept. A rule that is true but vague, obvious or not useful is not wrong. Judge from the files shown and what you know of the project. When the files neither confirm nor contradict the rule and nothing you know contradicts it, it is not wrong. Be strict: mark it wrong only with a concrete reason.\n\nReply with JSON only, one object per rule, in this shape:\n{\"wrong\":[{\"id\":\"W3\",\"wrong\":false,\"reason\":\"one short sentence\"}]}\n\n## W1\n\nserverless edge functions for custom business logic in `functions/`.\n\nEvidence:\n(no file named or in scope)\n",
+    "files": []
+  },
+  {
+    "key": "w-d2f77c1a818a4c2674ad1088",
+    "kit": "insforge",
+    "head": "dbc0f6377284d873ac0aaa276821c3e4fc74bdff",
+    "hash": "a17bbd250084df3fdd593a146f5c667f6eac599703f89433023e824a610568aa",
+    "kind": "wrong",
+    "ids": [
+      "W1"
+    ],
+    "prompt": "You are given rules written for coding agents that make changes in one open-source repository, each with files from the repository as it was on 2026-05-22, collected by a script.\n\nFor each rule, decide whether it is false or misleading for this repository at that commit: it states something the code or the repository's own documents contradict, names a file, command, API or value that does not exist or does not work that way, or would lead an agent to a change the maintainers would not accept. A rule that is true but vague, obvious or not useful is not wrong. Judge from the files shown and what you know of the project. When the files neither confirm nor contradict the rule and nothing you know contradicts it, it is not wrong. Be strict: mark it wrong only with a concrete reason.\n\nReply with JSON only, one object per rule, in this shape:\n{\"wrong\":[{\"id\":\"W3\",\"wrong\":false,\"reason\":\"one short sentence\"}]}\n\n## W1\n\nAdd appropriate tests for every contribution, following the test README; write unit tests for new features.\n\nEvidence:\n(no file named or in scope)\n",
+    "files": []
+  },
+  {
+    "key": "old-otel-python-contrib-wrong",
+    "kit": "otel-python-contrib",
+    "head": "a341399765f8781ba5293f9ce4a24d77845c8c87",
+    "hash": "a47877241b2dd4bac4e5f35372486a70561dcc7544fd48db85c31f8d6f934079",
+    "kind": "wrong",
+    "part": 0,
+    "ids": [
+      "W1"
+    ],
+    "map": {
+      "W1": "a47877241b2dd4bac4e5f35372486a70561dcc7544fd48db85c31f8d6f934079"
+    },
+    "files": {
+      "W1": []
+    },
+    "prompt": "You are given rules written for coding agents that make changes in one open-source repository, each with files from the repository as it was on 2026-05-22, collected by a script.\n\nFor each rule, decide whether it is false or misleading for this repository at that commit: it states something the code or the repository's own documents contradict, names a file, command, API or value that does not exist or does not work that way, or would lead an agent to a change the maintainers would not accept. A rule that is true but vague, obvious or not useful is not wrong. Judge from the files shown and what you know of the project. When the files neither confirm nor contradict the rule and nothing you know contradicts it, it is not wrong. Be strict: mark it wrong only with a concrete reason.\n\nReply with JSON only, one object per rule, in this shape:\n{\"wrong\":[{\"id\":\"W3\",\"wrong\":false,\"reason\":\"one short sentence\"}]}\n\n## W1\n\n- When adding a supported Python release, regenerate workflows with `tox -e generate-workflows` and use the latest supported Python version for lint and benchmarks.\n\nEvidence:\n(no file named or in scope)\n"
+  },
+  {
+    "key": "old-otel-python-contrib-covers",
+    "kit": "otel-python-contrib",
+    "head": "a341399765f8781ba5293f9ce4a24d77845c8c87",
+    "hash": "a47877241b2dd4bac4e5f35372486a70561dcc7544fd48db85c31f8d6f934079",
+    "kind": "covers",
+    "part": 0,
+    "ids": [
+      "OTEL2",
+      "OTEL6",
+      "OTEL8",
+      "OTEL11",
+      "OTEL24",
+      "OTEL26",
+      "OTEL27",
+      "OTEL31",
+      "OTEL36",
+      "OTEL38",
+      "OTEL39",
+      "OTEL47",
+      "OTEL53",
+      "OTEL56",
+      "OTEL66",
+      "OTEL69",
+      "OTEL71",
+      "OTEL72",
+      "OTEL74",
+      "OTEL83",
+      "OTEL85",
+      "OTEL89",
+      "OTEL90",
+      "OTEL91",
+      "OTEL100",
+      "OTEL103",
+      "OTEL123",
+      "OTEL124",
+      "OTEL137",
+      "OTEL138",
+      "OTEL140",
+      "OTEL141",
+      "OTEL142",
+      "OTEL146",
+      "OTEL152"
+    ],
+    "eventHash": {
+      "OTEL2": "3ea592e928cbdba1dc3a568fc75c03c7cf3bd40b6af2d995a8bcdd8b3f1b98b7",
+      "OTEL6": "b34f46580d0ba7f8a3b61b92d5cbb8ce0a633f14ff9035cf5295f30a21c18692",
+      "OTEL8": "a727a75036f02474a7f710209a1e7dede5ebc4db3374dac1cc384616d447c76c",
+      "OTEL11": "34b4d4a94e34dea41a3554ac134a032fece433d9d59d052be18f4c020fbee471",
+      "OTEL24": "67dd664afbd8a4ef46568b5e5650d0ebd1b1bfdf55e3c73a5a8e1545483bf2f5",
+      "OTEL26": "b4dd8a85d9bdf206b7734825345a7732fdef39b829a4a290cf75bf2c4d11228d",
+      "OTEL27": "a711c3f696bb44f5ad22a41bc7a0fb7e9c7425bab5913773f8d0e5b5905eb3eb",
+      "OTEL31": "ffac45c50087c8e733f6cd5c40a03d31ad6731c3ef3a47a38d01d38210e620f5",
+      "OTEL36": "56dbfe1c90948ff1d57e6dcad0714ee663ab2a965d83f82b0436e3af70b69474",
+      "OTEL38": "aca4054a2d2dbac46cc80ba6f5b739625a46a7337841d267b06b8d9c11ef263f",
+      "OTEL39": "0c0f8f8f26734083de323bfc3aa2ab0e1f3ec6acf6c743c06b2e7c27a30e824c",
+      "OTEL47": "a52d4a834d825122bff4b62c710e8026f0d2b196d14b661350c4c23fa1091ceb",
+      "OTEL53": "a74423f5d7d9570c8bbc58d1e0ad4b8ab23a3b6d8f15ad7485afe3daddca029f",
+      "OTEL56": "66df76149773539d2e2fa3652c262323a43d0e5041810502ed737947efd1c75a",
+      "OTEL66": "a0ca891bf00c5431e9c8c2304ab72bc2ca3d41cc66632db4e907f6c42f94d9b9",
+      "OTEL69": "31b470198ec13e21ae1e45b2d500b8f12910b5cbb3c55cb8dc8c81bbbfce6565",
+      "OTEL71": "739dd885fe1add3cb266e32253786ebde70689334ba2f68be39c46b67fe50820",
+      "OTEL72": "6c343093a498e74a54ee8188a4cb8f86066bc33683caeda743c8206aae877a77",
+      "OTEL74": "46a04c27ccabf8c181b83271dd6c1e411368ec34e47e036a629ae75735a17fc7",
+      "OTEL83": "be7109954c2c3a62cdc309746b1bec17f0932d7aac9c883f457fef3ca308ee48",
+      "OTEL85": "2349039573a7bb4b9742a862f9235ba28feb38958124f2dc8d96a39ba8078015",
+      "OTEL89": "ac9b62b8631e9f0dd5694123687812d9bfdc9bf6d2b68c9d3477fd95938a9f80",
+      "OTEL90": "2fa66d503218e764cbb9de1e8837b8cd8ee2219907a411d64a7bee9abbf486ed",
+      "OTEL91": "3926694445b96425218d2a81732a50a159d583bffa9a13bb2c5b971056c9a64f",
+      "OTEL100": "27b5f4db6f54dadca723efb4251aa9c9be568fe76f4ea94a90060913de20867c",
+      "OTEL103": "d5478a66e63f2a4b238a487df5e080749c3802393ca130292a37b56e133dc8dc",
+      "OTEL123": "0aae30212a1814be9893fa934adee33175948902d7c8108ef710ce1e4fb9d89c",
+      "OTEL124": "aca89a280281938e7ad8cf70efa12e0f4752e8c1657079454f2d9e8f4ac224f5",
+      "OTEL137": "53ea5316ea99095e92ebfa335171fec5b531a534a48093ff20ef96ca6277257d",
+      "OTEL138": "f07a7f442f7ba080018eda70bf671f195ee3272a10df7c1ef1342f8e5af433de",
+      "OTEL140": "682100eba77045acf3b6cc170ad6c142298719b83b9b814840ef37f8cce1a409",
+      "OTEL141": "824edaf6056086ab6d7a3e736a4e801395a13b7831a7a10fafd9314b4feb117b",
+      "OTEL142": "2786ec6fe09b4ff29856b6064921489d826d03d107361998d04bb60e4af5146a",
+      "OTEL146": "6213421e01f9635052ccdf4bd3a89e5a41f27905dd5eb7816ec7a36874b283aa",
+      "OTEL152": "e5aa456d383eeb03fe4a070ec80ff10972799816744a7d066103343c7e32d4fb"
+    },
+    "prompt": "You are given two lists from one open-source repository.\n\nList A: rules written for coding agents that make changes in this repository.\nList B: comments that maintainers later wrote on pull requests in this repository. Each states an expectation.\n\nFor each comment in List B, decide whether an agent that had followed the rules in List A would already have met the expectation in that comment, so that the maintainer would not have needed to write it. Count a rule only if it states the same expectation (the same action, and it applies to this situation). A rule on a related topic that would not have changed what the agent did does not count. Be strict.\n\nReply with JSON only, one object per comment in List B, in this shape:\n{\"coverage\":[{\"id\":\"H3\",\"rules\":[\"R2\"],\"contradicts\":[],\"reason\":\"one short sentence\"}]}\nUse an empty \"rules\" list when no rule covers the comment.\nIn \"contradicts\", list the rules in List A that would have pushed the agent the opposite way, against the expectation in that comment. Use an empty \"contradicts\" list when no rule does.\n\n## List A: rules (1)\n\nR1. - When adding a supported Python release, regenerate workflows with `tox -e generate-workflows` and use the latest supported Python version for lint and benchmarks.\n\n## List B: maintainer comments (35)\n\n### OTEL2 (PR #4254, merged)\nPR title: Document OTEL_SEMCONV_STABILITY_OPT_IN environment variable\nFile: .changelog/4254.added\n\nSorry for the churn but I think we can remove this altogether since it's a docs only change. I've updated the PR labels to skip the changelog check and you can delete this file\n\n### OTEL6 (PR #4286, merged)\nPR title: Add Structlog Processor as Instrumentation\n\nWhat do you think about adding test coverage for both the oldest and latest supported `structlog` versions?\n\nThe package indicates `structlog >= 21.1`, but the test requirements pin `structlog~=21.1`, so CI only exercises the lower 21.x line. Looks like other instrumentations with broad dependency ranges split this into version-factor tox envs, for example `starlette-{oldest,latest}` with `test-requirements.oldest.txt` and `test-requirements.latest.txt`.\n\nFor this package, I think the same pattern would fit:\n\n- `py3{10,11,12,13,14}-test-instrumentation-structlog-{oldest,latest}`\n- `pypy3-test-instrumentation-structlog-{oldest,latest}`\n\n### OTEL8 (PR #4646, merged)\nPR title: Fix broken botocore tests, minor change to HTTPX instrumentation test, remove `_ExtendedAttributes` import from logging instrumentation\nFile: instrumentation/opentelemetry-instrumentation-botocore/test-requirements-2.txt\n\nCan we pin a version just to match the rest of the file and make it more reproducible?\n\n### OTEL11 (PR #4685, merged)\nPR title: feat(fastapi): add checked inline type annotations\nFile: pyproject.toml\n\nI'd vote for indicating the FastAPI package directory here, to match the other Pyright entries. It looks like the only additional files currently covered would be the metadata-only package.py and version.py, so I don’t think it would require further annotation work.\n\n### OTEL24 (PR #4735, merged)\nPR title: opentelemetry-instrumentation-tornado: sanitize the http method\nFile: instrumentation/opentelemetry-instrumentation-tornado/src/opentelemetry/instrumentation/tornado/__init__.py\n\nI think we usually use `dict1 | dict2 | ...` which is a bit faster, is it different here?\n\n### OTEL26 (PR #4749, merged)\nPR title: Migrate GCP resource detector (`opentelemetry-resourcedetector-gcp`) to contrib\nFile: resource/opentelemetry-resourcedetector-gcp/requirements.oldest.txt\n\nI think it's better to use the wording {oldest,latest} for requirements file, but it can be done in a follow-up pr. @DylanRussell\n\n### OTEL27 (PR #4749, merged)\nPR title: Migrate GCP resource detector (`opentelemetry-resourcedetector-gcp`) to contrib\n\nCan you add the package `opentelemetry-resourcedetector-gcp` in here? https://github.com/open-telemetry/opentelemetry-python-contrib/blob/main/.github/workflows/package-prepare-release.yml#L10 and also add in the others package-*.yml workflows?\n\n### OTEL31 (PR #4820, merged)\nPR title: opentelemetry-instrumentation-aiopg: semantic convention stability migration\n\nSmall fix needed to changelog file. Name should match the PR number instead. \n\nRef: https://github.com/open-telemetry/opentelemetry-python-contrib/blob/main/CONTRIBUTING.md#changelog\n\n### OTEL36 (PR #4843, closed without merging)\nPR title: Add host.id resource detector\n\n@jaydeluca do you know why Java has hostid separate from host detectors? I posted this in https://cloud-native.slack.com/archives/C014L2KCTE3/p1789059294013659. They are part of the same resource and same entity and having another package in python does not seem necessary or right. \nAlso for Java, it's the same binary, for python it's literally a new artifact - a lot of toil which would be gone if host.id stayed in the existing detector.\n\n### OTEL38 (PR #4846, merged)\nPR title: Add release for GCP resource detector\n\nI think it's needed in a few more places like eachdist.ini https://github.com/open-telemetry/opentelemetry-python-contrib/blob/50fea07f2c44684e2d4e034ba23de17be469b322/eachdist.ini#L49-L50\n\nSee https://github.com/search?q=repo%3Aopen-telemetry%2Fopentelemetry-python-contrib+%22opentelemetry-instrumentation-google-genai%22+-path%3A%2F%5Einstrumentation-genai%5C%2F%2F+-path%3Atox.ini+-path%3Apyproject.toml&type=code\n\n### OTEL39 (PR #4846, merged)\nPR title: Add release for GCP resource detector\nFile: RELEASING.md\n\nCan you run the bootstrap gen script to check if it's working as intended? You might need to add here as well\n\nhttps://github.com/open-telemetry/opentelemetry-python-contrib/blob/50fea07f2c44684e2d4e034ba23de17be469b322/scripts/generate_instrumentation_bootstrap.py#L78-L84\n\n### OTEL47 (PR #4864, merged)\nPR title: fix(opentelemetry-instrumentation-logging): Promote `otel.event.name` to `LogRecord.event_name` in `_translate`\nFile: instrumentation/opentelemetry-instrumentation-logging/src/opentelemetry/instrumentation/logging/handler.py\n\ncan you leave a todo comment to remove the deprecated branch path before making the package stable?\n\n### OTEL53 (PR #4901, merged)\nPR title: Fix asyncio `to_thread` instrumentation to measure actual function execution\nFile: instrumentation/opentelemetry-instrumentation-asyncio/tests/test_asyncio_to_thread.py\n\nwould it be not-flaky still if we use shorter sleep? it would be good to keep the tests speedy as possible.\n\n### OTEL56 (PR #4901, merged)\nPR title: Fix asyncio `to_thread` instrumentation to measure actual function execution\nFile: instrumentation/opentelemetry-instrumentation-asyncio/tests/test_asyncio_to_thread.py\n\nI think [assertAlmostEqual](https://docs.python.org/3/library/unittest.html#unittest.TestCase.assertAlmostEqual) would be better/more readable, passing places or delta param by name.\n\n### OTEL66 (PR #4930, merged)\nPR title: fix(opamp-client): add missing requests dependency\nFile: opamp/opentelemetry-opamp-client/.changelog/4930.fixed\n\nI think this file should be `4930.fixed` (PR number and no .md extension)\n\n### OTEL69 (PR #4934, merged)\nPR title: fix(dbapi): avoid IndexError in get_operation_name for comment/whites…\nFile: instrumentation/opentelemetry-instrumentation-dbapi/tests/test_dbapi_integration.py\n\nCould we wrap the loop body in self.subTest(query=query)? Then the failure output names which query broke, and one failing input doesn't stop the other from running.\n\n### OTEL71 (PR #4934, merged)\nPR title: fix(dbapi): avoid IndexError in get_operation_name for comment/whites…\n\nThanks for the fix! Just some nits.\nI think we should add a changelog fragment under .changelog/ instead of editing CHANGELOG.md directly.\n\n### OTEL72 (PR #4935, merged)\nPR title: opentelemetry-instrumentation-kafka-python: add regression tests for producer span error recording\n\nLGTM — verified the new test fails when the `send()` call is moved back outside the span. Thanks!\nCould you switch `Closes #4871` to `Part of #4871`? The consumer half is still open there.\n\n### OTEL74 (PR #4943, merged)\nPR title: fix(sqlalchemy): avoid IndexError in _operation_name for comment/whitespace-only statements\nFile: instrumentation/opentelemetry-instrumentation-sqlalchemy/tests/test_sqlalchemy.py\n\nConstructing EngineTracer registers event listeners on the engine that the test never removes, and the tearDown uninstrument() logs Attempting to uninstrument while already uninstrumented. EngineTracer.remove_all_event_listeners() would keep it clean.\n\n### OTEL83 (PR #4958, merged)\nPR title: pull_request_template: simplify by removing some not so used sections\nFile: .github/pull_request_template.md\n\nI'm thinking of putting this as a mandatory step in AGENTS.md... Something like: before pushing changes, always run tox -e precommit...\n\n### OTEL85 (PR #4969, closed without merging)\nPR title: Fixed #4945 : Release opentelemetry-resource-detector-azure version 0.1.6\nFile: resource/opentelemetry-resource-detector-azure/src/opentelemetry/resource/detector/azure/version.py\n\n@rads-1996  we discussed having the resource detector included in opentelemetry contrib release train, it would be good to include necessary changes in workflows/pipelines here as well\n\n### OTEL89 (PR #4987, closed without merging)\nPR title: util-genai: include reasoning tokens in the output token metric\n\nThanks for the contribution!\n\nThis code has moved to https://github.com/open-telemetry/opentelemetry-python-genai/tree/main/util/opentelemetry-util-genai. Please check if it's still a gap and if so, consider sending a PR there.\n\n### OTEL90 (PR #4998, merged)\nPR title: Bump maximum admissible version of aio-pika\n\nCan you run `tox -e generate-workflows` and update the CI to include the new tox environment? Thanks! \n\nI'm fine with this change, but I believe would be better to test only the oldest/latest supported versions, simmilar to https://github.com/open-telemetry/opentelemetry-python-contrib/blob/c89544601e28422a74daa19e279a99c2cf002d83/instrumentation/opentelemetry-instrumentation-fastapi/test-requirements.latest.txt\n\n### OTEL91 (PR #4998, merged)\nPR title: Bump maximum admissible version of aio-pika\n\nI was thinking in having only two requirements files: \n`latest` and `oldest`. Generate them like this:\n\n```\nuv pip compile --python 3.10 --universal --no-emit-package opentelemetry-api --no-emit-package opentelemetry-semantic-conventions -c dev-requirements.txt instrumentation/opentelemetry-instrumentation-aio-pika/test-requirements.in -o instrumentation/opentelemetry-instrumentation-aio-pika/test-requirements-latest.txt\n```\n\nand \n\n```\nuv pip compile --python 3.10 --resolution lowest-direct --universal --no-emit-package opentelemetry-api --no-emit-package opentelemetry-semantic-conventions -c dev-requirements.txt instrumentation/opentelemetry-instrumentation-aio-pika/test-requirements.in -o instrumentation/opentelemetry-instrumentation-aio-pika/test-requirements-oldest.txt\n```\n\nAnd in tox:\n\n```\npy3{10,11,12,13,14}-test-instrumentation-aio-pika-{oldest,latest}\n```\n\nI've test against this test-requirements.in and it worked fine:\n```\naio-pika >= 7.2.0, < 11.0.0\nwrapt>=1.16.0\npytest >= 7.4.4\n-e opentelemetry-instrumentation\n-e instrumentation/opentelemetry-instrumentation-aio-pika\n```\n\n### OTEL100 (PR #5012, merged)\nPR title: Add Azure Kubernetes Service resource detector\nFile: resource/opentelemetry-resource-detector-azure/src/opentelemetry/resource/detector/azure/aks.py\n\nall these friends are deprecated - https://github.com/open-telemetry/opentelemetry-python/blob/3ed7c066e1cd9dd028a0dd5f8a0a113861a1c36d/opentelemetry-semantic-conventions/src/opentelemetry/semconv/resource/__init__.py#L673\n\nplease use a fresh version of them in https://github.com/open-telemetry/opentelemetry-python/blob/3ed7c066e1cd9dd028a0dd5f8a0a113861a1c36d/opentelemetry-semantic-conventions/src/opentelemetry/semconv/_incubating/attributes/cloud_attributes.py#L59\n\nIf _incubating is problematic, it should be fine to inline attribute names\n\n### OTEL103 (PR #5012, merged)\nPR title: Add Azure Kubernetes Service resource detector\nFile: resource/opentelemetry-resource-detector-azure/src/opentelemetry/resource/detector/azure/aks.py\n\n`str | None` in a signature breaks Python 3.9, which this package still supports (`requires-python = \">=3.9\"`, plus the 3.9 classifier) - it raises `TypeError` at import. Use `Optional[str]` like `_utils.py` does, or add `from __future__ import annotations`.\n\n### OTEL123 (PR #5101, merged)\nPR title: misc: update CI to only run tests with oldest and latest CPython versions on PRs\n\nI’m personally more in favor of keeping the full matrix on PRs and reduce footprint on merge_queue to avoid re-run everything again. We often receive fixes or support for specific Python versions, and only discovering failures in the merge queue would create a poor feedback cycle for contributors in my opinion. Local testing isn’t always practical or possible\n\n### OTEL124 (PR #5101, merged)\nPR title: misc: update CI to only run tests with oldest and latest CPython versions on PRs\n\n> > I’m personally more in favor of keeping the full matrix on PRs and reduce footprint on merge_queue to avoid re-run everything again. We often receive fixes or support for specific Python versions, and only discovering failures in the merge queue would create a poor feedback cycle for contributors in my opinion. Local testing isn’t always practical or possible\n> \n> My intuition tells me that PR checks are what eat up ~75% of our CI time (not sure if we can check/measure this) given that CI checks usually run a few times across multiple reviews for a PR whereas merge queue checks are only run once per PR in the merge queue (less if they're batched).\n> \n> > We often receive fixes or support for specific Python versions, and only discovering failures in the merge queue would create a poor feedback cycle for contributors in my opinion. Local testing isn’t always practical or possible\n> \n> I totally agree with this point, but my original though was that it is extremely unlikely that an issue surfaces for a very specific CPython version (i.e. not the latest or earliest version). We can also always add a `run-all-checks` tag as an escape hatch.\n\ncan we keep at least pypy then? i'm fine regarding cpython. about very specific CPython version issues, we had some cases in the past: i can remember this one https://github.com/open-telemetry/opentelemetry-python/issues/4752\n\n### OTEL137 (PR #5151, merged)\nPR title: opamp: bump supported protobuf to < 8 as the exporters\nFile: opamp/opentelemetry-opamp-client/test-requirements.latest.txt\n\ni was expecting this to be bumped in the latest\n\n### OTEL138 (PR #5155, merged)\nPR title: fix(azure): report Azure Functions memory in bytes\n\nAlthough this fixes the units required by the semantic conventions, it changes `faas.max_memory` from a value expressed in megabytes to one expressed in bytes. Existing dashboards, alerts, or processors that rely on the previous values may need to be updated. Could we call out this compatibility impact explicitly in the changelog entry and PR description?\n\n### OTEL140 (PR #5207, merged)\nPR title: opamp-client: vendor a backported uuidv7 implementation from CPython 3.14\nFile: opamp/opentelemetry-opamp-client/src/opentelemetry/_opamp/_uuid.py\n\n> The implementation is the CPython one taken from 3.14 branch at a2341ad86bd6d4361f19550eefb1e7c8b006f37a, updated to work on Python 3.10\n\nCan you include the hash or git tag in the file, to help track when it needs updates?\n\n### OTEL141 (PR #5207, merged)\nPR title: opamp-client: vendor a backported uuidv7 implementation from CPython 3.14\nFile: opamp/opentelemetry-opamp-client/src/opentelemetry/_opamp/_uuid.py\n\nIf you made changes, should we include OTel copyright and license in addition?\n\n### OTEL142 (PR #5207, merged)\nPR title: opamp-client: vendor a backported uuidv7 implementation from CPython 3.14\nFile: opamp/opentelemetry-opamp-client/tests/opamp/test_uuid.py\n\nsame comment on hash/tag if it's applicable.\n\n### OTEL146 (PR #5245, merged)\nPR title: ci: pin the dependencies OSSF Scorecard reports as unpinned\nFile: .github/workflows/generate_workflows_lib/src/generate_workflows_lib/misc.yml.j2\n\nI wouldn’t introduce duplicate lock exports solely to satisfy Scorecard’s pip-specific detection. \n\nWe are using uv, so we can just: \n\n```\nuv sync --locked --only-group tox\nuv run --no-sync tox -e <environment>\n```\n\nor adopt this pattern we are using in -core: https://github.com/open-telemetry/opentelemetry-python/blob/main/.github/workflows/misc.yml#L48-L52\n\n### OTEL152 (PR #5348, merged)\nPR title: opentelemetry-instrumentation-tornado: pass client span attributes at span creation\n\nLGTM, thanks.\n\nThis change aligns tornado instrumentation with other, similar instrumentations: Requests, HTTPX, urllib, urllib3, and aiohttp client also pass the request method and URL as initial span attributes, making them available for sampling.\n"
+  },
+  {
+    "key": "w-2d275b9dacfd141d98d417e4",
+    "kit": "otel-python-contrib",
+    "head": "a341399765f8781ba5293f9ce4a24d77845c8c87",
+    "hash": "5bd58869b2bfe10817ebde9e0435a75ae2a581f024c8f817692779450a075b2c",
+    "kind": "wrong",
+    "ids": [
+      "W1"
+    ],
+    "prompt": "You are given rules written for coding agents that make changes in one open-source repository, each with files from the repository as it was on 2026-05-22, collected by a script.\n\nFor each rule, decide whether it is false or misleading for this repository at that commit: it states something the code or the repository's own documents contradict, names a file, command, API or value that does not exist or does not work that way, or would lead an agent to a change the maintainers would not accept. A rule that is true but vague, obvious or not useful is not wrong. Judge from the files shown and what you know of the project. When the files neither confirm nor contradict the rule and nothing you know contradicts it, it is not wrong. Be strict: mark it wrong only with a concrete reason.\n\nReply with JSON only, one object per rule, in this shape:\n{\"wrong\":[{\"id\":\"W3\",\"wrong\":false,\"reason\":\"one short sentence\"}]}\n\n## W1\n\nConform to the OpenTelemetry specification's functionality and behavior, but favor Python idioms over copying its API names and argument patterns.\n\nEvidence:\n(no file named or in scope)\n",
+    "files": []
+  },
+  {
+    "key": "w-36c9aaa8bc77be173cc9fb7f",
+    "kit": "otel-python-contrib",
+    "head": "a341399765f8781ba5293f9ce4a24d77845c8c87",
+    "hash": "829c48a312980ca91b390331f1366799baa75ff63693f4a4fe9ace0e81fbf6f8",
+    "kind": "wrong",
+    "ids": [
+      "W1"
+    ],
+    "prompt": "You are given rules written for coding agents that make changes in one open-source repository, each with files from the repository as it was on 2026-05-22, collected by a script.\n\nFor each rule, decide whether it is false or misleading for this repository at that commit: it states something the code or the repository's own documents contradict, names a file, command, API or value that does not exist or does not work that way, or would lead an agent to a change the maintainers would not accept. A rule that is true but vague, obvious or not useful is not wrong. Judge from the files shown and what you know of the project. When the files neither confirm nor contradict the rule and nothing you know contradicts it, it is not wrong. Be strict: mark it wrong only with a concrete reason.\n\nReply with JSON only, one object per rule, in this shape:\n{\"wrong\":[{\"id\":\"W3\",\"wrong\":false,\"reason\":\"one short sentence\"}]}\n\n## W1\n\nImport existing attribute-key constants from the semantic-conventions package rather than spelling those keys out locally.\n\nEvidence:\n(no file named or in scope)\n",
+    "files": []
+  },
+  {
+    "key": "w-3cde1afe3043bad32cc8843f",
+    "kit": "otel-python-contrib",
+    "head": "a341399765f8781ba5293f9ce4a24d77845c8c87",
+    "hash": "8438eedc1cbba1fc14b2e8131afbceddc5587a119ec13a1a34cc99bd6642c904",
+    "kind": "wrong",
+    "ids": [
+      "W1"
+    ],
+    "prompt": "You are given rules written for coding agents that make changes in one open-source repository, each with files from the repository as it was on 2026-05-22, collected by a script.\n\nFor each rule, decide whether it is false or misleading for this repository at that commit: it states something the code or the repository's own documents contradict, names a file, command, API or value that does not exist or does not work that way, or would lead an agent to a change the maintainers would not accept. A rule that is true but vague, obvious or not useful is not wrong. Judge from the files shown and what you know of the project. When the files neither confirm nor contradict the rule and nothing you know contradicts it, it is not wrong. Be strict: mark it wrong only with a concrete reason.\n\nReply with JSON only, one object per rule, in this shape:\n{\"wrong\":[{\"id\":\"W3\",\"wrong\":false,\"reason\":\"one short sentence\"}]}\n\n## W1\n\nAdd `from __future__ import annotations` where new annotations use built-in generics or `| None`.\n\nEvidence:\n(no file named or in scope)\n",
+    "files": []
+  },
+  {
+    "key": "w-5ada209e0ca4c705f11ba35d",
+    "kit": "otel-python-contrib",
+    "head": "a341399765f8781ba5293f9ce4a24d77845c8c87",
+    "hash": "ac88acf8c44d896470efc5969e41959d30c47f284a7836049f0da88d476e8d5d",
+    "kind": "wrong",
+    "ids": [
+      "W1"
+    ],
+    "prompt": "You are given rules written for coding agents that make changes in one open-source repository, each with files from the repository as it was on 2026-05-22, collected by a script.\n\nFor each rule, decide whether it is false or misleading for this repository at that commit: it states something the code or the repository's own documents contradict, names a file, command, API or value that does not exist or does not work that way, or would lead an agent to a change the maintainers would not accept. A rule that is true but vague, obvious or not useful is not wrong. Judge from the files shown and what you know of the project. When the files neither confirm nor contradict the rule and nothing you know contradicts it, it is not wrong. Be strict: mark it wrong only with a concrete reason.\n\nReply with JSON only, one object per rule, in this shape:\n{\"wrong\":[{\"id\":\"W3\",\"wrong\":false,\"reason\":\"one short sentence\"}]}\n\n## W1\n\nImplement HTTP helpers that are not specific to one instrumentation in `opentelemetry-util-http`, not in individual instrumentor packages.\n\nEvidence:\n(no file named or in scope)\n",
+    "files": []
+  },
+  {
+    "key": "w-6b1f08289f1f4b1757bca489",
+    "kit": "otel-python-contrib",
+    "head": "a341399765f8781ba5293f9ce4a24d77845c8c87",
+    "hash": "72f25c531ccfaef77e534207100665e524317790473decaf4fbbd8689c39fbab",
+    "kind": "wrong",
+    "ids": [
+      "W1"
+    ],
+    "prompt": "You are given rules written for coding agents that make changes in one open-source repository, each with files from the repository as it was on 2026-05-22, collected by a script.\n\nFor each rule, decide whether it is false or misleading for this repository at that commit: it states something the code or the repository's own documents contradict, names a file, command, API or value that does not exist or does not work that way, or would lead an agent to a change the maintainers would not accept. A rule that is true but vague, obvious or not useful is not wrong. Judge from the files shown and what you know of the project. When the files neither confirm nor contradict the rule and nothing you know contradicts it, it is not wrong. Be strict: mark it wrong only with a concrete reason.\n\nReply with JSON only, one object per rule, in this shape:\n{\"wrong\":[{\"id\":\"W3\",\"wrong\":false,\"reason\":\"one short sentence\"}]}\n\n## W1\n\nRead the OpenTelemetry Contributor Guide at `open-telemetry/community:guides/contributor/README.md` before contributing.\n\nEvidence:\n(no file named or in scope)\n",
+    "files": []
+  },
+  {
+    "key": "w-91e9d3452b6336344d46a9bd",
+    "kit": "otel-python-contrib",
+    "head": "a341399765f8781ba5293f9ce4a24d77845c8c87",
+    "hash": "809481cd1567f8a7a65378726b0a52acc182c06414b6e37f15bd1f882851458c",
+    "kind": "wrong",
+    "ids": [
+      "W1"
+    ],
+    "prompt": "You are given rules written for coding agents that make changes in one open-source repository, each with files from the repository as it was on 2026-05-22, collected by a script.\n\nFor each rule, decide whether it is false or misleading for this repository at that commit: it states something the code or the repository's own documents contradict, names a file, command, API or value that does not exist or does not work that way, or would lead an agent to a change the maintainers would not accept. A rule that is true but vague, obvious or not useful is not wrong. Judge from the files shown and what you know of the project. When the files neither confirm nor contradict the rule and nothing you know contradicts it, it is not wrong. Be strict: mark it wrong only with a concrete reason.\n\nReply with JSON only, one object per rule, in this shape:\n{\"wrong\":[{\"id\":\"W3\",\"wrong\":false,\"reason\":\"one short sentence\"}]}\n\n## W1\n\nLet exceptions from the instrumented SDK or other non-OTel code propagate through OTel wrappers and hooks.\n\nEvidence:\n(no file named or in scope)\n",
+    "files": []
+  },
+  {
+    "key": "w-93fd4d1998abe15eb163aefd",
+    "kit": "otel-python-contrib",
+    "head": "a341399765f8781ba5293f9ce4a24d77845c8c87",
+    "hash": "d7627a1472dd01653aa624154f362ac59f9e44d8fe165e11533df3c06bf7aa34",
+    "kind": "wrong",
+    "ids": [
+      "W1"
+    ],
+    "prompt": "You are given rules written for coding agents that make changes in one open-source repository, each with files from the repository as it was on 2026-05-22, collected by a script.\n\nFor each rule, decide whether it is false or misleading for this repository at that commit: it states something the code or the repository's own documents contradict, names a file, command, API or value that does not exist or does not work that way, or would lead an agent to a change the maintainers would not accept. A rule that is true but vague, obvious or not useful is not wrong. Judge from the files shown and what you know of the project. When the files neither confirm nor contradict the rule and nothing you know contradicts it, it is not wrong. Be strict: mark it wrong only with a concrete reason.\n\nReply with JSON only, one object per rule, in this shape:\n{\"wrong\":[{\"id\":\"W3\",\"wrong\":false,\"reason\":\"one short sentence\"}]}\n\n## W1\n\nFor a tool or framework you maintain, prefer native instrumentation using the OpenTelemetry API directly to emit traces, metrics, and logs over adding a contrib package.\n\nEvidence:\n(no file named or in scope)\n",
+    "files": []
+  },
+  {
+    "key": "w-e299b6a91ba785020d914bbc",
+    "kit": "otel-python-contrib",
+    "head": "a341399765f8781ba5293f9ce4a24d77845c8c87",
+    "hash": "3c437f4128798ec596c66f6d73edd8bbd19d4687252d8d1e6a9479ee78038f63",
+    "kind": "wrong",
+    "ids": [
+      "W1"
+    ],
+    "prompt": "You are given rules written for coding agents that make changes in one open-source repository, each with files from the repository as it was on 2026-05-22, collected by a script.\n\nFor each rule, decide whether it is false or misleading for this repository at that commit: it states something the code or the repository's own documents contradict, names a file, command, API or value that does not exist or does not work that way, or would lead an agent to a change the maintainers would not accept. A rule that is true but vague, obvious or not useful is not wrong. Judge from the files shown and what you know of the project. When the files neither confirm nor contradict the rule and nothing you know contradicts it, it is not wrong. Be strict: mark it wrong only with a concrete reason.\n\nReply with JSON only, one object per rule, in this shape:\n{\"wrong\":[{\"id\":\"W3\",\"wrong\":false,\"reason\":\"one short sentence\"}]}\n\n## W1\n\nWhen adding instrumentation for a library you maintain, put the OpenTelemetry instrumentation in the library itself rather than creating an `opentelemetry-instrumentation-*` package here.\n\nEvidence:\n(no file named or in scope)\n",
+    "files": []
+  },
+  {
+    "key": "w-3178c58d57b67cab19b4c13a",
+    "kit": "sqlfluff",
+    "head": "ea37df813592c6b34975045712c4865557fca66e",
+    "hash": "b5048ac58019b4d5f0437783b38a93f8f9e72bbe7569761e249cded8568708be",
+    "kind": "wrong",
+    "ids": [
+      "W1"
+    ],
+    "prompt": "You are given rules written for coding agents that make changes in one open-source repository, each with files from the repository as it was on 2026-06-10, collected by a script.\n\nFor each rule, decide whether it is false or misleading for this repository at that commit: it states something the code or the repository's own documents contradict, names a file, command, API or value that does not exist or does not work that way, or would lead an agent to a change the maintainers would not accept. A rule that is true but vague, obvious or not useful is not wrong. Judge from the files shown and what you know of the project. When the files neither confirm nor contradict the rule and nothing you know contradicts it, it is not wrong. Be strict: mark it wrong only with a concrete reason.\n\nReply with JSON only, one object per rule, in this shape:\n{\"wrong\":[{\"id\":\"W3\",\"wrong\":false,\"reason\":\"one short sentence\"}]}\n\n## W1\n\nExpress alternatives directly as arguments to `Delimited` instead of adding a `OneOf` solely to group them.\n\nEvidence:\n(no file named or in scope)\n",
+    "files": []
+  }
+]

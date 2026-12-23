@@ -1,0 +1,127 @@
+[
+  {
+    "proposal": {
+      "producer": "learn-deeper",
+      "key": "[\"github.com\",\"novuhq/novu\",\"lesson\",\"183c319c5b950e6c27820e6bc92e4ed082cac0de79c44d75cc820d4969bdb117\"]",
+      "kind": "pitfall",
+      "text": "When assigning an analytics `userId` for agent runtime or webhook-adjacent command flows that would otherwise use `'system'`, use `organizationId` instead.",
+      "oneLine": "When assigning an analytics `userId` for agent runtime or webhook-adjacent command flows that would otherwise use `'system'`, use `organizationId` instead.",
+      "source": {
+        "type": "review",
+        "ref": "https://github.com/novuhq/novu/pull/11403",
+        "quote": "use `organizationId` as the analytics identity instead of `'system'`",
+        "text": "### What changed? Why was the change needed? Agent runtime analytics and webhook-adjacent commands used `'system'` as the Segment/Mixpanel `userId`, which made org-level funnel analysis unreliable in Mixpanel. This PR updates agent backend analytics and related command flows to use `organizationId` as the analytics identity instead of `'system'`, and adds `_organization` on platform/quota events for consistency with other agent events. For MCP OAuth setup cards, `source: 'setup_card'` is now explicit on `GenerateMcpOAuthUrlCommand` instead of inferring setup-card flows from `userId === 'system'`. **Linear:** [NV-7942](https://linear.app/novu/issue/NV-7942/attribute-agent-webhook-analytics-to-organization-id-instead-of-system) ### Screenshots N/A — backend analytics only. ### Related enterprise PR N/A ### Special notes for your reviewer - Webhook inbound events (`Agent Inbound Message Processed`, `Agent Integration First Webhook`) already used org id as `userId`; unchanged. - MCP OAuth callback already resolves analytics user as `stateData.userId ?? stateData.organizationId`. ## Test plan Made with [Cursor](https://cursor.com)"
+      },
+      "evidenceClass": "review",
+      "evidence": [
+        "sha256:1bac83bff0ffe2eae902ad1ee038ce0e9f2cce67089af0613be4a11961c1c0e5"
+      ],
+      "anchors": {
+        "scope": [
+          "apps/api/src/app/agents/conversation-runtime/conversation/agent-subscriber-resolver.service.ts",
+          "apps/api/src/app/agents/conversation-runtime/reply/handle-plan-progress/handle-plan-progress.usecase.ts",
+          "apps/api/src/app/agents/managed-runtime/managed-agent-event-handler.service.ts",
+          "apps/api/src/app/agents/managed-runtime/managed.runtime.ts",
+          "apps/api/src/app/agents/mcp/oauth/generate-mcp-oauth-url/generate-mcp-oauth-url.usecase.ts"
+        ]
+      },
+      "checks": [
+        {
+          "kind": "scope",
+          "role": "complete",
+          "target": {
+            "glob": "apps/api/src/app/agents/conversation-runtime/conversation/agent-subscriber-resolver.service.ts"
+          }
+        },
+        {
+          "kind": "scope",
+          "role": "complete",
+          "target": {
+            "glob": "apps/api/src/app/agents/conversation-runtime/reply/handle-plan-progress/handle-plan-progress.usecase.ts"
+          }
+        },
+        {
+          "kind": "scope",
+          "role": "complete",
+          "target": {
+            "glob": "apps/api/src/app/agents/managed-runtime/managed-agent-event-handler.service.ts"
+          }
+        },
+        {
+          "kind": "scope",
+          "role": "complete",
+          "target": {
+            "glob": "apps/api/src/app/agents/managed-runtime/managed.runtime.ts"
+          }
+        },
+        {
+          "kind": "scope",
+          "role": "complete",
+          "target": {
+            "glob": "apps/api/src/app/agents/mcp/oauth/generate-mcp-oauth-url/generate-mcp-oauth-url.usecase.ts"
+          }
+        },
+        {
+          "kind": "source",
+          "role": "supporting",
+          "target": {
+            "url": "https://github.com/novuhq/novu/pull/11403"
+          },
+          "saw": {
+            "hash": "sha256:e6d756669695197e743079a071b9eaad724bd2ec323cc8917c8dcd889ba48fa7"
+          }
+        }
+      ],
+      "model": {
+        "id": "gpt",
+        "version": "gpt-6.2-sol"
+      },
+      "label": "Learned, trial. Learned from 1 PR",
+      "status": "active"
+    },
+    "sources": [
+      {
+        "at": "2026-06-01T17:03:37.000Z",
+        "title": "fix(api-service): attribute agent webhook analytics to organization id fixes NV-7942",
+        "changedPaths": [
+          "apps/api/src/app/agents/conversation-runtime/conversation/agent-subscriber-resolver.service.ts",
+          "apps/api/src/app/agents/conversation-runtime/reply/handle-plan-progress/handle-plan-progress.usecase.ts",
+          "apps/api/src/app/agents/managed-runtime/demo-claude-quota-policy.service.ts",
+          "apps/api/src/app/agents/managed-runtime/managed-agent-event-handler.service.ts",
+          "apps/api/src/app/agents/managed-runtime/managed.runtime.ts",
+          "apps/api/src/app/agents/managed-runtime/setup/handle-managed-agent-setup-inbound.usecase.ts",
+          "apps/api/src/app/agents/managed-runtime/setup/setup-card.builder.ts",
+          "apps/api/src/app/agents/mcp/oauth/generate-mcp-oauth-url/generate-mcp-oauth-url.command.ts",
+          "apps/api/src/app/agents/mcp/oauth/generate-mcp-oauth-url/generate-mcp-oauth-url.usecase.ts",
+          "apps/api/src/app/agents/mcp/oauth/generate-mcp-oauth-url/mcp-oauth-state.ts"
+        ],
+        "prState": "merged",
+        "pull": 11403,
+        "changedFileCount": 10,
+        "id": "sha256:1bac83bff0ffe2eae902ad1ee038ce0e9f2cce67089af0613be4a11961c1c0e5",
+        "kind": "pr-text",
+        "link": "https://github.com/novuhq/novu/pull/11403",
+        "text": "used `'system'` as the Segment/Mixpanel `userId`, which made org-level funnel analysis unreliable in Mixpanel.",
+        "prText": "### What changed? Why was the change needed?\n\nAgent runtime analytics and webhook-adjacent commands used `'system'` as the Segment/Mixpanel `userId`, which made org-level funnel analysis unreliable in Mixpanel.\n\nThis PR updates agent backend analytics and related command flows to use `organizationId` as the analytics identity instead of `'system'`, and adds `_organization` on platform/quota events for consistency with other agent events.\n\nFor MCP OAuth setup cards, `source: 'setup_card'` is now explicit on `GenerateMcpOAuthUrlCommand` instead of inferring setup-card flows from `userId === 'system'`.\n\n**Linear:** [NV-7942](https://linear.app/novu/issue/NV-7942/attribute-agent-webhook-analytics-to-organization-id-instead-of-system)\n\n### Screenshots\n\nN/A — backend analytics only.\n\n### Related enterprise PR\n\nN/A\n\n### Special notes for your reviewer\n\n- Webhook inbound events (`Agent Inbound Message Processed`, `Agent Integration First Webhook`) already used org id as `userId`; unchanged.\n- MCP OAuth callback already resolves analytics user as `stateData.userId ?? stateData.organizationId`.\n\n## Test plan\n\nMade with [Cursor](https://cursor.com)",
+        "hash": "sha256:e6d756669695197e743079a071b9eaad724bd2ec323cc8917c8dcd889ba48fa7",
+        "nodeIds": [
+          "PR_kwDOF9rPnM7hadnt"
+        ],
+        "reviewers": [],
+        "weights": {
+          "actedOn": false,
+          "familiar": false,
+          "guidelineLink": false,
+          "generalising": false,
+          "smallPr": false,
+          "hotUnknown": false
+        },
+        "signal": "weak",
+        "commentHashes": {
+          "PR_kwDOF9rPnM7hadnt": "sha256:e6d756669695197e743079a071b9eaad724bd2ec323cc8917c8dcd889ba48fa7"
+        }
+      }
+    ],
+    "patternCounts": []
+  }
+]

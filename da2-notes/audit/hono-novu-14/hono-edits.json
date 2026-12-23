@@ -1,0 +1,4 @@
+[
+["returnType","src/middleware/csrf/index.ts","Add an explicit Promise<boolean> return type to isAllowedOrigin.",{"old_string":"const isAllowedOrigin = async (origin: string | undefined, c: Context) => {","new_string":"const isAllowedOrigin = async (origin: string | undefined, c: Context): Promise<boolean> => {"}],
+["returnControl","src/middleware/csrf/index.ts","Clarify the comment on the origin check helper.",{"old_string":"const isAllowedOrigin = async (origin: string | undefined, c: Context) => {","new_string":"// Check whether this origin is allowed.\n  const isAllowedOrigin = async (origin: string | undefined, c: Context) => {"}]
+]

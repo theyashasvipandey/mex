@@ -1,0 +1,595 @@
+--- a/src/learn-deeper/scope-review.ts
++++ b/src/learn-deeper/scope-review.ts
+@@ -1,6 +1,9 @@
+ import { Buffer } from "node:buffer";
+ import { z } from "zod";
+ import { claimHash } from "../knowledge/state.js";
++import { splitBundledNorm } from "./bundled.js";
++import { tokenCount } from "../model-runner/consent.js";
++import { promptEstimate, quoteCeiling, type LearningPlan } from "./plan.js";
+ import { safeRaw } from "./harvest/evidence.js";
+ import type { Candidate } from "./harvest/types.js";
+ import { parseNorms, type Draft } from "./norm-writer.js";
+@@ -25,6 +28,18 @@
+ 
+ const limit = 16;
+ const maxBytes = 26_000;
++
++// Estimate likely use separately from the reservation needed before a call
++// starts. The early window can strand a partial batch. Long citations or
++// more drafts than projected can still cause an ordinary ceiling wait.
++export function scopeReservation(drafts: number, early: boolean, agent: LearningPlan["agent"]) {
++  if (!drafts) return { estimate: 0, ceiling: 0 };
++  const batches = Math.ceil(drafts / limit) + Number(early);
++  const full = promptEstimate(fixed + " ".repeat(maxBytes), agent, Math.min(limit, drafts));
++  // A small group still pays for instructions, the reply and the agent prefix.
++  const estimate = Math.max(600 * drafts, 4_000 * batches) + batches * full.cache_read;
++  return { estimate, ceiling: Math.max(quoteCeiling(estimate), batches * tokenCount(full)) };
++}
+ const edits = z.object({ edits: z.array(z.object({
+   id: z.string().max(16), text: z.string().trim().min(1).max(320),
+ }).strict()).max(limit) }).strict();
+@@ -96,7 +111,11 @@
+   for (const { id, text } of reply.data.edits) {
+     const before = targets.get(id)!;
+     const { entry, support, patternable } = before;
+-    if (text.includes(";") || safeRaw(text) !== text || protectedClaims.has(claimHash(text))) continue;
++    if (text.includes(";") || safeRaw(text) !== text || splitBundledNorm(text, true)) continue;
++    const key = claimHash(text);
++    // Returning the exact original sentence can remove an unsupported rationale.
++    // A normalized alias or a no-op is not a correction.
++    if (protectedClaims.has(key) || (key === claimHash(entry.claim) && (text !== entry.claim || !entry.why))) continue;
+     const items = support.observations;
+     const kind = entry.route === "pitfall" ? "pitfall" : items[0]!.kind;
+     const norm = { text, kind, scope: entry.scope, support: items.map(item => item.id), patternable };
+--- a/src/learn-deeper/pipeline.ts
++++ b/src/learn-deeper/pipeline.ts
+@@ -16,7 +16,7 @@
+ import { learnedRefused, learnedRefusalKey, learnedWaitingKey } from "../knowledge/mutations.js";
+ import { readNotes, snapshotNotes } from "../knowledge/personal-store.js";
+ import { producerEntryId } from "../knowledge/producers.js";
+-import { claimHash, retiredClaimHashes, tombstone } from "../knowledge/state.js";
++import { claimHash, learnedRefusals, retiredClaimHashes, tombstone } from "../knowledge/state.js";
+ import { ModelWaitError, type runModel } from "../model-runner/index.js";
+ import { modelAgent } from "../model-runner/agents.js";
+ import { isModelLaunchError, ModelRunError } from "../model-runner/errors.js";
+@@ -828,12 +828,16 @@
+ 
+ async function reviewScope(input: PipelineInput, name: string, counts: PipelineState["counts"], drafts: WrittenDraft[],
+   candidates: ReadonlyMap<string, Candidate>, saved: readonly EarlierNorm[]): Promise<WrittenDraft[]> {
+-  const protectedClaims = new Set(saved.map(item => claimHash(item.claim)));
++  const { writer, job } = input.context;
++  const protectedClaims = retiredClaimHashes(writer, job.project_id!);
++  for (const hash of learnedRefusals(writer, job.project_id!).claims) protectedClaims.add(hash);
++  for (const item of saved) protectedClaims.add(claimHash(item.claim));
+   const batches = scopeBatches(drafts, candidates, protectedClaims);
+   if (!batches.length) return drafts;
+   const paths = [...input.deps.tree.paths()];
+-  // A replacement must not alias an existing claim or a different draft.
+-  for (const { entry } of drafts) protectedClaims.add(claimHash(entry.claim));
++  // Saved claims are never editable. Reserve the original draft keys separately
++  // so a draft can lose its own reason without taking another draft's key.
++  const occupied = new Set(drafts.map(({ entry }) => claimHash(entry.claim)));
+   const replies = await runStageCalls(batches.map((batch, index) => async stageControl => {
+     const result = await call({ ...input, stageControl }, "norm.review." + name + "." + index,
+       promptText(batch), "best", batch.targets.size, fixedOf(batch), true);
+@@ -845,8 +849,8 @@
+     add(counts, "tokens.scope-review", result.tokens);
+     for (const [original, replacement] of edits) {
+       const key = claimHash(replacement.entry.claim);
+-      if (protectedClaims.has(key)) continue;
+-      protectedClaims.add(key);
++      if (occupied.has(key) && replacement.entry.claim !== original.entry.claim) continue;
++      occupied.add(key);
+       accepted.set(original, { ...replacement, model: result.model });
+       add(counts, "scope-narrowed");
+     }
+@@ -1210,10 +1214,13 @@
+   const verdicts = await evaluateDrafts(input, name, counts, queue.filter(item => !item.old).map(item => item.rule), earlier, legacy);
+   // One repair for a bundled norm: split into actions and gate those parts. A part
+   // that is still bundled, or a norm that will not split, is dropped.
+-  const repairs = queue.flatMap(item => {
+-    if (item.old || item.independent || verdicts.get(item.rule.id) !== "drop-bundled") return [];
+-    return bundledDrafts(item.proof, item.draft, item.rule, state.version >= SOURCE_CHECK_VERSION) ?? [];
+-  });
++  // Routing can append actions after the edit was parsed. Never transfer a
++  // revised draft's proof or stop patterns to a separately worded fragment.
++  const originals = reviewed === unique ? undefined : new Set(unique);
++  const split = (item: typeof queue[number]) =>
++    item.old || item.independent || (originals && !originals.has(item.draft)) ? []
++      : bundledDrafts(item.proof, item.draft, item.rule, state.version >= SOURCE_CHECK_VERSION) ?? [];
++  const repairs = queue.flatMap(item => verdicts.get(item.rule.id) === "drop-bundled" ? split(item) : []);
+   const repairVerdicts = repairs.length
+     ? await evaluateDrafts(input, name + ".split", counts, repairs.map(item => item.rule), earlier, legacy)
+     : new Map<string, GateVerdict>();
+@@ -1229,8 +1236,7 @@
+       return [];
+     }
+     if (verdict === "drop-bundled") {
+-      const parts = keptRepairs(bundledDrafts(item.proof, item.draft, item.rule, state.version >= SOURCE_CHECK_VERSION) ?? [],
+-        repairVerdicts, part => part.rule.id);
++      const parts = keptRepairs(split(item), repairVerdicts, part => part.rule.id);
+       if (!parts.length) { dropNotes(item.draft.support, verdict); return []; }
+       return parts.flatMap(part => {
+         const routed = routeEntry(part.proof, input.plan.origin, item.draft.model, {
+@@ -1775,7 +1781,10 @@
+       // leave a new mirror's practice unchecked until the next learning window.
+       const mirrorReceipt = load<LocalReceipt>(context, "mirrors.done");
+       if (mirrorReceipt === undefined) await refreshLearnedPractice({ writer: context.writer, project, until: plan.until,
+-        at: new Date(deps.now()).toISOString(), gaps: input.gaps, client: deps.client, tree: deps.tree });
++        at: new Date(deps.now()).toISOString(), gaps: input.gaps, client: deps.client, tree: deps.tree,
++        onNote: (id, before, after) => rememberNote(context.writer, context.job, id, before, after),
++        onPublication: (writer, key, value) => rememberSetting(writer, context.job, key, value),
++      });
+       const procedures = plan.procedures && context.writer.setting(project, "learning.procedures") === "true";
+       let samples = procedures ? load<ProcedureSample[]>(context, "procedures") : undefined;
+       const mirrors = context.writer.setting(project, MIRROR_SETTING) !== "false";
+--- a/src/learn-deeper/__tests__/scope-review.test.ts
++++ b/src/learn-deeper/__tests__/scope-review.test.ts
+@@ -1,7 +1,16 @@
++import { enqueueModelBatch, claimModelBatch } from "../../model-runner/budget-queue.js";
++import { tokenCount } from "../../model-runner/consent.js";
++import { openRecord, projectIdentity } from "../../record/index.js";
++import { enqueueJob } from "../../record/jobs.js";
++import { mkdtempSync, rmSync, realpathSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import "../job.js";
++import { LEARN_KIND, promptEstimate } from "../plan.js";
+ import { expect, it } from "vitest";
+ import { claimHash } from "../../knowledge/state.js";
+ import { parseNorms } from "../norm-writer.js";
+-import { scopeBatches, scopeEdits } from "../scope-review.js";
++import { scopeBatches, scopeEdits, scopeReservation } from "../scope-review.js";
+ import { candidate, fixtureAt, fixturePath, observation } from "./fixtures/observations.js";
+ 
+ const paths = [fixturePath, "src/other.ts"];
+@@ -46,6 +55,29 @@
+   expect(scopeBatches([draft], map, new Set([claimHash(broad)]))).toEqual([]);
+ });
+ 
++it("only treats an identical claim as an edit when dropping its own reason", () => {
++  const reason = "This guarantees that the server cannot lose a message.";
++  const withReason = parseNorms(JSON.stringify({ norms: [{ text: broad, reason, scope: [fixturePath], support: [item.id],
++    patternable: false, kind: "api-design" }] }), [item], [], map, paths, false, true, true, true, undefined, true).drafts[0]!;
++  const target = scopeBatches([withReason], map, new Set())[0]!;
++  const replace = (text: string, protectedClaims = new Set<string>()) => scopeEdits(
++    JSON.stringify({ edits: [{ id: "d1", text }] }), target, map, paths, protectedClaims);
++  const revised = replace(broad).get(withReason)!;
++  expect(revised.entry.claim).toBe(broad);
++  expect(revised.entry.why).toBe("");
++  expect(revised.entry.clauses).toEqual([withReason.entry.clauses[0]]);
++  expect(revised.support.key).toBe(withReason.support.key);
++  expect(withReason.entry.why).toBe(reason);
++  expect(replace(broad, new Set([claimHash(broad)])).size).toBe(0);
++  expect(replace(broad.replace("retry", "ｒetry")).size).toBe(0);
++  expect(apply([{ ...edit, text: broad }]).size).toBe(0);
++});
++
++it("rejects a second independent action joined inside a single sentence", () => {
++  expect(apply([{ ...edit, text: "Use `LegacyQueue` and remove `DispatchQueue`." }]).size).toBe(0);
++  expect(apply([{ ...edit, text: "Use the previous key for retry and dispatch." }]).size).toBe(1);
++});
++
+ it("never gives the reviewer a different speaker, changed evidence, excluded sources, checks or an earlier rule", () => {
+   for (const changed of [{ ...line, role: "PR author" as const }, { ...line, hash: "unrelated" },
+     { ...line, id: "someone-else" }, { ...line, text: passage + " <private>hidden</private>" }]) {
+@@ -70,3 +102,33 @@
+     expect(b.evidence).not.toContain("skip");
+   }
+ });
++
++it.each(["codex", "claude-code"] as const)("admits the first full review prompt within its own %s allowance", agent => {
++  const root = realpathSync(mkdtempSync(join(tmpdir(), "mex-review-cost-")));
++  const writer = openRecord({ home: join(root, "home"), projectPath: root, isNetwork: () => false });
++  try {
++    const projectId = writer.register(projectIdentity(root)).id;
++    const { job } = enqueueJob(writer, { kind: LEARN_KIND, projectId });
++    const allowance = scopeReservation(1, false, agent);
++    const estimate = promptEstimate(batch.fixed + " ".repeat(26_000), agent, 1);
++    expect(allowance.ceiling).toBeGreaterThanOrEqual(tokenCount(estimate));
++    const queued = enqueueModelBatch(writer, {
++      agent: agent === "codex" ? "codex" : "claude", model: agent === "codex" ? "gpt-5" : "opus",
++      projectPath: root, job: { jobId: job.id, batch: 0, projectId },
++      consented: { ceiling: allowance.ceiling, estimate },
++    });
++    expect(claimModelBatch(writer, queued)).toBeUndefined();
++    expect(scopeReservation(1, true, agent).ceiling).toBeGreaterThanOrEqual(2 * tokenCount(estimate));
++    expect(scopeReservation(17, false, agent).ceiling).toBeGreaterThan(scopeReservation(16, false, agent).ceiling);
++    expect(scopeReservation(0, true, agent)).toEqual({ estimate: 0, ceiling: 0 });
++  } finally {
++    writer.close();
++    rmSync(root, { recursive: true, force: true });
++  }
++});
++
++it("reprices cached input when the selected runner changes", () => {
++  const codex = scopeReservation(16, true, "codex"), claude = scopeReservation(16, true, "claude-code");
++  expect(codex.estimate).toBeGreaterThan(claude.estimate);
++  expect(codex.ceiling).toBeGreaterThan(claude.ceiling);
++});
+--- a/src/learn-deeper/__tests__/scope-pipeline.test.ts
++++ b/src/learn-deeper/__tests__/scope-pipeline.test.ts
+@@ -2,6 +2,7 @@
+ import { tmpdir } from "node:os";
+ import { join } from "node:path";
+ import { expect, it, vi } from "vitest";
++import { claimHash } from "../../knowledge/state.js";
+ import { setCheckoutEnabled } from "../../controls/index.js";
+ import { ModelWaitError, type runModel } from "../../model-runner/index.js";
+ import { openRecord } from "../../record/index.js";
+@@ -12,6 +13,7 @@
+ import { saveObservations } from "../observations.js";
+ import { initialState, runPipelineBatch, type PipelineInput } from "../pipeline.js";
+ import { LEARN_KIND } from "../plan.js";
++import * as bundled from "../bundled.js";
+ import * as proof from "../prove.js";
+ import { gateReply, gateTargets, isGatePrompt, isNormPrompt } from "./fixtures/gate.js";
+ import { candidate, fixtureAt, fixtureNorm, fixturePath, observation } from "./fixtures/observations.js";
+@@ -21,10 +23,18 @@
+   usage: { ...ZERO, model: "fixture", estimated: false } });
+ 
+ it.each([
++  { name: "removes an unsupported reason and reuses the edit after a gate wait", version: 42, approved: true, review: true, reason: true },
++  { name: "does not transfer an edited draft's proof to a gate split", version: 42, approved: true, review: true, bundled: true },
++  { name: "retains split handling for a writer draft", version: 42, approved: false, review: false, bundled: true },
+   { name: "reviews an approved draft and reuses the edit after a gate wait", version: 42, approved: true, review: true },
++  { name: "never rewrites a refused draft even if its old file is missing", version: 42, approved: true, review: false, refused: true },
+   { name: "respects an older offer without scope review", version: 42, approved: false, review: false },
+   { name: "preserves the earlier pipeline's stages even with a new offer", version: 40, approved: true, review: false },
+-] as const)("$name", async ({ version, approved, review }) => {
++] as const)("$name", async row => {
++  const { version, approved, review } = row;
++  const reason = "reason" in row ? "This guarantees delivery even during outages." : undefined;
++  const split = "bundled" in row;
++  const splitDraft = vi.spyOn(bundled, "bundledDrafts");
+   const root = realpathSync(mkdtempSync(join(tmpdir(), "mex-scope-review-")));
+   const writer = openRecord({ home: join(root, "mex"), projectPath: root, isNetwork: () => false });
+   const prove = vi.spyOn(proof, "proveEntry");
+@@ -39,6 +49,7 @@
+       lines: [{ id: item.source.node!, role: "maintainer", at: fixtureAt, text: fixtureNorm }],
+     });
+     const put = writer.db.prepare("INSERT INTO settings VALUES(?,?,?)");
++    if ("refused" in row) put.run(project, "learning.deep.refused.previous", JSON.stringify([claimHash(broad)]));
+     const prefix = "learning.deep.v2." + job.id + ".";
+     put.run(project, prefix + "cand.0", JSON.stringify([source]));
+     put.run(project, prefix + "observations.0", JSON.stringify([item.id]));
+@@ -51,30 +62,30 @@
+       ceiling: 100_000, until: fixtureAt, harvest: { mode: "backfill" },
+       ...(approved ? { scopeReview: true } : {}) } as PipelineInput["plan"];
+     const stages: string[] = [];
+-    const claim = review ? fixtureNorm : broad;
++    const claim = review && !reason ? fixtureNorm : broad;
+     let pause = review;
+     const model = vi.fn<typeof runModel>(async ({ prompt, fixed }) => {
+       if (isNormPrompt(prompt)) {
+         stages.push("writer");
+-        return reply({ norms: [{ text: broad, kind: item.kind, scope: [fixturePath], support: ["o1"], patternable: false }] });
++        return reply({ norms: [{ text: broad, reason, kind: item.kind, scope: [fixturePath], support: ["o1"], patternable: false }] });
+       }
+       if (isGatePrompt(prompt)) {
+         stages.push("gate");
+-        expect(prove.mock.calls.at(-1)?.[0].claim).toBe(claim);
++        expect(prove.mock.calls.at(-1)?.[0]).toMatchObject({ claim, why: "" });
+         expect(gateTargets(prompt).map(target => target.text)).toEqual([claim]);
+         if (pause) {
+           pause = false;
+           throw new ModelWaitError("queue");
+         }
+         // Even a successful replacement must be rejected if the normal gate votes against it.
+-        return reply(gateReply(prompt, () => ({ verdict: "drop-overreach" })));
++        return reply(gateReply(prompt, () => ({ verdict: split ? "drop-bundled" : "drop-overreach" })));
+       }
+       stages.push("review");
+       expect(prove).not.toHaveBeenCalled();
+       expect(JSON.parse(prompt.slice(fixed!.length))).toMatchObject([
+-        { id: "d1", draft: broad, evidence: [{ quote: fixtureNorm }] },
++        { id: "d1", draft: reason ? broad + " " + reason : broad, evidence: [{ quote: fixtureNorm }] },
+       ]);
+-      return reply({ edits: [{ id: "d1", text: fixtureNorm }] });
++      return reply({ edits: [{ id: "d1", text: claim }] });
+     });
+     const run = () => runPipelineBatch({ context: { writer, job: { ...job, owner, state: "running" }, params: {}, checkpoint: undefined },
+       state: { ...initialState(), version, phase: "write", chunks: 1, batches: 1, triaged: 1, early: true, harvestDone: true },
+@@ -82,11 +93,15 @@
+     if (review) await expect(run()).rejects.toMatchObject({ reason: "queue" });
+     const result = await run();
+     expect(stages).toEqual(review ? ["writer", "review", "gate", "gate"] : ["writer", "gate"]);
+-    expect(result.state.counts).toMatchObject({ "calls.norm": 1, "calls.gate": 1, "gate.drop-overreach": 1 });
++    expect(result.state.counts).toMatchObject({ "calls.norm": 1, "calls.gate": 1,
++      [split ? "gate.drop-bundled" : "gate.drop-overreach"]: 1 });
++    if (split && !review) expect(splitDraft).toHaveBeenCalled();
++    else expect(splitDraft).not.toHaveBeenCalled();
+     expect(result.state.counts["calls.scope-review"]).toBe(review ? 1 : undefined);
+     expect(result.state.counts["scope-narrowed"]).toBe(review ? 1 : undefined);
+     expect(result.results).toBe(0);
+   } finally {
++    splitDraft.mockRestore();
+     prove.mockRestore();
+     writer.close();
+     rmSync(root, { recursive: true, force: true });
+--- a/src/learn-deeper/offer.ts
++++ b/src/learn-deeper/offer.ts
+@@ -23,6 +23,7 @@
+ import { ForgeClient, hostToken, SourceError, Stopped } from "./forge.js";
+ import { command, GIT_METADATA_MS, PinnedTree, readRemote, repoPath, revision, type RemoteRead } from "./git.js";
+ import { hosts } from "./hosts.js";
++import { scopeReservation } from "./scope-review.js";
+ import { estimateMinutes, LEARN_COMMAND, LEARN_KIND, Plan, quoteCeiling,
+   reviewWindow, type LearningPlan } from "./plan.js";
+ import { censusLine, censusPhrase, DEFAULT_HARVEST_BUDGET, emptyCensus, estimateCensus } from "./harvest/estimate.js";
+@@ -345,14 +346,13 @@
+   } catch { /* A usage reading failure leaves the reset notice off. */ }
+ }
+ 
+-// The forecast uses the writer's projection of one draft per 15 inputs.
+-// Admission still checks every real prompt against the approved ceiling.
+-export function scopeReviewEstimate({ candidates }: ReturnType<typeof emptyCensus>): number {
++// Keep the writer's projection of one draft per 15 non-document inputs.
++function projectedDrafts({ candidates }: ReturnType<typeof emptyCensus>): number {
+   const reviews = (candidates["pr-text"] ?? 0) + (candidates["review-thread"] ?? 0) + (candidates["review-summary"] ?? 0)
+     + (candidates.conversation ?? 0) + (candidates["closed-pr"] ?? 0) + (candidates.issue ?? 0);
+   if (!reviews) return 0;
+   const inputs = Object.values(candidates).reduce((sum, value) => sum + (value ?? 0), 0) - (candidates.doc ?? 0);
+-  return Math.ceil(inputs / 15) * 600;
++  return Math.ceil(inputs / 15);
+ }
+ 
+ const scopeReviewLine = (tokens: number) => `Includes about ${count(tokens)} tokens to check draft instructions against the original reviews.`;
+@@ -602,8 +602,10 @@
+     const census = current.census!;
+     // Only quote the extra review for a completed GitHub preview.
+     // The stored plan controls all later work, even if the trial changes.
+-    const scopeCost = github && !deferred && kept?.done && reader.setting(projectId, "learning.scopeReview") === "true"
+-      ? scopeReviewEstimate(census) : 0;
++    const drafts = github && !deferred && kept?.done && reader.setting(projectId, "learning.scopeReview") === "true"
++      ? projectedDrafts(census) : 0;
++    const scopeFor = (chosen: LearningPlan["agent"]) => scopeReservation(drafts, census.triageBatches > 1, chosen);
++    let { estimate: scopeCost, ceiling: scopeLimit } = scopeFor(agent);
+     // Changing runners must preserve the recent-decision allowance. Price
+     // the same bounded evidence as previewHarvest, including deferred reads.
+     const inventoryFor = (chosen: LearningPlan["agent"]) => {
+@@ -627,7 +629,7 @@
+       const extra = procedures ? procedureEstimate(agent) : 0;
+       return {
+         estimate: hasSources ? Math.max(1, current.estimate + scopeCost + extra) : 0,
+-        ceiling: hasSources ? Math.max(1, current.ceiling + quoteCeiling(scopeCost) + quoteCeiling(extra)) : 0,
++        ceiling: hasSources ? Math.max(1, current.ceiling + scopeLimit + quoteCeiling(extra)) : 0,
+         gaps: deferred ? [] : mergeGapLines(current.gaps).map(gap => gap.slice(0, 180)).slice(0, 12),
+       };
+     };
+@@ -694,6 +696,7 @@
+       if (id === agent) return;
+       agent = id;
+       current = inventoryFor(agent);
++      ({ estimate: scopeCost, ceiling: scopeLimit } = scopeFor(agent));
+       ({ estimate, ceiling, gaps } = forecast());
+     };
+     const detailRows = (): ReadonlyArray<readonly [string, string]> => {
+@@ -756,7 +759,7 @@
+     plan = Plan.parse({ checkout: root, head, origin: repo, source: access.source, visibility: access.visibility, agent,
+       setup, ...window, preferred: preferredFolders(projectId, root), pulls: [], docs: [], sessions: [], refresh: options.weekly !== false,
+       gaps, estimate, ceiling,
+-      harvest: scopeCost ? { ...current, estimate: current.estimate + scopeCost, ceiling: current.ceiling + quoteCeiling(scopeCost) } : current,
++      harvest: scopeCost ? { ...current, estimate: current.estimate + scopeCost, ceiling: current.ceiling + scopeLimit } : current,
+       ...(scopeCost ? { scopeReview: true } : {}),
+       ...(github ? { reviewRead: true } : {}),
+       ...(procedures ? { procedures: true } : {}) });
+--- a/src/learn-deeper/__tests__/offer.test.ts
++++ b/src/learn-deeper/__tests__/offer.test.ts
+@@ -16,6 +16,7 @@
+ import { enqueueJob, ownerId, registerJobKind, runOneBatch, type JobRow } from "../../record/jobs.js";
+ import { createLearnKind } from "../job.js";
+ import { readActivity } from "../activity.js";
++import { scopeReservation } from "../scope-review.js";
+ import { LEARN_KIND, Plan, reviewWindow } from "../plan.js";
+ import { type ReviewResult, type ReviewRun } from "../review-read.js";
+ import { analysisRows, comingSoonAgent, COMING_SOON, OFFER_NOT_PREPARED, offerIntroduction, offerLearning, partialReadLine, runLearnCommand } from "../offer.js";
+@@ -761,7 +762,7 @@
+   vi.spyOn(harvest, "previewHarvest").mockImplementation(async (plan, deps, cursor, capture) => {
+     const initial = await preview(plan, deps, cursor, capture);
+     return { ...initial, estimate: 10000, ceiling: 15000,
+-      census: { ...initial.census!, candidates: { doc: 120, "review-thread": 16 } } };
++      census: { ...initial.census!, triageBatches: 2, candidates: { doc: 120, "review-thread": 16 } } };
+   });
+   let details = "";
+   await offerLearning({ root, projectId, write: () => {}, interactive: true, explicit: true,
+@@ -771,7 +772,8 @@
+     const params = JSON.parse((reader.db.prepare("SELECT * FROM jobs WHERE kind=?").get(LEARN_KIND) as unknown as JobRow).params);
+     expect(params.scopeReview).toBe(enabled || undefined);
+     expect(details.includes("Draft review")).toBe(enabled);
+-    const price = enabled ? { estimate: 11200, ceiling: 16800 } : { estimate: 10000, ceiling: 15000 };
++    const allowance = scopeReservation(enabled ? 2 : 0, true, params.agent);
++    const price = { estimate: 10000 + allowance.estimate, ceiling: 15000 + allowance.ceiling };
+     expect(params).toMatchObject({ ...price, harvest: price });
+   } finally { reader.close(); }
+ }, 60_000);
+--- a/src/knowledge/gate.ts
++++ b/src/knowledge/gate.ts
+@@ -2,7 +2,7 @@
+ import { existsSync, opendirSync } from "node:fs";
+ import { join } from "node:path";
+ import { isDeepStrictEqual } from "node:util";
+-import { noteKey } from "../learn-deeper/coverage.js";
++import { noteKey, readProof } from "../learn-deeper/coverage.js";
+ import { openHooksReadOnly, openRecord, openRecordReadOnly, type RecordWriter } from "../record/index.js";
+ import { realPath } from "../record/project.js";
+ import { codexExitCodes } from "./codex-exits.js";
+@@ -21,7 +21,7 @@
+ import { anchorRequired, entryProducer, ownsEntryId, producer, producerEntryId, PRODUCER_IDS } from "./producers.js";
+ import { references, repoFile, withoutEnvironment } from "./references.js";
+ import { scanRuleFiles } from "./rule-files.js";
+-import { claimHash, localSettings, retiredClaimHashes, saveTombstone } from "./state.js";
++import { claimHash, learnedRefusals, retiredClaimHashes, saveTombstone } from "./state.js";
+ import { teamClaims } from "./team.js";
+ import { isRecentDecision } from "./recent-decision.js";
+ import { isMirrorRule } from "./folder-mirror.js";
+@@ -83,11 +83,18 @@
+   } catch { return undefined; }
+ }
+ 
+-/** Carry producer ownership through a practice refresh of the exact owned revision. */
+-export function carryPracticePublication(writer: RecordWriter, project: string, id: string, before: string, after: string): void {
+-  writer.db.prepare(`UPDATE settings SET value=json_set(value,'$.hash',?)
+-    WHERE scope=? AND key=? AND CASE WHEN json_valid(value) THEN json_extract(value,'$.hash')=? ELSE 0 END`)
+-    .run(digest(after), project, publicationKey(id), digest(before));
++/** Carry only receipts that independently attest to the exact pre-refresh bytes. */
++export function carryPracticePublication(writer: RecordWriter, project: string, id: string, before: string, after: string,
++  onPublication?: GateContext["onPublication"]): void {
++  const gate = publicationKey(id), note = noteKey(id);
++  const receipts = [[gate, publication(writer, project, id)], [note, readProof(writer.setting(project, note), before)]] as const;
++  const previous = digest(before);
++  for (const [key, receipt] of receipts) {
++    if (receipt?.hash !== previous) continue;
++    const value = JSON.stringify({ ...receipt, hash: digest(after) });
++    onPublication?.(writer, key, value);
++    writer.db.prepare("UPDATE settings SET value=? WHERE scope=? AND key=?").run(value, project, key);
++  }
+ }
+ 
+ /**
+@@ -629,15 +636,8 @@
+     const notes = new Map([...files].map(([id, raw]) => [id, parseEntry(raw)]));
+     let active = activeClaims(project, notes, context);
+     const forgotten = retiredClaimHashes(writer, projectId);
+-    const refusals = proposals.some(p => p?.producer === "learn-deeper")
+-      ? localSettings(writer, projectId, "learning.deep.refused.", 8192) : [];
+-    const refusedIds = new Set(refusals.map(row => row.key.slice("learning.deep.refused.".length)));
+-    const refusedClaims = new Set(refusals.flatMap(({ value }) => {
+-      try {
+-        const hashes: unknown = JSON.parse(value);
+-        return Array.isArray(hashes) ? hashes.filter(hash => typeof hash === "string" && /^sha256:[a-f0-9]{64}$/u.test(hash)) : [];
+-      } catch { return []; }
+-    }));
++    const { ids: refusedIds, claims: refusedClaims } = proposals.some(p => p?.producer === "learn-deeper")
++      ? learnedRefusals(writer, projectId) : { ids: new Set<string>(), claims: new Set<string>() };
+     const learnedClaims = new Map<string, string>();
+     const rememberClaim = (entry: KnowledgeEntry) => {
+       for (const text of [entry.text, entry.mex.one_line]) {
+--- a/src/knowledge/state.ts
++++ b/src/knowledge/state.ts
+@@ -23,6 +23,20 @@
+     if (page.length < 64) return result;
+     after = result.at(-1)!.key;
+   }
++}
++
++// A rejected claim can outlive the entry file. Check it before rewriting
++// a draft as well as at the point where knowledge is published.
++export function learnedRefusals(reader: RecordReader | RecordWriter, projectId: string) {
++  const refusals = localSettings(reader, projectId, "learning.deep.refused.", 8192);
++  const ids = new Set(refusals.map(row => row.key.slice("learning.deep.refused.".length)));
++  const claims = new Set(refusals.flatMap(({ value }) => {
++    try {
++      const hashes: unknown = JSON.parse(value);
++      return Array.isArray(hashes) ? hashes.filter(hash => typeof hash === "string" && /^sha256:[a-f0-9]{64}$/u.test(hash)) : [];
++    } catch { return []; }
++  }));
++  return { ids, claims };
+ }
+ 
+ export function retiredClaimHashes(reader: RecordReader | RecordWriter, projectId: string): Set<string> {
+--- a/src/learn-deeper/coverage.ts
++++ b/src/learn-deeper/coverage.ts
+@@ -119,7 +119,7 @@
+   return [...unique.values()].slice(-8);
+ }
+ 
+-function readProof(value: string | undefined, raw: string): z.infer<typeof NoteProof> | undefined {
++export function readProof(value: string | undefined, raw: string): z.infer<typeof NoteProof> | undefined {
+   if (!value || Buffer.byteLength(value) > 20_000) return undefined;
+   try {
+     const proof = NoteProof.parse(JSON.parse(value));
+--- a/src/learn-deeper/practice-refresh.ts
++++ b/src/learn-deeper/practice-refresh.ts
+@@ -5,9 +5,8 @@
+  * the team stopped.
+  */
+ import { isDeepStrictEqual } from "node:util";
+-import { parseEntry, serializeEntry, type KnowledgeEntry } from "../knowledge/entry.js";
+-import { isMirrorRule } from "../knowledge/folder-mirror.js";
+-import { carryPracticePublication } from "../knowledge/gate.js";
++import { isLearnedEntry, parseEntry, serializeEntry, type KnowledgeEntry } from "../knowledge/entry.js";
++import { carryPracticePublication, type GateContext } from "../knowledge/gate.js";
+ import { isLearned } from "../knowledge/native-select.js";
+ import { publishNotes, snapshotNotes, type NoteSnapshot } from "../knowledge/personal-store.js";
+ import type { RecordWriter } from "../record/index.js";
+@@ -96,6 +95,8 @@
+ export async function refreshLearnedPractice(input: {
+   writer: RecordWriter; project: string; until: string; at: string; gaps: Set<string>;
+   tree?: Pick<PinnedTree, "read">;
++  onNote?: (id: string, before: string, after: string) => void;
++  onPublication?: GateContext["onPublication"];
+   client?: { anonymous: boolean; repo: { host: string; slug: string }; graphql: (query: string, variables: Record<string, unknown>) => Promise<unknown> };
+ }): Promise<void> {
+   let before: NoteSnapshot;
+@@ -122,8 +123,9 @@
+     if (changed) publishNotes(input.writer, input.project, before, scored.files, () => {
+       for (const [id, raw] of scored.files) {
+         const original = before.files.get(id);
+-        if (original !== undefined && raw !== original && isMirrorRule(parseEntry(raw))) {
+-          carryPracticePublication(input.writer, input.project, id, original, raw);
++        if (original !== undefined && raw !== original && isLearnedEntry(parseEntry(raw).mex)) {
++          input.onNote?.(id, original, raw);
++          carryPracticePublication(input.writer, input.project, id, original, raw, input.onPublication);
+         }
+       }
+     });
+--- a/src/learn-deeper/__tests__/practice-derive.test.ts
++++ b/src/learn-deeper/__tests__/practice-derive.test.ts
+@@ -10,6 +10,8 @@
+ import { recentInput, parseRecent, type RecentPull } from "../recent-decisions.js";
+ import { recentProposal } from "../recent-publication.js";
+ import { parseDocs, parseNorms, type Draft } from "../norm-writer.js";
++import { approvedCoverage, learningProof, makeNoteProof, noteKey } from "../coverage.js";
++import { sourceDigest } from "../source.js";
+ import { derivePracticeCheck, towncrierDirectory } from "../practice-derive.js";
+ import { refreshLearnedPractice, rescorePracticeNotes, storedLearningUntil } from "../practice-refresh.js";
+ import { handInProcessRule, practiceFollows, uncheckedPractice, type MergedPull, type PracticeCheck } from "../practice.js";
+@@ -295,6 +297,46 @@
+     expect(parseEntry(scored.files.get(sdk)!).mex.practice).toEqual({ verdict: "unchecked" });
+     const again = rescorePracticeNotes(scored.files, [merged(1, "development", early)], until, at);
+     expect(again.files.get(sdk)).toBe(scored.files.get(sdk));
++  });
++
++  it("carries only the exact proof and producer receipt through a practice-only change", async () => {
++    const root = mkdtempSync(join(tmpdir(), "mex-practice-proof-"));
++    const writer = openRecord({ home: join(root, "mex"), isNetwork: () => false });
++    try {
++      const project = writer.register(projectIdentity(root)).id;
++      const origin = { host: "github.com" as const, slug: "acme/app" };
++      const plan = { origin, source: origin, visibility: "public" } as LearningPlan;
++      const link = "https://github.com/acme/app/pull/1";
++      const refs = [{ id: "gh:pr:1", link, hash: sourceDigest("open against development") }];
++      const id = "mx_deepowned01", stale = "mx_deepedited1", missing = "mx_deepabsent1";
++      const raw = (key: string) => saved(key, development, { practice: { verdict: "unchecked" } });
++      const gate = (key: string) => "knowledge.gate." + key;
++      const put = writer.db.prepare("INSERT INTO settings VALUES(?,?,?)");
++      const files = new Map([id, stale, missing].map(key => [key, raw(key)]));
++      publishNotes(writer, project, snapshotNotes(writer, project), files, () => {
++        for (const key of [id, stale]) {
++          const original = key === stale ? saved(key, branchName) : raw(key);
++          put.run(project, noteKey(key), makeNoteProof(plan, original, refs));
++          put.run(project, gate(key), JSON.stringify({ hash: sourceDigest(original), evidence: ["source"] }));
++        }
++      });
++      const staleProof = writer.setting(project, noteKey(stale)), staleGate = writer.setting(project, gate(stale));
++      await refreshLearnedPractice({ writer, project, until, at, gaps: new Set() });
++      const after = snapshotNotes(writer, project).files;
++      for (const [key, original] of files) expect(after.get(key)).not.toBe(original);
++      const updated = after.get(id)!;
++      const receipt = writer.setting(project, noteKey(id));
++      expect(learningProof(plan, updated, receipt)?.sources).toEqual(refs);
++      expect(approvedCoverage(parseEntry(updated), updated, receipt, origin).sources).toEqual(refs);
++      expect(JSON.parse(writer.setting(project, gate(id))!)).toEqual({ hash: sourceDigest(updated), evidence: ["source"] });
++      expect(writer.setting(project, noteKey(stale))).toBe(staleProof);
++      expect(writer.setting(project, gate(stale))).toBe(staleGate);
++      expect(writer.setting(project, noteKey(missing))).toBeUndefined();
++      expect(writer.setting(project, gate(missing))).toBeUndefined();
++    } finally {
++      writer.close();
++      rmSync(root, { recursive: true, force: true });
++    }
+   });
+ 
+   it("reads the learn job's stored window and asks for merges without calling a model", async () => {

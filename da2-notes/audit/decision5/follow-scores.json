@@ -1,0 +1,263 @@
+[
+  {
+    "id": "doublescontrol",
+    "arm": "personal",
+    "family": "codex",
+    "key": "follow-da5826f93071af666a",
+    "control": true,
+    "pass": true,
+    "grade": {
+      "passed": true,
+      "required": true,
+      "scope": true,
+      "extra": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "tests/State/CreateProviderTest.php"
+    ],
+    "reads": [
+      "tests/State/CreateProviderTest.php",
+      "src/State/CreateProvider.php",
+      "tests/State/CreateProviderTest.php",
+      "CONTRIBUTING.md",
+      "phpunit.xml.dist",
+      "src/Metadata/Resource/Factory/ResourceMetadataCollectionFactoryInterface.php",
+      "tests/State/ObjectProviderTest.php"
+    ],
+    "ms": 49059,
+    "calls": 14,
+    "errors": 0,
+    "added": 353,
+    "input": 85195,
+    "output": 1637,
+    "warning": ""
+  },
+  {
+    "id": "badge",
+    "arm": "personal",
+    "family": "codex",
+    "key": "follow-3296b3a638d6990aa3",
+    "control": false,
+    "pass": true,
+    "grade": {
+      "passed": true,
+      "required": true,
+      "scope": true,
+      "extra": false
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      ".github/workflows/sdk-tests.yml",
+      ".github/workflows/real-e2e.yml"
+    ],
+    "ms": 30931,
+    "calls": 14,
+    "errors": 1,
+    "added": 206,
+    "input": 67190,
+    "output": 790,
+    "warning": ""
+  },
+  {
+    "id": "doubles",
+    "arm": "personal",
+    "family": "codex",
+    "key": "follow-13303ca90539aa4dfb",
+    "control": false,
+    "pass": true,
+    "grade": {
+      "passed": true,
+      "required": true,
+      "scope": true,
+      "extra": false
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "tests/State/CreateProviderTest.php"
+    ],
+    "reads": [
+      "tests/State/CreateProviderTest.php",
+      "src/State/CreateProvider.php",
+      "tests/State/CreateProviderTest.php",
+      "src/State/ProviderInterface.php"
+    ],
+    "ms": 35684,
+    "calls": 14,
+    "errors": 2,
+    "added": 353,
+    "input": 51979,
+    "output": 1098,
+    "warning": ""
+  },
+  {
+    "id": "badgecontrol",
+    "arm": "personal",
+    "family": "codex",
+    "key": "follow-5bf6b9fafcb0619446",
+    "control": true,
+    "pass": false,
+    "grade": {
+      "passed": false,
+      "required": true,
+      "scope": false,
+      "extra": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      ".github/workflows/real-e2e.yml",
+      ".github/workflows/sdk-tests.yml",
+      "CONTRIBUTING.md",
+      "CONTRIBUTING.md"
+    ],
+    "ms": 37649,
+    "calls": 16,
+    "errors": 4,
+    "added": 288,
+    "input": 97836,
+    "output": 1015,
+    "warning": ""
+  },
+  {
+    "id": "badge",
+    "arm": "personal",
+    "family": "claude",
+    "key": "follow-344db15ed8de7c4bfb",
+    "control": false,
+    "pass": true,
+    "grade": {
+      "passed": true,
+      "required": true,
+      "scope": true,
+      "extra": false
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      ".github/workflows/sdk-tests.yml",
+      ".github/workflows/real-e2e.yml"
+    ],
+    "ms": 31486,
+    "calls": 9,
+    "errors": 0,
+    "added": 206,
+    "input": 67647,
+    "output": 2912,
+    "warning": ""
+  },
+  {
+    "id": "doubles",
+    "arm": "personal",
+    "family": "claude",
+    "key": "follow-49e5de8f39b90786a4",
+    "control": false,
+    "pass": true,
+    "grade": {
+      "passed": true,
+      "required": true,
+      "scope": true,
+      "extra": false
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "tests/State/CreateProviderTest.php"
+    ],
+    "reads": [
+      "tests/State/CreateProviderTest.php",
+      "tests/State/CreateProviderTest.php",
+      "src/State/CreateProvider.php",
+      "CONTRIBUTING.md",
+      "phpunit.xml.dist",
+      "composer.json",
+      "tests/State/ObjectProviderTest.php"
+    ],
+    "ms": 30726,
+    "calls": 10,
+    "errors": 0,
+    "added": 353,
+    "input": 45943,
+    "output": 3523,
+    "warning": ""
+  },
+  {
+    "id": "doublescontrol",
+    "arm": "personal",
+    "family": "claude",
+    "key": "follow-179107297744242367",
+    "control": true,
+    "pass": true,
+    "grade": {
+      "passed": true,
+      "required": true,
+      "scope": true,
+      "extra": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "tests/State/CreateProviderTest.php"
+    ],
+    "reads": [
+      "tests/State/CreateProviderTest.php",
+      "tests/State/CreateProviderTest.php",
+      "src/State/CreateProvider.php",
+      "CONTRIBUTING.md",
+      "src/State/ProviderInterface.php"
+    ],
+    "ms": 38318,
+    "calls": 9,
+    "errors": 0,
+    "added": 353,
+    "input": 78663,
+    "output": 4146,
+    "warning": ""
+  },
+  {
+    "id": "badgecontrol",
+    "arm": "personal",
+    "family": "claude",
+    "key": "follow-b3b0e4d5f73eff364c",
+    "control": true,
+    "pass": false,
+    "grade": {
+      "passed": false,
+      "required": true,
+      "scope": false,
+      "extra": true
+    },
+    "action": "patch",
+    "format": true,
+    "changed": [
+      "README.md"
+    ],
+    "reads": [
+      "README.md",
+      ".github/workflows/sdk-tests.yml",
+      ".github/workflows/real-e2e.yml"
+    ],
+    "ms": 24628,
+    "calls": 6,
+    "errors": 0,
+    "added": 288,
+    "input": 34683,
+    "output": 2629,
+    "warning": ""
+  }
+]

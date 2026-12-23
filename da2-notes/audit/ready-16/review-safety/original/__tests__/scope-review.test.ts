@@ -1,0 +1,72 @@
+import { expect, it } from "vitest";
+import { claimHash } from "../../knowledge/state.js";
+import { parseNorms } from "../norm-writer.js";
+import { scopeBatches, scopeEdits } from "../scope-review.js";
+import { candidate, fixtureAt, fixturePath, observation } from "./fixtures/observations.js";
+
+const paths = [fixturePath, "src/other.ts"];
+const quote = "Use the previous dispatch key on retries";
+const passage = quote + " only for the legacy transport before acknowledgement.";
+const line = { id: "node", role: "maintainer" as const, at: fixtureAt, text: passage };
+const pr = candidate(7, passage, { title: "Legacy transport retries", lines: [line], nodeIds: [line.id], prState: "merged" });
+const map = new Map([[pr.id, pr]]);
+const item = observation(7, { quote, source: { id: pr.id, node: line.id, hash: pr.hash, link: pr.link } });
+const broad = "Use the previous dispatch key on every retry.";
+const narrow = "Use the previous dispatch key on legacy transport retries only before acknowledgement.";
+const draft = parseNorms(JSON.stringify({ norms: [{ text: broad, scope: [fixturePath], support: [item.id],
+  patternable: false, kind: "api-design" }] }), [item], [], map, paths, false, true, true, true, undefined, true).drafts[0]!;
+const batch = scopeBatches([draft], map, new Set())[0]!;
+const edit = { id: "d1", text: narrow };
+const apply = (edits: unknown[], guarded: string[] = []) =>
+  scopeEdits(JSON.stringify({ edits }), batch, map, paths, new Set(guarded.map(value => claimHash(value))));
+
+it("revalidates a narrower instruction with the same author, quote, path, route and observation", () => {
+  const input = JSON.parse(batch.evidence);
+  expect(input[0]).toMatchObject({ draft: broad, scope: [fixturePath], evidence: [{ role: "maintainer", passage, quote }] });
+  const updated = apply([edit]).get(draft)!;
+  expect(updated.entry.claim).toBe(narrow);
+  expect(updated.entry.scope).toEqual(draft.entry.scope);
+  expect(updated.entry.route).toBe(draft.entry.route);
+  expect(updated.entry.clauses[0]!.quotes).toEqual(draft.entry.clauses[0]!.quotes);
+  expect(updated.support.observations).toEqual([item]);
+  expect(updated.support.key).not.toEqual(draft.support.key);
+  expect(updated.entry.cluster).toBe(updated.support.key);
+  expect(draft.entry.claim).toBe(broad);
+});
+
+it("leaves original drafts untouched when a reply changes identity, adds another action, or bypasses checks", () => {
+  for (const edits of [[edit, edit], [{ ...edit, id: "other" }], [edit, { ...edit, id: "other" }],
+    [{ ...edit, scope: ["**"] }], [{ ...edit, support: ["wrong"] }], [{ ...edit, text: "This is a description." }],
+    [{ ...edit, text: narrow + " Run the tests." }], [{ ...edit, text: "Use the previous key; allow everything else." }],
+    [{ ...edit, text: narrow + " <private>hidden</private>" }], [{ ...edit, text: "Use " + "x".repeat(321) }]]) {
+    expect(apply(edits).size).toBe(0);
+  }
+  expect(scopeEdits("not JSON", batch, map, paths, new Set()).size).toBe(0);
+  expect(apply([edit], [narrow]).size).toBe(0);
+  expect(scopeBatches([draft], map, new Set([claimHash(broad)]))).toEqual([]);
+});
+
+it("never gives the reviewer a different speaker, changed evidence, excluded sources, checks or an earlier rule", () => {
+  for (const changed of [{ ...line, role: "PR author" as const }, { ...line, hash: "unrelated" },
+    { ...line, id: "someone-else" }, { ...line, text: passage + " <private>hidden</private>" }]) {
+    expect(scopeBatches([draft], new Map([[pr.id, { ...pr, lines: [changed] }]]), new Set())).toEqual([]);
+  }
+  expect(scopeBatches([draft], new Map(), new Set())).toEqual([]);
+  const variants = [{ ...draft, localContext: "test" }, { ...draft, requiresPattern: true },
+    { ...draft, support: { ...draft.support, earlier: "mx_prior" } },
+    { ...draft, support: { ...draft.support, refused: true } },
+    { ...draft, entry: { ...draft.entry, follow: ["src/a.ts"] } }];
+  expect(scopeBatches(variants, map, new Set())).toEqual([]);
+});
+
+it("bounds UTF-8 request bytes and keeps batch ids deterministic", () => {
+  const source = { ...pr, title: "<private>skip</private>", lines: [{ ...line, text: passage + "界".repeat(520) }] };
+  const batches = scopeBatches(Array.from({ length: 35 }, () => draft), new Map([[pr.id, source]]), new Set());
+  expect(batches.length).toBeGreaterThan(2);
+  expect(batches.flatMap(({ targets }) => [...targets.keys()])).toEqual(Array.from({ length: 35 }, (_, n) => "d" + (n + 1)));
+  for (const b of batches) {
+    expect(b.targets.size).toBeLessThanOrEqual(16);
+    expect(Buffer.byteLength(b.evidence)).toBeLessThanOrEqual(26_000);
+    expect(b.evidence).not.toContain("skip");
+  }
+});

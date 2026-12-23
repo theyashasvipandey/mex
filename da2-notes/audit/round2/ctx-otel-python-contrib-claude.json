@@ -1,0 +1,46 @@
+{
+  "fingerprint": "dcea4a18395b6caa39d45210a5add824651d35d6cc18e83b54598e9654aee9a7",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 15127,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5659,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1210,
+    "output_tokens_details": {
+      "thinking_tokens": 476
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 5659,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1210,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5659,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 5659
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.06948,
+  "response": "{\"results\":[{\"id\":\"2d275b9dacfd141d98d417e4\",\"grade\":\"supported\",\"reason\":\"CONTRIBUTING.md says contributions should conform to spec behavior but follow language idioms over spec API names or argument patterns.\"},{\"id\":\"36c9aaa8bc77be173cc9fb7f\",\"grade\":\"supported\",\"reason\":\"Several review comments ask to import semconv constants instead of hardcoding the key strings.\"},{\"id\":\"3cde1afe3043bad32cc8843f\",\"grade\":\"supported\",\"reason\":\"Reviewers state a preference for `from __future__ import annotations` with `dict[...]` and `| None` in new code.\"},{\"id\":\"579275327a5ae93bc3939442\",\"grade\":\"supported\",\"reason\":\"CONTRIBUTING.md lists removing the version from classifiers and tox.ini, then running `tox -e generate-workflows`.\"},{\"id\":\"5ada209e0ca4c705f11ba35d\",\"grade\":\"supported\",\"reason\":\"A reviewer says non-requests-specific HTTP code should go into `opentelemetry-util-http` once, for consistency.\"},{\"id\":\"6b1f08289f1f4b1757bca489\",\"grade\":\"supported\",\"reason\":\"CONTRIBUTING.md line 18 asks contributors to read the OpenTelemetry Contributor Guide.\"},{\"id\":\"91e9d3452b6336344d46a9bd\",\"grade\":\"unknown\",\"reason\":\"A single remark that the SDK will fail is too thin to establish a general propagation rule for all wrappers and hooks.\"},{\"id\":\"93fd4d1998abe15eb163aefd\",\"grade\":\"supported\",\"reason\":\"CONTRIBUTING.md prefers native instrumentation using the OpenTelemetry API over adding a library to this repo.\"},{\"id\":\"d6628f16d8c4023f83231b0a\",\"grade\":\"unknown\",\"reason\":\"The excerpt supports running `tox` from the repo root, but nothing shown covers installing all Python versions or `tox-uv`.\"},{\"id\":\"e299b6a91ba785020d914bbc\",\"grade\":\"supported\",\"reason\":\"A PR comment says library maintainers should add instrumentation directly to their library instead of adding a package here.\"}]}"
+}

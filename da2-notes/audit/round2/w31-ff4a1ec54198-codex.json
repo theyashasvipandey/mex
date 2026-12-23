@@ -1,0 +1,15 @@
+{
+  "fingerprint": "8d9c7a7a40d16105cd1b7cba37d1a575baa0a6ffda5985493ffb9e5e01c537fb",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 11002,
+  "usage": {
+    "input_tokens": 7712,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 304,
+    "reasoning_output_tokens": 130
+  },
+  "response": "{\n  \"policies\": [\n    {\n      \"policy\": \"Keep TypeScript AI SDK documentation examples brief and generic so coding agents can extrapolate; one example is enough when the SDK matches OpenAI.\",\n      \"support\": [\"o13\", \"o15\"],\n      \"prs\": 2\n    }\n  ],\n  \"norms\": [\n    {\n      \"text\": \"Keep examples in `docs/sdks/typescript/ai.mdx` short and generic, using just one example where the SDK matches OpenAI. Coding agents should be able to extrapolate from the example.\",\n      \"kind\": \"docs-comments\",\n      \"scope\": [\"docs/sdks/typescript/ai.mdx\"],\n      \"support\": [\"o13\", \"o15\"],\n      \"patternable\": false\n    }\n  ]\n}"
+}

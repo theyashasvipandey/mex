@@ -1,0 +1,46 @@
+{
+  "fingerprint": "52225851939a0b844e338db94d4077e9f00bd62d799218812d9c2f1763c163ac",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 24123,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3994,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2217,
+    "output_tokens_details": {
+      "thinking_tokens": 1207
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 3994,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2217,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 3994,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3994
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.0763,
+  "response": "{\"results\":[{\"id\":\"039b314c44fba3\",\"grade\":\"supported\",\"reason\":\"The maintainer asked for new packages to also be added to the README and eachdist.ini, and the instruction keeps that file scope.\"},{\"id\":\"06fd21c0fd4437\",\"grade\":\"supported\",\"reason\":\"A repo-wide stated quote says shell=True was removed and should not be reintroduced.\"},{\"id\":\"09dae8a6e54c8e\",\"grade\":\"supported\",\"reason\":\"Both scoped quotes prefer dict[k, v] with from __future__ import annotations in these paths.\"},{\"id\":\"0ae5d11d49628c\",\"grade\":\"supported\",\"reason\":\"The quotes put main guidance in root AGENTS.md and GenAI-specific guidance in instrumentation-genai/AGENTS.md.\"},{\"id\":\"0b398146086e84\",\"grade\":\"overreach\",\"reason\":\"Two local remarks about LDP headers and ORM filter docs are inflated into a repo-wide rule against hardcoding.\"},{\"id\":\"0e761918e98d42\",\"grade\":\"unknown\",\"reason\":\"The evidence is about CHANGES.rst, but the instruction is scoped to CHANGES.md, so the target file is unclear.\"},{\"id\":\"11a7d99dcb19d3\",\"grade\":\"supported\",\"reason\":\"The maintainer said /functions/secrets conflicts with function slugs in server.ts, which supports avoiding fixed routes there.\"},{\"id\":\"13b91c38ad6595\",\"grade\":\"supported\",\"reason\":\"The quotes ask for input/output params plus one short, generic example for OpenAI-matching SDK methods.\"},{\"id\":\"15b8f0f4c31036\",\"grade\":\"supported\",\"reason\":\"It faithfully restates the stated docs preference for a currentmodule directive.\"},{\"id\":\"174355728b5882\",\"grade\":\"overreach\",\"reason\":\"Dropping 'in general, prefer' turns a soft preference into an absolute requirement.\"},{\"id\":\"1783832cc6c831\",\"grade\":\"supported\",\"reason\":\"The repo-wide quote says no changelog entry for test-suite-only changes.\"},{\"id\":\"1e0ee010a72a45\",\"grade\":\"overreach\",\"reason\":\"It applies local remarks repo-wide and drops the functional-test alternative in tests/Functional.\"},{\"id\":\"24561996638973\",\"grade\":\"supported\",\"reason\":\"The quote says main content goes in AGENTS.md and CLAUDE.md should reference it with @AGENTS.md.\"},{\"id\":\"255e1f85005b3c\",\"grade\":\"unknown\",\"reason\":\"The evidence is about CHANGES.rst, but the instruction is scoped to CHANGES.md, so the target file is unclear.\"},{\"id\":\"273fb05cae0221\",\"grade\":\"supported\",\"reason\":\"Both quotes ask for _incubating attribute imports instead of deprecated SpanAttributes in Pyramid and Tornado.\"},{\"id\":\"2c47d2b46cafe6\",\"grade\":\"supported\",\"reason\":\"A repo-wide stated quote prefers | None with future annotations over Optional for new code.\"}]}"
+}

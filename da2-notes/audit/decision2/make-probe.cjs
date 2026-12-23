@@ -1,0 +1,7 @@
+const fs=require('fs')
+const path=require('path')
+const src=fs.readFileSync('src/learn-deeper/__tests__/trials.test.ts','utf8').replace(/\r/g,'')
+const imports=src.slice(0,src.indexOf("let suite:")).split('\n').filter(l=>l.includes(' from ')&&!/vitest|fixtures/.test(l)).join('\n').replaceAll('from "../../','from "../../join/src/').replaceAll('from "../','from "../').replace(/from "\.\.\/(?!\.\.\/join\/)/g,'from "../../join/src/learn-deeper/')
+const helper=src.slice(src.indexOf("function fixture()"),src.indexOf('it.each([')).replace(/vi.stubEnv\("(\w+)", (\w+)\);/g,'process.env.$1 = $2;').replace('vi.unstubAllEnvs();','').replace('git("init", "-qb", "main");','git("init", "-qb", "main");git("config","core.hooksPath","disabled-hooks");git("config","core.autocrlf","false");')
+const learn=src.slice(src.indexOf('async function runLearning('),src.indexOf('it("uses one cheap')).replace('expect(result.state, String(result.reason)).toBe(expectedState);','assert.equal(result.state,expectedState,String(result.reason))')
+fs.writeFileSync(path.join(__dirname,'helpers.ts'),imports+'\nimport assert from "node:assert/strict"\nconst suite = "C:/mex-test-tmp/da2/audit/decision2",binary = suite+"/mex-hook.exe";\n'+helper+'\n'+learn+'\nexport { fixture, judgeRequest,runLearning,parseEntry,initialState,nativeRequest,snapshotNotes,reviewRows,gitReads }')

@@ -1,0 +1,31 @@
+--- a/devicon.json
++++ b/devicon.json
+@@ -600,6 +600,28 @@
+             ]
+         },
+         "color": "#e15919",
++        "aliases": [
++            {
++                "base": "original",
++                "alias": "plain"
++            }
++        ]
++    },
++    {
++        "name": "apex",
++        "altnames": [],
++        "tags": [
++            "language"
++        ],
++        "versions": {
++            "svg": [
++                "original"
++            ],
++            "font": [
++                "plain"
++            ]
++        },
++        "color": "#0d9dda",
+         "aliases": [
+             {
+                 "base": "original",

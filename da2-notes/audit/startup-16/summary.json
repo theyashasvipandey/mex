@@ -1,0 +1,205 @@
+{
+  "hashes": {
+    "handles/results.json": "d0bba67ba402ff47b1f85cdb5a02374945c128686f5cac8db2543513bd9949c0",
+    "compare/results.json": "4b684ca62ef9717fb7f9f6e499f283e76ca540f96df39e00b85e82261cbcfa01",
+    "bench-before.log": "33edead88add5f9ac9641e6364efb069f9094ee44646bc839e7c65bc620c7013",
+    "bench-after.log": "da6fc37f55793a41dda4a03a44f1ab5305bc44ef84a11b65830d33d22e87f515",
+    "test-before.log": "7e3dbc0c98ccb691cfcf158e0cdcf3e430515a3df3a311c240b5d3d29ba0a4cf",
+    "test-after.log": "40c2cc4b7ff14824bd6bd23ea1418aa7d09a2e92797f7a5bb61a7d2ee1a7af01",
+    "timeit.py": "d30d1424bd878923d3ee2b843480bfda0b4303f2378d143e30f7556609cdce97",
+    "build.py": "f55791eabd716dd5d120db3b022303542aaee1936cac5eaef6eb1372b32e7a87",
+    "pin.py": "e8d8c3b096515173d8cec019d0b85089ba5d56227251f7338858e83358b60668",
+    "once.py": "8678c21fac2d1f6dd9f5552c847c9f334245decac132c8cbcd2a90ab26f22f40",
+    "valid.json": "e413b68dd404f287ad064ff1bc7ad2fc03025a9b33934d3b89b76c507bf6ca15",
+    "test.py": "97e979021fb030e991723abcf21bbc2ac9ae2a609a6dc44da341bf60bbfbb8c5",
+    "source.json": "0b7f6c097b1285e24018c4bfc6c17e029adb1df1fb758348d77ac1135a189a00",
+    "imports/results.json": "dd6d262a5d0a86fe224b186b8800bf112e8cb8090801a92d84e3ee2a4cb28617",
+    "imports/traces.json": "135131f41d8bc561a936b19b90506bdf3fe770e78d4269d1a072460a87221e0e",
+    "probes.py": "4a9fd729e03589326dea58ab0551810353a3fadd33bd4f2a30d6f9c715ed8f2f"
+  },
+  "paired": {
+    "real-beta": {
+      "off": [
+        -1.704,
+        -1.898,
+        -1.368
+      ],
+      "on": [
+        -1.697,
+        -1.949,
+        -1.622
+      ],
+      "version": [
+        -1.576,
+        -1.974,
+        -1.308
+      ]
+    },
+    "pkg-beta": {
+      "off": [
+        -1.8,
+        -1.96,
+        -1.591
+      ],
+      "on": [
+        -1.86,
+        -2.087,
+        -1.628
+      ],
+      "version": [
+        -1.567,
+        -1.869,
+        -1.285
+      ]
+    },
+    "once-pkg": {
+      "off": [
+        0.136,
+        -0.123,
+        0.509
+      ],
+      "on": [
+        -0.332,
+        -0.559,
+        0.143
+      ],
+      "version": [
+        -0.056,
+        -0.365,
+        0.144
+      ]
+    }
+  },
+  "controls": {
+    "before": {
+      "Read": [
+        489354,
+        1638,
+        10
+      ],
+      "Missing": [
+        69741,
+        336,
+        3
+      ],
+      "passed": 10
+    },
+    "after": {
+      "Read": [
+        243951,
+        1120,
+        7
+      ],
+      "Missing": [
+        74832,
+        336,
+        3
+      ],
+      "passed": 10
+    }
+  },
+  "locks": {
+    "claude-code": {
+      "0": {
+        "hits": 6,
+        "n": 6,
+        "ms": {
+          "hook-delivery": 7.472,
+          "record-lock": 0.0,
+          "hook-reply": 125.71
+        }
+      },
+      "85": {
+        "hits": 6,
+        "n": 6,
+        "ms": {
+          "hook-delivery": 10.844,
+          "record-lock": 0.0,
+          "hook-reply": 153.645
+        }
+      },
+      "380": {
+        "hits": 0,
+        "n": 6,
+        "ms": {
+          "hook-delivery": 10.876,
+          "record-lock": 202.065,
+          "hook-reply": 294.855
+        }
+      }
+    },
+    "codex": {
+      "0": {
+        "hits": 6,
+        "n": 6,
+        "ms": {
+          "hook-delivery": 25.221,
+          "record-lock": 0.0,
+          "hook-reply": 142.354
+        }
+      },
+      "85": {
+        "hits": 6,
+        "n": 6,
+        "ms": {
+          "hook-delivery": 118.502,
+          "record-lock": 0.0,
+          "hook-reply": 229.602
+        }
+      },
+      "380": {
+        "hits": 6,
+        "n": 6,
+        "ms": {
+          "hook-delivery": 246.819,
+          "record-lock": 0.0,
+          "hook-reply": 459.614
+        }
+      }
+    }
+  },
+  "imports": {
+    "os": {
+      "pkgs": 15,
+      "bytes": 3504.0,
+      "allocs": 79.0,
+      "net_ms": 0.0
+    },
+    "net": {
+      "pkgs": 20,
+      "bytes": 19600.0,
+      "allocs": 126.0,
+      "net_ms": 2.55
+    },
+    "win": {
+      "pkgs": 23,
+      "bytes": 20216.0,
+      "allocs": 134.0,
+      "net_ms": 2.5
+    },
+    "sqlite": {
+      "pkgs": 60,
+      "bytes": 65812.0,
+      "allocs": 473.0,
+      "net_ms": 2.65
+    },
+    "hook": {
+      "pkgs": 98,
+      "bytes": 125244.0,
+      "allocs": 1585.0,
+      "net_ms": 2.35
+    },
+    "pkg": {
+      "pkgs": 98,
+      "bytes": 176256.0,
+      "allocs": 1753.0,
+      "net_ms": 2.7
+    },
+    "real": {
+      "pkgs": 98,
+      "bytes": 176264.0,
+      "allocs": 1753.0,
+      "net_ms": 2.75
+    }
+  }
+}

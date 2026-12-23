@@ -1,0 +1,3116 @@
+{
+  "profiles": {
+    "development": {
+      "plain": {
+        "first": {
+          "passes": 18,
+          "total": 26,
+          "checks": 144,
+          "denominator": 190,
+          "bothHosts": 8,
+          "byRepo": {
+            "click": [
+              3,
+              6
+            ],
+            "otel-python-contrib": [
+              9,
+              12
+            ],
+            "sqlfluff": [
+              6,
+              8
+            ]
+          },
+          "misses": [
+            "claude/h03",
+            "claude/h04",
+            "codex/h03",
+            "claude/h07",
+            "claude/h08",
+            "claude/h13",
+            "codex/h07",
+            "codex/h13"
+          ],
+          "mexVsArm": {
+            "better": 3,
+            "same": 21,
+            "worse": 2
+          },
+          "pairedByTask": {
+            "better": 2,
+            "same": 9,
+            "worse": 2
+          },
+          "mexWins": [
+            "claude/h03",
+            "codex/h03",
+            "claude/h07"
+          ],
+          "mexLosses": [
+            "claude/h09",
+            "codex/h08"
+          ]
+        },
+        "last": {
+          "passes": 18,
+          "total": 26,
+          "checks": 154,
+          "denominator": 190,
+          "bothHosts": 8,
+          "byRepo": {
+            "click": [
+              3,
+              6
+            ],
+            "otel-python-contrib": [
+              9,
+              12
+            ],
+            "sqlfluff": [
+              6,
+              8
+            ]
+          },
+          "misses": [
+            "claude/h03",
+            "claude/h04",
+            "codex/h03",
+            "claude/h07",
+            "claude/h08",
+            "claude/h13",
+            "codex/h07",
+            "codex/h13"
+          ],
+          "mexVsArm": {
+            "better": 4,
+            "same": 21,
+            "worse": 1
+          },
+          "pairedByTask": {
+            "better": 3,
+            "same": 9,
+            "worse": 1
+          },
+          "mexWins": [
+            "claude/h03",
+            "codex/h03",
+            "claude/h07",
+            "codex/h13"
+          ],
+          "mexLosses": [
+            "codex/h08"
+          ]
+        },
+        "corrected": 0,
+        "lost": 0,
+        "work": {
+          "claude": {
+            "first": 8,
+            "last": 8,
+            "lookups": 38,
+            "secondSave": 3,
+            "medianMs": 18965,
+            "totalMs": 339648,
+            "tokens": {
+              "input_tokens": 100,
+              "cache_creation_input_tokens": 58903,
+              "cache_read_input_tokens": 137973,
+              "output_tokens": 34298
+            }
+          },
+          "codex": {
+            "first": 10,
+            "last": 10,
+            "lookups": 30,
+            "secondSave": 3,
+            "medianMs": 22679,
+            "totalMs": 375671,
+            "tokens": {
+              "input_tokens": 482207,
+              "cached_input_tokens": 419068,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 9891,
+              "reasoning_output_tokens": 5098
+            }
+          }
+        }
+      },
+      "beta2": {
+        "first": {
+          "passes": 20,
+          "total": 26,
+          "checks": 152,
+          "denominator": 190,
+          "bothHosts": 8,
+          "byRepo": {
+            "click": [
+              4,
+              6
+            ],
+            "otel-python-contrib": [
+              9,
+              12
+            ],
+            "sqlfluff": [
+              7,
+              8
+            ]
+          },
+          "misses": [
+            "claude/h04",
+            "codex/h03",
+            "claude/h08",
+            "claude/h13",
+            "codex/h07",
+            "codex/h13"
+          ],
+          "mexVsArm": {
+            "better": 1,
+            "same": 23,
+            "worse": 2
+          },
+          "pairedByTask": {
+            "better": 1,
+            "same": 10,
+            "worse": 2
+          },
+          "mexWins": [
+            "codex/h03"
+          ],
+          "mexLosses": [
+            "claude/h09",
+            "codex/h08"
+          ]
+        },
+        "last": {
+          "passes": 20,
+          "total": 26,
+          "checks": 162,
+          "denominator": 190,
+          "bothHosts": 8,
+          "byRepo": {
+            "click": [
+              4,
+              6
+            ],
+            "otel-python-contrib": [
+              9,
+              12
+            ],
+            "sqlfluff": [
+              7,
+              8
+            ]
+          },
+          "misses": [
+            "claude/h04",
+            "codex/h03",
+            "claude/h08",
+            "claude/h13",
+            "codex/h07",
+            "codex/h13"
+          ],
+          "mexVsArm": {
+            "better": 2,
+            "same": 23,
+            "worse": 1
+          },
+          "pairedByTask": {
+            "better": 2,
+            "same": 10,
+            "worse": 1
+          },
+          "mexWins": [
+            "codex/h03",
+            "codex/h13"
+          ],
+          "mexLosses": [
+            "codex/h08"
+          ]
+        },
+        "corrected": 0,
+        "lost": 0,
+        "work": {
+          "claude": {
+            "first": 10,
+            "last": 10,
+            "lookups": 38,
+            "secondSave": 1,
+            "medianMs": 23638,
+            "totalMs": 287742,
+            "tokens": {
+              "input_tokens": 96,
+              "cache_creation_input_tokens": 55359,
+              "cache_read_input_tokens": 130964,
+              "output_tokens": 28460
+            }
+          },
+          "codex": {
+            "first": 10,
+            "last": 10,
+            "lookups": 30,
+            "secondSave": 3,
+            "medianMs": 22679,
+            "totalMs": 375671,
+            "tokens": {
+              "input_tokens": 482207,
+              "cached_input_tokens": 419068,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 9891,
+              "reasoning_output_tokens": 5098
+            }
+          }
+        }
+      },
+      "mex": {
+        "first": {
+          "passes": 19,
+          "total": 26,
+          "checks": 151,
+          "denominator": 190,
+          "bothHosts": 8,
+          "byRepo": {
+            "click": [
+              3,
+              6
+            ],
+            "otel-python-contrib": [
+              9,
+              12
+            ],
+            "sqlfluff": [
+              7,
+              8
+            ]
+          },
+          "misses": [
+            "claude/h04",
+            "claude/h08",
+            "claude/h09",
+            "claude/h13",
+            "codex/h07",
+            "codex/h08",
+            "codex/h13"
+          ],
+          "mexVsArm": {
+            "better": 0,
+            "same": 26,
+            "worse": 0
+          },
+          "pairedByTask": {
+            "better": 0,
+            "same": 13,
+            "worse": 0
+          },
+          "mexWins": [],
+          "mexLosses": []
+        },
+        "last": {
+          "passes": 21,
+          "total": 26,
+          "checks": 164,
+          "denominator": 190,
+          "bothHosts": 9,
+          "byRepo": {
+            "click": [
+              3,
+              6
+            ],
+            "otel-python-contrib": [
+              10,
+              12
+            ],
+            "sqlfluff": [
+              8,
+              8
+            ]
+          },
+          "misses": [
+            "claude/h04",
+            "claude/h08",
+            "claude/h13",
+            "codex/h07",
+            "codex/h08"
+          ],
+          "mexVsArm": {
+            "better": 0,
+            "same": 26,
+            "worse": 0
+          },
+          "pairedByTask": {
+            "better": 0,
+            "same": 13,
+            "worse": 0
+          },
+          "mexWins": [],
+          "mexLosses": []
+        },
+        "corrected": 2,
+        "lost": 0,
+        "work": {
+          "claude": {
+            "first": 9,
+            "last": 10,
+            "lookups": 40,
+            "secondSave": 1,
+            "medianMs": 25004,
+            "totalMs": 333416,
+            "tokens": {
+              "input_tokens": 110,
+              "cache_creation_input_tokens": 63119,
+              "cache_read_input_tokens": 170762,
+              "output_tokens": 33683
+            }
+          },
+          "codex": {
+            "first": 10,
+            "last": 11,
+            "lookups": 31,
+            "secondSave": 3,
+            "medianMs": 27913,
+            "totalMs": 390164,
+            "tokens": {
+              "input_tokens": 501535,
+              "cached_input_tokens": 412285,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 11334,
+              "reasoning_output_tokens": 6394
+            }
+          }
+        }
+      },
+      "reference": {
+        "first": {
+          "passes": 19,
+          "total": 26,
+          "checks": 156,
+          "denominator": 190,
+          "bothHosts": 8,
+          "byRepo": {
+            "click": [
+              4,
+              6
+            ],
+            "otel-python-contrib": [
+              7,
+              12
+            ],
+            "sqlfluff": [
+              8,
+              8
+            ]
+          },
+          "misses": [
+            "codex/h04",
+            "claude/h08",
+            "claude/h11",
+            "claude/h13",
+            "codex/h08",
+            "codex/h12",
+            "codex/h13"
+          ],
+          "mexVsArm": {
+            "better": 3,
+            "same": 20,
+            "worse": 3
+          },
+          "pairedByTask": {
+            "better": 2,
+            "same": 9,
+            "worse": 2
+          },
+          "mexWins": [
+            "codex/h04",
+            "claude/h11",
+            "codex/h12"
+          ],
+          "mexLosses": [
+            "claude/h04",
+            "claude/h09",
+            "codex/h07"
+          ]
+        },
+        "last": {
+          "passes": 19,
+          "total": 26,
+          "checks": 164,
+          "denominator": 190,
+          "bothHosts": 6,
+          "byRepo": {
+            "click": [
+              4,
+              6
+            ],
+            "otel-python-contrib": [
+              8,
+              12
+            ],
+            "sqlfluff": [
+              7,
+              8
+            ]
+          },
+          "misses": [
+            "codex/h01",
+            "codex/h03",
+            "codex/h04",
+            "claude/h08",
+            "claude/h11",
+            "claude/h13",
+            "codex/h12"
+          ],
+          "mexVsArm": {
+            "better": 5,
+            "same": 18,
+            "worse": 3
+          },
+          "pairedByTask": {
+            "better": 4,
+            "same": 7,
+            "worse": 2
+          },
+          "mexWins": [
+            "codex/h01",
+            "codex/h03",
+            "codex/h04",
+            "claude/h11",
+            "codex/h12"
+          ],
+          "mexLosses": [
+            "claude/h04",
+            "codex/h07",
+            "codex/h08"
+          ]
+        },
+        "corrected": 2,
+        "lost": 2,
+        "work": {
+          "claude": {
+            "first": 10,
+            "last": 10,
+            "lookups": 43,
+            "secondSave": 2,
+            "medianMs": 29845,
+            "totalMs": 329339,
+            "tokens": {
+              "input_tokens": 114,
+              "cache_creation_input_tokens": 62343,
+              "cache_read_input_tokens": 177873,
+              "output_tokens": 32962
+            }
+          },
+          "codex": {
+            "first": 9,
+            "last": 9,
+            "lookups": 32,
+            "secondSave": 4,
+            "medianMs": 25520,
+            "totalMs": 361077,
+            "tokens": {
+              "input_tokens": 516410,
+              "cached_input_tokens": 446705,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 10096,
+              "reasoning_output_tokens": 5287
+            }
+          }
+        }
+      }
+    },
+    "replication": {
+      "plain": {
+        "first": {
+          "passes": 10,
+          "total": 12,
+          "checks": 94,
+          "denominator": 96,
+          "bothHosts": 5,
+          "byRepo": {
+            "click": [
+              2,
+              2
+            ],
+            "otel-python-contrib": [
+              6,
+              6
+            ],
+            "sqlfluff": [
+              2,
+              4
+            ]
+          },
+          "misses": [
+            "claude/h03",
+            "codex/h03"
+          ],
+          "mexVsArm": {
+            "better": 1,
+            "same": 10,
+            "worse": 1
+          },
+          "pairedByTask": {
+            "better": 1,
+            "same": 4,
+            "worse": 1
+          },
+          "mexWins": [
+            "claude/h03"
+          ],
+          "mexLosses": [
+            "claude/h04"
+          ]
+        },
+        "last": {
+          "passes": 10,
+          "total": 12,
+          "checks": 94,
+          "denominator": 96,
+          "bothHosts": 5,
+          "byRepo": {
+            "click": [
+              2,
+              2
+            ],
+            "otel-python-contrib": [
+              6,
+              6
+            ],
+            "sqlfluff": [
+              2,
+              4
+            ]
+          },
+          "misses": [
+            "claude/h03",
+            "codex/h03"
+          ],
+          "mexVsArm": {
+            "better": 2,
+            "same": 9,
+            "worse": 1
+          },
+          "pairedByTask": {
+            "better": 1,
+            "same": 4,
+            "worse": 1
+          },
+          "mexWins": [
+            "claude/h03",
+            "codex/h03"
+          ],
+          "mexLosses": [
+            "claude/h04"
+          ]
+        },
+        "corrected": 0,
+        "lost": 0,
+        "work": {
+          "claude": {
+            "first": 5,
+            "last": 5,
+            "lookups": 17,
+            "secondSave": 0,
+            "medianMs": 17576.5,
+            "totalMs": 109612,
+            "tokens": {
+              "input_tokens": 44,
+              "cache_creation_input_tokens": 23303,
+              "cache_read_input_tokens": 62873,
+              "output_tokens": 9805
+            }
+          },
+          "codex": {
+            "first": 5,
+            "last": 5,
+            "lookups": 10,
+            "secondSave": 0,
+            "medianMs": 16722.5,
+            "totalMs": 116214,
+            "tokens": {
+              "input_tokens": 169852,
+              "cached_input_tokens": 141289,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 2033,
+              "reasoning_output_tokens": 535
+            }
+          }
+        }
+      },
+      "beta2": {
+        "first": {
+          "passes": 11,
+          "total": 12,
+          "checks": 95,
+          "denominator": 96,
+          "bothHosts": 5,
+          "byRepo": {
+            "click": [
+              2,
+              2
+            ],
+            "otel-python-contrib": [
+              6,
+              6
+            ],
+            "sqlfluff": [
+              3,
+              4
+            ]
+          },
+          "misses": [
+            "codex/h03"
+          ],
+          "mexVsArm": {
+            "better": 0,
+            "same": 11,
+            "worse": 1
+          },
+          "pairedByTask": {
+            "better": 0,
+            "same": 5,
+            "worse": 1
+          },
+          "mexWins": [],
+          "mexLosses": [
+            "claude/h04"
+          ]
+        },
+        "last": {
+          "passes": 11,
+          "total": 12,
+          "checks": 95,
+          "denominator": 96,
+          "bothHosts": 5,
+          "byRepo": {
+            "click": [
+              2,
+              2
+            ],
+            "otel-python-contrib": [
+              6,
+              6
+            ],
+            "sqlfluff": [
+              3,
+              4
+            ]
+          },
+          "misses": [
+            "codex/h03"
+          ],
+          "mexVsArm": {
+            "better": 1,
+            "same": 10,
+            "worse": 1
+          },
+          "pairedByTask": {
+            "better": 1,
+            "same": 4,
+            "worse": 1
+          },
+          "mexWins": [
+            "codex/h03"
+          ],
+          "mexLosses": [
+            "claude/h04"
+          ]
+        },
+        "corrected": 0,
+        "lost": 0,
+        "work": {
+          "claude": {
+            "first": 6,
+            "last": 6,
+            "lookups": 16,
+            "secondSave": 0,
+            "medianMs": 18811.5,
+            "totalMs": 113109,
+            "tokens": {
+              "input_tokens": 46,
+              "cache_creation_input_tokens": 24175,
+              "cache_read_input_tokens": 68654,
+              "output_tokens": 10518
+            }
+          },
+          "codex": {
+            "first": 5,
+            "last": 5,
+            "lookups": 10,
+            "secondSave": 0,
+            "medianMs": 16722.5,
+            "totalMs": 116214,
+            "tokens": {
+              "input_tokens": 169852,
+              "cached_input_tokens": 141289,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 2033,
+              "reasoning_output_tokens": 535
+            }
+          }
+        }
+      },
+      "mex": {
+        "first": {
+          "passes": 10,
+          "total": 12,
+          "checks": 86,
+          "denominator": 96,
+          "bothHosts": 4,
+          "byRepo": {
+            "click": [
+              2,
+              2
+            ],
+            "otel-python-contrib": [
+              5,
+              6
+            ],
+            "sqlfluff": [
+              3,
+              4
+            ]
+          },
+          "misses": [
+            "claude/h04",
+            "codex/h03"
+          ],
+          "mexVsArm": {
+            "better": 0,
+            "same": 12,
+            "worse": 0
+          },
+          "pairedByTask": {
+            "better": 0,
+            "same": 6,
+            "worse": 0
+          },
+          "mexWins": [],
+          "mexLosses": []
+        },
+        "last": {
+          "passes": 11,
+          "total": 12,
+          "checks": 95,
+          "denominator": 96,
+          "bothHosts": 5,
+          "byRepo": {
+            "click": [
+              2,
+              2
+            ],
+            "otel-python-contrib": [
+              5,
+              6
+            ],
+            "sqlfluff": [
+              4,
+              4
+            ]
+          },
+          "misses": [
+            "claude/h04"
+          ],
+          "mexVsArm": {
+            "better": 0,
+            "same": 12,
+            "worse": 0
+          },
+          "pairedByTask": {
+            "better": 0,
+            "same": 6,
+            "worse": 0
+          },
+          "mexWins": [],
+          "mexLosses": []
+        },
+        "corrected": 1,
+        "lost": 0,
+        "work": {
+          "claude": {
+            "first": 5,
+            "last": 5,
+            "lookups": 16,
+            "secondSave": 0,
+            "medianMs": 17234.0,
+            "totalMs": 111258,
+            "tokens": {
+              "input_tokens": 42,
+              "cache_creation_input_tokens": 22260,
+              "cache_read_input_tokens": 56630,
+              "output_tokens": 9971
+            }
+          },
+          "codex": {
+            "first": 5,
+            "last": 6,
+            "lookups": 10,
+            "secondSave": 1,
+            "medianMs": 17645.5,
+            "totalMs": 138439,
+            "tokens": {
+              "input_tokens": 181569,
+              "cached_input_tokens": 152812,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 3042,
+              "reasoning_output_tokens": 1269
+            }
+          }
+        }
+      },
+      "reference": {
+        "first": {
+          "passes": 12,
+          "total": 12,
+          "checks": 96,
+          "denominator": 96,
+          "bothHosts": 6,
+          "byRepo": {
+            "click": [
+              2,
+              2
+            ],
+            "otel-python-contrib": [
+              6,
+              6
+            ],
+            "sqlfluff": [
+              4,
+              4
+            ]
+          },
+          "misses": [],
+          "mexVsArm": {
+            "better": 0,
+            "same": 10,
+            "worse": 2
+          },
+          "pairedByTask": {
+            "better": 0,
+            "same": 4,
+            "worse": 2
+          },
+          "mexWins": [],
+          "mexLosses": [
+            "claude/h04",
+            "codex/h03"
+          ]
+        },
+        "last": {
+          "passes": 12,
+          "total": 12,
+          "checks": 96,
+          "denominator": 96,
+          "bothHosts": 6,
+          "byRepo": {
+            "click": [
+              2,
+              2
+            ],
+            "otel-python-contrib": [
+              6,
+              6
+            ],
+            "sqlfluff": [
+              4,
+              4
+            ]
+          },
+          "misses": [],
+          "mexVsArm": {
+            "better": 0,
+            "same": 11,
+            "worse": 1
+          },
+          "pairedByTask": {
+            "better": 0,
+            "same": 5,
+            "worse": 1
+          },
+          "mexWins": [],
+          "mexLosses": [
+            "claude/h04"
+          ]
+        },
+        "corrected": 0,
+        "lost": 0,
+        "work": {
+          "claude": {
+            "first": 6,
+            "last": 6,
+            "lookups": 19,
+            "secondSave": 0,
+            "medianMs": 17099.5,
+            "totalMs": 118279,
+            "tokens": {
+              "input_tokens": 46,
+              "cache_creation_input_tokens": 22588,
+              "cache_read_input_tokens": 61147,
+              "output_tokens": 10729
+            }
+          },
+          "codex": {
+            "first": 6,
+            "last": 6,
+            "lookups": 12,
+            "secondSave": 1,
+            "medianMs": 19281.0,
+            "totalMs": 132972,
+            "tokens": {
+              "input_tokens": 219665,
+              "cached_input_tokens": 183048,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 2425,
+              "reasoning_output_tokens": 642
+            }
+          }
+        }
+      }
+    },
+    "revised": {
+      "plain": {
+        "first": {
+          "passes": 18,
+          "total": 26,
+          "checks": 144,
+          "denominator": 190,
+          "bothHosts": 8,
+          "byRepo": {
+            "click": [
+              3,
+              6
+            ],
+            "otel-python-contrib": [
+              9,
+              12
+            ],
+            "sqlfluff": [
+              6,
+              8
+            ]
+          },
+          "misses": [
+            "claude/h03",
+            "claude/h04",
+            "codex/h03",
+            "claude/h07",
+            "claude/h08",
+            "claude/h13",
+            "codex/h07",
+            "codex/h13"
+          ],
+          "mexVsArm": {
+            "better": 4,
+            "same": 21,
+            "worse": 1
+          },
+          "pairedByTask": {
+            "better": 2,
+            "same": 10,
+            "worse": 1
+          },
+          "mexWins": [
+            "claude/h03",
+            "codex/h03",
+            "claude/h07",
+            "codex/h07"
+          ],
+          "mexLosses": [
+            "claude/h09"
+          ]
+        },
+        "last": {
+          "passes": 18,
+          "total": 26,
+          "checks": 154,
+          "denominator": 190,
+          "bothHosts": 8,
+          "byRepo": {
+            "click": [
+              3,
+              6
+            ],
+            "otel-python-contrib": [
+              9,
+              12
+            ],
+            "sqlfluff": [
+              6,
+              8
+            ]
+          },
+          "misses": [
+            "claude/h03",
+            "claude/h04",
+            "codex/h03",
+            "claude/h07",
+            "claude/h08",
+            "claude/h13",
+            "codex/h07",
+            "codex/h13"
+          ],
+          "mexVsArm": {
+            "better": 5,
+            "same": 21,
+            "worse": 0
+          },
+          "pairedByTask": {
+            "better": 3,
+            "same": 10,
+            "worse": 0
+          },
+          "mexWins": [
+            "claude/h03",
+            "codex/h03",
+            "claude/h07",
+            "codex/h07",
+            "codex/h13"
+          ],
+          "mexLosses": []
+        },
+        "corrected": 0,
+        "lost": 0,
+        "work": {
+          "claude": {
+            "first": 8,
+            "last": 8,
+            "lookups": 38,
+            "secondSave": 3,
+            "medianMs": 18965,
+            "totalMs": 339648,
+            "tokens": {
+              "input_tokens": 100,
+              "cache_creation_input_tokens": 58903,
+              "cache_read_input_tokens": 137973,
+              "output_tokens": 34298
+            }
+          },
+          "codex": {
+            "first": 10,
+            "last": 10,
+            "lookups": 30,
+            "secondSave": 3,
+            "medianMs": 22679,
+            "totalMs": 375671,
+            "tokens": {
+              "input_tokens": 482207,
+              "cached_input_tokens": 419068,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 9891,
+              "reasoning_output_tokens": 5098
+            }
+          }
+        }
+      },
+      "beta2": {
+        "first": {
+          "passes": 20,
+          "total": 26,
+          "checks": 152,
+          "denominator": 190,
+          "bothHosts": 8,
+          "byRepo": {
+            "click": [
+              4,
+              6
+            ],
+            "otel-python-contrib": [
+              9,
+              12
+            ],
+            "sqlfluff": [
+              7,
+              8
+            ]
+          },
+          "misses": [
+            "claude/h04",
+            "codex/h03",
+            "claude/h08",
+            "claude/h13",
+            "codex/h07",
+            "codex/h13"
+          ],
+          "mexVsArm": {
+            "better": 2,
+            "same": 23,
+            "worse": 1
+          },
+          "pairedByTask": {
+            "better": 2,
+            "same": 10,
+            "worse": 1
+          },
+          "mexWins": [
+            "codex/h03",
+            "codex/h07"
+          ],
+          "mexLosses": [
+            "claude/h09"
+          ]
+        },
+        "last": {
+          "passes": 20,
+          "total": 26,
+          "checks": 162,
+          "denominator": 190,
+          "bothHosts": 8,
+          "byRepo": {
+            "click": [
+              4,
+              6
+            ],
+            "otel-python-contrib": [
+              9,
+              12
+            ],
+            "sqlfluff": [
+              7,
+              8
+            ]
+          },
+          "misses": [
+            "claude/h04",
+            "codex/h03",
+            "claude/h08",
+            "claude/h13",
+            "codex/h07",
+            "codex/h13"
+          ],
+          "mexVsArm": {
+            "better": 3,
+            "same": 23,
+            "worse": 0
+          },
+          "pairedByTask": {
+            "better": 3,
+            "same": 10,
+            "worse": 0
+          },
+          "mexWins": [
+            "codex/h03",
+            "codex/h07",
+            "codex/h13"
+          ],
+          "mexLosses": []
+        },
+        "corrected": 0,
+        "lost": 0,
+        "work": {
+          "claude": {
+            "first": 10,
+            "last": 10,
+            "lookups": 38,
+            "secondSave": 1,
+            "medianMs": 23638,
+            "totalMs": 287742,
+            "tokens": {
+              "input_tokens": 96,
+              "cache_creation_input_tokens": 55359,
+              "cache_read_input_tokens": 130964,
+              "output_tokens": 28460
+            }
+          },
+          "codex": {
+            "first": 10,
+            "last": 10,
+            "lookups": 30,
+            "secondSave": 3,
+            "medianMs": 22679,
+            "totalMs": 375671,
+            "tokens": {
+              "input_tokens": 482207,
+              "cached_input_tokens": 419068,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 9891,
+              "reasoning_output_tokens": 5098
+            }
+          }
+        }
+      },
+      "mex": {
+        "first": {
+          "passes": 21,
+          "total": 26,
+          "checks": 165,
+          "denominator": 190,
+          "bothHosts": 9,
+          "byRepo": {
+            "click": [
+              5,
+              6
+            ],
+            "otel-python-contrib": [
+              9,
+              12
+            ],
+            "sqlfluff": [
+              7,
+              8
+            ]
+          },
+          "misses": [
+            "claude/h04",
+            "codex/h13",
+            "claude/h08",
+            "claude/h09",
+            "claude/h13"
+          ],
+          "mexVsArm": {
+            "better": 0,
+            "same": 26,
+            "worse": 0
+          },
+          "pairedByTask": {
+            "better": 0,
+            "same": 13,
+            "worse": 0
+          },
+          "mexWins": [],
+          "mexLosses": []
+        },
+        "last": {
+          "passes": 23,
+          "total": 26,
+          "checks": 178,
+          "denominator": 190,
+          "bothHosts": 10,
+          "byRepo": {
+            "click": [
+              5,
+              6
+            ],
+            "otel-python-contrib": [
+              10,
+              12
+            ],
+            "sqlfluff": [
+              8,
+              8
+            ]
+          },
+          "misses": [
+            "claude/h04",
+            "claude/h08",
+            "claude/h13"
+          ],
+          "mexVsArm": {
+            "better": 0,
+            "same": 26,
+            "worse": 0
+          },
+          "pairedByTask": {
+            "better": 0,
+            "same": 13,
+            "worse": 0
+          },
+          "mexWins": [],
+          "mexLosses": []
+        },
+        "corrected": 2,
+        "lost": 0,
+        "work": {
+          "claude": {
+            "first": 9,
+            "last": 10,
+            "lookups": 40,
+            "secondSave": 1,
+            "medianMs": 25004,
+            "totalMs": 331547,
+            "tokens": {
+              "input_tokens": 112,
+              "cache_creation_input_tokens": 61546,
+              "cache_read_input_tokens": 172568,
+              "output_tokens": 33349
+            }
+          },
+          "codex": {
+            "first": 12,
+            "last": 13,
+            "lookups": 31,
+            "secondSave": 1,
+            "medianMs": 25089,
+            "totalMs": 300971,
+            "tokens": {
+              "input_tokens": 479939,
+              "cached_input_tokens": 386196,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 7246,
+              "reasoning_output_tokens": 2940
+            }
+          }
+        }
+      },
+      "reference": {
+        "first": {
+          "passes": 19,
+          "total": 26,
+          "checks": 156,
+          "denominator": 190,
+          "bothHosts": 8,
+          "byRepo": {
+            "click": [
+              4,
+              6
+            ],
+            "otel-python-contrib": [
+              7,
+              12
+            ],
+            "sqlfluff": [
+              8,
+              8
+            ]
+          },
+          "misses": [
+            "codex/h04",
+            "claude/h08",
+            "claude/h11",
+            "claude/h13",
+            "codex/h08",
+            "codex/h12",
+            "codex/h13"
+          ],
+          "mexVsArm": {
+            "better": 4,
+            "same": 20,
+            "worse": 2
+          },
+          "pairedByTask": {
+            "better": 3,
+            "same": 9,
+            "worse": 1
+          },
+          "mexWins": [
+            "codex/h04",
+            "claude/h11",
+            "codex/h08",
+            "codex/h12"
+          ],
+          "mexLosses": [
+            "claude/h04",
+            "claude/h09"
+          ]
+        },
+        "last": {
+          "passes": 19,
+          "total": 26,
+          "checks": 164,
+          "denominator": 190,
+          "bothHosts": 6,
+          "byRepo": {
+            "click": [
+              4,
+              6
+            ],
+            "otel-python-contrib": [
+              8,
+              12
+            ],
+            "sqlfluff": [
+              7,
+              8
+            ]
+          },
+          "misses": [
+            "codex/h01",
+            "codex/h03",
+            "codex/h04",
+            "claude/h08",
+            "claude/h11",
+            "claude/h13",
+            "codex/h12"
+          ],
+          "mexVsArm": {
+            "better": 5,
+            "same": 20,
+            "worse": 1
+          },
+          "pairedByTask": {
+            "better": 4,
+            "same": 9,
+            "worse": 0
+          },
+          "mexWins": [
+            "codex/h01",
+            "codex/h03",
+            "codex/h04",
+            "claude/h11",
+            "codex/h12"
+          ],
+          "mexLosses": [
+            "claude/h04"
+          ]
+        },
+        "corrected": 2,
+        "lost": 2,
+        "work": {
+          "claude": {
+            "first": 10,
+            "last": 10,
+            "lookups": 43,
+            "secondSave": 2,
+            "medianMs": 29845,
+            "totalMs": 329339,
+            "tokens": {
+              "input_tokens": 114,
+              "cache_creation_input_tokens": 62343,
+              "cache_read_input_tokens": 177873,
+              "output_tokens": 32962
+            }
+          },
+          "codex": {
+            "first": 9,
+            "last": 9,
+            "lookups": 32,
+            "secondSave": 4,
+            "medianMs": 25520,
+            "totalMs": 361077,
+            "tokens": {
+              "input_tokens": 516410,
+              "cached_input_tokens": 446705,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 10096,
+              "reasoning_output_tokens": 5287
+            }
+          }
+        }
+      }
+    },
+    "revisedRepeat": {
+      "plain": {
+        "first": {
+          "passes": 10,
+          "total": 12,
+          "checks": 94,
+          "denominator": 96,
+          "bothHosts": 5,
+          "byRepo": {
+            "click": [
+              2,
+              2
+            ],
+            "otel-python-contrib": [
+              6,
+              6
+            ],
+            "sqlfluff": [
+              2,
+              4
+            ]
+          },
+          "misses": [
+            "claude/h03",
+            "codex/h03"
+          ],
+          "mexVsArm": {
+            "better": 1,
+            "same": 10,
+            "worse": 1
+          },
+          "pairedByTask": {
+            "better": 1,
+            "same": 4,
+            "worse": 1
+          },
+          "mexWins": [
+            "claude/h03"
+          ],
+          "mexLosses": [
+            "claude/h04"
+          ]
+        },
+        "last": {
+          "passes": 10,
+          "total": 12,
+          "checks": 94,
+          "denominator": 96,
+          "bothHosts": 5,
+          "byRepo": {
+            "click": [
+              2,
+              2
+            ],
+            "otel-python-contrib": [
+              6,
+              6
+            ],
+            "sqlfluff": [
+              2,
+              4
+            ]
+          },
+          "misses": [
+            "claude/h03",
+            "codex/h03"
+          ],
+          "mexVsArm": {
+            "better": 2,
+            "same": 9,
+            "worse": 1
+          },
+          "pairedByTask": {
+            "better": 1,
+            "same": 4,
+            "worse": 1
+          },
+          "mexWins": [
+            "claude/h03",
+            "codex/h03"
+          ],
+          "mexLosses": [
+            "claude/h04"
+          ]
+        },
+        "corrected": 0,
+        "lost": 0,
+        "work": {
+          "claude": {
+            "first": 5,
+            "last": 5,
+            "lookups": 17,
+            "secondSave": 0,
+            "medianMs": 17576.5,
+            "totalMs": 109612,
+            "tokens": {
+              "input_tokens": 44,
+              "cache_creation_input_tokens": 23303,
+              "cache_read_input_tokens": 62873,
+              "output_tokens": 9805
+            }
+          },
+          "codex": {
+            "first": 5,
+            "last": 5,
+            "lookups": 10,
+            "secondSave": 0,
+            "medianMs": 16722.5,
+            "totalMs": 116214,
+            "tokens": {
+              "input_tokens": 169852,
+              "cached_input_tokens": 141289,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 2033,
+              "reasoning_output_tokens": 535
+            }
+          }
+        }
+      },
+      "beta2": {
+        "first": {
+          "passes": 11,
+          "total": 12,
+          "checks": 95,
+          "denominator": 96,
+          "bothHosts": 5,
+          "byRepo": {
+            "click": [
+              2,
+              2
+            ],
+            "otel-python-contrib": [
+              6,
+              6
+            ],
+            "sqlfluff": [
+              3,
+              4
+            ]
+          },
+          "misses": [
+            "codex/h03"
+          ],
+          "mexVsArm": {
+            "better": 0,
+            "same": 11,
+            "worse": 1
+          },
+          "pairedByTask": {
+            "better": 0,
+            "same": 5,
+            "worse": 1
+          },
+          "mexWins": [],
+          "mexLosses": [
+            "claude/h04"
+          ]
+        },
+        "last": {
+          "passes": 11,
+          "total": 12,
+          "checks": 95,
+          "denominator": 96,
+          "bothHosts": 5,
+          "byRepo": {
+            "click": [
+              2,
+              2
+            ],
+            "otel-python-contrib": [
+              6,
+              6
+            ],
+            "sqlfluff": [
+              3,
+              4
+            ]
+          },
+          "misses": [
+            "codex/h03"
+          ],
+          "mexVsArm": {
+            "better": 1,
+            "same": 10,
+            "worse": 1
+          },
+          "pairedByTask": {
+            "better": 1,
+            "same": 4,
+            "worse": 1
+          },
+          "mexWins": [
+            "codex/h03"
+          ],
+          "mexLosses": [
+            "claude/h04"
+          ]
+        },
+        "corrected": 0,
+        "lost": 0,
+        "work": {
+          "claude": {
+            "first": 6,
+            "last": 6,
+            "lookups": 16,
+            "secondSave": 0,
+            "medianMs": 18811.5,
+            "totalMs": 113109,
+            "tokens": {
+              "input_tokens": 46,
+              "cache_creation_input_tokens": 24175,
+              "cache_read_input_tokens": 68654,
+              "output_tokens": 10518
+            }
+          },
+          "codex": {
+            "first": 5,
+            "last": 5,
+            "lookups": 10,
+            "secondSave": 0,
+            "medianMs": 16722.5,
+            "totalMs": 116214,
+            "tokens": {
+              "input_tokens": 169852,
+              "cached_input_tokens": 141289,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 2033,
+              "reasoning_output_tokens": 535
+            }
+          }
+        }
+      },
+      "mex": {
+        "first": {
+          "passes": 10,
+          "total": 12,
+          "checks": 86,
+          "denominator": 96,
+          "bothHosts": 4,
+          "byRepo": {
+            "click": [
+              2,
+              2
+            ],
+            "otel-python-contrib": [
+              5,
+              6
+            ],
+            "sqlfluff": [
+              3,
+              4
+            ]
+          },
+          "misses": [
+            "codex/h03",
+            "claude/h04"
+          ],
+          "mexVsArm": {
+            "better": 0,
+            "same": 12,
+            "worse": 0
+          },
+          "pairedByTask": {
+            "better": 0,
+            "same": 6,
+            "worse": 0
+          },
+          "mexWins": [],
+          "mexLosses": []
+        },
+        "last": {
+          "passes": 11,
+          "total": 12,
+          "checks": 95,
+          "denominator": 96,
+          "bothHosts": 5,
+          "byRepo": {
+            "click": [
+              2,
+              2
+            ],
+            "otel-python-contrib": [
+              5,
+              6
+            ],
+            "sqlfluff": [
+              4,
+              4
+            ]
+          },
+          "misses": [
+            "claude/h04"
+          ],
+          "mexVsArm": {
+            "better": 0,
+            "same": 12,
+            "worse": 0
+          },
+          "pairedByTask": {
+            "better": 0,
+            "same": 6,
+            "worse": 0
+          },
+          "mexWins": [],
+          "mexLosses": []
+        },
+        "corrected": 1,
+        "lost": 0,
+        "work": {
+          "claude": {
+            "first": 5,
+            "last": 5,
+            "lookups": 16,
+            "secondSave": 0,
+            "medianMs": 17252.0,
+            "totalMs": 111294,
+            "tokens": {
+              "input_tokens": 44,
+              "cache_creation_input_tokens": 21067,
+              "cache_read_input_tokens": 58975,
+              "output_tokens": 9711
+            }
+          },
+          "codex": {
+            "first": 5,
+            "last": 6,
+            "lookups": 10,
+            "secondSave": 1,
+            "medianMs": 18094.0,
+            "totalMs": 148556,
+            "tokens": {
+              "input_tokens": 173011,
+              "cached_input_tokens": 144864,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 3689,
+              "reasoning_output_tokens": 1931
+            }
+          }
+        }
+      },
+      "reference": {
+        "first": {
+          "passes": 12,
+          "total": 12,
+          "checks": 96,
+          "denominator": 96,
+          "bothHosts": 6,
+          "byRepo": {
+            "click": [
+              2,
+              2
+            ],
+            "otel-python-contrib": [
+              6,
+              6
+            ],
+            "sqlfluff": [
+              4,
+              4
+            ]
+          },
+          "misses": [],
+          "mexVsArm": {
+            "better": 0,
+            "same": 10,
+            "worse": 2
+          },
+          "pairedByTask": {
+            "better": 0,
+            "same": 4,
+            "worse": 2
+          },
+          "mexWins": [],
+          "mexLosses": [
+            "claude/h04",
+            "codex/h03"
+          ]
+        },
+        "last": {
+          "passes": 12,
+          "total": 12,
+          "checks": 96,
+          "denominator": 96,
+          "bothHosts": 6,
+          "byRepo": {
+            "click": [
+              2,
+              2
+            ],
+            "otel-python-contrib": [
+              6,
+              6
+            ],
+            "sqlfluff": [
+              4,
+              4
+            ]
+          },
+          "misses": [],
+          "mexVsArm": {
+            "better": 0,
+            "same": 11,
+            "worse": 1
+          },
+          "pairedByTask": {
+            "better": 0,
+            "same": 5,
+            "worse": 1
+          },
+          "mexWins": [],
+          "mexLosses": [
+            "claude/h04"
+          ]
+        },
+        "corrected": 0,
+        "lost": 0,
+        "work": {
+          "claude": {
+            "first": 6,
+            "last": 6,
+            "lookups": 19,
+            "secondSave": 0,
+            "medianMs": 17099.5,
+            "totalMs": 118279,
+            "tokens": {
+              "input_tokens": 46,
+              "cache_creation_input_tokens": 22588,
+              "cache_read_input_tokens": 61147,
+              "output_tokens": 10729
+            }
+          },
+          "codex": {
+            "first": 6,
+            "last": 6,
+            "lookups": 12,
+            "secondSave": 1,
+            "medianMs": 19281.0,
+            "totalMs": 132972,
+            "tokens": {
+              "input_tokens": 219665,
+              "cached_input_tokens": 183048,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 2425,
+              "reasoning_output_tokens": 642
+            }
+          }
+        }
+      }
+    },
+    "final": {
+      "plain": {
+        "first": {
+          "passes": 18,
+          "total": 26,
+          "checks": 144,
+          "denominator": 190,
+          "bothHosts": 8,
+          "byRepo": {
+            "click": [
+              3,
+              6
+            ],
+            "otel-python-contrib": [
+              9,
+              12
+            ],
+            "sqlfluff": [
+              6,
+              8
+            ]
+          },
+          "misses": [
+            "claude/h03",
+            "claude/h04",
+            "codex/h03",
+            "claude/h07",
+            "claude/h08",
+            "claude/h13",
+            "codex/h07",
+            "codex/h13"
+          ],
+          "mexVsArm": {
+            "better": 4,
+            "same": 21,
+            "worse": 1
+          },
+          "pairedByTask": {
+            "better": 2,
+            "same": 10,
+            "worse": 1
+          },
+          "mexWins": [
+            "claude/h03",
+            "codex/h03",
+            "claude/h07",
+            "codex/h07"
+          ],
+          "mexLosses": [
+            "claude/h09"
+          ]
+        },
+        "last": {
+          "passes": 18,
+          "total": 26,
+          "checks": 154,
+          "denominator": 190,
+          "bothHosts": 8,
+          "byRepo": {
+            "click": [
+              3,
+              6
+            ],
+            "otel-python-contrib": [
+              9,
+              12
+            ],
+            "sqlfluff": [
+              6,
+              8
+            ]
+          },
+          "misses": [
+            "claude/h03",
+            "claude/h04",
+            "codex/h03",
+            "claude/h07",
+            "claude/h08",
+            "claude/h13",
+            "codex/h07",
+            "codex/h13"
+          ],
+          "mexVsArm": {
+            "better": 5,
+            "same": 21,
+            "worse": 0
+          },
+          "pairedByTask": {
+            "better": 3,
+            "same": 10,
+            "worse": 0
+          },
+          "mexWins": [
+            "claude/h03",
+            "codex/h03",
+            "claude/h07",
+            "codex/h07",
+            "codex/h13"
+          ],
+          "mexLosses": []
+        },
+        "corrected": 0,
+        "lost": 0,
+        "work": {
+          "claude": {
+            "first": 8,
+            "last": 8,
+            "lookups": 38,
+            "secondSave": 3,
+            "medianMs": 18965,
+            "totalMs": 339648,
+            "tokens": {
+              "input_tokens": 100,
+              "cache_creation_input_tokens": 58903,
+              "cache_read_input_tokens": 137973,
+              "output_tokens": 34298
+            }
+          },
+          "codex": {
+            "first": 10,
+            "last": 10,
+            "lookups": 30,
+            "secondSave": 3,
+            "medianMs": 22679,
+            "totalMs": 375671,
+            "tokens": {
+              "input_tokens": 482207,
+              "cached_input_tokens": 419068,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 9891,
+              "reasoning_output_tokens": 5098
+            }
+          }
+        }
+      },
+      "beta2": {
+        "first": {
+          "passes": 20,
+          "total": 26,
+          "checks": 152,
+          "denominator": 190,
+          "bothHosts": 8,
+          "byRepo": {
+            "click": [
+              4,
+              6
+            ],
+            "otel-python-contrib": [
+              9,
+              12
+            ],
+            "sqlfluff": [
+              7,
+              8
+            ]
+          },
+          "misses": [
+            "claude/h04",
+            "codex/h03",
+            "claude/h08",
+            "claude/h13",
+            "codex/h07",
+            "codex/h13"
+          ],
+          "mexVsArm": {
+            "better": 2,
+            "same": 23,
+            "worse": 1
+          },
+          "pairedByTask": {
+            "better": 2,
+            "same": 10,
+            "worse": 1
+          },
+          "mexWins": [
+            "codex/h03",
+            "codex/h07"
+          ],
+          "mexLosses": [
+            "claude/h09"
+          ]
+        },
+        "last": {
+          "passes": 20,
+          "total": 26,
+          "checks": 162,
+          "denominator": 190,
+          "bothHosts": 8,
+          "byRepo": {
+            "click": [
+              4,
+              6
+            ],
+            "otel-python-contrib": [
+              9,
+              12
+            ],
+            "sqlfluff": [
+              7,
+              8
+            ]
+          },
+          "misses": [
+            "claude/h04",
+            "codex/h03",
+            "claude/h08",
+            "claude/h13",
+            "codex/h07",
+            "codex/h13"
+          ],
+          "mexVsArm": {
+            "better": 3,
+            "same": 23,
+            "worse": 0
+          },
+          "pairedByTask": {
+            "better": 3,
+            "same": 10,
+            "worse": 0
+          },
+          "mexWins": [
+            "codex/h03",
+            "codex/h07",
+            "codex/h13"
+          ],
+          "mexLosses": []
+        },
+        "corrected": 0,
+        "lost": 0,
+        "work": {
+          "claude": {
+            "first": 10,
+            "last": 10,
+            "lookups": 38,
+            "secondSave": 1,
+            "medianMs": 23638,
+            "totalMs": 287742,
+            "tokens": {
+              "input_tokens": 96,
+              "cache_creation_input_tokens": 55359,
+              "cache_read_input_tokens": 130964,
+              "output_tokens": 28460
+            }
+          },
+          "codex": {
+            "first": 10,
+            "last": 10,
+            "lookups": 30,
+            "secondSave": 3,
+            "medianMs": 22679,
+            "totalMs": 375671,
+            "tokens": {
+              "input_tokens": 482207,
+              "cached_input_tokens": 419068,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 9891,
+              "reasoning_output_tokens": 5098
+            }
+          }
+        }
+      },
+      "mex": {
+        "first": {
+          "passes": 21,
+          "total": 26,
+          "checks": 165,
+          "denominator": 190,
+          "bothHosts": 9,
+          "byRepo": {
+            "click": [
+              5,
+              6
+            ],
+            "otel-python-contrib": [
+              9,
+              12
+            ],
+            "sqlfluff": [
+              7,
+              8
+            ]
+          },
+          "misses": [
+            "claude/h04",
+            "codex/h13",
+            "claude/h08",
+            "claude/h09",
+            "claude/h13"
+          ],
+          "mexVsArm": {
+            "better": 0,
+            "same": 26,
+            "worse": 0
+          },
+          "pairedByTask": {
+            "better": 0,
+            "same": 13,
+            "worse": 0
+          },
+          "mexWins": [],
+          "mexLosses": []
+        },
+        "last": {
+          "passes": 23,
+          "total": 26,
+          "checks": 178,
+          "denominator": 190,
+          "bothHosts": 10,
+          "byRepo": {
+            "click": [
+              5,
+              6
+            ],
+            "otel-python-contrib": [
+              10,
+              12
+            ],
+            "sqlfluff": [
+              8,
+              8
+            ]
+          },
+          "misses": [
+            "claude/h04",
+            "claude/h08",
+            "claude/h13"
+          ],
+          "mexVsArm": {
+            "better": 0,
+            "same": 26,
+            "worse": 0
+          },
+          "pairedByTask": {
+            "better": 0,
+            "same": 13,
+            "worse": 0
+          },
+          "mexWins": [],
+          "mexLosses": []
+        },
+        "corrected": 2,
+        "lost": 0,
+        "work": {
+          "claude": {
+            "first": 9,
+            "last": 10,
+            "lookups": 40,
+            "secondSave": 1,
+            "medianMs": 25004,
+            "totalMs": 331547,
+            "tokens": {
+              "input_tokens": 112,
+              "cache_creation_input_tokens": 61546,
+              "cache_read_input_tokens": 172568,
+              "output_tokens": 33349
+            }
+          },
+          "codex": {
+            "first": 12,
+            "last": 13,
+            "lookups": 31,
+            "secondSave": 1,
+            "medianMs": 25089,
+            "totalMs": 299498,
+            "tokens": {
+              "input_tokens": 478969,
+              "cached_input_tokens": 390105,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 7129,
+              "reasoning_output_tokens": 2827
+            }
+          }
+        }
+      },
+      "reference": {
+        "first": {
+          "passes": 19,
+          "total": 26,
+          "checks": 156,
+          "denominator": 190,
+          "bothHosts": 8,
+          "byRepo": {
+            "click": [
+              4,
+              6
+            ],
+            "otel-python-contrib": [
+              7,
+              12
+            ],
+            "sqlfluff": [
+              8,
+              8
+            ]
+          },
+          "misses": [
+            "codex/h04",
+            "claude/h08",
+            "claude/h11",
+            "claude/h13",
+            "codex/h08",
+            "codex/h12",
+            "codex/h13"
+          ],
+          "mexVsArm": {
+            "better": 4,
+            "same": 20,
+            "worse": 2
+          },
+          "pairedByTask": {
+            "better": 3,
+            "same": 9,
+            "worse": 1
+          },
+          "mexWins": [
+            "codex/h04",
+            "claude/h11",
+            "codex/h08",
+            "codex/h12"
+          ],
+          "mexLosses": [
+            "claude/h04",
+            "claude/h09"
+          ]
+        },
+        "last": {
+          "passes": 19,
+          "total": 26,
+          "checks": 164,
+          "denominator": 190,
+          "bothHosts": 6,
+          "byRepo": {
+            "click": [
+              4,
+              6
+            ],
+            "otel-python-contrib": [
+              8,
+              12
+            ],
+            "sqlfluff": [
+              7,
+              8
+            ]
+          },
+          "misses": [
+            "codex/h01",
+            "codex/h03",
+            "codex/h04",
+            "claude/h08",
+            "claude/h11",
+            "claude/h13",
+            "codex/h12"
+          ],
+          "mexVsArm": {
+            "better": 5,
+            "same": 20,
+            "worse": 1
+          },
+          "pairedByTask": {
+            "better": 4,
+            "same": 9,
+            "worse": 0
+          },
+          "mexWins": [
+            "codex/h01",
+            "codex/h03",
+            "codex/h04",
+            "claude/h11",
+            "codex/h12"
+          ],
+          "mexLosses": [
+            "claude/h04"
+          ]
+        },
+        "corrected": 2,
+        "lost": 2,
+        "work": {
+          "claude": {
+            "first": 10,
+            "last": 10,
+            "lookups": 43,
+            "secondSave": 2,
+            "medianMs": 29845,
+            "totalMs": 329339,
+            "tokens": {
+              "input_tokens": 114,
+              "cache_creation_input_tokens": 62343,
+              "cache_read_input_tokens": 177873,
+              "output_tokens": 32962
+            }
+          },
+          "codex": {
+            "first": 9,
+            "last": 9,
+            "lookups": 32,
+            "secondSave": 4,
+            "medianMs": 25520,
+            "totalMs": 361077,
+            "tokens": {
+              "input_tokens": 516410,
+              "cached_input_tokens": 446705,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 10096,
+              "reasoning_output_tokens": 5287
+            }
+          }
+        }
+      }
+    },
+    "finalRepeat": {
+      "plain": {
+        "first": {
+          "passes": 10,
+          "total": 12,
+          "checks": 94,
+          "denominator": 96,
+          "bothHosts": 5,
+          "byRepo": {
+            "click": [
+              2,
+              2
+            ],
+            "otel-python-contrib": [
+              6,
+              6
+            ],
+            "sqlfluff": [
+              2,
+              4
+            ]
+          },
+          "misses": [
+            "claude/h03",
+            "codex/h03"
+          ],
+          "mexVsArm": {
+            "better": 1,
+            "same": 10,
+            "worse": 1
+          },
+          "pairedByTask": {
+            "better": 1,
+            "same": 4,
+            "worse": 1
+          },
+          "mexWins": [
+            "claude/h03"
+          ],
+          "mexLosses": [
+            "claude/h04"
+          ]
+        },
+        "last": {
+          "passes": 10,
+          "total": 12,
+          "checks": 94,
+          "denominator": 96,
+          "bothHosts": 5,
+          "byRepo": {
+            "click": [
+              2,
+              2
+            ],
+            "otel-python-contrib": [
+              6,
+              6
+            ],
+            "sqlfluff": [
+              2,
+              4
+            ]
+          },
+          "misses": [
+            "claude/h03",
+            "codex/h03"
+          ],
+          "mexVsArm": {
+            "better": 2,
+            "same": 9,
+            "worse": 1
+          },
+          "pairedByTask": {
+            "better": 1,
+            "same": 4,
+            "worse": 1
+          },
+          "mexWins": [
+            "claude/h03",
+            "codex/h03"
+          ],
+          "mexLosses": [
+            "claude/h04"
+          ]
+        },
+        "corrected": 0,
+        "lost": 0,
+        "work": {
+          "claude": {
+            "first": 5,
+            "last": 5,
+            "lookups": 17,
+            "secondSave": 0,
+            "medianMs": 17576.5,
+            "totalMs": 109612,
+            "tokens": {
+              "input_tokens": 44,
+              "cache_creation_input_tokens": 23303,
+              "cache_read_input_tokens": 62873,
+              "output_tokens": 9805
+            }
+          },
+          "codex": {
+            "first": 5,
+            "last": 5,
+            "lookups": 10,
+            "secondSave": 0,
+            "medianMs": 16722.5,
+            "totalMs": 116214,
+            "tokens": {
+              "input_tokens": 169852,
+              "cached_input_tokens": 141289,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 2033,
+              "reasoning_output_tokens": 535
+            }
+          }
+        }
+      },
+      "beta2": {
+        "first": {
+          "passes": 11,
+          "total": 12,
+          "checks": 95,
+          "denominator": 96,
+          "bothHosts": 5,
+          "byRepo": {
+            "click": [
+              2,
+              2
+            ],
+            "otel-python-contrib": [
+              6,
+              6
+            ],
+            "sqlfluff": [
+              3,
+              4
+            ]
+          },
+          "misses": [
+            "codex/h03"
+          ],
+          "mexVsArm": {
+            "better": 0,
+            "same": 11,
+            "worse": 1
+          },
+          "pairedByTask": {
+            "better": 0,
+            "same": 5,
+            "worse": 1
+          },
+          "mexWins": [],
+          "mexLosses": [
+            "claude/h04"
+          ]
+        },
+        "last": {
+          "passes": 11,
+          "total": 12,
+          "checks": 95,
+          "denominator": 96,
+          "bothHosts": 5,
+          "byRepo": {
+            "click": [
+              2,
+              2
+            ],
+            "otel-python-contrib": [
+              6,
+              6
+            ],
+            "sqlfluff": [
+              3,
+              4
+            ]
+          },
+          "misses": [
+            "codex/h03"
+          ],
+          "mexVsArm": {
+            "better": 1,
+            "same": 10,
+            "worse": 1
+          },
+          "pairedByTask": {
+            "better": 1,
+            "same": 4,
+            "worse": 1
+          },
+          "mexWins": [
+            "codex/h03"
+          ],
+          "mexLosses": [
+            "claude/h04"
+          ]
+        },
+        "corrected": 0,
+        "lost": 0,
+        "work": {
+          "claude": {
+            "first": 6,
+            "last": 6,
+            "lookups": 16,
+            "secondSave": 0,
+            "medianMs": 18811.5,
+            "totalMs": 113109,
+            "tokens": {
+              "input_tokens": 46,
+              "cache_creation_input_tokens": 24175,
+              "cache_read_input_tokens": 68654,
+              "output_tokens": 10518
+            }
+          },
+          "codex": {
+            "first": 5,
+            "last": 5,
+            "lookups": 10,
+            "secondSave": 0,
+            "medianMs": 16722.5,
+            "totalMs": 116214,
+            "tokens": {
+              "input_tokens": 169852,
+              "cached_input_tokens": 141289,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 2033,
+              "reasoning_output_tokens": 535
+            }
+          }
+        }
+      },
+      "mex": {
+        "first": {
+          "passes": 10,
+          "total": 12,
+          "checks": 86,
+          "denominator": 96,
+          "bothHosts": 4,
+          "byRepo": {
+            "click": [
+              2,
+              2
+            ],
+            "otel-python-contrib": [
+              5,
+              6
+            ],
+            "sqlfluff": [
+              3,
+              4
+            ]
+          },
+          "misses": [
+            "codex/h03",
+            "claude/h04"
+          ],
+          "mexVsArm": {
+            "better": 0,
+            "same": 12,
+            "worse": 0
+          },
+          "pairedByTask": {
+            "better": 0,
+            "same": 6,
+            "worse": 0
+          },
+          "mexWins": [],
+          "mexLosses": []
+        },
+        "last": {
+          "passes": 11,
+          "total": 12,
+          "checks": 95,
+          "denominator": 96,
+          "bothHosts": 5,
+          "byRepo": {
+            "click": [
+              2,
+              2
+            ],
+            "otel-python-contrib": [
+              5,
+              6
+            ],
+            "sqlfluff": [
+              4,
+              4
+            ]
+          },
+          "misses": [
+            "claude/h04"
+          ],
+          "mexVsArm": {
+            "better": 0,
+            "same": 12,
+            "worse": 0
+          },
+          "pairedByTask": {
+            "better": 0,
+            "same": 6,
+            "worse": 0
+          },
+          "mexWins": [],
+          "mexLosses": []
+        },
+        "corrected": 1,
+        "lost": 0,
+        "work": {
+          "claude": {
+            "first": 5,
+            "last": 5,
+            "lookups": 16,
+            "secondSave": 0,
+            "medianMs": 17252.0,
+            "totalMs": 111294,
+            "tokens": {
+              "input_tokens": 44,
+              "cache_creation_input_tokens": 21067,
+              "cache_read_input_tokens": 58975,
+              "output_tokens": 9711
+            }
+          },
+          "codex": {
+            "first": 5,
+            "last": 6,
+            "lookups": 10,
+            "secondSave": 1,
+            "medianMs": 18094.0,
+            "totalMs": 148556,
+            "tokens": {
+              "input_tokens": 173011,
+              "cached_input_tokens": 144864,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 3689,
+              "reasoning_output_tokens": 1931
+            }
+          }
+        }
+      },
+      "reference": {
+        "first": {
+          "passes": 12,
+          "total": 12,
+          "checks": 96,
+          "denominator": 96,
+          "bothHosts": 6,
+          "byRepo": {
+            "click": [
+              2,
+              2
+            ],
+            "otel-python-contrib": [
+              6,
+              6
+            ],
+            "sqlfluff": [
+              4,
+              4
+            ]
+          },
+          "misses": [],
+          "mexVsArm": {
+            "better": 0,
+            "same": 10,
+            "worse": 2
+          },
+          "pairedByTask": {
+            "better": 0,
+            "same": 4,
+            "worse": 2
+          },
+          "mexWins": [],
+          "mexLosses": [
+            "claude/h04",
+            "codex/h03"
+          ]
+        },
+        "last": {
+          "passes": 12,
+          "total": 12,
+          "checks": 96,
+          "denominator": 96,
+          "bothHosts": 6,
+          "byRepo": {
+            "click": [
+              2,
+              2
+            ],
+            "otel-python-contrib": [
+              6,
+              6
+            ],
+            "sqlfluff": [
+              4,
+              4
+            ]
+          },
+          "misses": [],
+          "mexVsArm": {
+            "better": 0,
+            "same": 11,
+            "worse": 1
+          },
+          "pairedByTask": {
+            "better": 0,
+            "same": 5,
+            "worse": 1
+          },
+          "mexWins": [],
+          "mexLosses": [
+            "claude/h04"
+          ]
+        },
+        "corrected": 0,
+        "lost": 0,
+        "work": {
+          "claude": {
+            "first": 6,
+            "last": 6,
+            "lookups": 19,
+            "secondSave": 0,
+            "medianMs": 17099.5,
+            "totalMs": 118279,
+            "tokens": {
+              "input_tokens": 46,
+              "cache_creation_input_tokens": 22588,
+              "cache_read_input_tokens": 61147,
+              "output_tokens": 10729
+            }
+          },
+          "codex": {
+            "first": 6,
+            "last": 6,
+            "lookups": 12,
+            "secondSave": 1,
+            "medianMs": 19281.0,
+            "totalMs": 132972,
+            "tokens": {
+              "input_tokens": 219665,
+              "cached_input_tokens": 183048,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 2425,
+              "reasoning_output_tokens": 642
+            }
+          }
+        }
+      }
+    }
+  },
+  "exposure": {
+    "beta2": {
+      "claude-code": {
+        "positive": [
+          "h02",
+          "h03",
+          "h07",
+          "h08"
+        ],
+        "negative": [
+          "h02",
+          "h03",
+          "h07",
+          "h08"
+        ],
+        "clean": [],
+        "silent": [],
+        "promptLines": 33,
+        "negativeLines": 33,
+        "noReceipt": 0
+      },
+      "codex": {
+        "positive": [],
+        "negative": [],
+        "clean": [],
+        "silent": [],
+        "promptLines": 0,
+        "negativeLines": 0,
+        "noReceipt": 0
+      }
+    },
+    "development": {
+      "claude-code": {
+        "positive": [
+          "h01",
+          "h02",
+          "h03",
+          "h05",
+          "h08",
+          "h10",
+          "h13"
+        ],
+        "negative": [
+          "h03",
+          "h05",
+          "h07",
+          "h08",
+          "h10",
+          "h13"
+        ],
+        "clean": [
+          "h01",
+          "h02"
+        ],
+        "silent": [
+          "h02"
+        ],
+        "promptLines": 29,
+        "negativeLines": 26,
+        "noReceipt": 0
+      },
+      "codex": {
+        "positive": [
+          "h01",
+          "h02",
+          "h03",
+          "h05",
+          "h08",
+          "h10",
+          "h13"
+        ],
+        "negative": [
+          "h03",
+          "h05",
+          "h08",
+          "h10",
+          "h13"
+        ],
+        "clean": [
+          "h01",
+          "h02"
+        ],
+        "silent": [
+          "h02"
+        ],
+        "promptLines": 26,
+        "negativeLines": 24,
+        "noReceipt": 0
+      }
+    },
+    "revised": {
+      "claude-code": {
+        "positive": [
+          "h01",
+          "h02",
+          "h03",
+          "h05",
+          "h07",
+          "h08",
+          "h10",
+          "h13"
+        ],
+        "negative": [
+          "h03",
+          "h05",
+          "h10",
+          "h13"
+        ],
+        "clean": [
+          "h01",
+          "h02",
+          "h07",
+          "h08"
+        ],
+        "silent": [
+          "h01",
+          "h02",
+          "h07",
+          "h08"
+        ],
+        "promptLines": 31,
+        "negativeLines": 21,
+        "noReceipt": 0
+      },
+      "codex": {
+        "positive": [
+          "h01",
+          "h02",
+          "h03",
+          "h05",
+          "h07",
+          "h08",
+          "h10",
+          "h13"
+        ],
+        "negative": [
+          "h03",
+          "h05",
+          "h10",
+          "h13"
+        ],
+        "clean": [
+          "h01",
+          "h02",
+          "h07",
+          "h08"
+        ],
+        "silent": [
+          "h01",
+          "h02",
+          "h07",
+          "h08"
+        ],
+        "promptLines": 31,
+        "negativeLines": 21,
+        "noReceipt": 0
+      }
+    },
+    "final": {
+      "claude-code": {
+        "positive": [
+          "h01",
+          "h02",
+          "h03",
+          "h05",
+          "h07",
+          "h08",
+          "h10",
+          "h13"
+        ],
+        "negative": [
+          "h03",
+          "h05",
+          "h10",
+          "h13"
+        ],
+        "clean": [
+          "h01",
+          "h02",
+          "h07",
+          "h08"
+        ],
+        "silent": [
+          "h01",
+          "h02",
+          "h07",
+          "h08"
+        ],
+        "promptLines": 31,
+        "negativeLines": 21,
+        "noReceipt": 0
+      },
+      "codex": {
+        "positive": [
+          "h01",
+          "h02",
+          "h03",
+          "h05",
+          "h07",
+          "h08",
+          "h10",
+          "h13"
+        ],
+        "negative": [
+          "h03",
+          "h05",
+          "h10",
+          "h13"
+        ],
+        "clean": [
+          "h01",
+          "h02",
+          "h07",
+          "h08"
+        ],
+        "silent": [
+          "h01",
+          "h02",
+          "h07",
+          "h08"
+        ],
+        "promptLines": 30,
+        "negativeLines": 21,
+        "noReceipt": 0
+      }
+    }
+  }
+}

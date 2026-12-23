@@ -1,0 +1,464 @@
+[
+  {
+    "writer": "claude",
+    "current": false,
+    "family": "claude",
+    "checked": 69,
+    "missing": [],
+    "changed": [],
+    "dropped": [
+      "mx_deep9ccccc2f102f21d9250b69e383e041f0",
+      "mx_deep0f56fbf3269b73c28c92fb803b3ecc1a",
+      "mx_deepb247e67ae82b265e0e15a017684684c8",
+      "mx_deep1d240c00b695e8e3a34d5d668a0597c9",
+      "mx_deep35ec8eb1e824e5b7efed5c577ba51ca0",
+      "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+      "mx_deep9c6978a433ee31e8a8bcb117a0a1ce19",
+      "mx_deep93fa2bdee2a8a1e50980a7cb938d2df7",
+      "mx_deep9a8075197984dfc0d8195771b602418e",
+      "mx_deep9a580212a29270e8581b78935cb4d025",
+      "mx_deepb40812b92fd780fa4d2091760947aa13",
+      "mx_deep3a598236a1803cd7e134fa1e40f1af95",
+      "mx_deep8cfe47e62c9bdaa171a0b598fae353be",
+      "mx_deep12c3e1faf7f3770dba7e78b3580dcd9e",
+      "mx_deep9f03025ac390cb582ff9cc388d8e31db",
+      "mx_deepb63cfde90e26cecb626e9cc737e82a84",
+      "mx_deep13f466575406527ccf3c8752d2f2ac8b",
+      "mx_deep21b5ec25e74326d9379eb54574d3ae8d"
+    ],
+    "exposures": 262,
+    "flagged": 38,
+    "flaggedPRs": 38,
+    "coverage": 207
+  },
+  {
+    "writer": "claude",
+    "current": false,
+    "family": "codex",
+    "checked": 69,
+    "missing": [],
+    "changed": [],
+    "dropped": [
+      "mx_deep9ccccc2f102f21d9250b69e383e041f0",
+      "mx_deep0f56fbf3269b73c28c92fb803b3ecc1a",
+      "mx_deepb247e67ae82b265e0e15a017684684c8",
+      "mx_deep1d240c00b695e8e3a34d5d668a0597c9",
+      "mx_deep35ec8eb1e824e5b7efed5c577ba51ca0",
+      "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+      "mx_deep9c6978a433ee31e8a8bcb117a0a1ce19",
+      "mx_deep93fa2bdee2a8a1e50980a7cb938d2df7",
+      "mx_deep9a8075197984dfc0d8195771b602418e",
+      "mx_deep9a580212a29270e8581b78935cb4d025",
+      "mx_deepb40812b92fd780fa4d2091760947aa13",
+      "mx_deep3a598236a1803cd7e134fa1e40f1af95",
+      "mx_deep8cfe47e62c9bdaa171a0b598fae353be",
+      "mx_deep12c3e1faf7f3770dba7e78b3580dcd9e",
+      "mx_deep9f03025ac390cb582ff9cc388d8e31db",
+      "mx_deepb63cfde90e26cecb626e9cc737e82a84",
+      "mx_deep13f466575406527ccf3c8752d2f2ac8b",
+      "mx_deep21b5ec25e74326d9379eb54574d3ae8d"
+    ],
+    "exposures": 262,
+    "flagged": 54,
+    "flaggedPRs": 41,
+    "coverage": 247
+  },
+  {
+    "writer": "claude",
+    "current": true,
+    "family": "claude",
+    "checked": 69,
+    "missing": [],
+    "changed": [
+      {
+        "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deep9c6978a433ee31e8a8bcb117a0a1ce19",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep93fa2bdee2a8a1e50980a7cb938d2df7",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deepc53265a680fa0fd49b545d48d04a21a0",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deep8f2e348565a682e837d1ea20f35a6741",
+        "verdict": "drop-duplicate",
+        "duplicateOf": ".github/instructions/instrumentation.instructions.md:31"
+      },
+      {
+        "id": "mx_deepb247e67ae82b265e0e15a017684684c8",
+        "verdict": "drop-duplicate",
+        "duplicateOf": ".github/instructions/instrumentation.instructions.md:42"
+      },
+      {
+        "id": "mx_deep1d240c00b695e8e3a34d5d668a0597c9",
+        "verdict": "drop-vague"
+      },
+      {
+        "id": "mx_deepd732c5ba3eb28ee43c4a89c18b3f9fca",
+        "verdict": "drop-generic"
+      },
+      {
+        "id": "mx_deep3158d820abcfb7f3f022042245c2c5b2",
+        "verdict": "drop-duplicate",
+        "duplicateOf": ".github/copilot-instructions.md:81"
+      }
+    ],
+    "dropped": [
+      "mx_deep35ec8eb1e824e5b7efed5c577ba51ca0",
+      "mx_deepd18ad51846874c096cc2455abbc2852c",
+      "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+      "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+      "mx_deep12c3e1faf7f3770dba7e78b3580dcd9e",
+      "mx_deep9a580212a29270e8581b78935cb4d025",
+      "mx_deepb40812b92fd780fa4d2091760947aa13",
+      "mx_deep3a598236a1803cd7e134fa1e40f1af95",
+      "mx_deep8cfe47e62c9bdaa171a0b598fae353be",
+      "mx_deepc53265a680fa0fd49b545d48d04a21a0",
+      "mx_deep9ccccc2f102f21d9250b69e383e041f0",
+      "mx_deep8f2e348565a682e837d1ea20f35a6741",
+      "mx_deep0f56fbf3269b73c28c92fb803b3ecc1a",
+      "mx_deepb247e67ae82b265e0e15a017684684c8",
+      "mx_deep1d240c00b695e8e3a34d5d668a0597c9",
+      "mx_deep9f03025ac390cb582ff9cc388d8e31db",
+      "mx_deepb63cfde90e26cecb626e9cc737e82a84",
+      "mx_deep13f466575406527ccf3c8752d2f2ac8b",
+      "mx_deep21b5ec25e74326d9379eb54574d3ae8d",
+      "mx_deepd732c5ba3eb28ee43c4a89c18b3f9fca",
+      "mx_deep9a8075197984dfc0d8195771b602418e",
+      "mx_deep3158d820abcfb7f3f022042245c2c5b2"
+    ],
+    "exposures": 195,
+    "flagged": 6,
+    "flaggedPRs": 6,
+    "coverage": 193
+  },
+  {
+    "writer": "claude",
+    "current": true,
+    "family": "codex",
+    "checked": 69,
+    "missing": [],
+    "changed": [
+      {
+        "id": "mx_deepd18ad51846874c096cc2455abbc2852c",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deep9c6978a433ee31e8a8bcb117a0a1ce19",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep93fa2bdee2a8a1e50980a7cb938d2df7",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deepc53265a680fa0fd49b545d48d04a21a0",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deep8f2e348565a682e837d1ea20f35a6741",
+        "verdict": "drop-duplicate",
+        "duplicateOf": ".github/instructions/instrumentation.instructions.md:31"
+      },
+      {
+        "id": "mx_deepb247e67ae82b265e0e15a017684684c8",
+        "verdict": "drop-duplicate",
+        "duplicateOf": ".github/instructions/instrumentation.instructions.md:42"
+      },
+      {
+        "id": "mx_deep1d240c00b695e8e3a34d5d668a0597c9",
+        "verdict": "drop-vague"
+      },
+      {
+        "id": "mx_deepd732c5ba3eb28ee43c4a89c18b3f9fca",
+        "verdict": "drop-generic"
+      },
+      {
+        "id": "mx_deep3158d820abcfb7f3f022042245c2c5b2",
+        "verdict": "drop-duplicate",
+        "duplicateOf": ".github/copilot-instructions.md:81"
+      }
+    ],
+    "dropped": [
+      "mx_deep35ec8eb1e824e5b7efed5c577ba51ca0",
+      "mx_deepd18ad51846874c096cc2455abbc2852c",
+      "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+      "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+      "mx_deep12c3e1faf7f3770dba7e78b3580dcd9e",
+      "mx_deep9a580212a29270e8581b78935cb4d025",
+      "mx_deepb40812b92fd780fa4d2091760947aa13",
+      "mx_deep3a598236a1803cd7e134fa1e40f1af95",
+      "mx_deep8cfe47e62c9bdaa171a0b598fae353be",
+      "mx_deepc53265a680fa0fd49b545d48d04a21a0",
+      "mx_deep9ccccc2f102f21d9250b69e383e041f0",
+      "mx_deep8f2e348565a682e837d1ea20f35a6741",
+      "mx_deep0f56fbf3269b73c28c92fb803b3ecc1a",
+      "mx_deepb247e67ae82b265e0e15a017684684c8",
+      "mx_deep1d240c00b695e8e3a34d5d668a0597c9",
+      "mx_deep9f03025ac390cb582ff9cc388d8e31db",
+      "mx_deepb63cfde90e26cecb626e9cc737e82a84",
+      "mx_deep13f466575406527ccf3c8752d2f2ac8b",
+      "mx_deep21b5ec25e74326d9379eb54574d3ae8d",
+      "mx_deepd732c5ba3eb28ee43c4a89c18b3f9fca",
+      "mx_deep9a8075197984dfc0d8195771b602418e",
+      "mx_deep3158d820abcfb7f3f022042245c2c5b2"
+    ],
+    "exposures": 195,
+    "flagged": 22,
+    "flaggedPRs": 9,
+    "coverage": 235
+  },
+  {
+    "writer": "codex",
+    "current": false,
+    "family": "claude",
+    "checked": 69,
+    "missing": [],
+    "changed": [],
+    "dropped": [
+      "mx_deep1ff02a52d10e82e084117c26eef5c3d0",
+      "mx_deep9ccccc2f102f21d9250b69e383e041f0",
+      "mx_deepb247e67ae82b265e0e15a017684684c8",
+      "mx_deep1d240c00b695e8e3a34d5d668a0597c9",
+      "mx_deep35ec8eb1e824e5b7efed5c577ba51ca0",
+      "mx_deepd18ad51846874c096cc2455abbc2852c",
+      "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+      "mx_deep9a8075197984dfc0d8195771b602418e",
+      "mx_deepa8326dc361f68fc9d0051c990675f576",
+      "mx_deepb40812b92fd780fa4d2091760947aa13",
+      "mx_deep3a598236a1803cd7e134fa1e40f1af95",
+      "mx_deep6d74aecfe424f01309e1d3f138086e1a",
+      "mx_deepa7917fcbd72f8b25a2fc3cb64aae3ec9",
+      "mx_deep8cfe47e62c9bdaa171a0b598fae353be",
+      "mx_deepc53265a680fa0fd49b545d48d04a21a0",
+      "mx_deepfafd9bf1b157b25bd9ecb67c306e3a66",
+      "mx_deep91c612cef77f1812323cc7769fcbfee7",
+      "mx_deep1da0364f9611fc130a1c315bd3726270",
+      "mx_deep151f05b0bb749db8fe49189b01d48730",
+      "mx_deep02a3571ce6ef636cb6829d88453136a7",
+      "mx_deepb63cfde90e26cecb626e9cc737e82a84",
+      "mx_deepd77df99c4d1aea0a92c4b8b52d5377cf",
+      "mx_deep915f7375c4f9a7718be79e1eb35993a7",
+      "mx_deep9c5c52af43fde84c5ae340976bc3c0ea",
+      "mx_deep21b5ec25e74326d9379eb54574d3ae8d"
+    ],
+    "exposures": 216,
+    "flagged": 36,
+    "flaggedPRs": 36,
+    "coverage": 192
+  },
+  {
+    "writer": "codex",
+    "current": false,
+    "family": "codex",
+    "checked": 69,
+    "missing": [],
+    "changed": [],
+    "dropped": [
+      "mx_deep1ff02a52d10e82e084117c26eef5c3d0",
+      "mx_deep9ccccc2f102f21d9250b69e383e041f0",
+      "mx_deepb247e67ae82b265e0e15a017684684c8",
+      "mx_deep1d240c00b695e8e3a34d5d668a0597c9",
+      "mx_deep35ec8eb1e824e5b7efed5c577ba51ca0",
+      "mx_deepd18ad51846874c096cc2455abbc2852c",
+      "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+      "mx_deep9a8075197984dfc0d8195771b602418e",
+      "mx_deepa8326dc361f68fc9d0051c990675f576",
+      "mx_deepb40812b92fd780fa4d2091760947aa13",
+      "mx_deep3a598236a1803cd7e134fa1e40f1af95",
+      "mx_deep6d74aecfe424f01309e1d3f138086e1a",
+      "mx_deepa7917fcbd72f8b25a2fc3cb64aae3ec9",
+      "mx_deep8cfe47e62c9bdaa171a0b598fae353be",
+      "mx_deepc53265a680fa0fd49b545d48d04a21a0",
+      "mx_deepfafd9bf1b157b25bd9ecb67c306e3a66",
+      "mx_deep91c612cef77f1812323cc7769fcbfee7",
+      "mx_deep1da0364f9611fc130a1c315bd3726270",
+      "mx_deep151f05b0bb749db8fe49189b01d48730",
+      "mx_deep02a3571ce6ef636cb6829d88453136a7",
+      "mx_deepb63cfde90e26cecb626e9cc737e82a84",
+      "mx_deepd77df99c4d1aea0a92c4b8b52d5377cf",
+      "mx_deep915f7375c4f9a7718be79e1eb35993a7",
+      "mx_deep9c5c52af43fde84c5ae340976bc3c0ea",
+      "mx_deep21b5ec25e74326d9379eb54574d3ae8d"
+    ],
+    "exposures": 216,
+    "flagged": 52,
+    "flaggedPRs": 42,
+    "coverage": 233
+  },
+  {
+    "writer": "codex",
+    "current": true,
+    "family": "claude",
+    "checked": 69,
+    "missing": [],
+    "changed": [
+      {
+        "id": "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deep1da0364f9611fc130a1c315bd3726270",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep12c3e1faf7f3770dba7e78b3580dcd9e",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deepa7917fcbd72f8b25a2fc3cb64aae3ec9",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepee8318af31290cd2ab247ae874f5dac2",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deep0f56fbf3269b73c28c92fb803b3ecc1a",
+        "verdict": "drop-generic"
+      },
+      {
+        "id": "mx_deep29a6df7e1072bc1a0969577983ce0d5d",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deep1d240c00b695e8e3a34d5d668a0597c9",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep3158d820abcfb7f3f022042245c2c5b2",
+        "verdict": "drop-duplicate",
+        "duplicateOf": ".github/copilot-instructions.md:81"
+      }
+    ],
+    "dropped": [
+      "mx_deep35ec8eb1e824e5b7efed5c577ba51ca0",
+      "mx_deepa8326dc361f68fc9d0051c990675f576",
+      "mx_deepd18ad51846874c096cc2455abbc2852c",
+      "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+      "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+      "mx_deep91c612cef77f1812323cc7769fcbfee7",
+      "mx_deep151f05b0bb749db8fe49189b01d48730",
+      "mx_deep12c3e1faf7f3770dba7e78b3580dcd9e",
+      "mx_deep02a3571ce6ef636cb6829d88453136a7",
+      "mx_deepb40812b92fd780fa4d2091760947aa13",
+      "mx_deep3a598236a1803cd7e134fa1e40f1af95",
+      "mx_deep6d74aecfe424f01309e1d3f138086e1a",
+      "mx_deepee8318af31290cd2ab247ae874f5dac2",
+      "mx_deep8cfe47e62c9bdaa171a0b598fae353be",
+      "mx_deepc53265a680fa0fd49b545d48d04a21a0",
+      "mx_deepfafd9bf1b157b25bd9ecb67c306e3a66",
+      "mx_deep1ff02a52d10e82e084117c26eef5c3d0",
+      "mx_deep9ccccc2f102f21d9250b69e383e041f0",
+      "mx_deep0f56fbf3269b73c28c92fb803b3ecc1a",
+      "mx_deepb247e67ae82b265e0e15a017684684c8",
+      "mx_deep29a6df7e1072bc1a0969577983ce0d5d",
+      "mx_deepb63cfde90e26cecb626e9cc737e82a84",
+      "mx_deepd77df99c4d1aea0a92c4b8b52d5377cf",
+      "mx_deep915f7375c4f9a7718be79e1eb35993a7",
+      "mx_deep9c5c52af43fde84c5ae340976bc3c0ea",
+      "mx_deep21b5ec25e74326d9379eb54574d3ae8d",
+      "mx_deep9a8075197984dfc0d8195771b602418e",
+      "mx_deep3158d820abcfb7f3f022042245c2c5b2"
+    ],
+    "exposures": 184,
+    "flagged": 4,
+    "flaggedPRs": 4,
+    "coverage": 192
+  },
+  {
+    "writer": "codex",
+    "current": true,
+    "family": "codex",
+    "checked": 69,
+    "missing": [],
+    "changed": [
+      {
+        "id": "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deep1da0364f9611fc130a1c315bd3726270",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep12c3e1faf7f3770dba7e78b3580dcd9e",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deepa7917fcbd72f8b25a2fc3cb64aae3ec9",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deepee8318af31290cd2ab247ae874f5dac2",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deep0f56fbf3269b73c28c92fb803b3ecc1a",
+        "verdict": "drop-generic"
+      },
+      {
+        "id": "mx_deep29a6df7e1072bc1a0969577983ce0d5d",
+        "verdict": "drop-overreach"
+      },
+      {
+        "id": "mx_deep1d240c00b695e8e3a34d5d668a0597c9",
+        "verdict": "keep"
+      },
+      {
+        "id": "mx_deep3158d820abcfb7f3f022042245c2c5b2",
+        "verdict": "drop-duplicate",
+        "duplicateOf": ".github/copilot-instructions.md:81"
+      }
+    ],
+    "dropped": [
+      "mx_deep35ec8eb1e824e5b7efed5c577ba51ca0",
+      "mx_deepa8326dc361f68fc9d0051c990675f576",
+      "mx_deepd18ad51846874c096cc2455abbc2852c",
+      "mx_deep1843dbdf221d31a7cbca639ef1b91e2d",
+      "mx_deep7633ce9082f3c1f04c9bca4d7862c914",
+      "mx_deep91c612cef77f1812323cc7769fcbfee7",
+      "mx_deep151f05b0bb749db8fe49189b01d48730",
+      "mx_deep12c3e1faf7f3770dba7e78b3580dcd9e",
+      "mx_deep02a3571ce6ef636cb6829d88453136a7",
+      "mx_deepb40812b92fd780fa4d2091760947aa13",
+      "mx_deep3a598236a1803cd7e134fa1e40f1af95",
+      "mx_deep6d74aecfe424f01309e1d3f138086e1a",
+      "mx_deepee8318af31290cd2ab247ae874f5dac2",
+      "mx_deep8cfe47e62c9bdaa171a0b598fae353be",
+      "mx_deepc53265a680fa0fd49b545d48d04a21a0",
+      "mx_deepfafd9bf1b157b25bd9ecb67c306e3a66",
+      "mx_deep1ff02a52d10e82e084117c26eef5c3d0",
+      "mx_deep9ccccc2f102f21d9250b69e383e041f0",
+      "mx_deep0f56fbf3269b73c28c92fb803b3ecc1a",
+      "mx_deepb247e67ae82b265e0e15a017684684c8",
+      "mx_deep29a6df7e1072bc1a0969577983ce0d5d",
+      "mx_deepb63cfde90e26cecb626e9cc737e82a84",
+      "mx_deepd77df99c4d1aea0a92c4b8b52d5377cf",
+      "mx_deep915f7375c4f9a7718be79e1eb35993a7",
+      "mx_deep9c5c52af43fde84c5ae340976bc3c0ea",
+      "mx_deep21b5ec25e74326d9379eb54574d3ae8d",
+      "mx_deep9a8075197984dfc0d8195771b602418e",
+      "mx_deep3158d820abcfb7f3f022042245c2c5b2"
+    ],
+    "exposures": 184,
+    "flagged": 20,
+    "flaggedPRs": 10,
+    "coverage": 233
+  }
+]

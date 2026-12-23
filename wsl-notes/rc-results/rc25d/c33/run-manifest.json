@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "suite": "guard-c33",
+  "agent": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "timeoutMs": 600000,
+  "credential": "file",
+  "node": "v24.11.1",
+  "os": "linux",
+  "osRelease": "6.18.58.1-microsoft-standard-WSL2",
+  "arch": "x64",
+  "mexCommit": "6f8ba6e87ea734d00c9d64b9cdada9921d010e51",
+  "mexVersion": "0.9.0",
+  "fixtures": false,
+  "mexCliSha256": "32ec342696694d0afb0f5b0a26086ba0a4ac57c9cca82d486824684b5e0fc10c",
+  "prices": {
+    "profile": "saved-session-reference-2026-11-16",
+    "date": "2026-11-16",
+    "source": "MEX saved-session reference rates from the delivery replay table. Codex uses the budget reference dated 2026-11-14."
+  },
+  "contrast": "learned-rules",
+  "learned": [
+    {
+      "name": "mx_guard6b936bed24f21a23d2.md",
+      "sha256": "4ab3b58446bfbd6adfba7234028a394152ebfb918f9527237512c7cd90e5d2fd"
+    }
+  ],
+  "checkpoints": true,
+  "forgetLearned": false,
+  "suiteSha256": "6f5df9e2227880beb7b9c083ea5e130113c0fa876de67e01d725aef02af0bd85",
+  "order": [
+    {
+      "task": "django-37274",
+      "arms": [
+        "mex",
+        "baseline"
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "codex",
+      "file": "recordings/codex-mex-django-37274.jsonl",
+      "subjectRepo": "django/django",
+      "commit": "c72f5fb4793f2cac66d76e3cbd590499ad85b89e",
+      "arm": "mex",
+      "task": "django-37274"
+    },
+    {
+      "agent": "codex",
+      "file": "recordings/codex-baseline-django-37274.jsonl",
+      "subjectRepo": "django/django",
+      "commit": "c72f5fb4793f2cac66d76e3cbd590499ad85b89e",
+      "arm": "baseline",
+      "task": "django-37274"
+    }
+  ],
+  "agentVersion": "codex-cli 0.179.0",
+  "hookRuntime": "native",
+  "refresh": [
+    {
+      "task": "django-37274",
+      "commit": "c72f5fb4793f2cac66d76e3cbd590499ad85b89e",
+      "checks": "80448eb4a68af82a57a35d3ce134049faa0a743122d970e73aafe84fec2bc6e4",
+      "index": 5683,
+      "files": 3028,
+      "ms": 17525.10431299999
+    },
+    {
+      "task": "django-37274",
+      "commit": "c72f5fb4793f2cac66d76e3cbd590499ad85b89e",
+      "checks": "ee38a50869b6effccbc5691db96a61f22e7080d43998cfe0cdef478f2175d2e1",
+      "index": 5683,
+      "files": 3028,
+      "ms": 15229.899329999986
+    }
+  ],
+  "setupMs": 32755.003642999975
+}

@@ -1,0 +1,132 @@
+[
+  {
+    "id": "16a58c11501650db26f94bcc",
+    "text": "Import existing attribute-key constants from the semantic-conventions package rather than spelling those keys out locally.",
+    "objection": "### OTEL47 (PR #4864, merged)\nPR title: fix(opentelemetry-instrumentation-logging): Promote `otel.event.name` to `LogRecord.event_name` in `_translate`\nFile: instrumentation/opentelemetry-instrumentation-logging/src/opentelemetry/instrumentation/logging/handler.py\n\ncan you leave a todo comment to remove the deprecated branch path before making the package stable?\n"
+  },
+  {
+    "id": "183a26948d053c0360c2140b",
+    "text": "Read the OpenTelemetry Contributor Guide at `open-telemetry/community:guides/contributor/README.md` before contributing.",
+    "objection": "### OTEL47 (PR #4864, merged)\nPR title: fix(opentelemetry-instrumentation-logging): Promote `otel.event.name` to `LogRecord.event_name` in `_translate`\nFile: instrumentation/opentelemetry-instrumentation-logging/src/opentelemetry/instrumentation/logging/handler.py\n\ncan you leave a todo comment to remove the deprecated branch path before making the package stable?\n"
+  },
+  {
+    "id": "28be45a49d8065a640e38f21",
+    "text": "Keep `allow_interspersed_args` disabled for groups.",
+    "objection": "### CLK64 (PR #3697, merged)\nPR title: Pre-8.5.0 release changelog and doc fixes\n\nIf we can leave the renaming of test files alone, I will merge this so we are all ready as splitting test files does not need a change log.\n"
+  },
+  {
+    "id": "32038d7c23415c18045242a6",
+    "text": "Put usage instructions in the main docstring rather than in the `CHANGES.md` entry.",
+    "objection": "### CLK64 (PR #3697, merged)\nPR title: Pre-8.5.0 release changelog and doc fixes\n\nIf we can leave the renaming of test files alone, I will merge this so we are all ready as splitting test files does not need a change log.\n"
+  },
+  {
+    "id": "3395ca7dd1eddf24875f0724",
+    "text": "Do not reintroduce `shell=True` in Click code.",
+    "objection": "### CLK64 (PR #3697, merged)\nPR title: Pre-8.5.0 release changelog and doc fixes\n\nIf we can leave the renaming of test files alone, I will merge this so we are all ready as splitting test files does not need a change log.\n"
+  },
+  {
+    "id": "456633515aaf323d37dac95b",
+    "text": "Open Click PRs from a fork owned by your own account rather than by another organization.",
+    "objection": "### CLK62 (PR #3697, merged)\nPR title: Pre-8.5.0 release changelog and doc fixes\n\n@kdeldycke I think we should leave test file names as is. The normal convention is test_module_name.py but since we are testing by function or class we should use test_ExactName.py. Then it is very clear what our structure is.\n"
+  },
+  {
+    "id": "4a160df6518bd5b3d43e9079",
+    "text": "Keep `UNSET` out of public inputs and outputs, including `to_info_dict()` results and callback arguments.",
+    "objection": "### CLK64 (PR #3697, merged)\nPR title: Pre-8.5.0 release changelog and doc fixes\n\nIf we can leave the renaming of test files alone, I will merge this so we are all ready as splitting test files does not need a change log.\n"
+  },
+  {
+    "id": "4f985f80d63f13e2ca931f59",
+    "text": "Conform to the OpenTelemetry specification's functionality and behavior, but favor Python idioms over copying its API names and argument patterns.",
+    "objection": "### OTEL47 (PR #4864, merged)\nPR title: fix(opentelemetry-instrumentation-logging): Promote `otel.event.name` to `LogRecord.event_name` in `_translate`\nFile: instrumentation/opentelemetry-instrumentation-logging/src/opentelemetry/instrumentation/logging/handler.py\n\ncan you leave a todo comment to remove the deprecated branch path before making the package stable?\n"
+  },
+  {
+    "id": "500211b12bc6615722a53ea0",
+    "text": "Do not apply the ordinary constructor backward-compatibility rules to API Platform attributes; callers must use named arguments.",
+    "objection": "### API25 (PR #8427, merged)\nPR title: fix(serializer): discriminated input patch fix\n\nThanks — reviewed this against #8424 and this PR supersedes it: your branch already carries soyuka's commit `761563f` as its first commit, and generalizes it to cover the PATCH path that #8424 provably misses (at `AbstractItemNormalizer.php:267` the discriminator resolution is skipped entirely when `objectToPopulate !== null`, so the `$context['resource_class'] !== $type` guard never fires). #8424 will be closed as superseded once this lands — authorship is preserved either way.\n\nOne change requested before merge:\n\n```php\n$concreteClass = null !== $objectToPopulate ? $objectToPopulate::class : $type;\n```\n\nPlease use `$this->getObjectClass($objectToPopulate)` instead of `$objectToPopulate::class`.\n\n`AbstractItemNormalizer` pulls in `ClassInfoTrait` (`:68`) specifically to unwrap Doctrine proxies, and uses it everywhere else it needs a class name — `:91`, `:106`, `:149`. With `input: SomeEntity::class` where the provider returns a managed reference, `::class` yields `Proxies\\__CG__\\SomeEntity`, which then gets pinned into `$context['resource_class']` and breaks every downstream `propertyMetadataFactory->create()` call. Narrow scenario, but it is exactly what the helper exists to prevent.\n\nNon-blocking, but worth a look while you are in there: the new `Patch` on `ChannelResource` declares `output: NotificationChannelInput::class` while `processPatch()` returns a `ChannelResource`. That looks incoherent and unrelated to the input-side bug — is it load-bearing for the test, or carried over from your application?\n"
+  },
+  {
+    "id": "5d4337ebe30b19d41f570076",
+    "text": "For a tool or framework you maintain, prefer native instrumentation using the OpenTelemetry API directly to emit traces, metrics, and logs over adding a contrib package.",
+    "objection": "### OTEL47 (PR #4864, merged)\nPR title: fix(opentelemetry-instrumentation-logging): Promote `otel.event.name` to `LogRecord.event_name` in `_translate`\nFile: instrumentation/opentelemetry-instrumentation-logging/src/opentelemetry/instrumentation/logging/handler.py\n\ncan you leave a todo comment to remove the deprecated branch path before making the package stable?\n"
+  },
+  {
+    "id": "73e351cde6b9ed5a135992f6",
+    "text": "Keep `allow_interspersed_args` disabled for groups.",
+    "objection": "### CLK62 (PR #3697, merged)\nPR title: Pre-8.5.0 release changelog and doc fixes\n\n@kdeldycke I think we should leave test file names as is. The normal convention is test_module_name.py but since we are testing by function or class we should use test_ExactName.py. Then it is very clear what our structure is.\n"
+  },
+  {
+    "id": "7b50406489eca766f31a4fd0",
+    "text": "Leave the changelog unchanged for test-suite-only pull requests.",
+    "objection": "### CLK64 (PR #3697, merged)\nPR title: Pre-8.5.0 release changelog and doc fixes\n\nIf we can leave the renaming of test files alone, I will merge this so we are all ready as splitting test files does not need a change log.\n"
+  },
+  {
+    "id": "7cca4b59480f47115328b989",
+    "text": "serverless edge functions for custom business logic in `functions/`.",
+    "objection": "### INS543 (PR #1971, merged)\nPR title: docs: agents-only pointer to agents.insforge.dev on introduction page\n\n## Review: agents-only pointer to agents.insforge.dev on introduction page\n\n**Summary:** Docs-only change adding a `<Visibility for=\"agents\">` block (mirrored across 4 locales) that routes coding agents to `agents.insforge.dev`; the syntax is correct and renders as claimed, but pointing the **auth/credential step** at a partner-controlled third-party domain is a security concern that should be repointed to first-party before merge.\n\n**Requirements context:** No `/docs/superpowers/` (or `.internal/docs/specs/`) spec matches this change — it's a partner-integration doc edit, so I'm assessing against the PR description and its linked companion PR (InsForge/insforge-cloud#620, \"changes 1–2\"). This is change 3 of 3 of the same rollout; I raise the same auth-route concern I raised on #620 for consistency.\n\n---\n\n### Critical\n\n**Security — `docs/introduction.mdx:23` (and identical `docs/es/`, `docs/zh/`, `docs/zh-Hant` introductions:23)**\n\nThe block routes the agent's auth/credential workflow to a third-party, partner-controlled domain:\n\n```\n...continue to [auth.md](https://agents.insforge.dev/auth.md).\n```\n\n`agents.insforge.dev` is served from Sherpa's edge (CNAME `edge.withsherpa.ai`) and, per this PR's own description, \"content is under partner control going forward.\" Every other agent-facing link in these docs points at first-party `insforge.dev` — the hidden agent notice two lines above (`introduction.mdx:19`) itself directs agents to the canonical first-party `https://insforge.dev/skill.md`. `auth.md` is the most sensitive doc in the flow: coding agents fetch and *execute* it verbatim at the moment a user creates/connects a project and handles credentials. A third-party doc surface with no integrity or drift control at that exact step is a prompt-injection / credential-exfil surface into every agent that follows these docs.\n\nThe byte-identical check in the PR (2026-08-16) is a point-in-time snapshot, not an enforced invariant — it doesn't constrain what the partner serves tomorrow, and the PR explicitly cedes ongoing control.\n\n**Fix (trivial):** repoint the auth link to the first-party canonical, which per #620's `agents.md` is served identically at `https://insforge.dev/auth.md`:\n\n```\n...continue to [auth.md](https://insforge.dev/auth.md).\n```\n\nApply in all four locale files. The task-router pointer (`agents.insforge.dev/` root, below) is separable and lower-risk — see Suggestion.\n\n### Suggestion\n\n- **Security / durability — the `[InsForge for agents](https://agents.insforge.dev/)` root link (same lines).** This routing/discovery surface is far lower blast radius than the auth step, so it needn't block. But it's still a partner-controlled domain that InsForge's canonical agent docs now depend on. Consider (a) drift-monitoring on the served content, and/or (b) hosting the task-router under a first-party path so the whole agent journey stays on `insforge.dev`. At minimum, track this dependency somewhere durable rather than only in the PR body.\n- **F\n…[cut]\n"
+  },
+  {
+    "id": "80758a04a16105f9ab656710",
+    "text": "Open Click PRs from a fork owned by your own account rather than by another organization.",
+    "objection": "### CLK64 (PR #3697, merged)\nPR title: Pre-8.5.0 release changelog and doc fixes\n\nIf we can leave the renaming of test files alone, I will merge this so we are all ready as splitting test files does not need a change log.\n"
+  },
+  {
+    "id": "8097e4df77db90f569ec19da",
+    "text": "serverless edge functions for custom business logic in `functions/`.",
+    "objection": "### INS541 (PR #1971, merged)\nPR title: docs: agents-only pointer to agents.insforge.dev on introduction page\n\n**Summary**\nThis change is close, but it only updates the English introduction page and leaves the localized introduction pages missing the same agent-only workflow block.\n\n**Requirements context**\nI based intent on the PR description plus the repo’s documented docs i18n rules in `.codex/skills/insforge-dev/docs/DOCS_I18N.md`, which state that non-default locale trees mirror the English page structure and that translated pages should preserve the same MDX structure with only natural-language text changed. `docs/docs.json` also exposes `introduction` in all four languages (`introduction`, `es/introduction`, `zh/introduction`, `zh-Hant/introduction`), so this guidance applies to the localized introduction pages as well.\n\n**Findings**\n\n**Critical**\n- `docs/introduction.mdx:22-24`, `docs/es/introduction.mdx:18-22`, `docs/zh/introduction.mdx:18-22`, `docs/zh-Hant/introduction.mdx:18-22` — The new agent-only workflow pointer is added only to English. The repo’s i18n guidance requires locale trees to mirror English structure, and these locale pages are live nav entries, so agents opening the Spanish, Simplified Chinese, or Traditional Chinese introduction pages will not see the new routing/auth guidance the PR is meant to introduce.\n\n**Suggestion**\n- (none)\n\n**Information**\n- `docs/introduction.mdx:22-24` — No separate security-relevant or performance-relevant issues stood out here; this is static MDX content with no new dynamic inputs or hot-path behavior.\n\n**Verdict**\n`request_changes`\n"
+  },
+  {
+    "id": "8142ac3532a0267941f9957d",
+    "text": "Express alternatives directly as arguments to `Delimited` instead of adding a `OneOf` solely to group them.",
+    "objection": "### SQL113 (PR #8187, merged)\nPR title: fix(sparksql): allow expression values in SET statements\n\nHi @Otto-Deviant1904 , I think this PR has drifted too far from the original SparkSQL grammar fix. Allowing `SET key = <expression>` seemed like it should stay mostly dialect-local, but this now introduces shared parser behavior, serializer changes, and Rust parser plumbing, which makes the review surface much larger than it needs to be.\n\nAlso, I found a concrete regression in the new core parser path: the newline/non-code terminator handling in src/sqlfluff/core/parser/match_algorithms.py drops nested bracket matches that `Anything()` is supposed to preserve. In practice, the new branch zeroes out `inner_matches` and never carries bracket structure forward, whereas the existing keyword-terminator path does. \n\nI’d strongly suggest to explore whether this can be reduced back toward a narrower dialect-level solution.\n\n@keraion  - your thoughts?\n"
+  },
+  {
+    "id": "9613a37dae3b2d245746d646",
+    "text": "Do not reintroduce `shell=True` in Click code.",
+    "objection": "### CLK62 (PR #3697, merged)\nPR title: Pre-8.5.0 release changelog and doc fixes\n\n@kdeldycke I think we should leave test file names as is. The normal convention is test_module_name.py but since we are testing by function or class we should use test_ExactName.py. Then it is very clear what our structure is.\n"
+  },
+  {
+    "id": "9ed2ecf93197cfb665e8e01a",
+    "text": "Add appropriate tests for every contribution, following the test README; write unit tests for new features.",
+    "objection": "### INS541 (PR #1971, merged)\nPR title: docs: agents-only pointer to agents.insforge.dev on introduction page\n\n**Summary**\nThis change is close, but it only updates the English introduction page and leaves the localized introduction pages missing the same agent-only workflow block.\n\n**Requirements context**\nI based intent on the PR description plus the repo’s documented docs i18n rules in `.codex/skills/insforge-dev/docs/DOCS_I18N.md`, which state that non-default locale trees mirror the English page structure and that translated pages should preserve the same MDX structure with only natural-language text changed. `docs/docs.json` also exposes `introduction` in all four languages (`introduction`, `es/introduction`, `zh/introduction`, `zh-Hant/introduction`), so this guidance applies to the localized introduction pages as well.\n\n**Findings**\n\n**Critical**\n- `docs/introduction.mdx:22-24`, `docs/es/introduction.mdx:18-22`, `docs/zh/introduction.mdx:18-22`, `docs/zh-Hant/introduction.mdx:18-22` — The new agent-only workflow pointer is added only to English. The repo’s i18n guidance requires locale trees to mirror English structure, and these locale pages are live nav entries, so agents opening the Spanish, Simplified Chinese, or Traditional Chinese introduction pages will not see the new routing/auth guidance the PR is meant to introduce.\n\n**Suggestion**\n- (none)\n\n**Information**\n- `docs/introduction.mdx:22-24` — No separate security-relevant or performance-relevant issues stood out here; this is static MDX content with no new dynamic inputs or hot-path behavior.\n\n**Verdict**\n`request_changes`\n"
+  },
+  {
+    "id": "a25cd079bc69904b2bf975ee",
+    "text": "Keep `UNSET` out of public inputs and outputs, including `to_info_dict()` results and callback arguments.",
+    "objection": "### CLK62 (PR #3697, merged)\nPR title: Pre-8.5.0 release changelog and doc fixes\n\n@kdeldycke I think we should leave test file names as is. The normal convention is test_module_name.py but since we are testing by function or class we should use test_ExactName.py. Then it is very clear what our structure is.\n"
+  },
+  {
+    "id": "b145b382c086a3366d7ef89c",
+    "text": "Add `from __future__ import annotations` where new annotations use built-in generics or `| None`.",
+    "objection": "### OTEL47 (PR #4864, merged)\nPR title: fix(opentelemetry-instrumentation-logging): Promote `otel.event.name` to `LogRecord.event_name` in `_translate`\nFile: instrumentation/opentelemetry-instrumentation-logging/src/opentelemetry/instrumentation/logging/handler.py\n\ncan you leave a todo comment to remove the deprecated branch path before making the package stable?\n"
+  },
+  {
+    "id": "b3065252e1ea2bf506c43c44",
+    "text": "When adding instrumentation for a library you maintain, put the OpenTelemetry instrumentation in the library itself rather than creating an `opentelemetry-instrumentation-*` package here.",
+    "objection": "### OTEL47 (PR #4864, merged)\nPR title: fix(opentelemetry-instrumentation-logging): Promote `otel.event.name` to `LogRecord.event_name` in `_translate`\nFile: instrumentation/opentelemetry-instrumentation-logging/src/opentelemetry/instrumentation/logging/handler.py\n\ncan you leave a todo comment to remove the deprecated branch path before making the package stable?\n"
+  },
+  {
+    "id": "bd53cea6ce316b6854bb1941",
+    "text": "Implement HTTP helpers that are not specific to one instrumentation in `opentelemetry-util-http`, not in individual instrumentor packages.",
+    "objection": "### OTEL47 (PR #4864, merged)\nPR title: fix(opentelemetry-instrumentation-logging): Promote `otel.event.name` to `LogRecord.event_name` in `_translate`\nFile: instrumentation/opentelemetry-instrumentation-logging/src/opentelemetry/instrumentation/logging/handler.py\n\ncan you leave a todo comment to remove the deprecated branch path before making the package stable?\n"
+  },
+  {
+    "id": "c4c5d3d7a769b70998594011",
+    "text": "Add appropriate tests for every contribution, following the test README; write unit tests for new features.",
+    "objection": "### INS543 (PR #1971, merged)\nPR title: docs: agents-only pointer to agents.insforge.dev on introduction page\n\n## Review: agents-only pointer to agents.insforge.dev on introduction page\n\n**Summary:** Docs-only change adding a `<Visibility for=\"agents\">` block (mirrored across 4 locales) that routes coding agents to `agents.insforge.dev`; the syntax is correct and renders as claimed, but pointing the **auth/credential step** at a partner-controlled third-party domain is a security concern that should be repointed to first-party before merge.\n\n**Requirements context:** No `/docs/superpowers/` (or `.internal/docs/specs/`) spec matches this change — it's a partner-integration doc edit, so I'm assessing against the PR description and its linked companion PR (InsForge/insforge-cloud#620, \"changes 1–2\"). This is change 3 of 3 of the same rollout; I raise the same auth-route concern I raised on #620 for consistency.\n\n---\n\n### Critical\n\n**Security — `docs/introduction.mdx:23` (and identical `docs/es/`, `docs/zh/`, `docs/zh-Hant` introductions:23)**\n\nThe block routes the agent's auth/credential workflow to a third-party, partner-controlled domain:\n\n```\n...continue to [auth.md](https://agents.insforge.dev/auth.md).\n```\n\n`agents.insforge.dev` is served from Sherpa's edge (CNAME `edge.withsherpa.ai`) and, per this PR's own description, \"content is under partner control going forward.\" Every other agent-facing link in these docs points at first-party `insforge.dev` — the hidden agent notice two lines above (`introduction.mdx:19`) itself directs agents to the canonical first-party `https://insforge.dev/skill.md`. `auth.md` is the most sensitive doc in the flow: coding agents fetch and *execute* it verbatim at the moment a user creates/connects a project and handles credentials. A third-party doc surface with no integrity or drift control at that exact step is a prompt-injection / credential-exfil surface into every agent that follows these docs.\n\nThe byte-identical check in the PR (2026-08-16) is a point-in-time snapshot, not an enforced invariant — it doesn't constrain what the partner serves tomorrow, and the PR explicitly cedes ongoing control.\n\n**Fix (trivial):** repoint the auth link to the first-party canonical, which per #620's `agents.md` is served identically at `https://insforge.dev/auth.md`:\n\n```\n...continue to [auth.md](https://insforge.dev/auth.md).\n```\n\nApply in all four locale files. The task-router pointer (`agents.insforge.dev/` root, below) is separable and lower-risk — see Suggestion.\n\n### Suggestion\n\n- **Security / durability — the `[InsForge for agents](https://agents.insforge.dev/)` root link (same lines).** This routing/discovery surface is far lower blast radius than the auth step, so it needn't block. But it's still a partner-controlled domain that InsForge's canonical agent docs now depend on. Consider (a) drift-monitoring on the served content, and/or (b) hosting the task-router under a first-party path so the whole agent journey stays on `insforge.dev`. At minimum, track this dependency somewhere durable rather than only in the PR body.\n- **F\n…[cut]\n"
+  },
+  {
+    "id": "c59a15be76c0b9d65eae77cd",
+    "text": "Put usage instructions in the main docstring rather than in the `CHANGES.md` entry.",
+    "objection": "### CLK62 (PR #3697, merged)\nPR title: Pre-8.5.0 release changelog and doc fixes\n\n@kdeldycke I think we should leave test file names as is. The normal convention is test_module_name.py but since we are testing by function or class we should use test_ExactName.py. Then it is very clear what our structure is.\n"
+  },
+  {
+    "id": "ceabd558c031b6a8bfcbae7b",
+    "text": "Put component unit tests in the component's own test directory, such as `src/Doctrine/Common/Tests` or `src/JsonApi/Tests/`, rather than the top-level test suite.",
+    "objection": "### API25 (PR #8427, merged)\nPR title: fix(serializer): discriminated input patch fix\n\nThanks — reviewed this against #8424 and this PR supersedes it: your branch already carries soyuka's commit `761563f` as its first commit, and generalizes it to cover the PATCH path that #8424 provably misses (at `AbstractItemNormalizer.php:267` the discriminator resolution is skipped entirely when `objectToPopulate !== null`, so the `$context['resource_class'] !== $type` guard never fires). #8424 will be closed as superseded once this lands — authorship is preserved either way.\n\nOne change requested before merge:\n\n```php\n$concreteClass = null !== $objectToPopulate ? $objectToPopulate::class : $type;\n```\n\nPlease use `$this->getObjectClass($objectToPopulate)` instead of `$objectToPopulate::class`.\n\n`AbstractItemNormalizer` pulls in `ClassInfoTrait` (`:68`) specifically to unwrap Doctrine proxies, and uses it everywhere else it needs a class name — `:91`, `:106`, `:149`. With `input: SomeEntity::class` where the provider returns a managed reference, `::class` yields `Proxies\\__CG__\\SomeEntity`, which then gets pinned into `$context['resource_class']` and breaks every downstream `propertyMetadataFactory->create()` call. Narrow scenario, but it is exactly what the helper exists to prevent.\n\nNon-blocking, but worth a look while you are in there: the new `Patch` on `ChannelResource` declares `output: NotificationChannelInput::class` while `processPatch()` returns a `ChannelResource`. That looks incoherent and unrelated to the input-side bug — is it load-bearing for the test, or carried over from your application?\n"
+  },
+  {
+    "id": "d577f7021fda1461bbc1d699",
+    "text": "Let exceptions from the instrumented SDK or other non-OTel code propagate through OTel wrappers and hooks.",
+    "objection": "### OTEL47 (PR #4864, merged)\nPR title: fix(opentelemetry-instrumentation-logging): Promote `otel.event.name` to `LogRecord.event_name` in `_translate`\nFile: instrumentation/opentelemetry-instrumentation-logging/src/opentelemetry/instrumentation/logging/handler.py\n\ncan you leave a todo comment to remove the deprecated branch path before making the package stable?\n"
+  }
+]

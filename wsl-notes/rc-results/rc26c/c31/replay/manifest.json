@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "subjects": [
+    {
+      "repo": "novuhq/novu",
+      "commit": "cf875fce446410807aa4dc166d2891d4ba65d1e9",
+      "files": {}
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "codex",
+      "file": "sessions/codex-baseline-novu-chat-reopen.jsonl",
+      "repo": "novuhq/novu",
+      "commit": "cf875fce446410807aa4dc166d2891d4ba65d1e9",
+      "arm": "baseline",
+      "task": "novu-chat-reopen",
+      "entries": []
+    },
+    {
+      "agent": "codex",
+      "file": "sessions/codex-mex-novu-chat-reopen.jsonl",
+      "repo": "novuhq/novu",
+      "commit": "cf875fce446410807aa4dc166d2891d4ba65d1e9",
+      "arm": "mex",
+      "task": "novu-chat-reopen",
+      "entries": []
+    }
+  ],
+  "files": {
+    "sessions/codex-baseline-novu-chat-reopen.jsonl": "a0c1bcc06a8c9c97efe71ad200794024faebaf17b1ec563a9bc69d37300d23bb",
+    "sessions/codex-mex-novu-chat-reopen.jsonl": "5daceac542fdec5d1989901573dd0654a911d61b84ea430402523d63e99903f2"
+  }
+}

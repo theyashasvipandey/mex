@@ -1,0 +1,3975 @@
+{
+  "ok": true,
+  "source": "native",
+  "entries": [
+    {
+      "id": "mx_fact00d1c3f40b86f8603b37bfc1c3df5aeb",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact00d1c3f40b86f8603b37bfc1c3df5aeb.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:ccfde19cb2383667e67e34e49cf5d1cf8ed79b28f8bda9956f89d53c57e06e5e",
+      "one_line": "`packages/shared` never imports `@novu/application-generic`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_fact0289de8cd9c2a5b8d3800dcd2663f8d3",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact0289de8cd9c2a5b8d3800dcd2663f8d3.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:942e21f5d92a4a4603db74255f0dddd00dc999f87816418e26b71ed96f56db57",
+      "one_line": "`libs/internal-sdk/src/react-query/contextsCreate.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact03360c4408e2d2df65a09768c1a37d90",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact03360c4408e2d2df65a09768c1a37d90.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:6031c51a62dfce499b63cfa8c9b100567e91d09503d0b278cb92950e2ac4c6d7",
+      "one_line": "`libs/internal-sdk/src/react-query/contextsRetrieve.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact0bd47719a88a11c680317d61f2a6eca4",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact0bd47719a88a11c680317d61f2a6eca4.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:fd92edccbad1cf4cb400849f90f77fa20369d3c564eaea53701ea9b9e26f0865",
+      "one_line": "Files under `libs/internal-sdk/src/types/` are generated; don't edit them by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 11
+        }
+      ]
+    },
+    {
+      "id": "mx_fact0cffd852c06d5260aba7e38666d97a27",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact0cffd852c06d5260aba7e38666d97a27.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:164da7f03a2bafd41eedfbf6fcde1952716cf57b2af4c9050d2ff21a4f399ce0",
+      "one_line": "`libs/dal` never imports `@novu/application-generic`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_fact0dd16cbcba6beebe76c6b6258193ac81",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact0dd16cbcba6beebe76c6b6258193ac81.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:7b618903d8a68a18546822db3c6ebd52c647e264aba0e0fb122e4b48d62c6d3a",
+      "one_line": "`libs/testing` never imports `@novu/api-service`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_fact0e2772bfe9384e77f42268199baa4474",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact0e2772bfe9384e77f42268199baa4474.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:53521a9d7dd8bdc0f4c7996323a7e58229948c98e844786c08a5182ce8205644",
+      "one_line": "`libs/internal-sdk/src/react-query/agentsIntegrationsUpdate.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact0f4c2e706b40766333a1dc2ea2011dae",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact0f4c2e706b40766333a1dc2ea2011dae.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:a0cd45120230b06be184621c6713451ddca70f3d35b9592767a9b507003f67df",
+      "one_line": "`libs/internal-sdk/src/react-query/channelConnectionsCreate.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact11f175629f6e94c71d2fae11ec86c7d6",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact11f175629f6e94c71d2fae11ec86c7d6.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:9402fdb0bdf6b5bbb2a69ea4a199869eb44ed306cf352c5e91b8a4d483743024",
+      "one_line": "`libs/internal-sdk/src/react-query/agentsRetrieve.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact19a1c5ce150bcaafb83b81c35540b293",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact19a1c5ce150bcaafb83b81c35540b293.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:78add2df1bf35ba46cafdd30682c5f3bbc236612d6b915dc8e815a41278bc87f",
+      "one_line": "`libs/application-generic` never imports `@novu/ws`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_fact21fdf12478dac357f857d3b64d12c794",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact21fdf12478dac357f857d3b64d12c794.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:272fc66d366f0149c15b6496c0784a781e6d1442de832daf92f15f9940654d43",
+      "one_line": "`packages/shared` never imports `@novu/testing`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_fact278ee998bafae20e3f4480c1377c257b",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact278ee998bafae20e3f4480c1377c257b.md",
+      "kind": "fact",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:57eb0af9aaacf825528969342ba77edae0f4ef4a58841b4ec626a27acc56a73a",
+      "one_line": "`playground/agent-chat/.env.example` is a template for environment variables including NEXT_PUBLIC_NOVU_APP_ID, NEXT_PUBLIC_NOVU_SUBSCRIBER_ID, NEXT_PUBLIC_NOVU_AGENT_ID, NEXT_PUBLIC_NOVU_BACKEND_URL, NEXT_PUBLIC_NOVU_SOCKET_URL; check which env file is loaded before filling in values.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "source",
+          "role": "complete",
+          "status": "pass",
+          "now": "sha256:341bb52de5f039aa73eaca141aa934e8b8a1fe4e9b03b81c1e6c6009985943d4"
+        }
+      ]
+    },
+    {
+      "id": "mx_fact2cd903acc19b4a9d3894377554496977",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact2cd903acc19b4a9d3894377554496977.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:999ae1244a786387b3cb5d820253a6865b2a6b9a3bf1d0b4d919cd93d06abd5d",
+      "one_line": "`libs/internal-sdk/src/react-query/activityRequestsList.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact2d13c436f54663bd4a0b240f8ab6f54e",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact2d13c436f54663bd4a0b240f8ab6f54e.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:f654ba6b193dba65595edc8b0c7ed626496becafcd7a9fa1e2c52a65fe508abe",
+      "one_line": "`libs/internal-sdk/src/react-query/activityRequestsRetrieve.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact2dcc8937e0bf1e3edc71180b2462354a",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact2dcc8937e0bf1e3edc71180b2462354a.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:360dbb5381a94e1c9a0306d00259ca90034a02bd117df1e86a16c9b91403102c",
+      "one_line": "`packages/react` never imports `agent-chat`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_fact2de54cf703f6450b34eba1e00ab86ce7",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact2de54cf703f6450b34eba1e00ab86ce7.md",
+      "kind": "procedure",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:e9e5bc7d43d2263f733edac6f7ec043229216bc849e58877c96dcbe0cfdd0f64",
+      "one_line": "CI can run `pnpm run lint` and `pnpm run build` on matching pull request events (`.github/workflows/contributor-checks.yml`).",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "key",
+          "role": "complete",
+          "status": "pass",
+          "now": {
+            "branches": [
+              "next"
+            ]
+          }
+        },
+        {
+          "index": 1,
+          "kind": "command",
+          "role": "supporting",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 2,
+          "kind": "key",
+          "role": "complete",
+          "status": "pass",
+          "now": [
+            "check-contributor"
+          ]
+        },
+        {
+          "index": 3,
+          "kind": "key",
+          "role": "complete",
+          "status": "pass",
+          "now": "${{ steps.check.outputs.is_community }}"
+        },
+        {
+          "index": 4,
+          "kind": "key",
+          "role": "complete",
+          "status": "pass",
+          "now": "needs.check-contributor.outputs.is_community == 'true'"
+        },
+        {
+          "index": 5,
+          "kind": "command",
+          "role": "supporting",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 6,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 7,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        }
+      ]
+    },
+    {
+      "id": "mx_fact2fac68e56b3a83dd02f9a6d2ef479303",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact2fac68e56b3a83dd02f9a6d2ef479303.md",
+      "kind": "fact",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:5ff720cfc59d654cf70d884d93217e8c3fed6b2afec6865bd28d5544d5c2ef98",
+      "one_line": "`playground/nestjs/.env.example` is a template for environment variables NOVU_SECRET_KEY, NOVU_API_URL; check which env file is loaded before filling in values.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "source",
+          "role": "complete",
+          "status": "pass",
+          "now": "sha256:70b259d806ba80347ceed37072d26457ae19c9cc1ba4b96455e4316601658049"
+        }
+      ]
+    },
+    {
+      "id": "mx_fact329d65205704ccf409bdc9653521bf51",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact329d65205704ccf409bdc9653521bf51.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:bed07e3ec575988ae8e4268d8535357a3308b6cef177d55bda51570dd2f397db",
+      "one_line": "`packages/providers` never imports `@novu/application-generic`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_fact33651a765d06263c76ac5054878aea37",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact33651a765d06263c76ac5054878aea37.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:80a0386233c5da3f512b16487c4deb8dec15787088cdb55587308b5c2ed12a79",
+      "one_line": "`libs/internal-sdk/src/react-query/agentsIntegrationsCreate.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact35c916eafb488d661cc3bbb14df652d3",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact35c916eafb488d661cc3bbb14df652d3.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:a870d74e3482bad76d9dd0288bfdc047ab58e1dfa1f79339fe9e556759701d4e",
+      "one_line": "`packages/shared` never imports `@novu/providers`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_fact3680a66d2ccebe14dc59fbf0303b0981",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact3680a66d2ccebe14dc59fbf0303b0981.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:899895d9e063da9e74640698ef58c0b1648c601992cc2f2521d8e05edd5f0278",
+      "one_line": "`libs/internal-sdk/src/react-query/domainsAutoConfigureStart.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact3e6f6d030e3e9f6a34dc83b2978dce07",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact3e6f6d030e3e9f6a34dc83b2978dce07.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:34aae0a76180d75f40ab9e8910362252a1d63ef6e8bd0886e9201d1fcee7b6b1",
+      "one_line": "Files matching `**/*.core.ts` are generated; don't edit them by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 51
+        }
+      ]
+    },
+    {
+      "id": "mx_fact417fab1051d0a5a3caf3c325df00c70e",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact417fab1051d0a5a3caf3c325df00c70e.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:14db5224348010d6c7f5f787982458fb5c2951218b61c357d1e59f899d81ef37",
+      "one_line": "`libs/internal-sdk/src/react-query/channelConnectionsRetrieve.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact423186def755e49be8a02f060c30316a",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact423186def755e49be8a02f060c30316a.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:bffe174b99d0cdc5cff174a73cd8823203998a79b3c6c97b902da169bd5d4816",
+      "one_line": "`libs/internal-sdk/src/react-query/channelEndpointsUpdate.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact437f6ab58e2a24cda4867622e60d15d3",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact437f6ab58e2a24cda4867622e60d15d3.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:10b84cd401bd25ce12a4ece993691af30557c2d00a9aab6eae1c0084dfb1b5c4",
+      "one_line": "`libs/internal-sdk/src/react-query/channelEndpointsDelete.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact4548bc4bf92059bb1de202667c78e30f",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact4548bc4bf92059bb1de202667c78e30f.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:b7306b3a0d5e64f6c78663c79091071acd05c0ee6424642c7231615291f0bd8b",
+      "one_line": "`libs/internal-sdk/src/react-query/cancel.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact45f83943f57d66e442891ac188ecb48b",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact45f83943f57d66e442891ac188ecb48b.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:fb6ebbea32cc9e12e47ef5241820dd2281f2746ea6cc88d5d8a086abebe3b411",
+      "one_line": "`libs/application-generic` never imports `@novu/api-service`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_fact462b2d78cded321862e95dc4b5897d64",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact462b2d78cded321862e95dc4b5897d64.md",
+      "kind": "fact",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:a3b9ad8a9d9ce6dcc8d27f41c276ef257dfd3e9df143ceaa25bcf0d34bd168c3",
+      "one_line": "`docker/.env.example` is a template for environment variables including JWT_SECRET, STORE_ENCRYPTION_KEY, HOST_NAME, NODE_ENV, MONGO_MAX_POOL_SIZE; check which env file is loaded before filling in values.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "source",
+          "role": "complete",
+          "status": "pass",
+          "now": "sha256:593b276e60aa9465a94122e52f3442791c6109ab5812200961089a7f309fdb82"
+        }
+      ]
+    },
+    {
+      "id": "mx_fact4babd51746d2b6fc1bf930cc9d9e5389",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact4babd51746d2b6fc1bf930cc9d9e5389.md",
+      "kind": "fact",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:a965b89942c25c892370fb969485720981f85ac5e00c2b014284e2704f701ef0",
+      "one_line": "`docker/local/docker-compose.agent.yml` starts localstack, mongo, redis and clickhouse-server for local runs.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "key",
+          "role": "complete",
+          "status": "pass",
+          "now": "localstack/localstack:0.14.5"
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "complete",
+          "status": "pass",
+          "now": "mongo:8.0.17"
+        },
+        {
+          "index": 2,
+          "kind": "key",
+          "role": "complete",
+          "status": "pass",
+          "now": "redis"
+        },
+        {
+          "index": 3,
+          "kind": "key",
+          "role": "complete",
+          "status": "pass",
+          "now": "clickhouse/clickhouse-server:24.3-alpine"
+        }
+      ]
+    },
+    {
+      "id": "mx_fact4c07a4f651a92064b39e2b19dafce2bd",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact4c07a4f651a92064b39e2b19dafce2bd.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:847bda5674c4901e024881710a4bb15904cdbe88851d512e3bfbd601c361b5b6",
+      "one_line": "`libs/internal-sdk/src/react-query/channelEndpointsRetrieve.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact4cdcd56a6ecf289a3e16cf8ac0959079",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact4cdcd56a6ecf289a3e16cf8ac0959079.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:58f21a5976bc8a05112a537a5ec3dc0aa13f1f4b7a6030f8eb877652df866178",
+      "one_line": "`packages/js` never imports `@novu/react`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_fact5005585a766d1b22dc8123437feead48",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact5005585a766d1b22dc8123437feead48.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:907540b24542f070b02fd8363682bd3b167a48923f2024c8069acbd0c929ad60",
+      "one_line": "`libs/internal-sdk` never imports `@novu/api-service`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_fact5354e91c0f0c4184d4986cb7261bbdc6",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact5354e91c0f0c4184d4986cb7261bbdc6.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:3eb5cbf636bd492f62c4dbffe32e09886c23828dd71f9a5705631c32a60cba6b",
+      "one_line": "`packages/shared` never imports `@novu/dashboard`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_fact5501ad6df9f4a2c9467fed4fe35b5e6f",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact5501ad6df9f4a2c9467fed4fe35b5e6f.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:19ca8cd3883d7f3839bfb45640694b002b5070f3cbbf8e7a934b89dbd3c6b039",
+      "one_line": "`libs/internal-sdk` never imports `@novu/dashboard`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_fact57cf2d03741d03063b9fc56163a76a94",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact57cf2d03741d03063b9fc56163a76a94.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:faec85618d287db376fae7025fae63efcef620e549df03ecba3a3ca24c99e849",
+      "one_line": "`libs/internal-sdk/src/react-query/domainsAutoConfigureRetrieve.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact5a8157cd6ec10f2c88835e4fef640f35",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact5a8157cd6ec10f2c88835e4fef640f35.md",
+      "kind": "fact",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:a20b45a79f7e06be54ae53fd366d3c0a423f9495324e8cc3a32b6899115e8230",
+      "one_line": "Changes under `**/.husky/**` are reviewed by @novuhq/novu-infra in `.github/CODEOWNERS`.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact5c4e0c869f2ec415813a65f6c4cc0e8e",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact5c4e0c869f2ec415813a65f6c4cc0e8e.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:f6adb023d19abe81e73a211de5c39ce1bcb983444b0a023300fba80e33051945",
+      "one_line": "`packages/nextjs` never imports `playground/nextjs`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "relation",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_fact5f87168efe5d060bdb6ffa8b894de4f9",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact5f87168efe5d060bdb6ffa8b894de4f9.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:d615225d80b616e6e4a85e23ec6435e181a99c6b417ab1dde96d3b82767fcea8",
+      "one_line": "Files under `libs/internal-sdk/src/sdk/` are generated; don't edit them by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 35
+        }
+      ]
+    },
+    {
+      "id": "mx_fact618ab202e90290de240f2ff1333a5b9d",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact618ab202e90290de240f2ff1333a5b9d.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:0629f069eb52e960c1db8d7fbc97c384602e5ffc3e2cb21f4719d5dd55cd9093",
+      "one_line": "`libs/internal-sdk/src/hooks/hooks.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact65207cfabcf65b610cdcd29a988443c8",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact65207cfabcf65b610cdcd29a988443c8.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:ae534dc2089b3a4b3c1124ca2a1222020463ebc44bd1c0b8c496201b3e53dcd1",
+      "one_line": "`libs/internal-sdk/src/react-query/domainsCreate.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact6947b880d8bd0e658cbeded802600de0",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact6947b880d8bd0e658cbeded802600de0.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:7e67d9f98ee3c2e351e3a0627d0ea716764c034b4f235afcebb64c8f353e4b44",
+      "one_line": "`libs/internal-sdk/src/react-query/activityWorkflowRunsList.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact6a8dc1690218ee7798a2e0a7ceb3bca7",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact6a8dc1690218ee7798a2e0a7ceb3bca7.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:f9878045190b8eb62dbd4d0db7b9c0aaa463bf8551abe907bc84254acc0dc8f5",
+      "one_line": "`libs/internal-sdk/src/react-query/agentsCreate.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact6ba1b8bb50283ba7e8b7ecd098b20c8c",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact6ba1b8bb50283ba7e8b7ecd098b20c8c.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:91ff4acda01c310b52dd3a987df17c992d0eea21d1c65561a8671037eca14e37",
+      "one_line": "`libs/internal-sdk/src/hooks/index.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact6d8bc2cb06b1478b37db1fd97f04f0d8",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact6d8bc2cb06b1478b37db1fd97f04f0d8.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:fa74a27f90997c0a2d4df45cbe1a816129a40f22fc208aaea011f3959f3a4377",
+      "one_line": "`libs/internal-sdk/src/react-query/agentsIntegrationsDelete.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact70445e8de6f9b11269fac57ebd8316cc",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact70445e8de6f9b11269fac57ebd8316cc.md",
+      "kind": "fact",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:8fb38cbf9e4d0538219c9cb3935d622a359705ae7bdae71daff054db6e2459c0",
+      "one_line": "`apps/webhook/Dockerfile` builds on Node.js 22.23.0.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact710e6376efee1dc1f33de1a4811960ce",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact710e6376efee1dc1f33de1a4811960ce.md",
+      "kind": "fact",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:fe01eb42c8b7d9d278e8cb16c7da2523edbb0f7acb569278a1207f6a8a05bf43",
+      "one_line": "`.devcontainer/docker-compose.yml` starts mongo for local runs.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "key",
+          "role": "complete",
+          "status": "pass",
+          "now": "mongo:8.0.17"
+        }
+      ]
+    },
+    {
+      "id": "mx_fact715580e6d00fe2184a89d8a9b7b8e971",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact715580e6d00fe2184a89d8a9b7b8e971.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:290f3c00c4b98a73f6ed0da7c99daf652215b6a855f208edf255cf597d6a759d",
+      "one_line": "`libs/dal` never imports `@novu/worker`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_fact725c077dc5dbc896a89d7d8471547558",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact725c077dc5dbc896a89d7d8471547558.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:20f5933155183a81329fe3082c23a4f33df01fc32c962399d779fb99d833f782",
+      "one_line": "`libs/internal-sdk/src/core.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact754c5699192b61e81a34205ca1a94a26",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact754c5699192b61e81a34205ca1a94a26.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:d737e9b63adb7278b1526be55b1b0ff21c8808aaf88263a87f695b60fa974411",
+      "one_line": "`packages/framework` never imports `@novu/application-generic`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_fact76f7792650c78e70c72bb4f261000018",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact76f7792650c78e70c72bb4f261000018.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:1c2c2fc88dd6e835bcaf3fb86ff86017dd23e6f3040f92816898e21f2592f789",
+      "one_line": "`libs/internal-sdk/examples/trigger.example.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact7994b8d0a0edd2309ea861bfa5dc4167",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact7994b8d0a0edd2309ea861bfa5dc4167.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:ff981fa1d006fe8a179b73c970d11f78dccd28a9c3f9c2a9c6524cf642f55639",
+      "one_line": "`libs/internal-sdk/src/react-query/agentsUpdate.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact79d565713639b7e86003623adc919fac",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact79d565713639b7e86003623adc919fac.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:df5fac796ca72a01fcf767f447d50d4e3a53204d9288a30616cc78526b9c4912",
+      "one_line": "`libs/internal-sdk/src/react-query/activityTrack.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact79f69318dca6d22c860439e64632adb5",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact79f69318dca6d22c860439e64632adb5.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:2414f6d42d01c019f04bf93038bd15124fb7f59f2ec593aac96434fd29668f8b",
+      "one_line": "`libs/internal-sdk/src/react-query/_types.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact7a21693cbfd61a53a3a935979b2cfd53",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact7a21693cbfd61a53a3a935979b2cfd53.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:083a53aa1697a1e214bfcb65c261a3a049299ebee5e9f9fe43ab0436208ec975",
+      "one_line": "`libs/internal-sdk/src/react-query/activityWorkflowRunsRetrieve.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact7ae691301b28eb16f3e32bf22d80d195",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact7ae691301b28eb16f3e32bf22d80d195.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:41280135cf35998474a2945928065441a9dbb1ee6bb6a6c6a6005fa5e2aa7d3a",
+      "one_line": "`libs/internal-sdk/src/hooks/types.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact7afbfc91ea9734f71ffe32602c78bed2",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact7afbfc91ea9734f71ffe32602c78bed2.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:a3624111b3c939149ab443f2474fb4738ec4ba195028a6e09a83dddbda8e237a",
+      "one_line": "`libs/internal-sdk/src/react-query/agentsSendReply.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact7b375c574a8b363213d857a216ffe0d8",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact7b375c574a8b363213d857a216ffe0d8.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:1154485aba7afe5956ebf7332fba851020678a5656a46d3363315298d0eab713",
+      "one_line": "`libs/internal-sdk/src/react-query/contextsList.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact7c8b777d0c627f3966f9e19345bc0cda",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact7c8b777d0c627f3966f9e19345bc0cda.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:ebc36dd056f5a2ea091fd5392b2b0a1255919768c57046f94d7dfc8b58652a83",
+      "one_line": "`libs/internal-sdk/src/index.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact7edd4cd6332b87a342b118481cc4f12c",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact7edd4cd6332b87a342b118481cc4f12c.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:05f5e66742125c6ab1006a1bb0844965218178c9f223f2f37b735b330339d8a7",
+      "one_line": "`libs/dal` never imports `@novu/api-service`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_fact80706063bc64c37ffbc495bcdb1a4959",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact80706063bc64c37ffbc495bcdb1a4959.md",
+      "kind": "fact",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:f3a19dce0e8e82fcbeba1327337ead33ef03c33f663aee3ff9629ececa8c675c",
+      "one_line": "`playground/nextjs/.env.example` is a template for environment variables including NEXT_PUBLIC_NOVU_BACKEND_URL, NEXT_PUBLIC_NOVU_SOCKET_URL, NEXT_PUBLIC_NOVU_APP_ID, NEXT_PUBLIC_NOVU_SUBSCRIBER_ID, NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY; check which env file is loaded before filling in values.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "source",
+          "role": "complete",
+          "status": "pass",
+          "now": "sha256:162de2c1c2dbea7f465fdc73bb832c03734607d92b7e5678ad03180b34877c1d"
+        }
+      ]
+    },
+    {
+      "id": "mx_fact80f67479428d8d02ac84cb2b2cf5bf16",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact80f67479428d8d02ac84cb2b2cf5bf16.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:0b8b4c7aea314f35e2259e443c9636d33c647585b41d917beecb937494646005",
+      "one_line": "`packages/shared` never imports `packages/novu`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "relation",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_fact824abc6d721bd958f89ad5750aab7210",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact824abc6d721bd958f89ad5750aab7210.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:0bf97804711e7fb37686729feff216eb2a209e4c6299d2b2e429135af740ec3d",
+      "one_line": "`libs/internal-sdk/src/react-query/contextsUpdate.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact829fcccfbfb34c91ebe86cca8932caf6",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact829fcccfbfb34c91ebe86cca8932caf6.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:469d3ebbd2310721505a5d13ee533e0906e04a6c056a95b8dcf01213a020e18a",
+      "one_line": "`libs/internal-sdk/src/react-query/agentsList.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact844b41bb01e288c7bcda83dd1f42d169",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact844b41bb01e288c7bcda83dd1f42d169.md",
+      "kind": "fact",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:94aba2964dec9049bc5d01c824e9b7ef2cc23f2859d7a7de46dbbae6856ca202",
+      "one_line": "Changes under `**/docker/**` are reviewed by @novuhq/novu-infra in `.github/CODEOWNERS`.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact852f9af15f25a793b1a4abf33e02fed7",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact852f9af15f25a793b1a4abf33e02fed7.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:b56cc7a375fd7e6af72d69adef897fda7809967fcf0be2f6904c0a43c4f49042",
+      "one_line": "`libs/internal-sdk/src/react-query/contextsDelete.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact85e8873cafeb3dbcb7f7253647ecff53",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact85e8873cafeb3dbcb7f7253647ecff53.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:dc0ffebbc335cd665b6cbe5d24c6b494330df91c33c1a79c9b33383703c91b73",
+      "one_line": "Files under `libs/internal-sdk/src/funcs/` are generated; don't edit them by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 155
+        }
+      ]
+    },
+    {
+      "id": "mx_fact868e78913b5e77afb133657e64897869",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact868e78913b5e77afb133657e64897869.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:342634c3292e70a879ad8458b4a21af5561b630d2ea7389851b2284404eea81a",
+      "one_line": "`packages/shared` never imports `@novu/dal`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_fact87558d600aa56f5533743908aedcaec9",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact87558d600aa56f5533743908aedcaec9.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:8543c21668f5382fd30b89777878e4aa8485b3b94af11c40ac903ada437e9324",
+      "one_line": "Files under `libs/internal-sdk/src/lib/` are generated; don't edit them by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 13
+        }
+      ]
+    },
+    {
+      "id": "mx_fact8bf3699b8fd61b210bbb0261b1db7a5d",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact8bf3699b8fd61b210bbb0261b1db7a5d.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:2bb2edd5459615f22ef37d9a6a25f85033b4ef667cb0b79434017996850808b5",
+      "one_line": "`packages/stateless` never imports `@novu/application-generic`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_fact913fcec9c49c79089b98bb1319ab4180",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact913fcec9c49c79089b98bb1319ab4180.md",
+      "kind": "fact",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:edde4f694d871bd9db6a2c6227684155577a596d993b6793c998f5bda58b0dbe",
+      "one_line": "Changes under `**/.github/**` are reviewed by @novuhq/novu-infra in `.github/CODEOWNERS`.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact9237453ee72dc947f17736b925df261b",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact9237453ee72dc947f17736b925df261b.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:d4c0c4e2c445702f047bf7ae3b2fb7e8586357b0a3727bbeff4079b3ef2b6816",
+      "one_line": "`libs/internal-sdk/src/react-query/channelConnectionsUpdate.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact9496716abe7a9351e2e47d2e2c372bd6",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact9496716abe7a9351e2e47d2e2c372bd6.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:835004e56af42f39b97e206f40c9c6e57d5c8d220ea520c6c1815e491959a175",
+      "one_line": "Files under `libs/internal-sdk/src/models/` are generated; don't edit them by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 572
+        }
+      ]
+    },
+    {
+      "id": "mx_fact960c2a13eefce5267f5e2e3d40f7e407",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact960c2a13eefce5267f5e2e3d40f7e407.md",
+      "kind": "fact",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:dfb560d9e6e577b0aa71813538f34d64e050c85a6d83bad79aaedcd29f6c4948",
+      "one_line": "`apps/api/Dockerfile` builds on Node.js 22.23.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_fact9b2bf35d60be2482ad9eda8bd4e02e73",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact9b2bf35d60be2482ad9eda8bd4e02e73.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:5e0e9840b5628ac138db8d733c58841798fe40eda4e341dbeba3e8b8c9e503a4",
+      "one_line": "`packages/framework` never imports `@novu/api-service`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_fact9b60f7598cb2c56baba83d8e621e30ea",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact9b60f7598cb2c56baba83d8e621e30ea.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:d0cde96bde51930b31f2980dcd8cd2f4e52dadec3deb48f85248d65250073146",
+      "one_line": "`packages/react` never imports `@novu/nextjs`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_fact9fd626461dee16a9806d0c2ae00a5447",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_fact9fd626461dee16a9806d0c2ae00a5447.md",
+      "kind": "fact",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:64cd477e0925a8615e4e7d09f626625d760138260b7743672eb08d5066bb11b9",
+      "one_line": "`apps/inbound-mail/Dockerfile` builds on Node.js 22.23.0.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_facta7990b51c1c5f865c1ebcde67d8a2669",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_facta7990b51c1c5f865c1ebcde67d8a2669.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:55b1b16f0d75173f8b9382066f80e53efe2f6387cc7ca9dff66bd9f452d86375",
+      "one_line": "`libs/internal-sdk/src/react-query/agentsUpdateBridge.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_factaaaacc0df31756e57880b19d9bdc1f67",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_factaaaacc0df31756e57880b19d9bdc1f67.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:c2bffb347c26915baf5a6b07541b5d23bb9b3feecd6965cf9e00f13210e0ef8e",
+      "one_line": "`libs/dal` never imports `@novu/testing`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_factb0d8136e841dd4ffad2cae0bb0f41263",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_factb0d8136e841dd4ffad2cae0bb0f41263.md",
+      "kind": "fact",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:8a4f1b00f42b641a9a9e7aa570c680d339dee89b2740c3b2bd42032ff45f6172",
+      "one_line": "`docker/local/docker-compose.e2e.yml` starts localstack for local runs.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "key",
+          "role": "complete",
+          "status": "pass",
+          "now": "localstack/localstack:0.14.5"
+        }
+      ]
+    },
+    {
+      "id": "mx_factb4d14b3c4e575c72e44db3490db2459d",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_factb4d14b3c4e575c72e44db3490db2459d.md",
+      "kind": "fact",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:d8e78b88da8ddde92340876c1f2ce488a1285b3634239cbb143268fef7a90b82",
+      "one_line": "Changes to `**/Dockerfile` are reviewed by @novuhq/novu-infra in `.github/CODEOWNERS`.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_factb6a4bca5c56a3062ab2dc83f371f268c",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_factb6a4bca5c56a3062ab2dc83f371f268c.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:80c75b3d2d420b9d5d67686e71460317a4835053cc0547d035f94c20dc2daf41",
+      "one_line": "`libs/internal-sdk/src/react-query/channelConnectionsDelete.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_factb9835f0c88bec07b1fbaf722dbc6ce95",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_factb9835f0c88bec07b1fbaf722dbc6ce95.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:ac3528362f26081d34304ac67c364eee3ac1a4b7fc7abc26b221ed7ba47f9c80",
+      "one_line": "`packages/shared` never imports `@novu/api-service`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_factba857f876f16101e569184757191a137",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_factba857f876f16101e569184757191a137.md",
+      "kind": "fact",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:083fdd6c059a8b7b7589167cf892b0299d28d256c51a05cb24ac1ad263de1d19",
+      "one_line": "`docker/community/.env.example` is a template for environment variables including JWT_SECRET, SUBSCRIBER_WIDGET_JWT_EXPIRATION_TIME, STORE_ENCRYPTION_KEY, NOVU_SECRET_KEY, HOST_NAME; check which env file is loaded before filling in values.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "source",
+          "role": "complete",
+          "status": "pass",
+          "now": "sha256:e05feb1a084cb86c2cd779e0eaf9fcd55564f0cec78853b5580ce81d858b851f"
+        }
+      ]
+    },
+    {
+      "id": "mx_factbaeee8c3e1323c2d735811ac021faaf8",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_factbaeee8c3e1323c2d735811ac021faaf8.md",
+      "kind": "fact",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:e0ee24b688a6717fed536e259b40c33a3efe55778bc69ddd3a176859c63b2a62",
+      "one_line": "`docker/community/docker-compose.yml` starts redis and mongo for local runs.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "key",
+          "role": "complete",
+          "status": "pass",
+          "now": "redis:alpine"
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "complete",
+          "status": "pass",
+          "now": "mongo:8.0.17"
+        }
+      ]
+    },
+    {
+      "id": "mx_factbc2ff5cb58ee742a13b183933bd6de82",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_factbc2ff5cb58ee742a13b183933bd6de82.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:7a3f4465a3deb6982998d7f4f36228d970e0310b32a33785a06349d4d7a27241",
+      "one_line": "`libs/maily-core` never imports `@novu/dashboard`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_factbe2bcd84c82db82909dab01ced58d5f3",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_factbe2bcd84c82db82909dab01ced58d5f3.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:7b4177b757319ba8e556f98eafc741ad60702b9ec8315bf72ab5c838109fe608",
+      "one_line": "`libs/internal-sdk/src/react-query/agentsIntegrationsList.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_factc01182938d8f26917969bc1840aad03d",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_factc01182938d8f26917969bc1840aad03d.md",
+      "kind": "fact",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:9c625ba7ad9f4f5ca86796f0519c62075ff8bb42a676986ea6f22dbed12c9e17",
+      "one_line": "`apps/worker/Dockerfile` builds on Node.js 22.23.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_factc07bf1fdfc769550cbaf1347d5b7c178",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_factc07bf1fdfc769550cbaf1347d5b7c178.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:9e967b1852fbc620a30422fedd710e8d22a67971c385992590ad459bc0bec4a4",
+      "one_line": "`libs/internal-sdk/src/react-query/activityChartsRetrieve.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_factc26911b427ceec9a0789c59db46a7e4f",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_factc26911b427ceec9a0789c59db46a7e4f.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:bbed1cb288cbe898f5e8b969cdd6cb01e4a380b6eee8b063134dd61fdf80d7ce",
+      "one_line": "`libs/application-generic` never imports `@novu/worker`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_factc427dd0a5247ae8fbd344f2d1a4a5d3e",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_factc427dd0a5247ae8fbd344f2d1a4a5d3e.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:fbdcc778739d4e9358dd29d43b6f4ebceafc0e2236870622d6098e6df2d93869",
+      "one_line": "`packages/shared` never imports `@novu/worker`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_factcf2add0995d2a4b7de95547c2168eca7",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_factcf2add0995d2a4b7de95547c2168eca7.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:596b73be0f362b9a2d95fdeaff043907c753822e19742f6282d9c57b64600478",
+      "one_line": "`libs/internal-sdk/src/react-query/channelEndpointsCreate.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_factd12836ec3919bfc27d245c0c28811506",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_factd12836ec3919bfc27d245c0c28811506.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:31c37d2c145906d0e922f79443dbae5fd4770763f8ae801b648c364da10df5c6",
+      "one_line": "`libs/internal-sdk/src/react-query/domainsDelete.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_factd28429e260d2a72cd9452993d51fdf00",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_factd28429e260d2a72cd9452993d51fdf00.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:acbf0e863708a8aff39c939334fb9c6622912e3dbac1328e3f9089ce38bc4421",
+      "one_line": "`libs/internal-sdk/src/react-query/channelConnectionsList.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_factd5d84061aa6076d9dd321314cb04a7bc",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_factd5d84061aa6076d9dd321314cb04a7bc.md",
+      "kind": "fact",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:3b31acf69ee5f0ba4816339d1036137c4c94c80d4b544b486186b7251a3c5d42",
+      "one_line": "`libs/agent-evals/.env.example` is a template for environment variables ANTHROPIC_API_KEY, NOVU_EVAL_MODEL, NOVU_EVAL_JUDGE_MODEL; check which env file is loaded before filling in values.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "source",
+          "role": "complete",
+          "status": "pass",
+          "now": "sha256:2d57b4ab881555a96faea18641ac836b44d725e45d5272f7b52b7432933a4a8c"
+        }
+      ]
+    },
+    {
+      "id": "mx_factd9fe0cfffd57431208bdf2e64e29b2d6",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_factd9fe0cfffd57431208bdf2e64e29b2d6.md",
+      "kind": "fact",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:2b16db2beafd399ac2ca778b3241a3b9952d475cdcfc2579d80f9efc70827e24",
+      "one_line": "`docker/local/docker-compose.yml` starts localstack, mongo, redis and clickhouse-server for local runs.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "key",
+          "role": "complete",
+          "status": "pass",
+          "now": "localstack/localstack:0.14.5"
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "complete",
+          "status": "pass",
+          "now": "mongo:8.0.17"
+        },
+        {
+          "index": 2,
+          "kind": "key",
+          "role": "complete",
+          "status": "pass",
+          "now": "redis"
+        },
+        {
+          "index": 3,
+          "kind": "key",
+          "role": "complete",
+          "status": "pass",
+          "now": "clickhouse/clickhouse-server:24.3-alpine"
+        }
+      ]
+    },
+    {
+      "id": "mx_facte989d9f454030b8194afc20bbf0a22bb",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_facte989d9f454030b8194afc20bbf0a22bb.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:a9588412fe2ca2cb4abb5a12851e6028d2bc98ff85f4d8b941d2249dbf0fae30",
+      "one_line": "`packages/agent-event-protocol` never imports `@novu/js`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_factea05e10f656530ba04ac1860e13aa424",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_factea05e10f656530ba04ac1860e13aa424.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:286cffbe91bea640da5c0abc38d40c1b95e52106bd4d24684e8d0876d2116ed0",
+      "one_line": "`packages/agent-event-protocol` never imports `@novu/api-service`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 1,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 2,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        },
+        {
+          "index": 3,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_factf51e0712744b7154b2e0aeddaac511d0",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_factf51e0712744b7154b2e0aeddaac511d0.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:f7df51bc12a9ec7d9f7bade823a6ffdc808e5fb6e3685fd334ed67901c884909",
+      "one_line": "`libs/internal-sdk/src/react-query/agentsDelete.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_factf6a05ea7246b9f7803cea634f2ad1394",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_factf6a05ea7246b9f7803cea634f2ad1394.md",
+      "kind": "fact",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:99b6f21425442207de15562515c1606a1a73d4cdc74ddfc5da4c836cb9379972",
+      "one_line": "`apps/ws/Dockerfile` builds on Node.js 22.23.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_factfc3970b812bcdad0f254666d1b112ef3",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_factfc3970b812bcdad0f254666d1b112ef3.md",
+      "kind": "pitfall",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:f6323c3c099c5887771106c3eb5ffd43223067f19a93e1a168c83c9472cef663",
+      "one_line": "`libs/internal-sdk/src/react-query/channelEndpointsList.ts` is generated; don't edit it by hand.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "pattern",
+          "role": "complete",
+          "status": "pass",
+          "now": 1
+        }
+      ]
+    },
+    {
+      "id": "mx_setup04be631bad844894723d7b3b",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup04be631bad844894723d7b3b.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:8dd94a37f55d1c3104108f958ee4f53aebe58dd1f09e4bd881a9bfce19d8c808",
+      "one_line": "Build in packages/providers: `pnpm --filter @novu/providers run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/providers"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup088740f7c2c72635b0dd9225",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup088740f7c2c72635b0dd9225.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:eeb7d25f9ee1ae4d0ef964fd7841d0c12cc6ad608e7f7cfd68b89136fce357f7",
+      "one_line": "Build in libs/application-generic: `pnpm --filter @novu/application-generic run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/application-generic"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup0f78429b8a86fbca8723774a",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup0f78429b8a86fbca8723774a.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:085c1e9ee2564b916c8f4e4614a349ff44dea86ecc89af39976ee1e5bfa7d838",
+      "one_line": "Build in packages/shared: `pnpm --filter @novu/shared run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/shared"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup15837322e45f9ce5134e7426",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup15837322e45f9ce5134e7426.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:ef9f1fd49f1c958919de7adeab903257fd145c4d33e0a248a87f14caf00a3c7b",
+      "one_line": "Build in packages/chat-adapter-sendblue: `pnpm --filter @novu/chat-adapter-sendblue run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/chat-adapter-sendblue"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup1d3bf1df8cd0ca47f0c776d8",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup1d3bf1df8cd0ca47f0c776d8.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:414ae08e5aff855c2843374a9fecedfa6a973f09865d15f445d4311419b760a4",
+      "one_line": "Build in apps/inbound-mail: `pnpm --filter @novu/inbound-mail run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/inbound-mail"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup221e9740ba1b1403bf862ad6",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup221e9740ba1b1403bf862ad6.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:7aba80f1f131fe443f5b5daebdba4bbffa3f4ba6ee5dee3e0a134a2b6f5c78d1",
+      "one_line": "Tests in apps/ws: `pnpm --filter @novu/ws run test`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/ws"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup2e7de8fe7c981170687e9c4a",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup2e7de8fe7c981170687e9c4a.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:c953dcea6eba26aeb2f032914f78735013861bfa00677eed2fbf9bda325881be",
+      "one_line": "Build in packages/framework: `pnpm --filter @novu/framework run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/framework"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup3026175c6c3e66d2c34c1190",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup3026175c6c3e66d2c34c1190.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:9db43537d1939baa091799589b3cfe3cb16a804475216bf4e87f789792220600",
+      "one_line": "Tests in libs/maily-render: `pnpm --filter @novu/maily-render run test`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/maily-render"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup309a3ddd9dc70d68d18da04c",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup309a3ddd9dc70d68d18da04c.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:a0a9853694c70d4b94e4462acf68b585b19567b17480dcdacd6e6f23f189b38c",
+      "one_line": "Build in playground/agent-chat: `pnpm --filter agent-chat run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "agent-chat"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup3fc6d6365a869a33c3f36b89",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup3fc6d6365a869a33c3f36b89.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:3d38fcd94a98d5f8df7ac2b24831e65a2b57f184cdf88b00ac902a537be70214",
+      "one_line": "Build in apps/dashboard: `pnpm --filter @novu/dashboard run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/dashboard"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup443cdec7706f289b892c1603",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup443cdec7706f289b892c1603.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:da2aa12a4420d2215936bbdd87218af53ff0a28e0e0248622bad65722c796abe",
+      "one_line": "Lint: `pnpm run lint`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        }
+      ]
+    },
+    {
+      "id": "mx_setup444fcb1d6e549971562c09a4",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup444fcb1d6e549971562c09a4.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:600c0bd9eed99a9226d29e53d754b9bb85f57efa49263229a2557523c7fd748d",
+      "one_line": "Tests in apps/worker: `pnpm --filter @novu/worker run test`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/worker"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup45fe48e31a656399a926ed43",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup45fe48e31a656399a926ed43.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:5a93194534db5d1637f96b555b18f5eccf2e3816d53ab774b2bdfd7b4ca6e807",
+      "one_line": "Build in libs/internal-sdk: `pnpm --filter @novu/api run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/api"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup46b744a19a32107c22ec0136",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup46b744a19a32107c22ec0136.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:3634e0b66055d93b0c9d8fc838560a649cc33b6a428a22ccdac70d58216dfc7c",
+      "one_line": "Tests in packages/add-inbox: `pnpm --filter add-inbox run test`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "add-inbox"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup47c820d0b2a55a98941f3986",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup47c820d0b2a55a98941f3986.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:3247b4ad7aea1536cb6b5a685bf386aea216aa2bb8c36ca2e4c180e7cde14ede",
+      "one_line": "Build in libs/notifications: `pnpm --filter @novu/notifications run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/notifications"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup4edfb7748d930a2d064acb08",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup4edfb7748d930a2d064acb08.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:d2ff18c428662d7f723f44637777211479c1852ad1fa414e2d04e02d05975cfc",
+      "one_line": "Tests in packages/human: `pnpm --filter @novu/human run test`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/human"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup527bbf1721e4cea64bfb4135",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup527bbf1721e4cea64bfb4135.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:8c172a9577ca044433a3e2f6ab931baf73c715314cc9e0b78d29b50fde93d991",
+      "one_line": "Build in packages/agent-toolkit: `pnpm --filter @novu/agent-toolkit run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/agent-toolkit"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup559efd92330c193564760088",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup559efd92330c193564760088.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:045a8a7b9081672e7868d36c871a722c2aaa077e2f57d5ca7e053af6ce9e1240",
+      "one_line": "Tests in packages/stateless: `pnpm --filter @novu/stateless run test`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/stateless"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup577d6d789f6b4ad89586900c",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup577d6d789f6b4ad89586900c.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:f4c0603ed5c64da6a8fa809010737a7a57485a9fab7383e6d26bec2860091555",
+      "one_line": "Build in packages/js: `pnpm --filter @novu/js run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/js"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup5c0c2b940c7f61b4a4e04126",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup5c0c2b940c7f61b4a4e04126.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:56e464f284e33a4566876f520240ab629b33abcec01c584900975276c38d3acd",
+      "one_line": "Tests in packages/js: `pnpm --filter @novu/js run test`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/js"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup661f8ce70b5be88db9a598a5",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup661f8ce70b5be88db9a598a5.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:3aa85767bfe0d681c515bbdbf65b2f2b164e560b4c76cbf91f0803a78a472a61",
+      "one_line": "Tests in packages/chat-adapter-sendblue: `pnpm --filter @novu/chat-adapter-sendblue run test`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/chat-adapter-sendblue"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup6f2b6362ba8d11d256d09dc0",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup6f2b6362ba8d11d256d09dc0.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:ca6d3bcded2150aa8fd7af4d570a76de6147beb201adc59663a29fd3d1ec374b",
+      "one_line": "Tests in packages/chat-adapter: `pnpm --filter @novu/chat-sdk-adapter run test`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/chat-sdk-adapter"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup71cd80fdd078426c37d0b293",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup71cd80fdd078426c37d0b293.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:58ac4bd3f6318c4d4385ca34e73bb7bacebae73933f08e751db972a23166fdfc",
+      "one_line": "Tests in packages/framework: `pnpm --filter @novu/framework run test`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/framework"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup74a4b128bef5f2c807c58095",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup74a4b128bef5f2c807c58095.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:91525af188ce1a998ebcd38ad05d42d1ea0f888dad1a751632260b0593e8e326",
+      "one_line": "Build in apps/webhook: `pnpm --filter @novu/webhook run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/webhook"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup7a9c01661a5e0c49bd364fef",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup7a9c01661a5e0c49bd364fef.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:02c91443badc8a3933859d9a7b0a8328e3c39a057f4e510b646ee218861d3075",
+      "one_line": "Tests in apps/api: `pnpm --filter @novu/api-service run test`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/api-service"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup7bd945968b9c7cb8360dd7cc",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup7bd945968b9c7cb8360dd7cc.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:f591de012ae46b64097d2e853fcb2a29f1a2cf7198a32e319f4c5ced48fdfa85",
+      "one_line": "Tests in libs/agent-evals: `pnpm --filter @novu/agent-evals run test`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/agent-evals"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup83328e8d852704284d753208",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup83328e8d852704284d753208.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:aa67c569d17cbd1a2b2be406a5fe4557038e666d6c9bd566828c5ed1f661a84c",
+      "one_line": "Build: `pnpm run build` (build @novu/shared first)",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        }
+      ]
+    },
+    {
+      "id": "mx_setup84f60aead68e786759f7fd6b",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup84f60aead68e786759f7fd6b.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:fd9408d09e8cd994ac73744c5d0d9be04970c630b050a42d182456de1881ee5b",
+      "one_line": "Build in libs/dal: `pnpm --filter @novu/dal run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/dal"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup87975a6a12baf0fed67e27b6",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup87975a6a12baf0fed67e27b6.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:abd41f8bb5b491268a3dcc7102f1b129b84f48a3bf480ecc10cec51582d685a5",
+      "one_line": "Build in packages/add-inbox: `pnpm --filter add-inbox run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "add-inbox"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup8d5db96c358f7b2852c218b2",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup8d5db96c358f7b2852c218b2.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:db02014a4da87cfea57e57d4668070dc44fba153b1a222eee7161418cca21e69",
+      "one_line": "Build in libs/testing: `pnpm --filter @novu/testing run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/testing"
+        }
+      ]
+    },
+    {
+      "id": "mx_setup994ea5a62398392886e6a07e",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setup994ea5a62398392886e6a07e.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:b81fd2f6356b085e7fff66080b91357f75148d1827d0018a2275ba74010c93c9",
+      "one_line": "Build in packages/nextjs: `pnpm --filter @novu/nextjs run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/nextjs"
+        }
+      ]
+    },
+    {
+      "id": "mx_setupa1d4447b25d86c700935da10",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setupa1d4447b25d86c700935da10.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:023e280de59eabfdb8f777c5993fc6ee2b58cebe90c40f9ae989d6e1522bd0de",
+      "one_line": "Build in playground/nestjs: `pnpm --filter nestjs run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "nestjs"
+        }
+      ]
+    },
+    {
+      "id": "mx_setupa56205aa080ad15b4451a361",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setupa56205aa080ad15b4451a361.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:9800e3fb2f178f1f4a7c50303c04af7d3dac59fb5cef1e9d62ddcfbe5d43ad3f",
+      "one_line": "Tests in packages/chat-adapter-agent-chat: `pnpm --filter @novu/chat-adapter-agent-chat run test`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/chat-adapter-agent-chat"
+        }
+      ]
+    },
+    {
+      "id": "mx_setupa9c31b0eeb9a3663d837dcbd",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setupa9c31b0eeb9a3663d837dcbd.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:512d700e0ec7292fbde77a28dd29b060079c25882fbe23ab842a0bea12ef0a9a",
+      "one_line": "Tests in packages/shared: `pnpm --filter @novu/shared run test`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/shared"
+        }
+      ]
+    },
+    {
+      "id": "mx_setupacc4a0b4abff9079575cbd38",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setupacc4a0b4abff9079575cbd38.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:b0766e7d44b6493fe9b70fba7ae3fd46ca00f49232ff0bcc4bd36b4441400fd6",
+      "one_line": "Build in apps/worker: `pnpm --filter @novu/worker run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/worker"
+        }
+      ]
+    },
+    {
+      "id": "mx_setupae125daa052fb99a8c11cfb5",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setupae125daa052fb99a8c11cfb5.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:8898c06ff90a3cf33a8ca4b4dce8a5510acaf845eeb666ee5d01594f042d5430",
+      "one_line": "Tests in enterprise/packages/api: `pnpm --filter @novu/ee-api run test`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/ee-api"
+        }
+      ]
+    },
+    {
+      "id": "mx_setupb449c872a870f3051a6f74d0",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setupb449c872a870f3051a6f74d0.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:52f7ee7f9c994053d47503cf67119d7a6fa210b9f8eb8f1ecd5c1191674b08fe",
+      "one_line": "Build in packages/react: `pnpm --filter @novu/react run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/react"
+        }
+      ]
+    },
+    {
+      "id": "mx_setupbb32ac4d77c51568edac2063",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setupbb32ac4d77c51568edac2063.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:86d75e05869a5753323b9f142ebf57dd91d66ded8c209d1e443a68b4646d7975",
+      "one_line": "Build in packages/novu: `pnpm --filter novu run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "novu"
+        }
+      ]
+    },
+    {
+      "id": "mx_setupc18a0fc366cf5ba07bb9340a",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setupc18a0fc366cf5ba07bb9340a.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:d996f98fa2719aa3d39085f67d39a470c56d7a4745761bd36dd72bcdd6b397e8",
+      "one_line": "Build in packages/agent-event-protocol: `pnpm --filter @novu/agent-event-protocol run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/agent-event-protocol"
+        }
+      ]
+    },
+    {
+      "id": "mx_setupc1b55b5382b42bb22cd0650d",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setupc1b55b5382b42bb22cd0650d.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:bd2889b46cb01258445379c1065ad723cfb9fbeff94e258736c8361252fb9980",
+      "one_line": "Build in apps/api: `pnpm --filter @novu/api-service run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/api-service"
+        }
+      ]
+    },
+    {
+      "id": "mx_setupc4866794238519db6e67054c",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setupc4866794238519db6e67054c.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:f87369d743885403e76440145f3a056defbe49175a298f706f37c7f6b8e5dff9",
+      "one_line": "Build in apps/ws: `pnpm --filter @novu/ws run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/ws"
+        }
+      ]
+    },
+    {
+      "id": "mx_setupc4bf6f244238a2a210043e31",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setupc4bf6f244238a2a210043e31.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:8c4872ef5fb5207183d888c16675f737c6970a98e94ea6a37f039ac4472010d3",
+      "one_line": "Build in packages/chat-adapter-email: `pnpm --filter @novu/chat-adapter-email run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/chat-adapter-email"
+        }
+      ]
+    },
+    {
+      "id": "mx_setupc99a960e958b9ad1a409c07f",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setupc99a960e958b9ad1a409c07f.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:4e43230abba127e31069bff1ec6168518fb030fac77eb23173c6cdd0cc876c97",
+      "one_line": "Build in libs/maily-render: `pnpm --filter @novu/maily-render run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/maily-render"
+        }
+      ]
+    },
+    {
+      "id": "mx_setupcb4817d682bab29a82519b61",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setupcb4817d682bab29a82519b61.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:6ac87d194207f6adb5c81c717faf560e158f8307fa74ff609d54971cb94ad14e",
+      "one_line": "Tests in packages/providers: `pnpm --filter @novu/providers run test`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/providers"
+        }
+      ]
+    },
+    {
+      "id": "mx_setupcc93f94644b34c2825ea1d1d",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setupcc93f94644b34c2825ea1d1d.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:0ec6091bb7e5f138e49bef13a0a00786c13790a412cf241334dade62b8e37e21",
+      "one_line": "Tests in playground/nestjs: `pnpm --filter nestjs run test`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "nestjs"
+        }
+      ]
+    },
+    {
+      "id": "mx_setupcecedc4a3849e459fc540c86",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setupcecedc4a3849e459fc540c86.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:be77359e87c3fda0337b0a780c04a4964916ae158e8714fc66f8c511dd5994ec",
+      "one_line": "Build in playground/nextjs: `pnpm --filter nextjs run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "nextjs"
+        }
+      ]
+    },
+    {
+      "id": "mx_setupd255af7f1469ad9d47c97c50",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setupd255af7f1469ad9d47c97c50.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:868c270996f6926e42715cfe3f83baf53987383346021473015b52f94f992fb1",
+      "one_line": "Tests in packages/novu: `pnpm --filter novu run test`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "novu"
+        }
+      ]
+    },
+    {
+      "id": "mx_setupd53bd4fa7ac0f2202f63371a",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setupd53bd4fa7ac0f2202f63371a.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:504351db57a17bdbb0fad65484e33229413a497dc854457527faa8a2ef60b71f",
+      "one_line": "Build in packages/chat-adapter: `pnpm --filter @novu/chat-sdk-adapter run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/chat-sdk-adapter"
+        }
+      ]
+    },
+    {
+      "id": "mx_setupe0c748528a26461f24143865",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setupe0c748528a26461f24143865.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:58a9531a034188ce5d02e985a1e802e712787a6b8e843f6703ca27fefc46acc0",
+      "one_line": "Build in packages/chat-adapter-agent-chat: `pnpm --filter @novu/chat-adapter-agent-chat run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/chat-adapter-agent-chat"
+        }
+      ]
+    },
+    {
+      "id": "mx_setupeec756c27b2950529bd21f97",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setupeec756c27b2950529bd21f97.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:54799c6b7b04c60121fa91b89ed81cbd1701a6a914929dfc894affa978604fdc",
+      "one_line": "Build in packages/stateless: `pnpm --filter @novu/stateless run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/stateless"
+        }
+      ]
+    },
+    {
+      "id": "mx_setupf25e720b942d0e81024a8706",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setupf25e720b942d0e81024a8706.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:790eb898e68d58ab8c0744810103c638d5cfd1429335b5c659ce0215efc8d560",
+      "one_line": "Tests in apps/inbound-mail: `pnpm --filter @novu/inbound-mail run test`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/inbound-mail"
+        }
+      ]
+    },
+    {
+      "id": "mx_setupf400880d3d1d40463603882c",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setupf400880d3d1d40463603882c.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:e474726dd0afb30976547d63dbfb94f342672190349d1fde72239f21684f07fc",
+      "one_line": "Build in packages/react-native: `pnpm --filter @novu/react-native run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/react-native"
+        }
+      ]
+    },
+    {
+      "id": "mx_setupfa40c2cf466f7ef4805ac2fe",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setupfa40c2cf466f7ef4805ac2fe.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:8c372764bb6f05f378c6af7805520846e25aae1f692b535cef226ba974e2bbf8",
+      "one_line": "Build in packages/human: `pnpm --filter @novu/human run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/human"
+        }
+      ]
+    },
+    {
+      "id": "mx_setupfd3489fa0753034cb88e4717",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc26a/c08/homes/mex-hSNRxl/mex/.mex/projects/g-bf973183b9d5f63db4db998b/notes/mx_setupfd3489fa0753034cb88e4717.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:019131f00c573187bf857785c4dd9ac77f04d68b538f372aba715ba972b66461",
+      "one_line": "Build in libs/maily-core: `pnpm --filter @novu/maily-core run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        },
+        {
+          "index": 1,
+          "kind": "key",
+          "role": "supporting",
+          "status": "pass",
+          "now": "@novu/maily-core"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "held": 154,
+    "changed": 0,
+    "broken": 0,
+    "unknown": 0
+  },
+  "findings": [],
+  "problems": 0
+}

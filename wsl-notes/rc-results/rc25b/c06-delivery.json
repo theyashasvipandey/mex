@@ -1,0 +1,89 @@
+{
+  "kind": "core",
+  "tasks": [
+    {
+      "task": "node-server-417",
+      "arm": "baseline",
+      "condition": "native",
+      "accepted": true,
+      "firstAccepted": true,
+      "issues": [],
+      "alerts": [],
+      "receiptCount": 0
+    },
+    {
+      "task": "node-server-417",
+      "arm": "mex",
+      "condition": "default",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [],
+      "alerts": [],
+      "sendVerdicts": {
+        "held": 3,
+        "unrecorded": 2
+      },
+      "receiptCount": 6,
+      "budgetTokens": 0,
+      "contextRows": 2
+    },
+    {
+      "task": "node-server-412",
+      "arm": "mex",
+      "condition": "default",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [],
+      "alerts": [],
+      "sendVerdicts": {
+        "held": 3,
+        "unrecorded": 3
+      },
+      "receiptCount": 7,
+      "budgetTokens": 0,
+      "contextRows": 3
+    },
+    {
+      "task": "node-server-412",
+      "arm": "baseline",
+      "condition": "native",
+      "accepted": true,
+      "firstAccepted": true,
+      "issues": [],
+      "alerts": [],
+      "receiptCount": 0
+    },
+    {
+      "task": "node-server-428",
+      "arm": "baseline",
+      "condition": "native",
+      "accepted": true,
+      "firstAccepted": true,
+      "issues": [],
+      "alerts": [],
+      "receiptCount": 0
+    },
+    {
+      "task": "node-server-428",
+      "arm": "mex",
+      "condition": "default",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [],
+      "alerts": [],
+      "sendVerdicts": {
+        "unrecorded": 2,
+        "held": 3
+      },
+      "receiptCount": 8,
+      "budgetTokens": 0,
+      "contextRows": 2
+    }
+  ]
+}

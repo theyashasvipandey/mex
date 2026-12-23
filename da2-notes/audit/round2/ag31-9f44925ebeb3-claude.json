@@ -1,0 +1,46 @@
+{
+  "fingerprint": "c283fed9eb44bea0f530f3db4fa76ff7d69220a054165c2140dfd497e9a39015",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 21758,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 4894,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1944,
+    "output_tokens_details": {
+      "thinking_tokens": 950
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 4894,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1944,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 4894,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4894
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.07804,
+  "response": "{\"results\":[{\"id\":\"8c63646dbc83a2\",\"grade\":\"overreach\",\"reason\":\"Two package-specific comments are broadened to every instrumentation package, and the oldest-test example is not in the quotes.\"},{\"id\":\"8d09485d4bacad\",\"grade\":\"supported\",\"reason\":\"The quotes say non-requests-specific HTTP helpers belong in opentelemetry-util-http, within the named scope.\"},{\"id\":\"8f4dbaed9cdf4b\",\"grade\":\"supported\",\"reason\":\"The quote directly says to keep the hack as a string inside a single middleware call in this file.\"},{\"id\":\"9274970a68c90d\",\"grade\":\"overreach\",\"reason\":\"The stated policy covers new code only, but the rule extends it to changed code, and one quote even asks for typing.Optional.\"},{\"id\":\"92abf140c06113\",\"grade\":\"supported\",\"reason\":\"A stated repo-wide quote says UNSET should stay an internal implementation detail.\"},{\"id\":\"93deec0771811a\",\"grade\":\"overreach\",\"reason\":\"The source concerns CHANGES.rst, but the rule's scope is CHANGES.md.\"},{\"id\":\"94633d1d5291d0\",\"grade\":\"supported\",\"reason\":\"It is scoped to the two packages where maintainers asked for pyproject.toml version updates.\"},{\"id\":\"996e20c4639e07\",\"grade\":\"supported\",\"reason\":\"Several quotes consistently ask for changelog entries to go under the Unreleased section in CHANGELOG.md.\"},{\"id\":\"9dc36a7d250088\",\"grade\":\"supported\",\"reason\":\"Stated quotes say users should never pass or receive UNSET and that it should be hidden in to_info_dict().\"},{\"id\":\"9f19557a5091d7\",\"grade\":\"overreach\",\"reason\":\"Comments on two specific packages are generalized to every instrumentation pyproject.toml.\"},{\"id\":\"a036e27f73ea97\",\"grade\":\"supported\",\"reason\":\"The quote says this guidance belongs in instrumentation-genai/AGENTS.md rather than the root file.\"},{\"id\":\"a41402d49c9eb7\",\"grade\":\"overreach\",\"reason\":\"It forbids the top-level tests tree even though a quote allows functional tests in tests/Functional, and it generalizes to all components.\"},{\"id\":\"c0b82d9b1bd6e4\",\"grade\":\"supported\",\"reason\":\"The quotes direct dialect keywords to the dedicated keywords file instead of the grammar file.\"},{\"id\":\"c10f4f6fa75a1a\",\"grade\":\"overreach\",\"reason\":\"It adds examples not in the quotes (header capture, user-agent) and extends a no-copy obligation to all instrumentors.\"},{\"id\":\"c2517a11d3d46a\",\"grade\":\"supported\",\"reason\":\"It is scoped to the two locations where maintainers asked for dict[K, V] with future annotations.\"},{\"id\":\"c4c493c78cedbd\",\"grade\":\"supported\",\"reason\":\"A repo-level quote says a OneOf nested directly in Delimited is redundant and can be removed.\"}]}"
+}

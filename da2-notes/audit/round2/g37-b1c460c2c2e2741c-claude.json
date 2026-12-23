@@ -1,0 +1,46 @@
+{
+  "fingerprint": "c23067835166afa008fd290cd2f8fb280308f4f67f2034c69a843f24694dd801",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 9434,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 9323,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 590,
+    "output_tokens_details": {
+      "thinking_tokens": 494
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 9323,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 590,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 9323,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 9323
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.086392,
+  "response": "{\"verdicts\":[{\"rule\":\"D1\",\"verdict\":\"drop-overreach\"},{\"rule\":\"D2\",\"verdict\":\"drop-overreach\"},{\"rule\":\"D3\",\"verdict\":\"keep\"},{\"rule\":\"D4\",\"verdict\":\"drop-overreach\"}]}"
+}

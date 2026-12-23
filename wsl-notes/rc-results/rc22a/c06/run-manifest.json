@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "suite": "guard-c06",
+  "agent": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "timeoutMs": 600000,
+  "credential": "file",
+  "node": "v24.11.1",
+  "os": "linux",
+  "osRelease": "6.18.58.1-microsoft-standard-WSL2",
+  "arch": "x64",
+  "mexCommit": "1056d181ed037d99962fbe6a854e495f044624c8",
+  "mexVersion": "0.9.0",
+  "fixtures": false,
+  "mexCliSha256": "420ceeea73b44e7d0b19d45c19fd1b38aa16d957621df0327217b030b7668cb7",
+  "prices": {
+    "profile": "saved-session-reference-2026-11-16",
+    "date": "2026-11-16",
+    "source": "MEX saved-session reference rates from the delivery replay table. Codex uses the budget reference dated 2026-11-14."
+  },
+  "contrast": "mex",
+  "checkpoints": true,
+  "forgetLearned": false,
+  "suiteSha256": "ee7ea7a51e5f0c9601d13c57445ad74487394bef158fcba61dbc36ede8b5bbf8",
+  "order": [
+    {
+      "task": "node-server-417",
+      "arms": [
+        "baseline",
+        "mex"
+      ]
+    },
+    {
+      "task": "node-server-412",
+      "arms": [
+        "mex",
+        "baseline"
+      ]
+    },
+    {
+      "task": "node-server-428",
+      "arms": [
+        "baseline",
+        "mex"
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "codex",
+      "file": "recordings/codex-baseline-node-server-417.jsonl",
+      "subjectRepo": "honojs/node-server",
+      "commit": "7da431bc779938a844dc89e480217c347753bf1b",
+      "arm": "baseline",
+      "task": "node-server-417"
+    },
+    {
+      "agent": "codex",
+      "file": "recordings/codex-mex-node-server-417.jsonl",
+      "subjectRepo": "honojs/node-server",
+      "commit": "7da431bc779938a844dc89e480217c347753bf1b",
+      "arm": "mex",
+      "task": "node-server-417"
+    },
+    {
+      "agent": "codex",
+      "file": "recordings/codex-mex-node-server-412.jsonl",
+      "subjectRepo": "honojs/node-server",
+      "commit": "653ec79f3ba17d1677b449bae41d820f14ad3a81",
+      "arm": "mex",
+      "task": "node-server-412"
+    },
+    {
+      "agent": "codex",
+      "file": "recordings/codex-baseline-node-server-412.jsonl",
+      "subjectRepo": "honojs/node-server",
+      "commit": "653ec79f3ba17d1677b449bae41d820f14ad3a81",
+      "arm": "baseline",
+      "task": "node-server-412"
+    },
+    {
+      "agent": "codex",
+      "file": "recordings/codex-baseline-node-server-428.jsonl",
+      "subjectRepo": "honojs/node-server",
+      "commit": "1fc1dfc6c5c6c40c49618f3e21d97554e74acddf",
+      "arm": "baseline",
+      "task": "node-server-428"
+    },
+    {
+      "agent": "codex",
+      "file": "recordings/codex-mex-node-server-428.jsonl",
+      "subjectRepo": "honojs/node-server",
+      "commit": "1fc1dfc6c5c6c40c49618f3e21d97554e74acddf",
+      "arm": "mex",
+      "task": "node-server-428"
+    }
+  ],
+  "agentVersion": "codex-cli 0.179.0",
+  "hookRuntime": "native",
+  "refresh": [
+    {
+      "task": "node-server-417",
+      "commit": "7da431bc779938a844dc89e480217c347753bf1b",
+      "checks": "8ad548503d09e343a6ec3232e7bdb0eb76884fddc35a354507841fee0834a3a3",
+      "index": 91,
+      "files": 56,
+      "ms": 3492.731151
+    },
+    {
+      "task": "node-server-412",
+      "commit": "653ec79f3ba17d1677b449bae41d820f14ad3a81",
+      "checks": "8ad548503d09e343a6ec3232e7bdb0eb76884fddc35a354507841fee0834a3a3",
+      "index": 91,
+      "files": 56,
+      "ms": 2881.6633609999844
+    },
+    {
+      "task": "node-server-428",
+      "commit": "1fc1dfc6c5c6c40c49618f3e21d97554e74acddf",
+      "checks": "8ad548503d09e343a6ec3232e7bdb0eb76884fddc35a354507841fee0834a3a3",
+      "index": 91,
+      "files": 56,
+      "ms": 2505.542607999989
+    }
+  ],
+  "setupMs": 8879.937119999973
+}

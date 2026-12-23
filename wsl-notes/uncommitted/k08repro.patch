@@ -1,0 +1,45 @@
+diff --git a/native/capture/journal.go b/native/capture/journal.go
+index f9bf619..3894993 100644
+--- a/native/capture/journal.go
++++ b/native/capture/journal.go
+@@ -148,12 +148,19 @@ func checkoutRelative(checkout, p string) (string, bool) {
+ 	if err != nil {
+ 		return "", false
+ 	}
+-	native := filepath.FromSlash(p)
+-	if resolved, err := place.RealPath(native); err == nil {
+-		return plainRelative(real, resolved)
+-	}
+-	if parent, err := place.RealPath(filepath.Dir(native)); err == nil {
+-		return plainRelative(real, filepath.Join(parent, filepath.Base(native)))
++	// Resolve the nearest existing ancestor: a deleted or moved file, or one
++	// in a folder that no longer exists, still maps through OS aliases.
++	dir, rest := filepath.FromSlash(p), []string{}
++	for {
++		if resolved, err := place.RealPath(dir); err == nil {
++			return plainRelative(real, filepath.Join(append([]string{resolved}, rest...)...))
++		}
++		parent := filepath.Dir(dir)
++		if parent == dir {
++			break
++		}
++		rest = append([]string{filepath.Base(dir)}, rest...)
++		dir = parent
+ 	}
+ 	return "", false
+ }
+diff --git a/native/internal/hook/capture_test.go b/native/internal/hook/capture_test.go
+index c78e511..f82157e 100644
+--- a/native/internal/hook/capture_test.go
++++ b/native/internal/hook/capture_test.go
+@@ -229,7 +229,9 @@ func recordedPayload(t *testing.T, agent, name, session, root string) map[string
+ 		t.Fatal(err)
+ 	}
+ 	recorded := p["cwd"].(string)
+-	moved := strings.NewReplacer(recorded, root, filepath.ToSlash(recorded), filepath.ToSlash(root))
++	// The payloads were recorded on Windows; their slash form is rewritten
++	// explicitly, since filepath.ToSlash leaves backslashes alone elsewhere.
++	moved := strings.NewReplacer(recorded, root, strings.ReplaceAll(recorded, `\`, "/"), filepath.ToSlash(root))
+ 	input := p["tool_input"].(map[string]any)
+ 	for k, v := range input {
+ 		if s, ok := v.(string); ok {

@@ -1,0 +1,33 @@
+--- a/devicon.json
++++ b/devicon.json
+@@ -410,6 +410,30 @@
+         },
+         "color": "#c4473a",
+         "aliases": []
++    },
++    {
++        "name": "angularmaterial",
++        "altnames": [],
++        "tags": [
++            "framework",
++            "javascript"
++        ],
++        "versions": {
++            "svg": [
++                "original",
++                "plain"
++            ],
++            "font": [
++                "plain"
++            ]
++        },
++        "color": "#ffa726",
++        "aliases": [
++            {
++                "base": "plain",
++                "alias": "original"
++            }
++        ]
+     },
+     {
+         "name": "ansible",

@@ -1,0 +1,284 @@
+{
+  "pin": "7330accdbc47e2dc0c19789a48533c4a3c50fe58",
+  "blob": "ab3715ffc58ff4dcc9367914fdf659019c0569f235a9307a88dabed936b66091",
+  "results": [
+    {
+      "key": "docs50-bdb64cde4728a32cce",
+      "control": false,
+      "rows": [
+        {
+          "text": "Consult the Devicon Wiki for the current contribution guide.",
+          "id": "8d58b37b88c2622088ce2c05579489f8b28958f90550f84aef7cc16373b00caa",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Submit icons for programming languages and tools specifically related to development, not general-purpose software unless it qualifies for a documented exception.",
+          "id": "0231b4def195ad808a2e174c0ae9702aa4636872389792c3b3a111b5e1647bca",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Do not add tech parent-company logos; add a logo for a qualifying service instead, such as AWS rather than Amazon.",
+          "id": "f4a8c9b44c38917cd77d37de8f04317f740106eaac9e92955032031e5c8674f4",
+          "quote": [
+            "We still accept their icons if they represent a service and not the company itself."
+          ],
+          "ifKept": "active",
+          "published": "We still accept their icons if they represent a service and not the company itself.",
+          "k": "gate50-c0f03c85a66886fc88",
+          "verdict": "keep"
+        },
+        {
+          "text": "Preserve existing company icons such as Facebook and Twitter even though new company logos are no longer accepted.",
+          "id": "81d4d7c29eeb23f665ceb8d2dec972981b3d1982c9a2ee002775cf2e706621ac",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Treat icons for adjacent fields such as graphic design and game development as exceptions to the development-tool rule, not as automatically eligible.",
+          "id": "dc93ad269b5cd397dc8ee508d7b2c6782902490e27b3803aa203296a8a94e009",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Treat general tools popular in tech, such as Trello and Slack, as case-by-case exceptions; do not submit Discord because its use is too general.",
+          "id": "1f7c5f9e412d684dc712cc70b3adb4bd6399dbc7912d8c13e58a37b0df12b4bf",
+          "quote": [
+            "Unfortunately, we won't accept Discord since its use is still too general. This will be treated on a case-by-case basis."
+          ],
+          "ifKept": "active",
+          "published": "Unfortunately, we won't accept Discord since its use is still too general. This will be treated on a case-by-case basis.",
+          "k": "gate50-c0f03c85a66886fc88",
+          "verdict": "keep"
+        },
+        {
+          "text": "Open one pull request per icon, rather than bundling multiple icons into the same contribution.",
+          "id": "811e5c72ded34c8d532a89817098654cedfe295eee73ba686f3564862c31499d",
+          "quote": [
+            "Create a separate pull request (PR) for each Icon."
+          ],
+          "ifKept": "active",
+          "published": "Create a separate pull request (PR) for each Icon.",
+          "k": "gate50-c0f03c85a66886fc88",
+          "verdict": "keep"
+        },
+        {
+          "text": "Target `develop` when opening a pull request that adds or updates an icon.",
+          "id": "314b186bd2729704ecd25b1c3a4b553e930a11bf135934bd17698b95ae865daf",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Title a new-icon pull request `new icon: <icon-name> (<versions>)`, listing the versions in parentheses.",
+          "id": "4dbb17fed056b298eaa69d53062ca45f73098ae50dbe899f88ebf79738092489",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Title an icon-update pull request `update icon: <icon-name> (<versions>)` rather than using the `new icon:` prefix.",
+          "id": "d5d5b9562f926f6023bf31a8b0b34acce0170e522f91233831d393146212e649",
+          "quote": [
+            "name the pull request <code>update icon: <i>icon-name</i> (<i>versions</i>)</code>."
+          ],
+          "ifKept": "active",
+          "published": "name the pull request <code>update icon: <i>icon-name</i> (<i>versions</i>)</code>.",
+          "k": "gate50-c0f03c85a66886fc88",
+          "verdict": "keep"
+        },
+        {
+          "text": "Name additional repository branches `username/feature/description`, including branches for fixes and refactors.",
+          "id": "c0fcfb4e73f79717e38342c39c86e86e99fadc9cbb1bb10df4cedba8131a2136",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Fix any SVG validation errors reported by `check-SVG-bot` on an icon pull request.",
+          "id": "2958b535f57ffe0d4187856e5656f883153e88302b0453ebec4535156a83f027",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Do not manually optimize or minify SVGs just to prepare an icon submission. `optimize-bot` handles minification and prefixes IDs with filenames to avoid inline SVG collisions.",
+          "id": "4434e7a41733ae2eb510341a315b5f3cc4af18f168cf1a460b7b8f3a0443cde3",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Put all SVG variants of one technology in a single `icons/<technology>/` directory whose name matches their filename prefix.",
+          "id": "ef60e29a12f4fedb68a6c4c41abe1591b6481065a919be78875280cea9382e86",
+          "quote": [
+            "The folder name must matches the name value uses for the SVG files."
+          ],
+          "ifKept": "active",
+          "published": "The folder name must matches the name value uses for the SVG files.",
+          "k": "gate50-c0f03c85a66886fc88",
+          "verdict": "keep"
+        },
+        {
+          "text": "Use a lowercase, concatenated technology name for both the icon directory and the SVG filename prefix, such as `amazonwebservices`.",
+          "id": "f80e0309bc3d472b14f175c0d433825549d50a1b15ad95fad7ff2af012ba36bb",
+          "quote": [
+            "For the technology name, make the file and folder name lowercase and concatenate them."
+          ],
+          "ifKept": "active",
+          "published": "For the technology name, make the file and folder name lowercase and concatenate them.",
+          "k": "gate50-c0f03c85a66886fc88",
+          "verdict": "keep"
+        },
+        {
+          "text": "Name SVGs `<technology>-<original|plain|line>[-wordmark].svg`.",
+          "id": "666b2f7486139ccec84064c14d935a9f2aa54f8977565bdfa83fa230cbe0fabb",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Include the technology's name in the artwork for every `-wordmark.svg` variant.",
+          "id": "9f8725313e4e5ddd454fe78df682a9ff70ea5a3d8a431a0337944904e69ec1a4",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Provide one to six SVG variants per technology; do not create all six just to fill out the set.",
+          "id": "4c602dcebd580e6fe94f9c8a8fd8912b5dff1fb60684bcc23f51c3edba07a8f6",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Provide at least one SVG variant suitable for conversion into the Devicon font.",
+          "id": "61e8eed3898feea9d45ec79348bfd19b1617d2b17335ce215a02a69da1bcc8d3",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "If the original logo is already simple enough to serve as both the plain artwork and the font icon, submit only `<technology>-original.svg` instead of duplicating it as `plain`.",
+          "id": "468317703aa0663d37ceabc4dcf43b4034a60bd818357b17d491a7bb3a562a0b",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Allow multiple colors or gradients in an `original` SVG when needed, but keep the artwork simple if that variant will also be converted into a font icon.",
+          "id": "d00992539e08dab983967e09cd30ed28b7e82ddf0e415e1d4ba8498d99978f90",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Keep `plain` and `line` SVGs, with or without `-wordmark`, simple, single-color, and made of united paths.",
+          "id": "f0cf7be66bd60eded0273f129f507646b6a66ac845753f1ac5f43a364db8106f",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Use one icon variant per SVG file and set `viewBox=\"0 0 128 128\"`.",
+          "id": "d8530f0877a4bca6d25b99a7b0ccac3b0a20d01205e8fa61b1eceac6eb1ad908",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Use a transparent background and center the artwork horizontally and vertically within its SVG `viewBox`.",
+          "id": "5c71fa12ceca71f88412bda941f69a7f629c4a5181477069d30de8b3d45d6883",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Convert strokes and text to filled shapes in icon SVGs.",
+          "id": "2d15699e7c4a4afeb99e2c9ac73af2e08977016013ac7307f5dc0d6cf3cb98d1",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Set SVG colors with `fill` attributes rather than CSS classes.",
+          "id": "2f96ad89ce6ccceaeb13fac9d0a6e0eb57ef43078de7a868ab2914d23e45a5ad",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "If you include an EPS source file, put at most one `.eps` in the icon directory and include every available variant on its own 128 × 128 px artboard.",
+          "id": "45a2ad333c1cbde33e9e39a023ca2ace8d9353aa7abdfb07f360f46af07c570b",
+          "quote": [
+            "The <code>.eps</code> file should contains all available versions of an icon. Each version is contained in a 128px by 128px artboard"
+          ],
+          "ifKept": "active",
+          "published": "The <code>.eps</code> file should contains all available versions of an icon. Each version is contained in a 128px by 128px artboard",
+          "k": "gate50-c0f03c85a66886fc88",
+          "verdict": "keep"
+        },
+        {
+          "text": "Update `devicon.json` for the icon before opening its pull request.",
+          "id": "cabc24c14f3979f6904f317a9b6d65396ca3318a9cc366279ab180109b54e14d",
+          "quote": [
+            "Before you open a PR into Devicon, you must update the <code>devicon.json</code>."
+          ],
+          "ifKept": "active",
+          "published": "Before you open a PR into Devicon, you must update the <code>devicon.json</code>.",
+          "k": "gate50-c0f03c85a66886fc88",
+          "verdict": "keep"
+        },
+        {
+          "text": "In `devicon.json`, set `name` to the technology's official name in lowercase, without spaces or hyphens.",
+          "id": "0d3431109609041ffce5248e912615d76a9b0a52a35da7a5f5997b7a05e8d15b",
+          "quote": [
+            "the official name of the technology. Must be lower case, no space and don't have the dash '-' character."
+          ],
+          "ifKept": "active",
+          "published": "the official name of the technology. Must be lower case, no space and don't have the dash '-' character.",
+          "k": "gate50-c0f03c85a66886fc88",
+          "verdict": "keep"
+        },
+        {
+          "text": "In `devicon.json`, populate `tags` with terms related to the technology so it can be found in search.",
+          "id": "83f8cb2aa6e6b3316dd3b53ac0a93e49c0c2f4239a33c69537adeb176cc7aea5",
+          "quote": [
+            "// list of tags relating to the technology for search purpose"
+          ],
+          "ifKept": "active",
+          "published": "// list of tags relating to the technology for search purpose",
+          "k": "gate50-c0f03c85a66886fc88",
+          "verdict": "keep"
+        },
+        {
+          "text": "In `devicon.json`, list the available SVG variants in `versions.SVG` and the font-ready variants in `versions.font`, using filename suffixes such as `line-wordmark` as the version strings.",
+          "id": "85d5ca5f768d8f01e03ed4a8ee8266f00d700fbe7df57ac2ad67af7a66743283",
+          "quote": [
+            "// list the SVGs that you have \n            \"SVG\": VersionString[], \n\n            // list the fonts acceptable versions that you have\n            \"font\": VersionString[]"
+          ],
+          "ifKept": "active",
+          "published": "// list the SVGs that you have \"SVG\": VersionString[], // list the fonts acceptable versions that you have \"font\": VersionString[]",
+          "k": "gate50-c0f03c85a66886fc88",
+          "verdict": "drop-stale"
+        },
+        {
+          "text": "Set `color` in `devicon.json` to one hexadecimal color, with a leading `#`, representing the logo's main color.",
+          "id": "f46648c38f95dee9844471de01eb7e198142e04e252a6c8a547f267e3459f520",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "Keep the `aliases` field in `devicon.json` for backward compatibility, but do not create aliases just to populate it.",
+          "id": "8dc38432e89e8f655d3bf2d6e1ba4d5fafd5f53c88fab86b189ca09ab4a81ea6",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "If you add an alias in `devicon.json`, use a `{ \"base\": \"<font-version>\", \"alias\": \"<alternate-version>\" }` object in `aliases`; do not list the alias in `versions.font` or create an SVG alias.",
+          "id": "317981be10d2337ce2c19750e3b605950bdffaff00574d589c7001468d896fa2",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "If the build reports a SHA Integrity error, delete `package-lock.json`, regenerate it with `npm install`, and commit the regenerated lockfile.",
+          "id": "c2411c09ddebdb09df951ddb746753adcbc2080b7e8071a6393a5d45a26bf3b8",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        },
+        {
+          "text": "If IcoMoon adds lines that are absent from the source SVG, try redrawing it with different paths or separating text paths from the logo.",
+          "id": "7e755c67e483519f6906066a9e3ca79fa00960f9dfbefc7c2cf8813845ffb8df",
+          "quote": [],
+          "drop": "the claim isn't supported by a verbatim quote"
+        }
+      ],
+      "drops": {}
+    }
+  ]
+}

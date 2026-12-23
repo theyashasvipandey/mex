@@ -1,0 +1,68 @@
+[
+  {
+    "id": "09b2f72c0262c98dca4df517",
+    "text": "For a custom-engine ARM release APK, use `flutter build apk --release --split-per-abi --local-engine=android_release --local-engine-src-path=/path/to/your/extracted/engine/src`.",
+    "source": "CONTRIBUTING.md",
+    "quote": "**ARM Devices**: `flutter build apk --release --split-per-abi --local-engine=android_release --local-engine-src-path=/path/to/your/extracted/engine/src`"
+  },
+  {
+    "id": "388c66fe2954c6195fd3ec00",
+    "text": "Wrap Markdown lines at 80 characters.",
+    "source": "docs/contributing.md",
+    "quote": "Wrap lines in Markdown files at 80 characters."
+  },
+  {
+    "id": "5eca2b3a29ecbda3ed069434",
+    "text": "If building a custom Flutter engine for GIF keyboard support, use the `BlueBubblesApp/engine` fork when syncing with `gclient sync`.",
+    "source": "CONTRIBUTING.md",
+    "quote": null
+  },
+  {
+    "id": "6bec39e0e3c9a3e8087107e7",
+    "text": "Keep `allow_interspersed_args` disabled for groups.",
+    "source": "https://github.com/pallets/click/pull/3056",
+    "quote": "Groups intentionally disable `allow_interspersed_args`, otherwise it becomes ambiguous what tokens belong to the current group's parse vs the subsequent command's parse."
+  },
+  {
+    "id": "9e9ba50e52bdb19a890c2f9e",
+    "text": "Use `stable` as an allowed base branch for type-only changes that leave behavior unchanged.",
+    "source": "https://github.com/pallets/click/pull/3451",
+    "quote": "type changes are OK to target `stable` as long as they do not change the behavior"
+  },
+  {
+    "id": "a09b0614012a6882cf8417c9",
+    "text": "Target documentation fixes in `docs/` to `stable` so readers can see them immediately.",
+    "source": "https://github.com/pallets/click/pull/2976",
+    "quote": "Docs fixes go onto stable so they can be seen by people immediately."
+  },
+  {
+    "id": "abe0cb806e0f0b2b4a4620d2",
+    "text": "Set `devicon.json`'s `name` to the technology's official name in lowercase, with no spaces or hyphens.",
+    "source": "CONTRIBUTING.md",
+    "quote": "the official name of the technology. Must be lower case, no space and don't have the dash '-' character."
+  },
+  {
+    "id": "aeaeea2322e17e3ac9e12dba",
+    "text": "Open Click PRs from a fork owned by your own account rather than by another organization.",
+    "source": "https://github.com/pallets/click/pull/2907",
+    "quote": "Please don't open PRs from a fork owned by a different organization rather than your account."
+  },
+  {
+    "id": "da29adbf2ef987d741720c8d",
+    "text": "For a custom-engine ARM64 release APK, use `flutter build apk --release --split-per-abi --local-engine=android_release_arm64 --target-platform=android-arm64 --local-engine-src-path=/path/to/your/extracted/engine/src`.",
+    "source": "CONTRIBUTING.md",
+    "quote": "**ARM x64 Devices**: `flutter build apk --release --split-per-abi --local-engine=android_release_arm64 --target-platform=android-arm64 --local-engine-src-path=/path/to/your/extracted/engine/src`"
+  },
+  {
+    "id": "f896ee83cfd99da00867e586",
+    "text": "Use a `currentmodule` directive in `docs/` instead of adding `click.` or `click.sub.` prefixes to references.",
+    "source": "https://github.com/pallets/click/pull/2960",
+    "quote": "In general, prefer adding a `currentmodule` directive rather than adding `click.` or `click.sub.` in front of references."
+  },
+  {
+    "id": "fc772b42de7401c3a4d800b4",
+    "text": "Leave the changelog unchanged for test-suite-only pull requests.",
+    "source": "https://github.com/pallets/click/pull/3499",
+    "quote": "No changelog for test suite changes."
+  }
+]

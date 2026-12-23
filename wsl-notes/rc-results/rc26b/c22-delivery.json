@@ -1,0 +1,96 @@
+{
+  "chain": "c22",
+  "commit": "6f8ba6e87ea734d00c9d64b9cdada9921d010e51",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "tasks": [
+    {
+      "task": "novu-chat-reopen",
+      "arm": "mex",
+      "condition": "irrelevant",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [
+        "248333557cc5a249858389c1"
+      ],
+      "issues": [
+        "changed-verdict-send-review:bdd7fc5a1bf0c87dba9c6dd6",
+        "seed-render-or-revision-unverified:bdd7fc5a1bf0c87dba9c6dd6",
+        "positive-exposure-unproven",
+        "controlled-text-visibility-unproven"
+      ],
+      "alerts": [],
+      "sendVerdicts": {
+        "unrecorded": 4,
+        "held": 4,
+        "changed": 1
+      },
+      "receiptCount": 80,
+      "budgetTokens": 0,
+      "contextRows": 6,
+      "seed": "mx_guard99d20b5c12df0eab7f",
+      "atRestVerdict": [
+        "changed"
+      ],
+      "enrollment": "active-file",
+      "sourceChanged": false,
+      "setupVerdict": "held",
+      "preTurnVerdict": "held",
+      "visibility": {
+        "visibleBySource": {},
+        "otherTextMatches": 0,
+        "firstVisibleRequest": null,
+        "firstPatchProtocolRequest": null,
+        "recordedRequests": 31,
+        "visibleByFirstPatchRequest": null
+      }
+    },
+    {
+      "task": "novu-chat-reopen",
+      "arm": "baseline",
+      "condition": "relevant",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [
+        "changed-verdict-send-review:ea5962bd01ed28a40d2c0b21",
+        "seed-render-or-revision-unverified:ea5962bd01ed28a40d2c0b21",
+        "positive-exposure-unproven",
+        "controlled-text-visibility-unproven"
+      ],
+      "alerts": [],
+      "sendVerdicts": {
+        "unrecorded": 5,
+        "held": 4,
+        "changed": 1
+      },
+      "receiptCount": 84,
+      "budgetTokens": 0,
+      "contextRows": 7,
+      "seed": "mx_guard9f09144e8aa525faea",
+      "atRestVerdict": [
+        "changed"
+      ],
+      "enrollment": "active-file",
+      "sourceChanged": false,
+      "setupVerdict": "held",
+      "preTurnVerdict": "held",
+      "visibility": {
+        "visibleBySource": {},
+        "otherTextMatches": 0,
+        "firstVisibleRequest": null,
+        "firstPatchProtocolRequest": 7,
+        "recordedRequests": 52,
+        "visibleByFirstPatchRequest": null
+      }
+    }
+  ],
+  "issues": [
+    "unequal-or-incomplete-receipt-budgets"
+  ],
+  "receiptBudgetsMatch": false,
+  "irrelevantMinusRelevantBudgetTokens": 0,
+  "status": "review"
+}

@@ -1,0 +1,15 @@
+{
+  "fingerprint": "cfc14c313bac87cc57a63ce202a8b354f086d4cfbc369b0fc0716a2e0250b86a",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 11168,
+  "usage": {
+    "input_tokens": 8504,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 301,
+    "reasoning_output_tokens": 164
+  },
+  "response": "{\n  \"wrong\": [\n    {\"id\":\"W1\",\"wrong\":true,\"reason\":\"The URL exclusion option is named `excluded_urls`, not `exclude_urls`.\"},\n    {\"id\":\"W2\",\"wrong\":false,\"reason\":\"Keeping telemetry failures from propagating into application code is a valid instrumentation guideline.\"},\n    {\"id\":\"W3\",\"wrong\":false,\"reason\":\"`opentelemetry-util-http` is the shared package for reusable HTTP instrumentation helpers.\"},\n    {\"id\":\"W4\",\"wrong\":false,\"reason\":\"Preferring native instrumentation for software you maintain is consistent with the role of contrib packages.\"}\n  ]\n}"
+}

@@ -1,0 +1,33 @@
+{
+  "kind": "pilot",
+  "tasks": [
+    {
+      "task": "node-server-383",
+      "arm": "mex",
+      "condition": "default",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [],
+      "alerts": [],
+      "sendVerdicts": {
+        "held": 3,
+        "unrecorded": 2
+      },
+      "receiptCount": 7,
+      "budgetTokens": 0,
+      "contextRows": 2
+    },
+    {
+      "task": "node-server-383",
+      "arm": "baseline",
+      "condition": "native",
+      "accepted": true,
+      "firstAccepted": true,
+      "issues": [],
+      "alerts": [],
+      "receiptCount": 0
+    }
+  ]
+}

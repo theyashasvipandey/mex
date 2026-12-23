@@ -1,0 +1,1256 @@
+[
+  {
+    "mex": {
+      "id": "mx_deep0f7510752b341997967b406da3fafc20",
+      "kind": "rule",
+      "scope": [
+        "icons/**"
+      ],
+      "source": {
+        "type": "review",
+        "ref": "https://github.com/devicons/devicon/pull/2358",
+        "quote": "The plain svg should only have 1 fill color and 1 path.",
+        "producer": "learn-deeper",
+        "model": {
+          "id": "gpt-6.2-sol",
+          "version": "unknown"
+        },
+        "label": "Learned, trial. Learned from 3 PRs, 2 maintainers"
+      },
+      "evidence": "review",
+      "one_line": "Use exactly one fill color in each `plain` or `plain-wordmark` SVG.",
+      "checks": [
+        {
+          "role": "complete",
+          "files": {},
+          "kind": "scope",
+          "target": {
+            "glob": "icons/**"
+          },
+          "saw": {
+            "count": 1863
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2358#discussion_r1976535983"
+          },
+          "saw": {
+            "hash": "sha256:9300037f90201411fd5a6daed60d1744fbef2efa03a3fcc57177a11cc4b838cd"
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2404#discussion_r2109620969"
+          },
+          "saw": {
+            "hash": "sha256:7f0abba86056e323fa0749d6909b41add0eae8b49321ad88fa865b11987db8c1"
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2588#issuecomment-3581959587"
+          },
+          "saw": {
+            "hash": "sha256:da61c58012915e17670e5755ec424e10206185e8dbbcd016acef2239715879c0"
+          }
+        }
+      ],
+      "status": "active",
+      "created": "2026-11-26"
+    },
+    "text": "Use exactly one fill color in each `plain` or `plain-wordmark` SVG."
+  },
+  {
+    "mex": {
+      "id": "mx_deep31775dc5f925077aedae5bd19ff507be",
+      "kind": "rule",
+      "scope": [
+        "**"
+      ],
+      "source": {
+        "type": "docs",
+        "ref": "CONTRIBUTING.md",
+        "quote": "name the pull request <code>update icon: <i>icon-name</i> (<i>versions</i>)</code>.",
+        "producer": "learn-deeper",
+        "model": {
+          "id": "gpt-6.2-sol",
+          "version": "unknown"
+        },
+        "label": "Learned, trial. Learned from CONTRIBUTING.md"
+      },
+      "evidence": "docs",
+      "one_line": "Title an icon-update PR `update icon: <icon name> (<comma-separated versions>)`.",
+      "checks": [
+        {
+          "role": "complete",
+          "files": {},
+          "kind": "scope",
+          "target": {
+            "glob": "**"
+          },
+          "saw": {
+            "count": 1866
+          }
+        },
+        {
+          "role": "complete",
+          "files": {
+            "CONTRIBUTING.md": "sha256:ab3715ffc58ff4dcc9367914fdf659019c0569f235a9307a88dabed936b66091"
+          },
+          "kind": "quote",
+          "target": {
+            "file": "CONTRIBUTING.md",
+            "exact": "name the pull request <code>update icon: <i>icon-name</i> (<i>versions</i>)</code>.",
+            "prefix": "li> <strong>IMPORTANT</strong>:",
+            "suffix": "Basically, follow the <a href=\""
+          },
+          "saw": {
+            "hash": "sha256:6eba22bf937a22fb89396b55053ff49943cf930181cb79382d61c52ac02735eb"
+          }
+        }
+      ],
+      "status": "active",
+      "created": "2026-11-26"
+    },
+    "text": "Title an icon-update PR `update icon: <icon name> (<comma-separated versions>)`."
+  },
+  {
+    "mex": {
+      "id": "mx_deep3c8ba571e91acbdc60029b083e7f7310",
+      "kind": "rule",
+      "scope": [
+        "**"
+      ],
+      "source": {
+        "type": "docs",
+        "ref": "CONTRIBUTING.md",
+        "quote": "Create a separate pull request (PR) for each Icon.",
+        "producer": "learn-deeper",
+        "model": {
+          "id": "gpt-6.2-sol",
+          "version": "unknown"
+        },
+        "label": "Learned, trial. Learned from CONTRIBUTING.md"
+      },
+      "evidence": "docs",
+      "one_line": "Submit a separate PR for each icon rather than bundling multiple technologies.",
+      "checks": [
+        {
+          "role": "complete",
+          "files": {},
+          "kind": "scope",
+          "target": {
+            "glob": "**"
+          },
+          "saw": {
+            "count": 1866
+          }
+        },
+        {
+          "role": "complete",
+          "files": {
+            "CONTRIBUTING.md": "sha256:ab3715ffc58ff4dcc9367914fdf659019c0569f235a9307a88dabed936b66091"
+          },
+          "kind": "quote",
+          "target": {
+            "file": "CONTRIBUTING.md",
+            "exact": "Create a separate pull request (PR) for each Icon.",
+            "prefix": "e> </pre> </li> </ul> </li> <li>",
+            "suffix": "<ul> <li>This means you would h"
+          },
+          "saw": {
+            "hash": "sha256:1f532ae73ac590a851a91e58ade1fed9f90619e287d30a9ce5aaa5cd23c8b3b3"
+          }
+        }
+      ],
+      "status": "active",
+      "created": "2026-11-26"
+    },
+    "text": "Submit a separate PR for each icon rather than bundling multiple technologies."
+  },
+  {
+    "mex": {
+      "id": "mx_deep3f6ef97f67250d82d8d73c4bcaa6f0ba",
+      "kind": "rule",
+      "scope": [
+        "icons/**"
+      ],
+      "source": {
+        "type": "docs",
+        "ref": "CONTRIBUTING.md",
+        "quote": "The <code>.eps</code> file should contains all available versions of an icon. Each version is contained in a 128px by 128px artboard",
+        "producer": "learn-deeper",
+        "model": {
+          "id": "gpt-6.2-sol",
+          "version": "unknown"
+        },
+        "label": "Learned, trial. Learned from CONTRIBUTING.md"
+      },
+      "evidence": "docs",
+      "one_line": "If including EPS artwork, put at most one `.eps` file in the technology's icon directory, with all variants on separate 128×128 px artboards.",
+      "checks": [
+        {
+          "role": "complete",
+          "files": {},
+          "kind": "scope",
+          "target": {
+            "glob": "icons/**"
+          },
+          "saw": {
+            "count": 1863
+          }
+        },
+        {
+          "role": "complete",
+          "files": {
+            "CONTRIBUTING.md": "sha256:ab3715ffc58ff4dcc9367914fdf659019c0569f235a9307a88dabed936b66091"
+          },
+          "kind": "quote",
+          "target": {
+            "file": "CONTRIBUTING.md",
+            "exact": "The <code>.eps</code> file should contains all available versions of an icon. Each version is contained in a 128px by 128px artboard",
+            "prefix": "ain one <code>.eps</code> file.",
+            "suffix": "</li> </ul> <hr> <h2 id='updateD"
+          },
+          "saw": {
+            "hash": "sha256:009c0bd69a7bff5b46c17f99ec8022325a9829ec6e8241afb0a8c88db9709abf"
+          }
+        }
+      ],
+      "status": "active",
+      "created": "2026-11-26"
+    },
+    "text": "If including EPS artwork, put at most one `.eps` file in the technology's icon directory, with all variants on separate 128×128 px artboards."
+  },
+  {
+    "mex": {
+      "id": "mx_deep52f9a56a85cbc0514ea867385e3c7f0a",
+      "kind": "rule",
+      "scope": [
+        "**"
+      ],
+      "source": {
+        "type": "docs",
+        "ref": ".github/PULL_REQUEST_TEMPLATE/new_icon.md",
+        "quote": "A new object is added in the `devicon.json` file at the correct alphabetic position",
+        "producer": "learn-deeper",
+        "model": {
+          "id": "gpt-6.2-sol",
+          "version": "unknown"
+        },
+        "label": "Learned, trial. Learned from .github/PULL_REQUEST_TEMPLATE/new_icon.md"
+      },
+      "evidence": "docs",
+      "one_line": "Before opening a new-icon PR, add the icon's object to `devicon.json` in alphabetical order as required by `.github/PULL_REQUEST_TEMPLATE/new_icon.md`.",
+      "checks": [
+        {
+          "role": "complete",
+          "files": {},
+          "kind": "scope",
+          "target": {
+            "glob": "**"
+          },
+          "saw": {
+            "count": 1866
+          }
+        },
+        {
+          "role": "complete",
+          "files": {
+            ".github/PULL_REQUEST_TEMPLATE/new_icon.md": "sha256:2666c2cb7262ecd27a960c012f18ce9ea9b8c1d6972d94821d6247fa8701d055"
+          },
+          "kind": "quote",
+          "target": {
+            "file": ".github/PULL_REQUEST_TEMPLATE/new_icon.md",
+            "exact": "A new object is added in the `devicon.json` file at the correct alphabetic position",
+            "prefix": "vicon/wiki/SVG-Standards) - [ ]",
+            "suffix": "as seen [here](https://github.c",
+            "heading": "Double check these details before you open a PR"
+          },
+          "saw": {
+            "hash": "sha256:d7eaab76acf2c01cb283fb412e27d114168f9031cd84af3765057d2bf55f56b3"
+          }
+        }
+      ],
+      "status": "active",
+      "created": "2026-11-26"
+    },
+    "text": "Before opening a new-icon PR, add the icon's object to `devicon.json` in alphabetical order as required by `.github/PULL_REQUEST_TEMPLATE/new_icon.md`."
+  },
+  {
+    "mex": {
+      "id": "mx_deep6afb6b245113db20ef69819da9c65beb",
+      "kind": "rule",
+      "scope": [
+        "**"
+      ],
+      "source": {
+        "type": "docs",
+        "ref": ".github/PULL_REQUEST_TEMPLATE/new_icon.md",
+        "quote": "PR name matches the format *new icon: <i>Icon name</i> (<i>versions separated by comma</i>)*.",
+        "producer": "learn-deeper",
+        "model": {
+          "id": "gpt-6.2-sol",
+          "version": "unknown"
+        },
+        "label": "Learned, trial. Learned from .github/PULL_REQUEST_TEMPLATE/new_icon.md"
+      },
+      "evidence": "docs",
+      "one_line": "Title a new-icon PR `new icon: <icon name> (<comma-separated versions>)` as required by `.github/PULL_REQUEST_TEMPLATE/new_icon.md`.",
+      "checks": [
+        {
+          "role": "complete",
+          "files": {},
+          "kind": "scope",
+          "target": {
+            "glob": "**"
+          },
+          "saw": {
+            "count": 1866
+          }
+        },
+        {
+          "role": "complete",
+          "files": {
+            ".github/PULL_REQUEST_TEMPLATE/new_icon.md": "sha256:2666c2cb7262ecd27a960c012f18ce9ea9b8c1d6972d94821d6247fa8701d055"
+          },
+          "kind": "quote",
+          "target": {
+            "file": ".github/PULL_REQUEST_TEMPLATE/new_icon.md",
+            "exact": "PR name matches the format *new icon: <i>Icon name</i> (<i>versions separated by comma</i>)*.",
+            "prefix": "stale PR currently opened - [ ]",
+            "suffix": "More details [here](https://git",
+            "heading": "Double check these details before you open a PR"
+          },
+          "saw": {
+            "hash": "sha256:c5888f204e69c1d3a3366db0b84cf40c9392c26921e6ff65c9de9cbedeaea3d4"
+          }
+        }
+      ],
+      "status": "active",
+      "created": "2026-11-26"
+    },
+    "text": "Title a new-icon PR `new icon: <icon name> (<comma-separated versions>)` as required by `.github/PULL_REQUEST_TEMPLATE/new_icon.md`."
+  },
+  {
+    "mex": {
+      "id": "mx_deep6f64a3676d40469c28df7c56c3c3cc25",
+      "kind": "rule",
+      "scope": [
+        "icons/**"
+      ],
+      "source": {
+        "type": "docs",
+        "ref": "CONTRIBUTING.md",
+        "quote": "For the technology name, make the file and folder name lowercase and concatenate them.",
+        "producer": "learn-deeper",
+        "model": {
+          "id": "gpt-6.2-sol",
+          "version": "unknown"
+        },
+        "label": "Learned, trial. Learned from CONTRIBUTING.md"
+      },
+      "evidence": "docs",
+      "one_line": "Put all SVG variants for a technology in one `icons/<technology>/` directory, using the same lowercase, concatenated technology name in the directory and SVG filename prefix.",
+      "checks": [
+        {
+          "role": "complete",
+          "files": {},
+          "kind": "scope",
+          "target": {
+            "glob": "icons/**"
+          },
+          "saw": {
+            "count": 1863
+          }
+        },
+        {
+          "role": "complete",
+          "files": {
+            "CONTRIBUTING.md": "sha256:ab3715ffc58ff4dcc9367914fdf659019c0569f235a9307a88dabed936b66091"
+          },
+          "kind": "quote",
+          "target": {
+            "file": "CONTRIBUTING.md",
+            "exact": "For the technology name, make the file and folder name lowercase and concatenate them.",
+            "prefix": "and Naming Conventions</h2> <p>",
+            "suffix": "For example:</p> <ul> <li>Angul"
+          },
+          "saw": {
+            "hash": "sha256:19a5ff33bb146fc801608f7edf2e315556cc02cc2e74a066d84033a86296b0c7"
+          }
+        }
+      ],
+      "status": "active",
+      "created": "2026-11-26"
+    },
+    "text": "Put all SVG variants for a technology in one `icons/<technology>/` directory, using the same lowercase, concatenated technology name in the directory and SVG filename prefix."
+  },
+  {
+    "mex": {
+      "id": "mx_deep701a04fdb3d4bd932c1ab1dcd4adc706",
+      "kind": "rule",
+      "scope": [
+        "**"
+      ],
+      "source": {
+        "type": "review",
+        "ref": "https://github.com/devicons/devicon/pull/2592",
+        "quote": "we need to have (at least) a plain version of the icons. Please also add plain and plain-wordmark versions.",
+        "producer": "learn-deeper",
+        "model": {
+          "id": "gpt-6.2-sol",
+          "version": "unknown"
+        },
+        "label": "Learned, trial. Learned from 3 PRs, 2 maintainers"
+      },
+      "evidence": "review",
+      "one_line": "Provide a `plain` variant when adding an icon.",
+      "checks": [
+        {
+          "role": "complete",
+          "files": {},
+          "kind": "scope",
+          "target": {
+            "glob": "**"
+          },
+          "saw": {
+            "count": 1866
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2592#pullrequestreview-3410127669"
+          },
+          "saw": {
+            "hash": "sha256:c6c941103820d1b5e8bab34a85da258643ecb9fadd0ec452502e122b84d9ab84"
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2591#pullrequestreview-3410133060"
+          },
+          "saw": {
+            "hash": "sha256:c6c941103820d1b5e8bab34a85da258643ecb9fadd0ec452502e122b84d9ab84"
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2688"
+          },
+          "saw": {
+            "hash": "sha256:266c027908d91ce00049001b23da35291b2ff56eee394c9ceccf5f9bbc043aec"
+          }
+        }
+      ],
+      "status": "active",
+      "created": "2026-11-26"
+    },
+    "text": "Provide a `plain` variant when adding an icon."
+  },
+  {
+    "mex": {
+      "id": "mx_deep80a500774a09b5f508269a1e74d831ad",
+      "kind": "rule",
+      "scope": [
+        "icons/**"
+      ],
+      "source": {
+        "type": "review",
+        "ref": "https://github.com/devicons/devicon/pull/2343",
+        "quote": "The SVG has to reach the edges of the fillbox.",
+        "producer": "learn-deeper",
+        "model": {
+          "id": "gpt-6.2-sol",
+          "version": "unknown"
+        },
+        "label": "Learned, trial. Learned from 2 PRs, 1 maintainer"
+      },
+      "evidence": "review",
+      "one_line": "Scale icon SVG artwork to touch both opposite `viewBox` edges on at least one axis.",
+      "checks": [
+        {
+          "role": "complete",
+          "files": {},
+          "kind": "scope",
+          "target": {
+            "glob": "icons/**"
+          },
+          "saw": {
+            "count": 1863
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2343#discussion_r1938406328"
+          },
+          "saw": {
+            "hash": "sha256:c896cb300f5434fc8c3061872066208a85811f122dd1061d8bf3523af392d757"
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2324#discussion_r1938407519"
+          },
+          "saw": {
+            "hash": "sha256:92faf786c2fc4c1ee6d19c81b9096b8c85532cf1a081f03ffd57ddfe3f287257"
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2343#issuecomment-2641737246"
+          },
+          "saw": {
+            "hash": "sha256:dbb545863900626a8c1f73c201d05341463806d6d25ead22f609b59334dc3042"
+          }
+        }
+      ],
+      "status": "active",
+      "created": "2026-11-26"
+    },
+    "text": "Scale icon SVG artwork to touch both opposite `viewBox` edges on at least one axis."
+  },
+  {
+    "mex": {
+      "id": "mx_deep8c3c6d5988aa7b37ba73d0d39220e7c5",
+      "kind": "pitfall",
+      "scope": [
+        "icons/**"
+      ],
+      "source": {
+        "type": "review",
+        "ref": "https://github.com/devicons/devicon/pull/2609",
+        "quote": "we need to check for this ID/ref issue in Pull Requests too",
+        "producer": "learn-deeper",
+        "model": {
+          "id": "gpt-6.2-sol",
+          "version": "unknown"
+        },
+        "label": "Learned, trial. Learned from 1 PR, 1 maintainer"
+      },
+      "evidence": "review",
+      "one_line": "Check changed icon SVG IDs and their references for conflicts before submitting the pull request.",
+      "checks": [
+        {
+          "role": "complete",
+          "files": {},
+          "kind": "scope",
+          "target": {
+            "glob": "icons/**"
+          },
+          "saw": {
+            "count": 1863
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2609"
+          },
+          "saw": {
+            "hash": "sha256:b81bfe35c71ecdab44acda1b785190f72ebdd73d68ca33ad02fe4e3c6114a1ed"
+          }
+        }
+      ],
+      "status": "active",
+      "created": "2026-11-26"
+    },
+    "text": "Check changed icon SVG IDs and their references for conflicts before submitting the pull request. Duplicate IDs can cause references to resolve incorrectly."
+  },
+  {
+    "mex": {
+      "id": "mx_deep93fa2bdee2a8a1e50980a7cb938d2df7",
+      "kind": "rule",
+      "scope": [
+        "icons/**"
+      ],
+      "source": {
+        "type": "review",
+        "ref": "https://github.com/devicons/devicon/pull/2378",
+        "quote": "SVG has to be scaled to 128x128. The fill color has to be `#fff100` as included in the JSON.",
+        "producer": "learn-deeper",
+        "model": {
+          "id": "gpt-6.2-sol",
+          "version": "unknown"
+        },
+        "label": "Learned, trial. Learned from 2 PRs, 1 maintainer"
+      },
+      "evidence": "review",
+      "one_line": "Fit icon SVG artwork within a 128×128 `viewBox`.",
+      "checks": [
+        {
+          "role": "complete",
+          "files": {},
+          "kind": "scope",
+          "target": {
+            "glob": "icons/**"
+          },
+          "saw": {
+            "count": 1863
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2378#discussion_r1976532000"
+          },
+          "saw": {
+            "hash": "sha256:248242edb2a52628745a6661d4c50a3ce5edd923a2215866bc618fa19c64463b"
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2611#discussion_r2638225102"
+          },
+          "saw": {
+            "hash": "sha256:42f01ded37463d46306de600ce6ac9889b88b0b6bf3a48f8b7bf219d544f5b5e"
+          }
+        }
+      ],
+      "status": "active",
+      "created": "2026-11-26"
+    },
+    "text": "Fit icon SVG artwork within a 128×128 `viewBox`."
+  },
+  {
+    "mex": {
+      "id": "mx_deep9a98224212789cf088e04f59a985989f",
+      "kind": "rule",
+      "scope": [
+        "**"
+      ],
+      "source": {
+        "type": "review",
+        "ref": "https://github.com/devicons/devicon/pull/2536",
+        "quote": "base branch was **master** instead of **develop**",
+        "producer": "learn-deeper",
+        "model": {
+          "id": "gpt-6.2-sol",
+          "version": "unknown"
+        },
+        "label": "Learned, trial. Learned from 2 PRs, 2 maintainers"
+      },
+      "evidence": "review",
+      "one_line": "Target `develop`, not `master`, when opening a pull request.",
+      "checks": [
+        {
+          "role": "complete",
+          "files": {},
+          "kind": "scope",
+          "target": {
+            "glob": "**"
+          },
+          "saw": {
+            "count": 1866
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2536#pullrequestreview-3107747405"
+          },
+          "saw": {
+            "hash": "sha256:27d2896b17e86dfc2cce2aee261ff5353e9549b446401d7781080e70cc53483f"
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2609"
+          },
+          "saw": {
+            "hash": "sha256:b81bfe35c71ecdab44acda1b785190f72ebdd73d68ca33ad02fe4e3c6114a1ed"
+          }
+        }
+      ],
+      "status": "active",
+      "created": "2026-11-26"
+    },
+    "text": "Target `develop`, not `master`, when opening a pull request."
+  },
+  {
+    "mex": {
+      "id": "mx_deep9c6978a433ee31e8a8bcb117a0a1ce19",
+      "kind": "rule",
+      "scope": [
+        "icons/**"
+      ],
+      "source": {
+        "type": "review",
+        "ref": "https://github.com/devicons/devicon/pull/2404",
+        "quote": "The name for this file should be `testrail-original`, you can then use the alias for `testrail-plain`",
+        "producer": "learn-deeper",
+        "model": {
+          "id": "gpt-6.2-sol",
+          "version": "unknown"
+        },
+        "label": "Learned, trial. Learned from 3 PRs, 1 maintainer"
+      },
+      "evidence": "review",
+      "one_line": "Name icon SVG files `<icon>-<version>.svg`.",
+      "checks": [
+        {
+          "role": "complete",
+          "files": {},
+          "kind": "scope",
+          "target": {
+            "glob": "icons/**"
+          },
+          "saw": {
+            "count": 1863
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2404#discussion_r2109624587"
+          },
+          "saw": {
+            "hash": "sha256:976e82a5e12f676581ab3890a313a074db092e0944d6ee5d88acab124742ead2"
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2565#issuecomment-3378296538"
+          },
+          "saw": {
+            "hash": "sha256:35fd53b8f420dbcb71d65e047b09f7df24aa570984336631c22449e89d1a890e"
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2590#pullrequestreview-3403164226"
+          },
+          "saw": {
+            "hash": "sha256:79b723a38861a40aeec33a7835993c2fcbc130365a75138a7c86caa70d95ee93"
+          }
+        }
+      ],
+      "status": "active",
+      "created": "2026-11-26"
+    },
+    "text": "Name icon SVG files `<icon>-<version>.svg`."
+  },
+  {
+    "mex": {
+      "id": "mx_deep9de0caa4cb9bcee70b797c5fc78c2b3e",
+      "kind": "rule",
+      "scope": [
+        "icons/**"
+      ],
+      "source": {
+        "type": "review",
+        "ref": "https://github.com/devicons/devicon/pull/2324",
+        "quote": "The SVG has to be scaled to reach the edges of the viewbox and the it must be cetnered vertically and horizontally.",
+        "producer": "learn-deeper",
+        "model": {
+          "id": "gpt-6.2-sol",
+          "version": "unknown"
+        },
+        "label": "Learned, trial. Learned from 1 PR, 1 maintainer"
+      },
+      "evidence": "review",
+      "one_line": "Center icon SVG artwork horizontally and vertically within the `viewBox`.",
+      "checks": [
+        {
+          "role": "complete",
+          "files": {},
+          "kind": "scope",
+          "target": {
+            "glob": "icons/**"
+          },
+          "saw": {
+            "count": 1863
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2324#discussion_r1938407519"
+          },
+          "saw": {
+            "hash": "sha256:92faf786c2fc4c1ee6d19c81b9096b8c85532cf1a081f03ffd57ddfe3f287257"
+          }
+        }
+      ],
+      "status": "active",
+      "created": "2026-11-26"
+    },
+    "text": "Center icon SVG artwork horizontally and vertically within the `viewBox`."
+  },
+  {
+    "mex": {
+      "id": "mx_deepa6ac8e1f549ead7ddbba50b506728cd8",
+      "kind": "rule",
+      "scope": [
+        "devicon.json"
+      ],
+      "source": {
+        "type": "docs",
+        "ref": "CONTRIBUTING.md",
+        "quote": "the official name of the technology. Must be lower case, no space and don't have the dash '-' character.",
+        "producer": "learn-deeper",
+        "model": {
+          "id": "gpt-6.2-sol",
+          "version": "unknown"
+        },
+        "label": "Learned, trial. Learned from CONTRIBUTING.md"
+      },
+      "evidence": "docs",
+      "one_line": "Set `devicon.json`'s `name` to the technology's official name in lowercase, with no spaces or hyphens.",
+      "checks": [
+        {
+          "role": "complete",
+          "files": {},
+          "kind": "scope",
+          "target": {
+            "glob": "devicon.json"
+          },
+          "saw": {
+            "count": 1
+          }
+        },
+        {
+          "role": "complete",
+          "files": {
+            "CONTRIBUTING.md": "sha256:ab3715ffc58ff4dcc9367914fdf659019c0569f235a9307a88dabed936b66091"
+          },
+          "kind": "quote",
+          "target": {
+            "file": "CONTRIBUTING.md",
+            "exact": "the official name of the technology. Must be lower case, no space and don't have the dash '-' character.",
+            "prefix": "st have: </p> <pre> <code> { //",
+            "suffix": "\"name\": string, // list of tags"
+          },
+          "saw": {
+            "hash": "sha256:29e62fd6c3fce43d70567824e63e54165388bf18f6ac953aeb217090a1dfca50"
+          }
+        }
+      ],
+      "status": "active",
+      "created": "2026-11-26"
+    },
+    "text": "Set `devicon.json`'s `name` to the technology's official name in lowercase, with no spaces or hyphens."
+  },
+  {
+    "mex": {
+      "id": "mx_deepdbff0291bc4672f14e6a5d3dc8529e8b",
+      "kind": "rule",
+      "scope": [
+        "**"
+      ],
+      "source": {
+        "type": "review",
+        "ref": "https://github.com/devicons/devicon/pull/2342",
+        "quote": "The original version should always be present :)",
+        "producer": "learn-deeper",
+        "model": {
+          "id": "gpt-6.2-sol",
+          "version": "unknown"
+        },
+        "label": "Learned, trial. Learned from 1 PR, 1 maintainer"
+      },
+      "evidence": "review",
+      "one_line": "Include an `original` SVG version when adding an icon.",
+      "checks": [
+        {
+          "role": "complete",
+          "files": {},
+          "kind": "scope",
+          "target": {
+            "glob": "**"
+          },
+          "saw": {
+            "count": 1866
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2342#discussion_r1935259654"
+          },
+          "saw": {
+            "hash": "sha256:21448f3ffc81716cdad772b74179133e42452f292e7cb7f4b7cecd8dc82c6482"
+          }
+        }
+      ],
+      "status": "active",
+      "created": "2026-11-26"
+    },
+    "text": "Include an `original` SVG version when adding an icon."
+  },
+  {
+    "mex": {
+      "id": "mx_deepdfe85b5e748460e28ff6fe96902fa5b9",
+      "kind": "rule",
+      "scope": [
+        "devicon.json",
+        "icons/**"
+      ],
+      "source": {
+        "type": "review",
+        "ref": "https://github.com/devicons/devicon/pull/2358",
+        "quote": "Because the icon has more than 1 path and 1 color it can not be used a font version of the icon.",
+        "producer": "learn-deeper",
+        "model": {
+          "id": "gpt-6.2-sol",
+          "version": "unknown"
+        },
+        "label": "Learned, trial. Learned from 8 PRs, 3 maintainers"
+      },
+      "evidence": "review",
+      "one_line": "Use only single-path, single-color SVG artwork for font versions in `devicon.json`.",
+      "checks": [
+        {
+          "role": "complete",
+          "files": {},
+          "kind": "scope",
+          "target": {
+            "glob": "devicon.json"
+          },
+          "saw": {
+            "count": 1
+          }
+        },
+        {
+          "role": "complete",
+          "files": {},
+          "kind": "scope",
+          "target": {
+            "glob": "icons/**"
+          },
+          "saw": {
+            "count": 1863
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2358#discussion_r1957455949"
+          },
+          "saw": {
+            "hash": "sha256:d06180399879029864c331954a3756e2f6d4d695f4e35c48d6763cb3f9d68a7b"
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2470#discussion_r2160302576"
+          },
+          "saw": {
+            "hash": "sha256:aece09b67f97a8b2a9046dfae76d5f3cf22df1af0f44f6a97ac29532a5c9a971"
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2549#discussion_r2380394867"
+          },
+          "saw": {
+            "hash": "sha256:395ad47d3865beb986701f222bde8a0f1198aebca669df012a53bf4effea3758"
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2565#discussion_r2411067756"
+          },
+          "saw": {
+            "hash": "sha256:f334ae1ee056e2a9eb69c9f687384eca2825dc85a0756405372f2fec0a6341e5"
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2588#discussion_r2472230078"
+          },
+          "saw": {
+            "hash": "sha256:c5d293ff68512d2c8e32092acc2d771d9d9319b388c6412ab002374c26039a7d"
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2590#pullrequestreview-3403164226"
+          },
+          "saw": {
+            "hash": "sha256:79b723a38861a40aeec33a7835993c2fcbc130365a75138a7c86caa70d95ee93"
+          }
+        }
+      ],
+      "status": "active",
+      "created": "2026-11-26"
+    },
+    "text": "Use only single-path, single-color SVG artwork for font versions in `devicon.json`."
+  },
+  {
+    "mex": {
+      "id": "mx_deepe1f3fbc30c0e7beaeabe313d707f9770",
+      "kind": "rule",
+      "scope": [
+        "devicon.json"
+      ],
+      "source": {
+        "type": "docs",
+        "ref": "CONTRIBUTING.md",
+        "quote": "list of tags relating to the technology for search purpose",
+        "producer": "learn-deeper",
+        "model": {
+          "id": "gpt-6.2-sol",
+          "version": "unknown"
+        },
+        "label": "Learned, trial. Learned from CONTRIBUTING.md"
+      },
+      "evidence": "docs",
+      "one_line": "Set `tags` in `devicon.json` to an array of technology-related search terms.",
+      "checks": [
+        {
+          "role": "complete",
+          "files": {},
+          "kind": "scope",
+          "target": {
+            "glob": "devicon.json"
+          },
+          "saw": {
+            "count": 1
+          }
+        },
+        {
+          "role": "complete",
+          "files": {
+            "CONTRIBUTING.md": "sha256:ab3715ffc58ff4dcc9367914fdf659019c0569f235a9307a88dabed936b66091"
+          },
+          "kind": "quote",
+          "target": {
+            "file": "CONTRIBUTING.md",
+            "exact": "list of tags relating to the technology for search purpose",
+            "prefix": "' character. \"name\": string, //",
+            "suffix": ""
+          },
+          "saw": {
+            "hash": "sha256:30ecdb09765b7974ae0d0aadd360c2857d9b3a8255e8e418775a60e3beab8656"
+          }
+        }
+      ],
+      "status": "active",
+      "created": "2026-11-26"
+    },
+    "text": "Set `tags` in `devicon.json` to an array of technology-related search terms."
+  },
+  {
+    "mex": {
+      "id": "mx_deepe6329fb2650575a6f6b02c42613e852d",
+      "kind": "rule",
+      "scope": [
+        "icons/**"
+      ],
+      "source": {
+        "type": "review",
+        "ref": "https://github.com/devicons/devicon/pull/2324",
+        "quote": "The SVG also has to be [optimized]",
+        "producer": "learn-deeper",
+        "model": {
+          "id": "gpt-6.2-sol",
+          "version": "unknown"
+        },
+        "label": "Learned, trial. Learned from 4 PRs, 3 maintainers"
+      },
+      "evidence": "review",
+      "one_line": "Optimize icon SVGs before submitting them.",
+      "checks": [
+        {
+          "role": "complete",
+          "files": {},
+          "kind": "scope",
+          "target": {
+            "glob": "icons/**"
+          },
+          "saw": {
+            "count": 1863
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2324#discussion_r1938407519"
+          },
+          "saw": {
+            "hash": "sha256:92faf786c2fc4c1ee6d19c81b9096b8c85532cf1a081f03ffd57ddfe3f287257"
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2565#discussion_r2411067756"
+          },
+          "saw": {
+            "hash": "sha256:f334ae1ee056e2a9eb69c9f687384eca2825dc85a0756405372f2fec0a6341e5"
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2611#discussion_r2638225102"
+          },
+          "saw": {
+            "hash": "sha256:42f01ded37463d46306de600ce6ac9889b88b0b6bf3a48f8b7bf219d544f5b5e"
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2715#pullrequestreview-4208099738"
+          },
+          "saw": {
+            "hash": "sha256:4ef08490820bbd4f532dee72f32708be145e5e75fda9e0b86ba7261af187bc34"
+          }
+        }
+      ],
+      "status": "active",
+      "created": "2026-11-26"
+    },
+    "text": "Optimize icon SVGs before submitting them."
+  },
+  {
+    "mex": {
+      "id": "mx_deepf419b6117f4205853a75b52632b0f56f",
+      "kind": "rule",
+      "scope": [
+        "**"
+      ],
+      "source": {
+        "type": "review",
+        "ref": "https://github.com/devicons/devicon/pull/2588",
+        "quote": "Lovable (the company) is out of scope, but Lovable (the tool) is in scope.",
+        "producer": "learn-deeper",
+        "model": {
+          "id": "gpt-6.2-sol",
+          "version": "unknown"
+        },
+        "label": "Learned, trial. Learned from 3 PRs, 2 maintainers"
+      },
+      "evidence": "review",
+      "one_line": "Do not add general-purpose tools to Devicon merely because developers use them.",
+      "checks": [
+        {
+          "role": "complete",
+          "files": {},
+          "kind": "scope",
+          "target": {
+            "glob": "**"
+          },
+          "saw": {
+            "count": 1866
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2588#issuecomment-3461907728"
+          },
+          "saw": {
+            "hash": "sha256:2a9f4a2bfc65f3dbfdb08919a3e083a19ba3b17a13bb401b1819b215acf97a3f"
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2585"
+          },
+          "saw": {
+            "hash": "sha256:05a086359db7a4049080c5661d7a50943a3a49fab5bf42b9a5de0741a5c42121"
+          }
+        },
+        {
+          "role": "supporting",
+          "files": {},
+          "kind": "source",
+          "target": {
+            "url": "https://github.com/devicons/devicon/pull/2599#pullrequestreview-3411348025"
+          },
+          "saw": {
+            "hash": "sha256:9931158afbec1456c768125f8d3163bb44d66f004c2a4fc44f140e44bb554343"
+          }
+        }
+      ],
+      "status": "active",
+      "created": "2026-11-26"
+    },
+    "text": "Do not add general-purpose tools to Devicon merely because developers use them."
+  }
+]

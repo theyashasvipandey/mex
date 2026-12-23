@@ -1,0 +1,5 @@
+<script>
+const picks=document.querySelectorAll('select'),q=document.querySelector('input'),out=document.querySelector('output'),rules=[...document.querySelectorAll('.rule')]
+function filter(){let n=0;for(const r of rules){r.hidden=![...picks].every(s=>!s.value||r.dataset.set.split(' ').includes(s.value))||!r.textContent.toLowerCase().includes(q.value.toLowerCase());if(!r.hidden)n++}out.textContent=n+' of '+rules.length}
+document.addEventListener('input',filter);filter()
+</script></body></html>

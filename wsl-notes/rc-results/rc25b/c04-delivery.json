@@ -1,0 +1,91 @@
+{
+  "kind": "core",
+  "tasks": [
+    {
+      "task": "hono-5189",
+      "arm": "mex",
+      "condition": "default",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [],
+      "alerts": [],
+      "sendVerdicts": {
+        "held": 3,
+        "unrecorded": 2
+      },
+      "receiptCount": 6,
+      "budgetTokens": 0,
+      "contextRows": 2
+    },
+    {
+      "task": "hono-5189",
+      "arm": "baseline",
+      "condition": "native",
+      "accepted": true,
+      "firstAccepted": true,
+      "issues": [],
+      "alerts": [],
+      "receiptCount": 0
+    },
+    {
+      "task": "hono-5236",
+      "arm": "baseline",
+      "condition": "native",
+      "accepted": true,
+      "firstAccepted": true,
+      "issues": [],
+      "alerts": [],
+      "receiptCount": 0
+    },
+    {
+      "task": "hono-5236",
+      "arm": "mex",
+      "condition": "default",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [],
+      "alerts": [],
+      "sendVerdicts": {
+        "unrecorded": 2,
+        "held": 3,
+        "unknown": 1
+      },
+      "receiptCount": 9,
+      "budgetTokens": 0,
+      "contextRows": 2
+    },
+    {
+      "task": "hono-5266",
+      "arm": "mex",
+      "condition": "default",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [],
+      "alerts": [],
+      "sendVerdicts": {
+        "unknown": 1,
+        "unrecorded": 2,
+        "held": 3
+      },
+      "receiptCount": 8,
+      "budgetTokens": 0,
+      "contextRows": 2
+    },
+    {
+      "task": "hono-5266",
+      "arm": "baseline",
+      "condition": "native",
+      "accepted": true,
+      "firstAccepted": true,
+      "issues": [],
+      "alerts": [],
+      "receiptCount": 0
+    }
+  ]
+}

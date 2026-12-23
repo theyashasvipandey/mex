@@ -1,0 +1,46 @@
+{
+  "fingerprint": "ada38f6e6f9d324cd5fbc6c7582101d5f0ce4b61c3bb4c983e552bf9268e5929",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 19239,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 4626,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1720,
+    "output_tokens_details": {
+      "thinking_tokens": 708
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 4626,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1720,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 4626,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4626
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.07141600000000001,
+  "response": "{\"policies\":[{\"policy\":\"Keep TypeScript SDK docs (docs/sdks/typescript/ai.mdx) short and generic: for OpenAI-compatible APIs give the input and output parameters and one example, and let coding agents extrapolate\",\"support\":[\"o13\",\"o15\"],\"prs\":2},{\"policy\":\"Use a model that is available by default in cloud hosting in SDK doc examples\",\"support\":[\"o14\"],\"prs\":1},{\"policy\":\"Keep security settings consistent between docker-compose.yml and docker-compose.prod.yml\",\"support\":[\"o16\"],\"prs\":1},{\"policy\":\"Do not commit package-lock.json changes when packages are not changed\",\"support\":[\"o10\"],\"prs\":1},{\"policy\":\"Do not add static routes under /functions/ that can collide with function slugs\",\"support\":[\"o5\"],\"prs\":1},{\"policy\":\"Put database RPC routes in a separate rpc.routes.ts file\",\"support\":[\"o12\"],\"prs\":1},{\"policy\":\"Log audit events at the router or controller level\",\"support\":[\"o4\"],\"prs\":1},{\"policy\":\"Do not store unpredictable response bodies directly in the database\",\"support\":[\"o9\"],\"prs\":1},{\"policy\":\"Use centralized cell-type parsers that fall back to plain strings\",\"support\":[\"o6\"],\"prs\":1},{\"policy\":\"One-off naming, field, validation and refactor requests\",\"support\":[\"o1\",\"o2\",\"o3\",\"o7\",\"o8\",\"o11\",\"o17\"],\"prs\":7}],\"norms\":[{\"text\":\"When documenting an AI SDK API in docs/sdks/typescript/ai.mdx that matches the OpenAI API, give only its input and output parameters and a single example. Do not write exhaustive variants. Maintainers want the docs kept short and generic, so coding agents can extrapolate the rest.\",\"kind\":\"docs-comments\",\"scope\":[\"docs/sdks/typescript/ai.mdx\"],\"support\":[\"o13\",\"o15\"],\"patternable\":false},{\"text\":\"When you change a security-related setting in docker-compose.yml, make the same change in docker-compose.prod.yml. The maintainer asked for production to get the same setting as development, so the environments stay consistent.\",\"kind\":\"security\",\"scope\":[\"docker-compose.yml\",\"docker-compose.prod.yml\"],\"support\":[\"o16\"],\"patternable\":false},{\"text\":\"Do not commit changes to package-lock.json unless the pull request actually changes packages. Discard incidental lockfile churn. The maintainer's reason was that no packages were changing.\",\"kind\":\"process\",\"scope\":[\"package-lock.json\"],\"support\":[\"o10\"],\"patternable\":false,\"check\":{\"form\":\"co-change\",\"when\":[\"package-lock.json\"],\"also\":[\"package.json\"]}},{\"text\":\"In backend/src/server.ts, do not add a fixed route directly under /functions/ (for example /functions/secrets). Use a global route or a route nested under a specific function instead. A fixed path there conflicts with function slugs.\",\"kind\":\"api-design\",\"scope\":[\"backend/src/server.ts\"],\"support\":[\"o5\"],\"patternable\":true}]}"
+}

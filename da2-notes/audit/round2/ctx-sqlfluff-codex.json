@@ -1,0 +1,15 @@
+{
+  "fingerprint": "a5525fd06eb376190a930ffe723651864b915a17d667cff3c0edbd8a83f79312",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 6562,
+  "usage": {
+    "input_tokens": 10885,
+    "cached_input_tokens": 4480,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 99,
+    "reasoning_output_tokens": 0
+  },
+  "response": "{\"results\":[{\"id\":\"3178c58d57b67cab19b4c13a\",\"grade\":\"supported\",\"reason\":\"The review excerpts confirm that Delimited can take alternatives directly when OneOf only groups them.\"},{\"id\":\"ed8125299255c3c70194e95e\",\"grade\":\"supported\",\"reason\":\"The dialect guide requires verifying parseability and explicitly permits a CLI using the engine's parser, such as pgsql-parser.\"}]}"
+}

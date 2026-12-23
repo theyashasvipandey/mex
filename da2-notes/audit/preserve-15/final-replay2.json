@@ -1,0 +1,126 @@
+{
+  "hono": {
+    "batches": 4,
+    "matched": 4,
+    "seen": 55,
+    "exact": 55,
+    "change": [],
+    "gates": 60,
+    "routed": 60,
+    "entries": 46,
+    "status": [
+      {
+        "name": "window",
+        "claim": "When adding or moving a URL or URI helper function, put it in `src/utils/url.ts` with the other URL utilities, even if only one module such as `src/context.ts` uses it.",
+        "source": [
+          "I think it would be better to move `safeEncodeURI` to `src/utils/url.ts`."
+        ],
+        "before": "active",
+        "after": "proposed",
+        "stored": "active",
+        "id": "mx_deep46330dc657699d66405e87bc24539d1d"
+      },
+      {
+        "name": "window",
+        "claim": "When naming an internal client utility adapted from a third-party library, use a name that explains what it does instead of one derived from the library's name.",
+        "source": [
+          "But in this case, the name should be explanatory."
+        ],
+        "before": "active",
+        "after": "proposed",
+        "stored": "active",
+        "id": "mx_deep20f524b1c6b8c04d0773c0e869885a08"
+      }
+    ],
+    "unmatched": [
+      [
+        "review",
+        "mx_deep3ace48a287d1ce7a3586c9ef49062e2f",
+        "When changing signed cookies"
+      ],
+      [
+        "review",
+        "mx_deep5529cce483f10dca2a0eaeb572eecb2a",
+        "In JWT verify, check the sig"
+      ]
+    ]
+  },
+  "novu": {
+    "batches": 5,
+    "matched": 5,
+    "seen": 151,
+    "exact": 151,
+    "change": [],
+    "gates": 162,
+    "routed": 162,
+    "entries": 138,
+    "status": [
+      {
+        "name": "window",
+        "claim": "When exposing internal IDs in public API DTOs, prefix the field with an underscore, except in inbox routes, which omit it.",
+        "source": [
+          "all the other public routes usually for internal IDs have an underscore"
+        ],
+        "before": "active",
+        "after": "proposed",
+        "stored": "active",
+        "id": "mx_deepe4731a205b4b3db0b743d5e985b671b6"
+      },
+      {
+        "name": "window",
+        "claim": "When returning send results from `packages/providers`, keep agent threading concepts out of the provider code.",
+        "source": [
+          "the providers package ideally stays ignorant to the agent threading concepts."
+        ],
+        "before": "active",
+        "after": "proposed",
+        "stored": "active",
+        "id": "mx_deepc382cdda2c79e48f25bae478f75994c4"
+      },
+      {
+        "name": "window",
+        "claim": "When adding queries in `workflow-run.service.ts`, use the secondary-preferred read preference.",
+        "source": [
+          "Please use secondaries prefered"
+        ],
+        "before": "active",
+        "after": "proposed",
+        "stored": "active",
+        "id": "mx_deep9aa92119d4cc1396b8537d83c584828d"
+      },
+      {
+        "name": "window",
+        "claim": "When adding a provider's dashboard icon, use only the square asset and alias map, and do not add `logoFileName` to the provider config.",
+        "source": [
+          "Update add-a-provider docs to square-asset + alias map only"
+        ],
+        "before": "active",
+        "after": "proposed",
+        "stored": "active",
+        "id": "mx_deep28bfb695434fa9bd518032d51a4936cf"
+      }
+    ],
+    "unmatched": [
+      [
+        "review",
+        "mx_deep1d6fe5d83d0a44ea486eb449d09559e7",
+        "In provider verify/test flow"
+      ],
+      [
+        "review",
+        "mx_deep536c24b51ec76257707a3bfaf7c801dd",
+        "When adding verifyCredential"
+      ],
+      [
+        "review",
+        "mx_deep6713db31d23805da06fd09a3b0eb1645",
+        "In integration forms, lock o"
+      ],
+      [
+        "review",
+        "mx_deepf40134c5bbc9251a09326e0be9f0a517",
+        "Don't assume rolling back `s"
+      ]
+    ]
+  }
+}

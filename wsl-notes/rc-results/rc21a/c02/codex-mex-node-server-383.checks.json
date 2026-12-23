@@ -1,0 +1,146 @@
+{
+  "ok": true,
+  "source": "native",
+  "entries": [
+    {
+      "id": "mx_fact97e0f4d6597906effd26c34932498847",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc21a/c02/homes/mex-EcPUku/mex/.mex/projects/g-35c5c006eb4326fbe1844689/notes/mx_fact97e0f4d6597906effd26c34932498847.md",
+      "kind": "rule",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:335d92e623e4c4614436ca78daccc4d21a4fc84d87adbb9f4ee9606f3fbefd34",
+      "one_line": "`src` never imports `test`; keep the dependency one-way.",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "relation",
+          "role": "complete",
+          "status": "pass",
+          "now": 0
+        }
+      ]
+    },
+    {
+      "id": "mx_factc02e0812ab8f9cbf731ca56b05294f32",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc21a/c02/homes/mex-EcPUku/mex/.mex/projects/g-35c5c006eb4326fbe1844689/notes/mx_factc02e0812ab8f9cbf731ca56b05294f32.md",
+      "kind": "procedure",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:df0d808aabdfc5caf97301f5ed6ba70344cb1abc70ac21093e8c7ceac1e17172",
+      "one_line": "CI runs `pnpm run test` on matching push and pull request events (`.github/workflows/ci.yml`).",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "key",
+          "role": "complete",
+          "status": "pass",
+          "now": {
+            "pull_request": {
+              "branches": [
+                "*"
+              ]
+            },
+            "push": {
+              "branches": [
+                "main"
+              ]
+            }
+          }
+        },
+        {
+          "index": 1,
+          "kind": "command",
+          "role": "supporting",
+          "status": "pass",
+          "now": true,
+          "files_changed": [
+            "package.json"
+          ]
+        },
+        {
+          "index": 2,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true
+        }
+      ]
+    },
+    {
+      "id": "mx_setup443cdec7706f289b892c1603",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc21a/c02/homes/mex-EcPUku/mex/.mex/projects/g-35c5c006eb4326fbe1844689/notes/mx_setup443cdec7706f289b892c1603.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:14576b4d8dfbe4a5f1324eff6ec769c61d382bb7498cae7a4ae5a76107c51796",
+      "one_line": "Lint: `pnpm run lint`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true,
+          "files_changed": [
+            "package.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mx_setup70a31302ef636f6b2cc03eef",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc21a/c02/homes/mex-EcPUku/mex/.mex/projects/g-35c5c006eb4326fbe1844689/notes/mx_setup70a31302ef636f6b2cc03eef.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:5ae0f1b78a2c9a1c907071a5f4f1f7372a795c9ab64984dbb0de880773ffd88f",
+      "one_line": "Tests: `pnpm run test`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true,
+          "files_changed": [
+            "package.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mx_setup83328e8d852704284d753208",
+      "level": "personal",
+      "path": "/home/yashasvi1129/mex-rc-test.4Yg35C/live/results/rc21a/c02/homes/mex-EcPUku/mex/.mex/projects/g-35c5c006eb4326fbe1844689/notes/mx_setup83328e8d852704284d753208.md",
+      "kind": "recipe",
+      "status": "active",
+      "verdict": "held",
+      "entry_hash": "sha256:37b5900cdd054290ab5f98a3343bca239e44714f452a208d27578d4074cc4990",
+      "one_line": "Build: `pnpm run build`",
+      "checks": [
+        {
+          "index": 0,
+          "kind": "command",
+          "role": "complete",
+          "status": "pass",
+          "now": true,
+          "files_changed": [
+            "package.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "held": 5,
+    "changed": 0,
+    "broken": 0,
+    "unknown": 0
+  },
+  "findings": [],
+  "problems": 0
+}

@@ -1,0 +1,61 @@
+{
+  "state": "succeeded",
+  "startedAt": "2026-12-21T03:57:12.139Z",
+  "finishedAt": "2026-12-21T03:57:13.252Z",
+  "durationMs": 1113,
+  "diagnostics": [
+    {
+      "code": "GRAPH_PARSE_DEGRADED",
+      "severity": "warning",
+      "message": "The published graph contains 2 partially parsed and 0 failed source file(s)."
+    }
+  ],
+  "status": {
+    "status": "degraded",
+    "inspected": true,
+    "observedAt": "2026-12-21T03:57:12.764Z",
+    "currentRepo": {
+      "branch": null,
+      "head": "439b936753e5a679ffcf40cff5918c5637f7c72b",
+      "dirty": false,
+      "observedAt": "2026-12-21T03:57:12.767Z"
+    },
+    "lastSuccessfulIndexAt": "2026-12-21T03:56:55.641Z",
+    "indexedAt": "2026-12-21T03:56:55.641Z",
+    "indexedBranch": null,
+    "indexedHead": "439b936753e5a679ffcf40cff5918c5637f7c72b",
+    "schemaVersion": 5,
+    "extractorVersion": "tree-sitter-v5+engine-csharp-javascript-python-rust-typescript-v3",
+    "grammarVersion": "e3024e9e581533232ee11d4ed0bf6ace91588959e0e609ebcf5d6e80b51b5f9c",
+    "engineRuntime": "native",
+    "parseHealth": {
+      "total": 3029,
+      "ok": 3027,
+      "partial": 2,
+      "failed": 0,
+      "failedPaths": [],
+      "failedPathsTruncated": false
+    },
+    "changes": {
+      "total": 0,
+      "added": [],
+      "modified": [],
+      "deleted": [],
+      "truncated": false,
+      "branchChanged": false,
+      "manifestChanged": false,
+      "configChanged": false,
+      "grammarChanged": false
+    },
+    "diagnostics": [
+      {
+        "code": "GRAPH_PARSE_DEGRADED",
+        "severity": "warning",
+        "message": "The published graph contains 2 partially parsed and 0 failed source file(s)."
+      }
+    ]
+  },
+  "filesIndexed": 0,
+  "nodesCreated": 0,
+  "edgesCreated": 0
+}

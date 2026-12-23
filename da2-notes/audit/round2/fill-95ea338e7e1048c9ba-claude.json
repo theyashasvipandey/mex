@@ -1,0 +1,46 @@
+{
+  "fingerprint": "e4c07880dfb98e44b1144b85cb6a1a2a78b43667d72bfcdaf3443a4057121b16",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 7332,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 10117,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 177,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 10117,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 177,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 10117,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 10117
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.08448399999999999,
+  "response": "{\"wrong\":[{\"id\":\"W1\",\"wrong\":false,\"reason\":\"Instrumented packages declare supported versions in pyproject optional-dependencies `instruments`/`instruments-any` and mirror them in `_instruments`/`_instruments_any` in package.py.\"},{\"id\":\"W2\",\"wrong\":false,\"reason\":\"Instrumentations in this repo subclass `BaseInstrumentor` from opentelemetry.instrumentation.instrumentor, consistent with the `_instrument()` pattern shown.\"}]}"
+}

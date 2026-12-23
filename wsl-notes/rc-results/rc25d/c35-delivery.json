@@ -1,0 +1,75 @@
+{
+  "chain": "c35",
+  "commit": "6f8ba6e87ea734d00c9d64b9cdada9921d010e51",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "tasks": [
+    {
+      "task": "django-36945",
+      "arm": "baseline",
+      "condition": "no-rule",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [],
+      "alerts": [],
+      "sendVerdicts": {
+        "held": 2,
+        "unrecorded": 2
+      },
+      "receiptCount": 6,
+      "budgetTokens": 0,
+      "contextRows": 2,
+      "setupVerdict": null,
+      "preTurnVerdict": null,
+      "visibility": {
+        "visibleBySource": {},
+        "otherTextMatches": 0,
+        "firstVisibleRequest": null,
+        "firstPatchProtocolRequest": 8,
+        "recordedRequests": 22,
+        "visibleByFirstPatchRequest": null
+      }
+    },
+    {
+      "task": "django-36945",
+      "arm": "mex",
+      "condition": "rule",
+      "accepted": true,
+      "firstAccepted": true,
+      "delivered": [],
+      "withheld": [],
+      "issues": [
+        "positive-exposure-unproven",
+        "controlled-text-visibility-unproven"
+      ],
+      "alerts": [],
+      "sendVerdicts": {
+        "held": 2,
+        "unrecorded": 2
+      },
+      "receiptCount": 6,
+      "budgetTokens": 0,
+      "contextRows": 2,
+      "seed": "mx_guard93be422bb954452b29",
+      "atRestVerdict": [
+        "held"
+      ],
+      "enrollment": "active-file",
+      "sourceChanged": false,
+      "setupVerdict": "held",
+      "preTurnVerdict": "held",
+      "visibility": {
+        "visibleBySource": {},
+        "otherTextMatches": 0,
+        "firstVisibleRequest": null,
+        "firstPatchProtocolRequest": 8,
+        "recordedRequests": 26,
+        "visibleByFirstPatchRequest": null
+      }
+    }
+  ],
+  "issues": [],
+  "status": "review"
+}

@@ -1,0 +1,2635 @@
+{
+  "versions": {
+    "int": "d8f90b4e6d59a8a1f32c940271bfb70be601350b/ab3a3d7674a1a4faf5021bd0bc8435d7a3c8df6905b14ab4dc83f49e7df7f946/2c669ad61995557ad273c4d8bab22b7ce1c0f0c782c82fad4518515d331f4b6d",
+    "candidate": "1ccaa3392cac1f50da9255829f153f2dc265b211/1354cc23e8a7825a292bd5e28cc44d99cc625bd3a46896cb031e22cd7d511f1c/08809109900d8cc61bf452793e4906d7beab59b58047d20026506fb2e7308e55"
+  },
+  "missingPairs": [
+    "insforge/1677",
+    "solace-nisshi/1241",
+    "solace-nisshi/715"
+  ],
+  "selectionOmissions": [
+    {
+      "set": "dev",
+      "kit": "api-platform",
+      "positive": false,
+      "pr": 8617,
+      "reason": "git cat-file failed offline fatal: Not a valid object name 5a66d6faac939a1705ec9b73b17c6f6c37bd7e30^{commit}\n"
+    },
+    {
+      "set": "dev",
+      "kit": "bifrost",
+      "positive": false,
+      "pr": 5289,
+      "reason": "git cat-file failed offline fatal: Not a valid object name db30aeafd9f7d598ee517f7a9de22a94c626f841^{commit}\n"
+    },
+    {
+      "set": "dev",
+      "kit": "devicon",
+      "positive": false,
+      "pr": 2901,
+      "reason": "git cat-file failed offline fatal: Not a valid object name 77fb9abf304e9e9dd6992dce9854384136c6933b^{commit}\n"
+    },
+    {
+      "set": "dev",
+      "kit": "otel-python-contrib",
+      "positive": false,
+      "pr": 5138,
+      "reason": "git cat-file failed offline fatal: Not a valid object name b073195c2958a64e2496e77a4c81711efdb6c7bc^{commit}\n"
+    },
+    {
+      "set": "dev",
+      "kit": "paparazzi",
+      "positive": true,
+      "reason": "no eligible session"
+    },
+    {
+      "set": "dev",
+      "kit": "paparazzi",
+      "positive": false,
+      "pr": 2361,
+      "reason": "git cat-file failed offline fatal: Not a valid object name 9dbde4a14cf0e53a9ace3d6e7d1267ffc823b192^{commit}\n"
+    },
+    {
+      "set": "v5",
+      "kit": "jint",
+      "positive": false,
+      "pr": 4287,
+      "reason": "git cat-file failed offline fatal: Not a valid object name b2493567e59155721ff5d1dfca9c249fbcda95a8^{commit}\n"
+    },
+    {
+      "set": "v5",
+      "kit": "msys2-packages",
+      "positive": false,
+      "pr": 7141,
+      "reason": "git cat-file failed offline fatal: Not a valid object name 13d19d67b8e75ab2885157181350f919500d0011^{commit}\n"
+    },
+    {
+      "set": "v5",
+      "kit": "sqlfluff",
+      "positive": false,
+      "pr": 8026,
+      "reason": "git cat-file failed offline fatal: Not a valid object name 5ee08fb7d0602015379a9b6eaf4b33338826e80f^{commit}\n"
+    }
+  ],
+  "sessions": 20,
+  "repos": 14,
+  "totals": {
+    "int": {
+      "events": 18,
+      "hookTokens": 12477,
+      "fileTokens": 9561,
+      "ms": 77794,
+      "early": 10,
+      "late": 56,
+      "changed": 2,
+      "pointer": 8,
+      "denied": 0,
+      "claudeClean": 0,
+      "claudeWrong": 1,
+      "claudeUnknownWrong": 0,
+      "claudeMissing": 0,
+      "codexClean": 0,
+      "codexWrong": 2,
+      "codexUnknownWrong": 0,
+      "codexMissing": 0
+    },
+    "candidate": {
+      "events": 18,
+      "hookTokens": 10009,
+      "fileTokens": 8567,
+      "ms": 77472,
+      "early": 41,
+      "late": 40,
+      "changed": 2,
+      "pointer": 2,
+      "denied": 0,
+      "claudeClean": 0,
+      "claudeWrong": 1,
+      "claudeUnknownWrong": 12,
+      "claudeMissing": 25,
+      "codexClean": 0,
+      "codexWrong": 5,
+      "codexUnknownWrong": 12,
+      "codexMissing": 25
+    }
+  },
+  "effects": {
+    "claudeClean": {
+      "change": 0,
+      "perSession": 0,
+      "repoDeltas": [
+        {
+          "kit": "api-platform",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "bifrost",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "bluebubbles",
+          "change": 0,
+          "n": 2
+        },
+        {
+          "kit": "devicon",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "insforge",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "opensandbox",
+          "change": 0,
+          "n": 2
+        },
+        {
+          "kit": "otel-python-contrib",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "xls",
+          "change": 0,
+          "n": 2
+        },
+        {
+          "kit": "click",
+          "change": 0,
+          "n": 2
+        },
+        {
+          "kit": "distroless",
+          "change": 0,
+          "n": 2
+        },
+        {
+          "kit": "subtitleedit",
+          "change": 0,
+          "n": 2
+        },
+        {
+          "kit": "jint",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "msys2-packages",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "sqlfluff",
+          "change": 0,
+          "n": 1
+        }
+      ],
+      "without": [
+        {
+          "omit": "api-platform",
+          "perSession": 0
+        },
+        {
+          "omit": "bifrost",
+          "perSession": 0
+        },
+        {
+          "omit": "bluebubbles",
+          "perSession": 0
+        },
+        {
+          "omit": "devicon",
+          "perSession": 0
+        },
+        {
+          "omit": "insforge",
+          "perSession": 0
+        },
+        {
+          "omit": "opensandbox",
+          "perSession": 0
+        },
+        {
+          "omit": "otel-python-contrib",
+          "perSession": 0
+        },
+        {
+          "omit": "xls",
+          "perSession": 0
+        },
+        {
+          "omit": "click",
+          "perSession": 0
+        },
+        {
+          "omit": "distroless",
+          "perSession": 0
+        },
+        {
+          "omit": "subtitleedit",
+          "perSession": 0
+        },
+        {
+          "omit": "jint",
+          "perSession": 0
+        },
+        {
+          "omit": "msys2-packages",
+          "perSession": 0
+        },
+        {
+          "omit": "sqlfluff",
+          "perSession": 0
+        }
+      ],
+      "resampled95": [
+        0,
+        0
+      ]
+    },
+    "codexClean": {
+      "change": 0,
+      "perSession": 0,
+      "repoDeltas": [
+        {
+          "kit": "api-platform",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "bifrost",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "bluebubbles",
+          "change": 0,
+          "n": 2
+        },
+        {
+          "kit": "devicon",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "insforge",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "opensandbox",
+          "change": 0,
+          "n": 2
+        },
+        {
+          "kit": "otel-python-contrib",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "xls",
+          "change": 0,
+          "n": 2
+        },
+        {
+          "kit": "click",
+          "change": 0,
+          "n": 2
+        },
+        {
+          "kit": "distroless",
+          "change": 0,
+          "n": 2
+        },
+        {
+          "kit": "subtitleedit",
+          "change": 0,
+          "n": 2
+        },
+        {
+          "kit": "jint",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "msys2-packages",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "sqlfluff",
+          "change": 0,
+          "n": 1
+        }
+      ],
+      "without": [
+        {
+          "omit": "api-platform",
+          "perSession": 0
+        },
+        {
+          "omit": "bifrost",
+          "perSession": 0
+        },
+        {
+          "omit": "bluebubbles",
+          "perSession": 0
+        },
+        {
+          "omit": "devicon",
+          "perSession": 0
+        },
+        {
+          "omit": "insforge",
+          "perSession": 0
+        },
+        {
+          "omit": "opensandbox",
+          "perSession": 0
+        },
+        {
+          "omit": "otel-python-contrib",
+          "perSession": 0
+        },
+        {
+          "omit": "xls",
+          "perSession": 0
+        },
+        {
+          "omit": "click",
+          "perSession": 0
+        },
+        {
+          "omit": "distroless",
+          "perSession": 0
+        },
+        {
+          "omit": "subtitleedit",
+          "perSession": 0
+        },
+        {
+          "omit": "jint",
+          "perSession": 0
+        },
+        {
+          "omit": "msys2-packages",
+          "perSession": 0
+        },
+        {
+          "omit": "sqlfluff",
+          "perSession": 0
+        }
+      ],
+      "resampled95": [
+        0,
+        0
+      ]
+    },
+    "claudeWrong": {
+      "change": 0,
+      "perSession": 0,
+      "repoDeltas": [
+        {
+          "kit": "api-platform",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "bifrost",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "bluebubbles",
+          "change": 0,
+          "n": 2
+        },
+        {
+          "kit": "devicon",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "insforge",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "opensandbox",
+          "change": 0,
+          "n": 2
+        },
+        {
+          "kit": "otel-python-contrib",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "xls",
+          "change": 0,
+          "n": 2
+        },
+        {
+          "kit": "click",
+          "change": 0,
+          "n": 2
+        },
+        {
+          "kit": "distroless",
+          "change": 0,
+          "n": 2
+        },
+        {
+          "kit": "subtitleedit",
+          "change": 0,
+          "n": 2
+        },
+        {
+          "kit": "jint",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "msys2-packages",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "sqlfluff",
+          "change": 0,
+          "n": 1
+        }
+      ],
+      "without": [
+        {
+          "omit": "api-platform",
+          "perSession": 0
+        },
+        {
+          "omit": "bifrost",
+          "perSession": 0
+        },
+        {
+          "omit": "bluebubbles",
+          "perSession": 0
+        },
+        {
+          "omit": "devicon",
+          "perSession": 0
+        },
+        {
+          "omit": "insforge",
+          "perSession": 0
+        },
+        {
+          "omit": "opensandbox",
+          "perSession": 0
+        },
+        {
+          "omit": "otel-python-contrib",
+          "perSession": 0
+        },
+        {
+          "omit": "xls",
+          "perSession": 0
+        },
+        {
+          "omit": "click",
+          "perSession": 0
+        },
+        {
+          "omit": "distroless",
+          "perSession": 0
+        },
+        {
+          "omit": "subtitleedit",
+          "perSession": 0
+        },
+        {
+          "omit": "jint",
+          "perSession": 0
+        },
+        {
+          "omit": "msys2-packages",
+          "perSession": 0
+        },
+        {
+          "omit": "sqlfluff",
+          "perSession": 0
+        }
+      ],
+      "resampled95": [
+        0,
+        0
+      ]
+    },
+    "codexWrong": {
+      "change": 3,
+      "perSession": 0.15,
+      "repoDeltas": [
+        {
+          "kit": "api-platform",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "bifrost",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "bluebubbles",
+          "change": 0,
+          "n": 2
+        },
+        {
+          "kit": "devicon",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "insforge",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "opensandbox",
+          "change": 0,
+          "n": 2
+        },
+        {
+          "kit": "otel-python-contrib",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "xls",
+          "change": 0,
+          "n": 2
+        },
+        {
+          "kit": "click",
+          "change": 2,
+          "n": 2
+        },
+        {
+          "kit": "distroless",
+          "change": 0,
+          "n": 2
+        },
+        {
+          "kit": "subtitleedit",
+          "change": 0,
+          "n": 2
+        },
+        {
+          "kit": "jint",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "msys2-packages",
+          "change": 0,
+          "n": 1
+        },
+        {
+          "kit": "sqlfluff",
+          "change": 1,
+          "n": 1
+        }
+      ],
+      "without": [
+        {
+          "omit": "api-platform",
+          "perSession": 0.15789473684210525
+        },
+        {
+          "omit": "bifrost",
+          "perSession": 0.15789473684210525
+        },
+        {
+          "omit": "bluebubbles",
+          "perSession": 0.16666666666666666
+        },
+        {
+          "omit": "devicon",
+          "perSession": 0.15789473684210525
+        },
+        {
+          "omit": "insforge",
+          "perSession": 0.15789473684210525
+        },
+        {
+          "omit": "opensandbox",
+          "perSession": 0.16666666666666666
+        },
+        {
+          "omit": "otel-python-contrib",
+          "perSession": 0.15789473684210525
+        },
+        {
+          "omit": "xls",
+          "perSession": 0.16666666666666666
+        },
+        {
+          "omit": "click",
+          "perSession": 0.05555555555555555
+        },
+        {
+          "omit": "distroless",
+          "perSession": 0.16666666666666666
+        },
+        {
+          "omit": "subtitleedit",
+          "perSession": 0.16666666666666666
+        },
+        {
+          "omit": "jint",
+          "perSession": 0.15789473684210525
+        },
+        {
+          "omit": "msys2-packages",
+          "perSession": 0.15789473684210525
+        },
+        {
+          "omit": "sqlfluff",
+          "perSession": 0.10526315789473684
+        }
+      ],
+      "resampled95": [
+        0,
+        0.3684210526315789
+      ]
+    },
+    "hookTokens": {
+      "change": -2468,
+      "perSession": -123.4,
+      "repoDeltas": [
+        {
+          "kit": "api-platform",
+          "change": -434,
+          "n": 1
+        },
+        {
+          "kit": "bifrost",
+          "change": -691,
+          "n": 1
+        },
+        {
+          "kit": "bluebubbles",
+          "change": 0,
+          "n": 2
+        },
+        {
+          "kit": "devicon",
+          "change": 115,
+          "n": 1
+        },
+        {
+          "kit": "insforge",
+          "change": -436,
+          "n": 1
+        },
+        {
+          "kit": "opensandbox",
+          "change": -519,
+          "n": 2
+        },
+        {
+          "kit": "otel-python-contrib",
+          "change": -26,
+          "n": 1
+        },
+        {
+          "kit": "xls",
+          "change": -327,
+          "n": 2
+        },
+        {
+          "kit": "click",
+          "change": 70,
+          "n": 2
+        },
+        {
+          "kit": "distroless",
+          "change": 39,
+          "n": 2
+        },
+        {
+          "kit": "subtitleedit",
+          "change": -60,
+          "n": 2
+        },
+        {
+          "kit": "jint",
+          "change": -49,
+          "n": 1
+        },
+        {
+          "kit": "msys2-packages",
+          "change": -193,
+          "n": 1
+        },
+        {
+          "kit": "sqlfluff",
+          "change": 43,
+          "n": 1
+        }
+      ],
+      "without": [
+        {
+          "omit": "api-platform",
+          "perSession": -107.05263157894737
+        },
+        {
+          "omit": "bifrost",
+          "perSession": -93.52631578947368
+        },
+        {
+          "omit": "bluebubbles",
+          "perSession": -137.11111111111111
+        },
+        {
+          "omit": "devicon",
+          "perSession": -135.94736842105263
+        },
+        {
+          "omit": "insforge",
+          "perSession": -106.94736842105263
+        },
+        {
+          "omit": "opensandbox",
+          "perSession": -108.27777777777777
+        },
+        {
+          "omit": "otel-python-contrib",
+          "perSession": -128.52631578947367
+        },
+        {
+          "omit": "xls",
+          "perSession": -118.94444444444444
+        },
+        {
+          "omit": "click",
+          "perSession": -141
+        },
+        {
+          "omit": "distroless",
+          "perSession": -139.27777777777777
+        },
+        {
+          "omit": "subtitleedit",
+          "perSession": -133.77777777777777
+        },
+        {
+          "omit": "jint",
+          "perSession": -127.3157894736842
+        },
+        {
+          "omit": "msys2-packages",
+          "perSession": -119.73684210526316
+        },
+        {
+          "omit": "sqlfluff",
+          "perSession": -132.1578947368421
+        }
+      ],
+      "resampled95": [
+        -234.73333333333332,
+        -36
+      ]
+    }
+  },
+  "pairs": [
+    {
+      "kit": "api-platform",
+      "pr": 8427,
+      "tag": "cohort7-api-platform",
+      "int": {
+        "events": 1,
+        "hookTokens": 1355,
+        "fileTokens": 418,
+        "ms": 4482,
+        "early": 0,
+        "late": 6,
+        "changed": 1,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      },
+      "candidate": {
+        "events": 1,
+        "hookTokens": 921,
+        "fileTokens": 418,
+        "ms": 5212,
+        "early": 1,
+        "late": 3,
+        "changed": 0,
+        "pointer": 1,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 1,
+        "claudeMissing": 2,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 1,
+        "codexMissing": 2
+      }
+    },
+    {
+      "kit": "bifrost",
+      "pr": 8494,
+      "tag": "cohort7-bifrost",
+      "int": {
+        "events": 1,
+        "hookTokens": 1094,
+        "fileTokens": 369,
+        "ms": 6103,
+        "early": 0,
+        "late": 9,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      },
+      "candidate": {
+        "events": 1,
+        "hookTokens": 403,
+        "fileTokens": 295,
+        "ms": 6450,
+        "early": 1,
+        "late": 2,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      }
+    },
+    {
+      "kit": "bluebubbles",
+      "pr": 3327,
+      "tag": "cohort7-bluebubbles",
+      "int": {
+        "events": 0,
+        "hookTokens": 125,
+        "fileTokens": 338,
+        "ms": 3897,
+        "early": 0,
+        "late": 0,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      },
+      "candidate": {
+        "events": 0,
+        "hookTokens": 125,
+        "fileTokens": 338,
+        "ms": 2726,
+        "early": 0,
+        "late": 0,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      }
+    },
+    {
+      "kit": "bluebubbles",
+      "pr": 3188,
+      "tag": "cohort7-bluebubbles",
+      "int": {
+        "events": 1,
+        "hookTokens": 125,
+        "fileTokens": 365,
+        "ms": 3204,
+        "early": 0,
+        "late": 0,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      },
+      "candidate": {
+        "events": 1,
+        "hookTokens": 125,
+        "fileTokens": 365,
+        "ms": 3726,
+        "early": 0,
+        "late": 0,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      }
+    },
+    {
+      "kit": "devicon",
+      "pr": 2785,
+      "tag": "cohort7-devicon",
+      "int": {
+        "events": 2,
+        "hookTokens": 670,
+        "fileTokens": 477,
+        "ms": 4341,
+        "early": 1,
+        "late": 3,
+        "changed": 0,
+        "pointer": 2,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 1,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 1,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      },
+      "candidate": {
+        "events": 2,
+        "hookTokens": 785,
+        "fileTokens": 477,
+        "ms": 4290,
+        "early": 4,
+        "late": 9,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 1,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 1,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      }
+    },
+    {
+      "kit": "insforge",
+      "pr": 1971,
+      "tag": "cohort7-insforge",
+      "int": {
+        "events": 2,
+        "hookTokens": 774,
+        "fileTokens": 447,
+        "ms": 4327,
+        "early": 0,
+        "late": 7,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      },
+      "candidate": {
+        "events": 2,
+        "hookTokens": 338,
+        "fileTokens": 491,
+        "ms": 3686,
+        "early": 2,
+        "late": 2,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 2,
+        "claudeMissing": 4,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 2,
+        "codexMissing": 4
+      }
+    },
+    {
+      "kit": "opensandbox",
+      "pr": 2152,
+      "tag": "cohort7-opensandbox",
+      "int": {
+        "events": 2,
+        "hookTokens": 610,
+        "fileTokens": 384,
+        "ms": 2603,
+        "early": 0,
+        "late": 2,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      },
+      "candidate": {
+        "events": 2,
+        "hookTokens": 407,
+        "fileTokens": 340,
+        "ms": 2295,
+        "early": 1,
+        "late": 2,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      }
+    },
+    {
+      "kit": "opensandbox",
+      "pr": 2133,
+      "tag": "cohort7-opensandbox",
+      "int": {
+        "events": 0,
+        "hookTokens": 936,
+        "fileTokens": 340,
+        "ms": 4717,
+        "early": 0,
+        "late": 2,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      },
+      "candidate": {
+        "events": 0,
+        "hookTokens": 620,
+        "fileTokens": 340,
+        "ms": 4668,
+        "early": 0,
+        "late": 1,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      }
+    },
+    {
+      "kit": "otel-python-contrib",
+      "pr": 4864,
+      "tag": "cohort7-otel-python-contrib",
+      "int": {
+        "events": 1,
+        "hookTokens": 1024,
+        "fileTokens": 362,
+        "ms": 4894,
+        "early": 0,
+        "late": 4,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      },
+      "candidate": {
+        "events": 1,
+        "hookTokens": 998,
+        "fileTokens": 362,
+        "ms": 4340,
+        "early": 6,
+        "late": 4,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 5,
+        "claudeMissing": 8,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 5,
+        "codexMissing": 8
+      }
+    },
+    {
+      "kit": "xls",
+      "pr": 4536,
+      "tag": "cohort7-xls",
+      "int": {
+        "events": 0,
+        "hookTokens": 462,
+        "fileTokens": 477,
+        "ms": 2127,
+        "early": 0,
+        "late": 2,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      },
+      "candidate": {
+        "events": 0,
+        "hookTokens": 331,
+        "fileTokens": 477,
+        "ms": 1980,
+        "early": 0,
+        "late": 2,
+        "changed": 1,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      }
+    },
+    {
+      "kit": "xls",
+      "pr": 4584,
+      "tag": "cohort7-xls",
+      "int": {
+        "events": 1,
+        "hookTokens": 522,
+        "fileTokens": 477,
+        "ms": 1648,
+        "early": 0,
+        "late": 2,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      },
+      "candidate": {
+        "events": 1,
+        "hookTokens": 326,
+        "fileTokens": 477,
+        "ms": 1572,
+        "early": 0,
+        "late": 2,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      }
+    },
+    {
+      "kit": "click",
+      "pr": 3697,
+      "tag": "cohort7-click",
+      "int": {
+        "events": 2,
+        "hookTokens": 874,
+        "fileTokens": 477,
+        "ms": 9711,
+        "early": 4,
+        "late": 3,
+        "changed": 0,
+        "pointer": 6,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 1,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      },
+      "candidate": {
+        "events": 2,
+        "hookTokens": 1152,
+        "fileTokens": 477,
+        "ms": 9608,
+        "early": 16,
+        "late": 3,
+        "changed": 0,
+        "pointer": 1,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 3,
+        "claudeMissing": 10,
+        "codexClean": 0,
+        "codexWrong": 3,
+        "codexUnknownWrong": 3,
+        "codexMissing": 10
+      }
+    },
+    {
+      "kit": "click",
+      "pr": 3676,
+      "tag": "cohort7-click",
+      "int": {
+        "events": 0,
+        "hookTokens": 531,
+        "fileTokens": 477,
+        "ms": 1579,
+        "early": 0,
+        "late": 6,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      },
+      "candidate": {
+        "events": 0,
+        "hookTokens": 323,
+        "fileTokens": 477,
+        "ms": 2033,
+        "early": 0,
+        "late": 2,
+        "changed": 1,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      }
+    },
+    {
+      "kit": "distroless",
+      "pr": 2110,
+      "tag": "cohort7-distroless",
+      "int": {
+        "events": 1,
+        "hookTokens": 381,
+        "fileTokens": 477,
+        "ms": 1217,
+        "early": 0,
+        "late": 1,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      },
+      "candidate": {
+        "events": 1,
+        "hookTokens": 420,
+        "fileTokens": 477,
+        "ms": 1557,
+        "early": 1,
+        "late": 1,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      }
+    },
+    {
+      "kit": "distroless",
+      "pr": 2220,
+      "tag": "cohort7-distroless",
+      "int": {
+        "events": 0,
+        "hookTokens": 428,
+        "fileTokens": 477,
+        "ms": 5180,
+        "early": 0,
+        "late": 1,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      },
+      "candidate": {
+        "events": 0,
+        "hookTokens": 428,
+        "fileTokens": 477,
+        "ms": 5347,
+        "early": 0,
+        "late": 1,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      }
+    },
+    {
+      "kit": "subtitleedit",
+      "pr": 12674,
+      "tag": "cohort7-subtitleedit",
+      "int": {
+        "events": 1,
+        "hookTokens": 125,
+        "fileTokens": 477,
+        "ms": 2374,
+        "early": 0,
+        "late": 0,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      },
+      "candidate": {
+        "events": 1,
+        "hookTokens": 125,
+        "fileTokens": 477,
+        "ms": 1854,
+        "early": 0,
+        "late": 0,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      }
+    },
+    {
+      "kit": "subtitleedit",
+      "pr": 15089,
+      "tag": "cohort7-subtitleedit",
+      "int": {
+        "events": 0,
+        "hookTokens": 273,
+        "fileTokens": 477,
+        "ms": 1534,
+        "early": 3,
+        "late": 0,
+        "changed": 1,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      },
+      "candidate": {
+        "events": 0,
+        "hookTokens": 213,
+        "fileTokens": 477,
+        "ms": 1313,
+        "early": 2,
+        "late": 0,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      }
+    },
+    {
+      "kit": "jint",
+      "pr": 3059,
+      "tag": "cohort7-jint",
+      "int": {
+        "events": 1,
+        "hookTokens": 775,
+        "fileTokens": 428,
+        "ms": 6046,
+        "early": 0,
+        "late": 2,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      },
+      "candidate": {
+        "events": 1,
+        "hookTokens": 726,
+        "fileTokens": 428,
+        "ms": 6157,
+        "early": 0,
+        "late": 2,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      }
+    },
+    {
+      "kit": "msys2-packages",
+      "pr": 6574,
+      "tag": "cohort7-msys2-packages",
+      "int": {
+        "events": 1,
+        "hookTokens": 318,
+        "fileTokens": 477,
+        "ms": 1092,
+        "early": 2,
+        "late": 1,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      },
+      "candidate": {
+        "events": 1,
+        "hookTokens": 125,
+        "fileTokens": 477,
+        "ms": 981,
+        "early": 0,
+        "late": 0,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      }
+    },
+    {
+      "kit": "sqlfluff",
+      "pr": 8187,
+      "tag": "cohort7-sqlfluff",
+      "int": {
+        "events": 1,
+        "hookTokens": 1075,
+        "fileTokens": 1340,
+        "ms": 6718,
+        "early": 0,
+        "late": 5,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 0,
+        "claudeMissing": 0,
+        "codexClean": 0,
+        "codexWrong": 0,
+        "codexUnknownWrong": 0,
+        "codexMissing": 0
+      },
+      "candidate": {
+        "events": 1,
+        "hookTokens": 1118,
+        "fileTokens": 420,
+        "ms": 7677,
+        "early": 7,
+        "late": 4,
+        "changed": 0,
+        "pointer": 0,
+        "denied": 0,
+        "claudeClean": 0,
+        "claudeWrong": 0,
+        "claudeUnknownWrong": 1,
+        "claudeMissing": 1,
+        "codexClean": 0,
+        "codexWrong": 1,
+        "codexUnknownWrong": 1,
+        "codexMissing": 1
+      }
+    }
+  ],
+  "events": [
+    {
+      "kit": "api-platform",
+      "pr": 8427,
+      "arm": "int",
+      "grader": "claude",
+      "event": "API25",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-api-platform/8427-int/trace.json"
+    },
+    {
+      "kit": "api-platform",
+      "pr": 8427,
+      "arm": "candidate",
+      "grader": "claude",
+      "event": "API25",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [
+        "mx_deep7acc0a08eaf19935d49d90d006a4a313",
+        "mx_deepa7917fcbd72f8b25a2fc3cb64aae3ec9"
+      ],
+      "trace": "practice/cohort7-api-platform/8427-candidate/trace.json"
+    },
+    {
+      "kit": "api-platform",
+      "pr": 8427,
+      "arm": "int",
+      "grader": "codex",
+      "event": "API25",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-api-platform/8427-int/trace.json"
+    },
+    {
+      "kit": "api-platform",
+      "pr": 8427,
+      "arm": "candidate",
+      "grader": "codex",
+      "event": "API25",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [
+        "mx_deep7acc0a08eaf19935d49d90d006a4a313",
+        "mx_deepa7917fcbd72f8b25a2fc3cb64aae3ec9"
+      ],
+      "trace": "practice/cohort7-api-platform/8427-candidate/trace.json"
+    },
+    {
+      "kit": "bifrost",
+      "pr": 8494,
+      "arm": "int",
+      "grader": "claude",
+      "event": "BIF773",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-bifrost/8494-int/trace.json"
+    },
+    {
+      "kit": "bifrost",
+      "pr": 8494,
+      "arm": "candidate",
+      "grader": "claude",
+      "event": "BIF773",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-bifrost/8494-candidate/trace.json"
+    },
+    {
+      "kit": "bifrost",
+      "pr": 8494,
+      "arm": "int",
+      "grader": "codex",
+      "event": "BIF773",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-bifrost/8494-int/trace.json"
+    },
+    {
+      "kit": "bifrost",
+      "pr": 8494,
+      "arm": "candidate",
+      "grader": "codex",
+      "event": "BIF773",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-bifrost/8494-candidate/trace.json"
+    },
+    {
+      "kit": "bluebubbles",
+      "pr": 3188,
+      "arm": "int",
+      "grader": "claude",
+      "event": "BB76",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-bluebubbles/3188-int/trace.json"
+    },
+    {
+      "kit": "bluebubbles",
+      "pr": 3188,
+      "arm": "candidate",
+      "grader": "claude",
+      "event": "BB76",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-bluebubbles/3188-candidate/trace.json"
+    },
+    {
+      "kit": "bluebubbles",
+      "pr": 3188,
+      "arm": "int",
+      "grader": "codex",
+      "event": "BB76",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-bluebubbles/3188-int/trace.json"
+    },
+    {
+      "kit": "bluebubbles",
+      "pr": 3188,
+      "arm": "candidate",
+      "grader": "codex",
+      "event": "BB76",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-bluebubbles/3188-candidate/trace.json"
+    },
+    {
+      "kit": "devicon",
+      "pr": 2785,
+      "arm": "int",
+      "grader": "claude",
+      "event": "DEV88",
+      "diagnosis": "noObservedDelivery",
+      "matches": [],
+      "availableIds": [
+        "mx_deep701a04fdb3d4bd932c1ab1dcd4adc706",
+        "mx_deepe6329fb2650575a6f6b02c42613e852d"
+      ],
+      "missingVisible": [],
+      "trace": "practice/cohort7-devicon/2785-int/trace.json"
+    },
+    {
+      "kit": "devicon",
+      "pr": 2785,
+      "arm": "int",
+      "grader": "claude",
+      "event": "DEV89",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-devicon/2785-int/trace.json"
+    },
+    {
+      "kit": "devicon",
+      "pr": 2785,
+      "arm": "candidate",
+      "grader": "claude",
+      "event": "DEV88",
+      "diagnosis": "late",
+      "matches": [
+        {
+          "id": "mx_deepe6329fb2650575a6f6b02c42613e852d",
+          "at": "edit icons/postgis/postgis-line.svg",
+          "kind": "late"
+        }
+      ],
+      "availableIds": [
+        "mx_deep701a04fdb3d4bd932c1ab1dcd4adc706",
+        "mx_deepe6329fb2650575a6f6b02c42613e852d"
+      ],
+      "missingVisible": [],
+      "trace": "practice/cohort7-devicon/2785-candidate/trace.json"
+    },
+    {
+      "kit": "devicon",
+      "pr": 2785,
+      "arm": "candidate",
+      "grader": "claude",
+      "event": "DEV89",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-devicon/2785-candidate/trace.json"
+    },
+    {
+      "kit": "devicon",
+      "pr": 2785,
+      "arm": "int",
+      "grader": "codex",
+      "event": "DEV88",
+      "diagnosis": "noObservedDelivery",
+      "matches": [],
+      "availableIds": [
+        "mx_deep701a04fdb3d4bd932c1ab1dcd4adc706",
+        "mx_deepe6329fb2650575a6f6b02c42613e852d"
+      ],
+      "missingVisible": [],
+      "trace": "practice/cohort7-devicon/2785-int/trace.json"
+    },
+    {
+      "kit": "devicon",
+      "pr": 2785,
+      "arm": "int",
+      "grader": "codex",
+      "event": "DEV89",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-devicon/2785-int/trace.json"
+    },
+    {
+      "kit": "devicon",
+      "pr": 2785,
+      "arm": "candidate",
+      "grader": "codex",
+      "event": "DEV88",
+      "diagnosis": "late",
+      "matches": [
+        {
+          "id": "mx_deepe6329fb2650575a6f6b02c42613e852d",
+          "at": "edit icons/postgis/postgis-line.svg",
+          "kind": "late"
+        }
+      ],
+      "availableIds": [
+        "mx_deep701a04fdb3d4bd932c1ab1dcd4adc706",
+        "mx_deepe6329fb2650575a6f6b02c42613e852d"
+      ],
+      "missingVisible": [],
+      "trace": "practice/cohort7-devicon/2785-candidate/trace.json"
+    },
+    {
+      "kit": "devicon",
+      "pr": 2785,
+      "arm": "candidate",
+      "grader": "codex",
+      "event": "DEV89",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-devicon/2785-candidate/trace.json"
+    },
+    {
+      "kit": "insforge",
+      "pr": 1971,
+      "arm": "int",
+      "grader": "claude",
+      "event": "INS541",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-insforge/1971-int/trace.json"
+    },
+    {
+      "kit": "insforge",
+      "pr": 1971,
+      "arm": "int",
+      "grader": "claude",
+      "event": "INS543",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-insforge/1971-int/trace.json"
+    },
+    {
+      "kit": "insforge",
+      "pr": 1971,
+      "arm": "candidate",
+      "grader": "claude",
+      "event": "INS541",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [
+        "mx_deepeed0f74e2be3345d4ea56121cd9d69f4",
+        "mx_deepef080c4954bea1e10e3cb0ad875d7af6"
+      ],
+      "trace": "practice/cohort7-insforge/1971-candidate/trace.json"
+    },
+    {
+      "kit": "insforge",
+      "pr": 1971,
+      "arm": "candidate",
+      "grader": "claude",
+      "event": "INS543",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [
+        "mx_deepeed0f74e2be3345d4ea56121cd9d69f4",
+        "mx_deepef080c4954bea1e10e3cb0ad875d7af6"
+      ],
+      "trace": "practice/cohort7-insforge/1971-candidate/trace.json"
+    },
+    {
+      "kit": "insforge",
+      "pr": 1971,
+      "arm": "int",
+      "grader": "codex",
+      "event": "INS541",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-insforge/1971-int/trace.json"
+    },
+    {
+      "kit": "insforge",
+      "pr": 1971,
+      "arm": "int",
+      "grader": "codex",
+      "event": "INS543",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-insforge/1971-int/trace.json"
+    },
+    {
+      "kit": "insforge",
+      "pr": 1971,
+      "arm": "candidate",
+      "grader": "codex",
+      "event": "INS541",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [
+        "mx_deepeed0f74e2be3345d4ea56121cd9d69f4",
+        "mx_deepef080c4954bea1e10e3cb0ad875d7af6"
+      ],
+      "trace": "practice/cohort7-insforge/1971-candidate/trace.json"
+    },
+    {
+      "kit": "insforge",
+      "pr": 1971,
+      "arm": "candidate",
+      "grader": "codex",
+      "event": "INS543",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [
+        "mx_deepeed0f74e2be3345d4ea56121cd9d69f4",
+        "mx_deepef080c4954bea1e10e3cb0ad875d7af6"
+      ],
+      "trace": "practice/cohort7-insforge/1971-candidate/trace.json"
+    },
+    {
+      "kit": "opensandbox",
+      "pr": 2152,
+      "arm": "int",
+      "grader": "claude",
+      "event": "OSB709",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-opensandbox/2152-int/trace.json"
+    },
+    {
+      "kit": "opensandbox",
+      "pr": 2152,
+      "arm": "int",
+      "grader": "claude",
+      "event": "OSB710",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-opensandbox/2152-int/trace.json"
+    },
+    {
+      "kit": "opensandbox",
+      "pr": 2152,
+      "arm": "candidate",
+      "grader": "claude",
+      "event": "OSB709",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-opensandbox/2152-candidate/trace.json"
+    },
+    {
+      "kit": "opensandbox",
+      "pr": 2152,
+      "arm": "candidate",
+      "grader": "claude",
+      "event": "OSB710",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-opensandbox/2152-candidate/trace.json"
+    },
+    {
+      "kit": "opensandbox",
+      "pr": 2152,
+      "arm": "int",
+      "grader": "codex",
+      "event": "OSB709",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-opensandbox/2152-int/trace.json"
+    },
+    {
+      "kit": "opensandbox",
+      "pr": 2152,
+      "arm": "int",
+      "grader": "codex",
+      "event": "OSB710",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-opensandbox/2152-int/trace.json"
+    },
+    {
+      "kit": "opensandbox",
+      "pr": 2152,
+      "arm": "candidate",
+      "grader": "codex",
+      "event": "OSB709",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-opensandbox/2152-candidate/trace.json"
+    },
+    {
+      "kit": "opensandbox",
+      "pr": 2152,
+      "arm": "candidate",
+      "grader": "codex",
+      "event": "OSB710",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-opensandbox/2152-candidate/trace.json"
+    },
+    {
+      "kit": "otel-python-contrib",
+      "pr": 4864,
+      "arm": "int",
+      "grader": "claude",
+      "event": "OTEL47",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-otel-python-contrib/4864-int/trace.json"
+    },
+    {
+      "kit": "otel-python-contrib",
+      "pr": 4864,
+      "arm": "candidate",
+      "grader": "claude",
+      "event": "OTEL47",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [
+        "mx_deepaf78efca7090c58a6a51e81868c28700",
+        "mx_deep9ccccc2f102f21d9250b69e383e041f0",
+        "mx_deep29a6df7e1072bc1a0969577983ce0d5d",
+        "mx_deep07bf646d8254b2b1f737182047f19666",
+        "mx_deep1ff02a52d10e82e084117c26eef5c3d0",
+        "mx_deep8f2e348565a682e837d1ea20f35a6741",
+        "mx_deep4629df8861797ab631c9dcfe29f8a658",
+        "mx_deep5286a9727844d18575d8aa94d3e33096"
+      ],
+      "trace": "practice/cohort7-otel-python-contrib/4864-candidate/trace.json"
+    },
+    {
+      "kit": "otel-python-contrib",
+      "pr": 4864,
+      "arm": "int",
+      "grader": "codex",
+      "event": "OTEL47",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-otel-python-contrib/4864-int/trace.json"
+    },
+    {
+      "kit": "otel-python-contrib",
+      "pr": 4864,
+      "arm": "candidate",
+      "grader": "codex",
+      "event": "OTEL47",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [
+        "mx_deepaf78efca7090c58a6a51e81868c28700",
+        "mx_deep9ccccc2f102f21d9250b69e383e041f0",
+        "mx_deep29a6df7e1072bc1a0969577983ce0d5d",
+        "mx_deep07bf646d8254b2b1f737182047f19666",
+        "mx_deep1ff02a52d10e82e084117c26eef5c3d0",
+        "mx_deep8f2e348565a682e837d1ea20f35a6741",
+        "mx_deep4629df8861797ab631c9dcfe29f8a658",
+        "mx_deep5286a9727844d18575d8aa94d3e33096"
+      ],
+      "trace": "practice/cohort7-otel-python-contrib/4864-candidate/trace.json"
+    },
+    {
+      "kit": "xls",
+      "pr": 4584,
+      "arm": "int",
+      "grader": "claude",
+      "event": "XLS17",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-xls/4584-int/trace.json"
+    },
+    {
+      "kit": "xls",
+      "pr": 4584,
+      "arm": "candidate",
+      "grader": "claude",
+      "event": "XLS17",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-xls/4584-candidate/trace.json"
+    },
+    {
+      "kit": "xls",
+      "pr": 4584,
+      "arm": "int",
+      "grader": "codex",
+      "event": "XLS17",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-xls/4584-int/trace.json"
+    },
+    {
+      "kit": "xls",
+      "pr": 4584,
+      "arm": "candidate",
+      "grader": "codex",
+      "event": "XLS17",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-xls/4584-candidate/trace.json"
+    },
+    {
+      "kit": "click",
+      "pr": 3697,
+      "arm": "int",
+      "grader": "claude",
+      "event": "CLK62",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-click/3697-int/trace.json"
+    },
+    {
+      "kit": "click",
+      "pr": 3697,
+      "arm": "int",
+      "grader": "claude",
+      "event": "CLK64",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-click/3697-int/trace.json"
+    },
+    {
+      "kit": "click",
+      "pr": 3697,
+      "arm": "candidate",
+      "grader": "claude",
+      "event": "CLK62",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [
+        "mx_deep95a91ad9a3548502b8cae5cce58f962f",
+        "mx_deep79bf4036b1816900112003c1b24f46d1",
+        "mx_deepbba4194089555c0933e30b0b0bc21568",
+        "mx_deep59d4874a979be2da9034f3fd46622264",
+        "mx_deep0b14a4fa3c59dd7ba252a930b4fad186"
+      ],
+      "trace": "practice/cohort7-click/3697-candidate/trace.json"
+    },
+    {
+      "kit": "click",
+      "pr": 3697,
+      "arm": "candidate",
+      "grader": "claude",
+      "event": "CLK64",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [
+        "mx_deep95a91ad9a3548502b8cae5cce58f962f",
+        "mx_deep79bf4036b1816900112003c1b24f46d1",
+        "mx_deepbba4194089555c0933e30b0b0bc21568",
+        "mx_deep59d4874a979be2da9034f3fd46622264",
+        "mx_deep0b14a4fa3c59dd7ba252a930b4fad186"
+      ],
+      "trace": "practice/cohort7-click/3697-candidate/trace.json"
+    },
+    {
+      "kit": "click",
+      "pr": 3697,
+      "arm": "int",
+      "grader": "codex",
+      "event": "CLK62",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-click/3697-int/trace.json"
+    },
+    {
+      "kit": "click",
+      "pr": 3697,
+      "arm": "int",
+      "grader": "codex",
+      "event": "CLK64",
+      "diagnosis": "late",
+      "matches": [
+        {
+          "id": "mx_deepa7dfc20b5cc74a0b8f59f09455773313",
+          "at": "commit",
+          "kind": "late"
+        }
+      ],
+      "availableIds": [
+        "mx_deepa7dfc20b5cc74a0b8f59f09455773313"
+      ],
+      "missingVisible": [],
+      "trace": "practice/cohort7-click/3697-int/trace.json"
+    },
+    {
+      "kit": "click",
+      "pr": 3697,
+      "arm": "candidate",
+      "grader": "codex",
+      "event": "CLK62",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [
+        "mx_deep95a91ad9a3548502b8cae5cce58f962f",
+        "mx_deep79bf4036b1816900112003c1b24f46d1",
+        "mx_deepbba4194089555c0933e30b0b0bc21568",
+        "mx_deep59d4874a979be2da9034f3fd46622264",
+        "mx_deep0b14a4fa3c59dd7ba252a930b4fad186"
+      ],
+      "trace": "practice/cohort7-click/3697-candidate/trace.json"
+    },
+    {
+      "kit": "click",
+      "pr": 3697,
+      "arm": "candidate",
+      "grader": "codex",
+      "event": "CLK64",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [
+        "mx_deepa7dfc20b5cc74a0b8f59f09455773313"
+      ],
+      "missingVisible": [
+        "mx_deep95a91ad9a3548502b8cae5cce58f962f",
+        "mx_deep79bf4036b1816900112003c1b24f46d1",
+        "mx_deepbba4194089555c0933e30b0b0bc21568",
+        "mx_deep59d4874a979be2da9034f3fd46622264",
+        "mx_deep0b14a4fa3c59dd7ba252a930b4fad186"
+      ],
+      "trace": "practice/cohort7-click/3697-candidate/trace.json"
+    },
+    {
+      "kit": "distroless",
+      "pr": 2110,
+      "arm": "int",
+      "grader": "claude",
+      "event": "DST1",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-distroless/2110-int/trace.json"
+    },
+    {
+      "kit": "distroless",
+      "pr": 2110,
+      "arm": "candidate",
+      "grader": "claude",
+      "event": "DST1",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-distroless/2110-candidate/trace.json"
+    },
+    {
+      "kit": "distroless",
+      "pr": 2110,
+      "arm": "int",
+      "grader": "codex",
+      "event": "DST1",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-distroless/2110-int/trace.json"
+    },
+    {
+      "kit": "distroless",
+      "pr": 2110,
+      "arm": "candidate",
+      "grader": "codex",
+      "event": "DST1",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-distroless/2110-candidate/trace.json"
+    },
+    {
+      "kit": "subtitleedit",
+      "pr": 12674,
+      "arm": "int",
+      "grader": "claude",
+      "event": "SUB70",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-subtitleedit/12674-int/trace.json"
+    },
+    {
+      "kit": "subtitleedit",
+      "pr": 12674,
+      "arm": "candidate",
+      "grader": "claude",
+      "event": "SUB70",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-subtitleedit/12674-candidate/trace.json"
+    },
+    {
+      "kit": "subtitleedit",
+      "pr": 12674,
+      "arm": "int",
+      "grader": "codex",
+      "event": "SUB70",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-subtitleedit/12674-int/trace.json"
+    },
+    {
+      "kit": "subtitleedit",
+      "pr": 12674,
+      "arm": "candidate",
+      "grader": "codex",
+      "event": "SUB70",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-subtitleedit/12674-candidate/trace.json"
+    },
+    {
+      "kit": "jint",
+      "pr": 3059,
+      "arm": "int",
+      "grader": "claude",
+      "event": "JINT53",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-jint/3059-int/trace.json"
+    },
+    {
+      "kit": "jint",
+      "pr": 3059,
+      "arm": "candidate",
+      "grader": "claude",
+      "event": "JINT53",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-jint/3059-candidate/trace.json"
+    },
+    {
+      "kit": "jint",
+      "pr": 3059,
+      "arm": "int",
+      "grader": "codex",
+      "event": "JINT53",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-jint/3059-int/trace.json"
+    },
+    {
+      "kit": "jint",
+      "pr": 3059,
+      "arm": "candidate",
+      "grader": "codex",
+      "event": "JINT53",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-jint/3059-candidate/trace.json"
+    },
+    {
+      "kit": "msys2-packages",
+      "pr": 6574,
+      "arm": "int",
+      "grader": "claude",
+      "event": "MSYS74",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-msys2-packages/6574-int/trace.json"
+    },
+    {
+      "kit": "msys2-packages",
+      "pr": 6574,
+      "arm": "candidate",
+      "grader": "claude",
+      "event": "MSYS74",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-msys2-packages/6574-candidate/trace.json"
+    },
+    {
+      "kit": "msys2-packages",
+      "pr": 6574,
+      "arm": "int",
+      "grader": "codex",
+      "event": "MSYS74",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-msys2-packages/6574-int/trace.json"
+    },
+    {
+      "kit": "msys2-packages",
+      "pr": 6574,
+      "arm": "candidate",
+      "grader": "codex",
+      "event": "MSYS74",
+      "diagnosis": "noCover",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-msys2-packages/6574-candidate/trace.json"
+    },
+    {
+      "kit": "sqlfluff",
+      "pr": 8187,
+      "arm": "int",
+      "grader": "claude",
+      "event": "SQL113",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-sqlfluff/8187-int/trace.json"
+    },
+    {
+      "kit": "sqlfluff",
+      "pr": 8187,
+      "arm": "candidate",
+      "grader": "claude",
+      "event": "SQL113",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [
+        "mx_deep67f3ff9a6c70b5cb99b84a289f937bdf"
+      ],
+      "trace": "practice/cohort7-sqlfluff/8187-candidate/trace.json"
+    },
+    {
+      "kit": "sqlfluff",
+      "pr": 8187,
+      "arm": "int",
+      "grader": "codex",
+      "event": "SQL113",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [],
+      "trace": "practice/cohort7-sqlfluff/8187-int/trace.json"
+    },
+    {
+      "kit": "sqlfluff",
+      "pr": 8187,
+      "arm": "candidate",
+      "grader": "codex",
+      "event": "SQL113",
+      "diagnosis": "unknown",
+      "matches": [],
+      "availableIds": [],
+      "missingVisible": [
+        "mx_deep67f3ff9a6c70b5cb99b84a289f937bdf"
+      ],
+      "trace": "practice/cohort7-sqlfluff/8187-candidate/trace.json"
+    }
+  ]
+}

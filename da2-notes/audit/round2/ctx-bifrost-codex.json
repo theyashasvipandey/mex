@@ -1,0 +1,15 @@
+{
+  "fingerprint": "9569578715f2ebb012e330a13925215c2027e1816a37412acb49f39cc02ddac2",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 5824,
+  "usage": {
+    "input_tokens": 9480,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 70,
+    "reasoning_output_tokens": 0
+  },
+  "response": "{\n  \"results\": [\n    {\n      \"id\": \"ad2c19391eec57d970d72337\",\n      \"grade\": \"supported\",\n      \"reason\": \"The cited guide’s PR description template explicitly asks contributors to list all modified packages and directories under Affected Packages.\"\n    }\n  ]\n}"
+}

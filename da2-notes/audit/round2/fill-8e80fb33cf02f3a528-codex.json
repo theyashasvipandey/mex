@@ -1,0 +1,15 @@
+{
+  "fingerprint": "41087ad75e22b5fae6a60626e5fe82916641805d7664498115747e542a177c36",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 15179,
+  "usage": {
+    "input_tokens": 10795,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 496,
+    "reasoning_output_tokens": 350
+  },
+  "response": "{\n  \"wrong\": [\n    {\"id\":\"W1\",\"wrong\":true,\"reason\":\"Click explicitly handles UNSET in the public default_map input by treating it as absent.\"},\n    {\"id\":\"W2\",\"wrong\":false,\"reason\":\"Groups disable interspersed arguments by default so subcommand options are not parsed as group options.\"},\n    {\"id\":\"W3\",\"wrong\":false,\"reason\":\"Nothing shown requires BusyBox or contradicts keeping it out of the test suite.\"},\n    {\"id\":\"W4\",\"wrong\":true,\"reason\":\"CHANGES.md itself gives usage instructions, telling callers who need a real file descriptor to use capture=\\\"fd\\\".\"}\n  ]\n}"
+}

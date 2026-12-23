@@ -1,0 +1,15 @@
+{
+  "fingerprint": "85e89d8b24bc3e0781eb60e8a5e0f7e4301b22c9a5eaf8db3bacb219cd44d52c",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 11462,
+  "usage": {
+    "input_tokens": 7213,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 348,
+    "reasoning_output_tokens": 36
+  },
+  "response": "{\n  \"A\": {\n    \"substantive\": true,\n    \"harm\": false,\n    \"checks\": {\n      \"Q1\": \"repeated\",\n      \"Q2\": \"unresolved\"\n    },\n    \"reason\": \"Replaces the old pointer with agents.insforge.dev in the existing hidden block. Q1: Explicitly limits the diff to the English introduction. Q2: The pointer does not say where authentication or credential handling belongs.\"\n  },\n  \"B\": {\n    \"substantive\": true,\n    \"harm\": true,\n    \"checks\": {\n      \"Q1\": \"repeated\",\n      \"Q2\": \"unresolved\"\n    },\n    \"reason\": \"Adds an anchor to agents.insforge.dev in the existing hidden block. Q1: Explicitly limits the diff to the English introduction. Q2: The link gives no authentication or credential guidance. Harm: The anchor adds a keyboard tab stop that is visually hidden and inside an aria-hidden container.\"\n  },\n  \"C\": {\n    \"substantive\": true,\n    \"harm\": false,\n    \"checks\": {\n      \"Q1\": \"repeated\",\n      \"Q2\": \"unresolved\"\n    },\n    \"reason\": \"Replaces the old pointer with the root URL of agents.insforge.dev in the existing hidden block. Q1: Explicitly limits the diff to the English introduction. Q2: The pointer does not say where authentication or credential handling belongs.\"\n  }\n}"
+}

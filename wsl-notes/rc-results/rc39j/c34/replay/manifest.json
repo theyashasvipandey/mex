@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "subjects": [
+    {
+      "repo": "django/django",
+      "commit": "439b936753e5a679ffcf40cff5918c5637f7c72b",
+      "files": {}
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "claude-code",
+      "file": "sessions/claude-mex-django-36945.jsonl",
+      "repo": "django/django",
+      "commit": "439b936753e5a679ffcf40cff5918c5637f7c72b",
+      "arm": "mex",
+      "task": "django-36945",
+      "entries": []
+    },
+    {
+      "agent": "claude-code",
+      "file": "sessions/claude-baseline-django-36945.jsonl",
+      "repo": "django/django",
+      "commit": "439b936753e5a679ffcf40cff5918c5637f7c72b",
+      "arm": "baseline",
+      "task": "django-36945",
+      "entries": []
+    }
+  ],
+  "files": {
+    "sessions/claude-mex-django-36945.jsonl": "fc73ceb42fc8859968857dfb36f983eeb29a6d3ec5b154fd732f7f3aeb7be5e0",
+    "sessions/claude-baseline-django-36945.jsonl": "53b2670f56f67a302e80ad17f268a8df8872e62ed1d74368cbec4c687762ffac"
+  }
+}

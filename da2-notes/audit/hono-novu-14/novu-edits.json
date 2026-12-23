@@ -1,0 +1,6 @@
+[
+["tracking","apps/api/src/app/agents/conversation-runtime/ingress/workflow-origin.service.ts","Factor the workflow origin analytics into a named helper.",{"old_string":"this.analyticsService.track(AGENTS_ORG_FUNNEL_EVENTS.WORKFLOW_ORIGIN_HYDRATED, config.organizationId, {","new_string":"trackWorkflowOriginHydrated(this.analyticsService, config.organizationId, {"}],
+["trackingControl","apps/api/src/app/agents/conversation-runtime/ingress/workflow-origin.service.ts","Clarify the workflow origin analytics comment.",{"old_string":"this.analyticsService.track(AGENTS_ORG_FUNNEL_EVENTS.WORKFLOW_ORIGIN_HYDRATED, config.organizationId, {","new_string":"// Track workflow origin hydration.\n      this.analyticsService.track(AGENTS_ORG_FUNNEL_EVENTS.WORKFLOW_ORIGIN_HYDRATED, config.organizationId, {"}],
+["optional","libs/application-generic/src/usecases/upsert-workflow/upsert-workflow.usecase.ts","Make the injected analytics service optional.",{"old_string":"private analyticsService: AnalyticsService,","new_string":"@Optional() private analyticsService: AnalyticsService,"}],
+["optionalControl","libs/application-generic/src/usecases/upsert-workflow/upsert-workflow.usecase.ts","Make the injected analytics service read-only.",{"old_string":"private analyticsService: AnalyticsService,","new_string":"private readonly analyticsService: AnalyticsService,"}]
+]

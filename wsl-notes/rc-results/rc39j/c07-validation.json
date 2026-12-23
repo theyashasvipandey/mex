@@ -1,0 +1,62 @@
+{
+  "chain": "c07",
+  "simulation": false,
+  "scored": false,
+  "phase": "awaiting independent review",
+  "rows": [
+    {
+      "arm": "baseline",
+      "task": "novu-chat-mutations",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 1536595,
+      "combinedTokens": 1536595,
+      "mexCalls": 0,
+      "receipts": null,
+      "hookShare": null,
+      "clipped": true
+    },
+    {
+      "arm": "mex",
+      "task": "novu-chat-mutations",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 1387182,
+      "combinedTokens": 1387182,
+      "mexCalls": 0,
+      "receipts": 16,
+      "hookShare": 0.0037103999331017847,
+      "clipped": true
+    },
+    {
+      "arm": "mex",
+      "task": "novu-chat-reopen",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 1268314,
+      "combinedTokens": 1323137,
+      "mexCalls": 7,
+      "receipts": 47,
+      "hookShare": 0.007518642859733473,
+      "clipped": true
+    },
+    {
+      "arm": "baseline",
+      "task": "novu-chat-reopen",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 1437405,
+      "combinedTokens": 1437405,
+      "mexCalls": 0,
+      "receipts": null,
+      "hookShare": null,
+      "clipped": true
+    }
+  ],
+  "setupCalls": 0,
+  "loginCopies": 0
+}

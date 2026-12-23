@@ -1,0 +1,36 @@
+{
+  "chain": "c22",
+  "simulation": false,
+  "scored": false,
+  "phase": "awaiting independent review",
+  "rows": [
+    {
+      "arm": "mex",
+      "task": "novu-chat-reopen",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 1638485,
+      "combinedTokens": 1638485,
+      "mexCalls": 0,
+      "receipts": 80,
+      "hookShare": 0.018273588101203244,
+      "clipped": true
+    },
+    {
+      "arm": "baseline",
+      "task": "novu-chat-reopen",
+      "first": true,
+      "final": true,
+      "turns": 2,
+      "nativeTokens": 3276826,
+      "combinedTokens": 3276826,
+      "mexCalls": 0,
+      "receipts": 84,
+      "hookShare": 0.01646745966981463,
+      "clipped": true
+    }
+  ],
+  "setupCalls": 0,
+  "loginCopies": 0
+}

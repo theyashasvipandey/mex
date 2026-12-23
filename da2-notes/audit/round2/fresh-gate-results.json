@@ -1,0 +1,2295 @@
+[
+  {
+    "kit": "click",
+    "key": "w31-086acf58e6b4",
+    "family": "claude",
+    "v31": false,
+    "drops": {
+      "format": 1,
+      "support": 1,
+      "decision-evidence": 1
+    },
+    "count": 6,
+    "proved": [
+      {
+        "obs": [
+          "1198b35f",
+          "a5a0df5c"
+        ],
+        "rule": {
+          "id": "8374f08a2c2779019ae6c4213e77800d00539666baeff050cd9d764c88f46bbb",
+          "text": "Target bug fixes for patch releases at `stable` and new features at `main`; do not apply the same patch independently to both branches, because stable is merged forward into main.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "Stable is for docs and bug fix release. Main is for feature releases.",
+          "No no: type changes are OK to target `stable` as long as they do not change the behavior, as per: https://github.com/pallets/click/pull/3463#issuecomment-4518579642"
+        ]
+      },
+      {
+        "obs": [
+          "493d2540",
+          "b8f7641e"
+        ],
+        "rule": {
+          "id": "fe5a40c37c228f918d263860fd7279fe1287145508dee539b7542d2e654ba577",
+          "text": "Never let the internal `UNSET` sentinel reach users: do not accept it as a user-passed value and hide it from external-facing outputs such as `to_info_dict()` and parameter callbacks. It is an implementation detail for internal tracking, and users should never be passing or receiving it.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "src/click/**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "It should remain an implementation detail to make the internal tracking work, but users should never be passing or receiving it.",
+          "to hide `UNSET` in `to_info_dict()` method",
+          "It should remain an implementation detail to make the internal tracking work, but users should never be passing or receiving it.",
+          "to hide `UNSET` in `to_info_dict()` method"
+        ]
+      },
+      {
+        "obs": [
+          "2431cc85",
+          "ef2ed4a5"
+        ],
+        "rule": {
+          "id": "89ef7fa7bc4da78f9473ed6b8d96699a3085728a477c46c7be1a7d5ea3ae4eeb",
+          "text": "Do not add a changelog entry (CHANGES.rst / CHANGES.md) for changes that only touch the test suite. Maintainers explicitly exclude test-suite-only changes from the changelog.",
+          "kind": "rule",
+          "route": "process-rule",
+          "scope": [
+            "CHANGES.md",
+            "tests/**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "No changelog for test suite changes.",
+          "No changelog for test suite changes.",
+          "No changelog for test suite changes.",
+          "No changelog for test suite changes."
+        ]
+      },
+      {
+        "obs": [
+          "12dd7420"
+        ],
+        "rule": {
+          "id": "635fbdcc4da3e9d9bf612ebf8876db1d70b482de75e7a640b591ec98c63df5e9",
+          "text": "Keep changelog entries in CHANGES.rst / CHANGES.md short and put usage explanation in the main docstring of the changed API instead.",
+          "kind": "rule",
+          "route": "process-rule",
+          "scope": [
+            "CHANGES.md"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "In general, change entries need to have less explanation. Usage information belongs in the main docstring."
+        ]
+      },
+      {
+        "obs": [
+          "d4f0b9d8"
+        ],
+        "rule": {
+          "id": "d273b4f50531406ff4d3c6b6aa491ad3f00b027c227fbafdf9680bab059c8808",
+          "text": "In docs/, add a `currentmodule` directive rather than prefixing cross-references with `click.` or `click.sub.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "docs/**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "In general, prefer adding a `currentmodule` directive rather than adding `click.` or `click.sub.` in front of references."
+        ]
+      },
+      {
+        "obs": [
+          "41ffef2b"
+        ],
+        "rule": {
+          "id": "268fee2cabc328a7d051db490ef123af488674d1c5003d03962b60b10d0152ce",
+          "text": "Never use `shell=True` (e.g. in `subprocess` calls) anywhere in Click code. It was eliminated entirely from the code base, so there is no reason to reintroduce it.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "src/click/**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "shell=True` has been eliminated entirely in Click code base with #3245. So there is no reason to re-introduce it.",
+          "shell=True` has been eliminated entirely in Click code base with #3245. So there is no reason to re-introduce it."
+        ]
+      }
+    ],
+    "failed": [],
+    "eligible": []
+  },
+  {
+    "kit": "sqlfluff",
+    "key": "w31-1d31f0eb6605",
+    "family": "claude",
+    "v31": false,
+    "drops": {},
+    "count": 3,
+    "proved": [
+      {
+        "obs": [
+          "1cc2c1a2",
+          "16a0a0c1",
+          "cd19773c"
+        ],
+        "rule": {
+          "id": "b2c7138dfac160adc60bc8211d5ce2130b25e22ff66503e5ebe8fdd238418044",
+          "text": "In dialect grammars under `src/sqlfluff/dialects/`, do not wrap the alternatives inside `Delimited(...)` in an immediately nested `OneOf(...)",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "src/sqlfluff/dialects/**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "Delimited is actually a form of OneOf under the hood. So this nesting of OneOf can be removed, with the inside being directly in Delimited.",
+          "`Delimited` that have an immediately nested `OneOf`, where that `OneOf` can be removed",
+          "OneOf is redundant here. Delimited behaves like OneOf with multiple arguments."
+        ]
+      },
+      {
+        "obs": [
+          "458cc84f",
+          "fe8116f3"
+        ],
+        "rule": {
+          "id": "ba2e98912cb0b349e4520e6e0efb8e7271db6cdf373c4c659e3fa6174a2ca004",
+          "text": "Add new dialect keywords to the dialect's dedicated keywords module (for example `dialect_databricks_keywords.py` or `dialect_db2_keywords.py`), not to the dialect grammar file `dialect_<name>.py`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "src/sqlfluff/dialects/**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "This isn't the right place to add these keywords, please can you add them to",
+          "this should be in the the keywords file"
+        ]
+      },
+      {
+        "obs": [
+          "52b00437",
+          "01f58fd2"
+        ],
+        "rule": {
+          "id": "d0668fce7474d871107d489205f7bda71f950885c0e2d9ada87cf93e7514e0cf",
+          "text": "When writing dialect grammar in `src/sqlfluff/dialects/`, use the existing shared parser and grammar constructs rather than custom functions or hand-built alternatives.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "src/sqlfluff/dialects/**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "using the `MultiStringParser` instead of this custom function would be the preferred approach here",
+          "should we use `SelectableGrammar` instead?"
+        ]
+      }
+    ],
+    "failed": [],
+    "eligible": []
+  },
+  {
+    "kit": "click",
+    "key": "w31-1eab077d3921",
+    "family": "claude",
+    "v31": true,
+    "drops": {
+      "format": 1,
+      "support": 1,
+      "unnamed": 3,
+      "decision-evidence": 1
+    },
+    "count": 4,
+    "proved": [
+      {
+        "obs": [
+          "1198b35f",
+          "a5a0df5c"
+        ],
+        "rule": {
+          "id": "2035078f0c6b553208662a56d166673a06e332c2b07c189df793e62a350a0ff8",
+          "text": "Target bug fixes for a patch release at the `stable` branch and new features at `main`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "Stable is for docs and bug fix release. Main is for feature releases.",
+            "No no: type changes are OK to target `stable` as long as they do not change the behavior, as per: https://github.com/pallets/click/pull/3463#issuecomment-4518579642"
+          ]
+        },
+        "quotes": [
+          "Stable is for docs and bug fix release. Main is for feature releases.",
+          "No no: type changes are OK to target `stable` as long as they do not change the behavior, as per: https://github.com/pallets/click/pull/3463#issuecomment-4518579642"
+        ]
+      },
+      {
+        "obs": [
+          "493d2540",
+          "b8f7641e"
+        ],
+        "rule": {
+          "id": "eed58e410bdc27ee6284172791d21269168d8dc8d53de8382e4d261415ff6d29",
+          "text": "Keep the `UNSET` sentinel internal.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "It should remain an implementation detail to make the internal tracking work, but users should never be passing or receiving it.",
+            "to hide `UNSET` in `to_info_dict()` method"
+          ]
+        },
+        "quotes": [
+          "It should remain an implementation detail to make the internal tracking work, but users should never be passing or receiving it.",
+          "to hide `UNSET` in `to_info_dict()` method"
+        ]
+      },
+      {
+        "obs": [
+          "d4f0b9d8"
+        ],
+        "rule": {
+          "id": "6169aab001a14c0ae4163fdfa4a1d95d84431e475cd3a54f14bfe9e3ea80c1b6",
+          "text": "In documentation, prefer adding a `currentmodule` directive over prefixing references with `click.` or `click.sub.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "docs/**"
+          ],
+          "source": "review",
+          "support": [
+            "In general, prefer adding a `currentmodule` directive rather than adding `click.` or `click.sub.` in front of references."
+          ]
+        },
+        "quotes": [
+          "In general, prefer adding a `currentmodule` directive rather than adding `click.` or `click.sub.` in front of references."
+        ]
+      },
+      {
+        "obs": [
+          "41ffef2b"
+        ],
+        "rule": {
+          "id": "6c8f3086ac69e9333d55a082e5477e5c1645688444dc02424a331253ed7187e4",
+          "text": "Do not use `shell=True` (for example in subprocess calls) anywhere in Click code.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "shell=True` has been eliminated entirely in Click code base with #3245. So there is no reason to re-introduce it."
+          ]
+        },
+        "quotes": [
+          "shell=True` has been eliminated entirely in Click code base with #3245. So there is no reason to re-introduce it."
+        ]
+      }
+    ],
+    "failed": [],
+    "eligible": []
+  },
+  {
+    "kit": "otel-python-contrib",
+    "key": "w31-839d34b99568",
+    "family": "claude",
+    "v31": true,
+    "drops": {
+      "unnamed": 1
+    },
+    "count": 11,
+    "proved": [
+      {
+        "obs": [
+          "0b01150c",
+          "d0b11cd9",
+          "cd398dee",
+          "6719081e",
+          "07cb9c8f"
+        ],
+        "rule": {
+          "id": "360bc9b1292c8ed048646a467667e8c3253239f9bc6ed70bd525e8d9c37fc453",
+          "text": "Add changelog entries for your change under the `Unreleased` section at the top of CHANGELOG.md, not under an already-released version heading.",
+          "kind": "rule",
+          "route": "process-rule",
+          "scope": [
+            "CHANGELOG.md"
+          ],
+          "source": "review",
+          "support": [
+            "These needs to be moved to unreleased",
+            "Can you move to the # Unreleased section?",
+            "Need to move that to `# Unreleased` section",
+            "This needs to be moved to the `Unreleased` chapter",
+            "Needs moving up to unreleased."
+          ]
+        },
+        "quotes": [
+          "These needs to be moved to unreleased",
+          "Can you move to the # Unreleased section?",
+          "Need to move that to `# Unreleased` section",
+          "This needs to be moved to the `Unreleased` chapter",
+          "Needs moving up to unreleased."
+        ]
+      },
+      {
+        "obs": [
+          "0a1543f6",
+          "047e1e41",
+          "0b847ec1",
+          "b1467044"
+        ],
+        "rule": {
+          "id": "c5c6ff652e978a2bb35147df44814a7f2cf4f438d050f9cdb353da426d646a3f",
+          "text": "In new or changed Python code, add `from __future__ import annotations` and write `Foo | None` and built-in generics such as `dict[k, v]`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "Could you use `typing.Optional` to be consistent with most other places in the code?",
+            "stick a `from __future__ import annotations` so you can use `dict` later and drop this import",
+            "We prefer to use `from __future__ import annotations` and use `| None` instead of `Optional[]` for new code",
+            "prefer to use `dict[k, v]`, and `Foo | None` with `from __future__ import annotations`."
+          ]
+        },
+        "quotes": [
+          "Could you use `typing.Optional` to be consistent with most other places in the code?",
+          "stick a `from __future__ import annotations` so you can use `dict` later and drop this import",
+          "We prefer to use `from __future__ import annotations` and use `| None` instead of `Optional[]` for new code",
+          "prefer to use `dict[k, v]`, and `Foo | None` with `from __future__ import annotations`."
+        ]
+      },
+      {
+        "obs": [
+          "6444b193",
+          "fb28dc14",
+          "05a984e8",
+          "bd5cad43"
+        ],
+        "rule": {
+          "id": "a10c9e6d54c0e12c7c9e2df4e986c600ce46e017450d313fc45f33f6313d2bf7",
+          "text": "For standard semantic-convention attribute keys, import the constants from the OpenTelemetry semantic-conventions package.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "For the RHS standard semconv keys, we should use the constants from the semconv package",
+            "we should just import it from there and not opencode it",
+            "these strings can be imported as constants",
+            "Please import the needed attributes from  `_incubating.attributes.net_attributes` and `_incubating.attributes.http_attributes`"
+          ]
+        },
+        "quotes": [
+          "For the RHS standard semconv keys, we should use the constants from the semconv package",
+          "we should just import it from there and not opencode it",
+          "these strings can be imported as constants",
+          "Please import the needed attributes from  `_incubating.attributes.net_attributes` and `_incubating.attributes.http_attributes`"
+        ]
+      },
+      {
+        "obs": [
+          "0414b1d5",
+          "bd5cad43"
+        ],
+        "rule": {
+          "id": "9a9802e449fa7361f216605d056e0421dd5d4f834234bd8ba25338128d8a749b",
+          "text": "Import semantic-convention attributes from the semconv `_incubating.attributes` modules, such as `_incubating.attributes.http_attributes` and `_incubating.attributes.net_attributes`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "instrumentation/**"
+          ],
+          "source": "review",
+          "support": [
+            "I think we are using the `_incubating` attributes instead of deprecated SpanAttributes.",
+            "Please import the needed attributes from  `_incubating.attributes.net_attributes` and `_incubating.attributes.http_attributes`"
+          ]
+        },
+        "quotes": [
+          "I think we are using the `_incubating` attributes instead of deprecated SpanAttributes.",
+          "Please import the needed attributes from  `_incubating.attributes.net_attributes` and `_incubating.attributes.http_attributes`"
+        ]
+      },
+      {
+        "obs": [
+          "e6c2e67f",
+          "4ea22faa"
+        ],
+        "rule": {
+          "id": "0e04ca8e227a6ae504c74a3763b11446db6187359c96afa3e0b5f7664a6c6fa6",
+          "text": "Put HTTP helper logic that is not specific to a single instrumentation once in `util/opentelemetry-util-http`.",
+          "kind": "decision",
+          "route": "decision",
+          "scope": [
+            "util/opentelemetry-util-http/**",
+            "instrumentation/**"
+          ],
+          "source": "review",
+          "support": [
+            "this and the patterns can go into `opentelemetry-util-http` since there's nothing requests specific in this code and I guess would be nice to keep the behaviour consistent",
+            "adding it only to `opentelemetry-util-http` once"
+          ]
+        },
+        "quotes": [
+          "this and the patterns can go into `opentelemetry-util-http` since there's nothing requests specific in this code and I guess would be nice to keep the behaviour consistent",
+          "adding it only to `opentelemetry-util-http` once"
+        ]
+      },
+      {
+        "obs": [
+          "1762574d",
+          "31363ffe"
+        ],
+        "rule": {
+          "id": "c03e55aa42a17c962553d1cfab62d56505de99983f20f05ece0a0c6b651d6e5f",
+          "text": "When you change the dependency versions an instrumentation supports or tests against, update the same versions in that package's `pyproject.toml`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "instrumentation/**/pyproject.toml",
+            "instrumentation-genai/**/pyproject.toml"
+          ],
+          "source": "review",
+          "support": [
+            "We also need to update in pyproject.toml",
+            "Make sure to update to these versions in pyproject.toml too"
+          ]
+        },
+        "quotes": [
+          "We also need to update in pyproject.toml",
+          "Make sure to update to these versions in pyproject.toml too"
+        ]
+      },
+      {
+        "obs": [
+          "9768807b",
+          "73108cb5"
+        ],
+        "rule": {
+          "id": "1416c62bc3661b8c98515ba588690fe97f9dadea06a215e9a5f4eb648b254741",
+          "text": "Write agent guidance in AGENTS.md files, not directly in CLAUDE.md.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "AGENTS.md",
+            "CLAUDE.md",
+            "instrumentation-genai/AGENTS.md"
+          ],
+          "source": "review",
+          "support": [
+            "the main content should be in AGENTS.md then add `@AGENTS.md` to CLAUDE.md",
+            "this belongs in ./instrumentation-genai/AGENTS.md, not in the root"
+          ]
+        },
+        "quotes": [
+          "the main content should be in AGENTS.md then add `@AGENTS.md` to CLAUDE.md",
+          "this belongs in ./instrumentation-genai/AGENTS.md, not in the root"
+        ]
+      },
+      {
+        "obs": [
+          "55e47f7d"
+        ],
+        "rule": {
+          "id": "1c62e8842622e9fe5ab0b8a98575421e86c719e5103252e7c5b3664874c460f8",
+          "text": "When adding a new package under instrumentation-genai/, also list it in `instrumentation-genai/README.md` and `eachdist.ini`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "instrumentation-genai/README.md",
+            "eachdist.ini"
+          ],
+          "source": "review",
+          "support": [
+            "Please also add the new package to"
+          ]
+        },
+        "quotes": [
+          "Please also add the new package to"
+        ]
+      },
+      {
+        "obs": [
+          "2cda3b59"
+        ],
+        "rule": {
+          "id": "ecf27b1053ff9d88694de35c5c0b1f6f32703a799207d3216ef1934a55ebfb51",
+          "text": "Do not hand-format `instrumentation/README.md`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "instrumentation/README.md"
+          ],
+          "source": "review",
+          "support": [
+            "the newline needs to be added back here according to `tox -e generate`"
+          ]
+        },
+        "quotes": [
+          "the newline needs to be added back here according to `tox -e generate`"
+        ]
+      },
+      {
+        "obs": [
+          "adbbf9eb"
+        ],
+        "rule": {
+          "id": "9b7df06d9ed82f0c5af1bcdbd86b49e31afb0b1a0e01d850529c14d1a7b35ca9",
+          "text": "If you change the naming of changelog fragment files in the Towncrier configuration in `pyproject.toml`, also update the CI logic in `.github/workflows/changelog.yml`. That CI logic depends on the changelog-file nomenclature.",
+          "kind": "rule",
+          "route": "process-rule",
+          "scope": [
+            "pyproject.toml",
+            ".github/workflows/changelog.yml"
+          ],
+          "source": "review",
+          "support": [
+            "in case of changes in the nomenclature of changelog files, we also need to update the CI logic here",
+            "in case of changes in the nomenclature of changelog files, we also need to update the CI logic here"
+          ]
+        },
+        "quotes": [
+          "in case of changes in the nomenclature of changelog files, we also need to update the CI logic here",
+          "in case of changes in the nomenclature of changelog files, we also need to update the CI logic here"
+        ]
+      },
+      {
+        "obs": [
+          "d6d425cd"
+        ],
+        "rule": {
+          "id": "e8dee148a4c19869ecab5921424f591398b3d50539e1b18bb5b17cd04e4664d8",
+          "text": "Do not add `type: ignore` comments in an instrumentation to suppress typing errors from `opentelemetry.instrumentation._semconv`.",
+          "kind": "decision",
+          "route": "decision",
+          "scope": [
+            "opentelemetry-instrumentation/src/opentelemetry/instrumentation/_semconv.py"
+          ],
+          "source": "review",
+          "support": [
+            "avoid adding these `ignore` if `opentelemetry.instrumentation._semconv` had more type hints added to it first"
+          ]
+        },
+        "quotes": [
+          "avoid adding these `ignore` if `opentelemetry.instrumentation._semconv` had more type hints added to it first"
+        ]
+      }
+    ],
+    "failed": [],
+    "eligible": []
+  },
+  {
+    "kit": "insforge",
+    "key": "w31-a07a06ac6cfd",
+    "family": "claude",
+    "v31": true,
+    "drops": {},
+    "count": 4,
+    "proved": [
+      {
+        "obs": [
+          "9f472a6b",
+          "13845470"
+        ],
+        "rule": {
+          "id": "55b59e15eee94be8c86cae12bb257e6000bbaa063a0a59bb8b1355829af4849d",
+          "text": "When documenting an AI SDK API in docs/sdks/typescript/ai.mdx that matches the OpenAI API, give only its input and output parameters and a single example.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "docs/sdks/typescript/ai.mdx"
+          ],
+          "source": "review",
+          "support": [
+            "if the sdk matches openai just give the input,output param and 1 example is enough.",
+            "keep it short and generic. Ideally coding agents should be able to extrapolate the inforamtion"
+          ]
+        },
+        "quotes": [
+          "if the sdk matches openai just give the input,output param and 1 example is enough.",
+          "keep it short and generic. Ideally coding agents should be able to extrapolate the inforamtion"
+        ]
+      },
+      {
+        "obs": [
+          "2bda7b32"
+        ],
+        "rule": {
+          "id": "5922b044d8ac49c9f79080ab7da164d0351916fa42de5873beb324ebfe463dc3",
+          "text": "When you change a security-related setting in docker-compose.yml, make the same change in docker-compose.prod.yml.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "docker-compose.yml",
+            "docker-compose.prod.yml"
+          ],
+          "source": "review",
+          "support": [
+            "Maybe we should add to docker-compose.prod.yml too."
+          ]
+        },
+        "quotes": [
+          "Maybe we should add to docker-compose.prod.yml too."
+        ]
+      },
+      {
+        "obs": [
+          "2040f144"
+        ],
+        "rule": {
+          "id": "7612c9c2161c182e0ad61181547d39d702d01dd2c195779d66d25b1c21c10a4d",
+          "text": "Do not commit changes to package-lock.json unless the pull request actually changes packages.",
+          "kind": "decision",
+          "route": "decision",
+          "scope": [
+            "package-lock.json"
+          ],
+          "source": "review",
+          "support": [
+            "Let's discard the package-lock change since you are not changing the packages"
+          ]
+        },
+        "quotes": [
+          "Let's discard the package-lock change since you are not changing the packages"
+        ]
+      },
+      {
+        "obs": [
+          "e8948c44"
+        ],
+        "rule": {
+          "id": "5eb68ab2aa72fc4e5ad3f5e0c14fae2efbe2d6cc7eac6acbec821d9ce58476b8",
+          "text": "In backend/src/server.ts, do not add a fixed route directly under /functions/ (for example /functions/secrets).",
+          "kind": "decision",
+          "route": "decision",
+          "scope": [
+            "backend/src/server.ts"
+          ],
+          "source": "review",
+          "support": [
+            "/functions/secrets is a bad one as you explained, it conflicts with function slugs."
+          ]
+        },
+        "quotes": [
+          "/functions/secrets is a bad one as you explained, it conflicts with function slugs."
+        ]
+      }
+    ],
+    "failed": [],
+    "eligible": []
+  },
+  {
+    "kit": "api-platform",
+    "key": "w31-af3cc5ea7240",
+    "family": "claude",
+    "v31": true,
+    "drops": {},
+    "count": 4,
+    "proved": [
+      {
+        "obs": [
+          "2c0d475b",
+          "f0e40311",
+          "748e4395"
+        ],
+        "rule": {
+          "id": "26c5bb1ff74626dfb877ca7a542aae0de0de13a2cbe4f57c40c10c4b34880577",
+          "text": "Put unit tests for a component inside that component's own test directory under src/<Component>/Tests/ (for example src/Doctrine/Common/Tests, src/Doctrine/Odm/Tests/Extension/, src/JsonApi/Tests/), not in the top-level tests/ tree. Maintainers say \"tests are located in the component itself\". For example, Doctrine ODM extension tests go in src/Doctrine/Odm/Tests/Extension/.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "src/**/Tests/**"
+          ],
+          "source": "review",
+          "support": [
+            "would it be possible to add a test? can be a functional test  (there should be some example in tests/Functional) or unit  (src/Doctrine/Common/Tests)",
+            "We can test this inside src/Doctrine/Odm/Tests/Extension/",
+            "tests are located in the component itself",
+            "would it be possible to add a test? can be a functional test  (there should be some example in tests/Functional) or unit  (src/Doctrine/Common/Tests)",
+            "We can test this inside src/Doctrine/Odm/Tests/Extension/",
+            "tests are located in the component itself"
+          ]
+        },
+        "quotes": [
+          "would it be possible to add a test? can be a functional test  (there should be some example in tests/Functional) or unit  (src/Doctrine/Common/Tests)",
+          "We can test this inside src/Doctrine/Odm/Tests/Extension/",
+          "tests are located in the component itself",
+          "would it be possible to add a test? can be a functional test  (there should be some example in tests/Functional) or unit  (src/Doctrine/Common/Tests)",
+          "We can test this inside src/Doctrine/Odm/Tests/Extension/",
+          "tests are located in the component itself"
+        ]
+      },
+      {
+        "obs": [
+          "2c0d475b",
+          "4077e1e6"
+        ],
+        "rule": {
+          "id": "0ae413fd9a1a7b51f118189fa9845b45190e2ec65be0c47169270922c3010d83",
+          "text": "When fixing or changing runtime behaviour, add a functional test or reproducer under tests/Functional/, in the subdirectory for the affected area (for example tests/Functional/JsonApi).",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "tests/Functional/**"
+          ],
+          "source": "review",
+          "support": [
+            "would it be possible to add a test? can be a functional test  (there should be some example in tests/Functional) or unit  (src/Doctrine/Common/Tests)",
+            "I'd love a functional reproducer inside tests/Functional/JsonApi"
+          ]
+        },
+        "quotes": [
+          "would it be possible to add a test? can be a functional test  (there should be some example in tests/Functional) or unit  (src/Doctrine/Common/Tests)",
+          "I'd love a functional reproducer inside tests/Functional/JsonApi"
+        ]
+      },
+      {
+        "obs": [
+          "cc857e0f"
+        ],
+        "rule": {
+          "id": "68ab75a67b92bd873e82ebc36db1808d5348ed8ee78c95d80e8de0347face8ae",
+          "text": "In src/Laravel/routes/api.php, keep the `:$arg` operation-name hack as a string inside a single `middleware` call rather than splitting it or converting it to another form. It is the mechanism that provides the operation name inside the middleware.",
+          "kind": "pitfall",
+          "route": "pitfall",
+          "scope": [
+            "src/Laravel/routes/api.php"
+          ],
+          "source": "review",
+          "support": [
+            "it should be left as a string inside a single `middleware` call",
+            "it should be left as a string inside a single `middleware` call"
+          ]
+        },
+        "quotes": [
+          "it should be left as a string inside a single `middleware` call",
+          "it should be left as a string inside a single `middleware` call"
+        ]
+      },
+      {
+        "obs": [
+          "e9e8532d"
+        ],
+        "rule": {
+          "id": "957660a9efb866a4a6f0dc192432d0eca38a61000d6ff78f2d7e2030adfc6ac0",
+          "text": "In src/Laravel/Console/Maker/Resources/skeleton/EloquentFilter.php.tpl, bootstrap the filter parameter by retrieving `$context['parameter']`, as the existing filters do, and add a comment that its value can be an iterable by default.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "src/Laravel/Console/Maker/Resources/skeleton/EloquentFilter.php.tpl"
+          ],
+          "source": "review",
+          "support": [
+            "can you bootstrap the parameter ? (like we do in the current filters retrieve `$context['parameter']`) probably comment that the value can be an iterable by default."
+          ]
+        },
+        "quotes": [
+          "can you bootstrap the parameter ? (like we do in the current filters retrieve `$context['parameter']`) probably comment that the value can be an iterable by default."
+        ]
+      }
+    ],
+    "failed": [],
+    "eligible": []
+  },
+  {
+    "kit": "sqlfluff",
+    "key": "w31-c57a1c70e8ff",
+    "family": "claude",
+    "v31": true,
+    "drops": {},
+    "count": 2,
+    "proved": [
+      {
+        "obs": [
+          "1cc2c1a2",
+          "16a0a0c1",
+          "cd19773c"
+        ],
+        "rule": {
+          "id": "85b257a59142e43645ab76c8dbb36c1baf8489bd70277fae276ef3fbeedf142f",
+          "text": "In dialect grammars, do not wrap the alternatives of a `Delimited(...)` in an immediately nested `OneOf(...)",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "src/sqlfluff/dialects/**"
+          ],
+          "source": "review",
+          "support": [
+            "Delimited is actually a form of OneOf under the hood. So this nesting of OneOf can be removed, with the inside being directly in Delimited.",
+            "`Delimited` that have an immediately nested `OneOf`, where that `OneOf` can be removed",
+            "OneOf is redundant here. Delimited behaves like OneOf with multiple arguments."
+          ]
+        },
+        "quotes": [
+          "Delimited is actually a form of OneOf under the hood. So this nesting of OneOf can be removed, with the inside being directly in Delimited.",
+          "`Delimited` that have an immediately nested `OneOf`, where that `OneOf` can be removed",
+          "OneOf is redundant here. Delimited behaves like OneOf with multiple arguments."
+        ]
+      },
+      {
+        "obs": [
+          "458cc84f",
+          "fe8116f3"
+        ],
+        "rule": {
+          "id": "5fa2e5f03dc11c9c920e35d702d4abc5ceb61b6ec861ea79559419e124c4d395",
+          "text": "When adding keywords for a dialect, put them in that dialect's keywords module under `src/sqlfluff/dialects/`, for example `dialect_databricks_keywords.py` or `dialect_db2_keywords.py`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "src/sqlfluff/dialects/**"
+          ],
+          "source": "review",
+          "support": [
+            "This isn't the right place to add these keywords, please can you add them to",
+            "this should be in the the keywords file"
+          ]
+        },
+        "quotes": [
+          "This isn't the right place to add these keywords, please can you add them to",
+          "this should be in the the keywords file"
+        ]
+      }
+    ],
+    "failed": [],
+    "eligible": []
+  },
+  {
+    "kit": "otel-python-contrib",
+    "key": "w31-cf14ae70346c",
+    "family": "claude",
+    "v31": false,
+    "drops": {
+      "unnamed": 1
+    },
+    "count": 7,
+    "proved": [
+      {
+        "obs": [
+          "0b01150c",
+          "d0b11cd9",
+          "cd398dee",
+          "6719081e",
+          "07cb9c8f"
+        ],
+        "rule": {
+          "id": "445569603267976c7560fc1898e8fd5e37f17197a9ef1f1529efeccacc081275",
+          "text": "Add changelog entries for your change under the `Unreleased` section at the top of CHANGELOG.md, never under an already released version heading.",
+          "kind": "rule",
+          "route": "process-rule",
+          "scope": [
+            "CHANGELOG.md"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "These needs to be moved to unreleased",
+          "Can you move to the # Unreleased section?",
+          "Need to move that to `# Unreleased` section",
+          "This needs to be moved to the `Unreleased` chapter",
+          "Needs moving up to unreleased."
+        ]
+      },
+      {
+        "obs": [
+          "0a1543f6",
+          "047e1e41",
+          "0b847ec1",
+          "b1467044"
+        ],
+        "rule": {
+          "id": "e2855b4275b2d2ca6712fd457d2b7bb767b248e45ad25a51043af0a2befeff8d",
+          "text": "In new or modified Python code, add `from __future__ import annotations` and write `Foo | None` and built-in generics such as `dict[k, v]` instead of `typing.Optional` and `typing.Dict`, then drop the now-unneeded `typing` imports.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "Could you use `typing.Optional` to be consistent with most other places in the code?",
+          "stick a `from __future__ import annotations` so you can use `dict` later and drop this import",
+          "We prefer to use `from __future__ import annotations` and use `| None` instead of `Optional[]` for new code",
+          "prefer to use `dict[k, v]`, and `Foo | None` with `from __future__ import annotations`."
+        ]
+      },
+      {
+        "obs": [
+          "6444b193",
+          "fb28dc14",
+          "05a984e8",
+          "bd5cad43"
+        ],
+        "rule": {
+          "id": "213a022ff9dd38b6ffdf0b008a7ec5be8a5f8903f428a217e84fdc44db9add98",
+          "text": "For standard semantic-convention attribute keys and values, import the constants from the OpenTelemetry semantic-conventions package, for example from `_incubating.attributes.http_attributes` or `_incubating.attributes.net_attributes`, instead of writing string literals or defining your own constants.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "For the RHS standard semconv keys, we should use the constants from the semconv package",
+          "we should just import it from there and not opencode it",
+          "these strings can be imported as constants",
+          "Please import the needed attributes from  `_incubating.attributes.net_attributes` and `_incubating.attributes.http_attributes`"
+        ]
+      },
+      {
+        "obs": [
+          "0414b1d5",
+          "bd5cad43"
+        ],
+        "rule": {
+          "id": "eb7cbec00aa238254c019f0c958c5a395f2194ec6caa6176449d9a17e9d3b16e",
+          "text": "Do not use the deprecated `SpanAttributes` in instrumentations.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "instrumentation/**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "I think we are using the `_incubating` attributes instead of deprecated SpanAttributes.",
+          "Please import the needed attributes from  `_incubating.attributes.net_attributes` and `_incubating.attributes.http_attributes`"
+        ]
+      },
+      {
+        "obs": [
+          "1762574d",
+          "31363ffe"
+        ],
+        "rule": {
+          "id": "d8a6184e257c08b8006d82542f4365e8580f8ab16f2a896f9965d2726cfd12b0",
+          "text": "When you change the supported or tested dependency versions of an instrumentation package, for example its oldest-test requirements, update the version bounds in that package's `pyproject.toml` to match.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "instrumentation/**",
+            "instrumentation-genai/**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "We also need to update in pyproject.toml",
+          "Make sure to update to these versions in pyproject.toml too"
+        ]
+      },
+      {
+        "obs": [
+          "e6c2e67f",
+          "4ea22faa"
+        ],
+        "rule": {
+          "id": "d98130bd87a0dc6acacbe55781914f9cd7a7a790c7f67caeb64785c563288d0c",
+          "text": "Put HTTP helper logic that is not specific to one library, such as header capture or user-agent detection, in `util/opentelemetry-util-http` once, and do not copy it into individual instrumentor packages.",
+          "kind": "decision",
+          "route": "decision",
+          "scope": [
+            "util/opentelemetry-util-http/**",
+            "instrumentation/**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "this and the patterns can go into `opentelemetry-util-http` since there's nothing requests specific in this code and I guess would be nice to keep the behaviour consistent",
+          "adding it only to `opentelemetry-util-http` once"
+        ]
+      },
+      {
+        "obs": [
+          "9768807b",
+          "73108cb5"
+        ],
+        "rule": {
+          "id": "eb2228d589081a7a85066190909ad07fa47cd5996c3d0891672d23ed3ffa5ca8",
+          "text": "Write coding-agent guidance in `AGENTS.md`, and keep `CLAUDE.md` to an `@AGENTS.md` include.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "AGENTS.md",
+            "CLAUDE.md",
+            "**/AGENTS.md"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "the main content should be in AGENTS.md then add `@AGENTS.md` to CLAUDE.md",
+          "this belongs in ./instrumentation-genai/AGENTS.md, not in the root"
+        ]
+      }
+    ],
+    "failed": [],
+    "eligible": []
+  },
+  {
+    "kit": "api-platform",
+    "key": "w31-f5c04c8f04a7",
+    "family": "claude",
+    "v31": false,
+    "drops": {},
+    "count": 3,
+    "proved": [
+      {
+        "obs": [
+          "2c0d475b",
+          "f0e40311",
+          "748e4395"
+        ],
+        "rule": {
+          "id": "ca850b8e4945467313fba06aab2b45b655c23af2dd07acb51d36069d5c5fe824",
+          "text": "Put unit tests for a component in that component's own test directory under src/<Component>/Tests (for example src/Doctrine/Common/Tests, src/Doctrine/Odm/Tests/Extension/, src/JsonApi/Tests/), not in the root tests/ directory.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "src/**/Tests/**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "would it be possible to add a test? can be a functional test  (there should be some example in tests/Functional) or unit  (src/Doctrine/Common/Tests)",
+          "We can test this inside src/Doctrine/Odm/Tests/Extension/",
+          "tests are located in the component itself"
+        ]
+      },
+      {
+        "obs": [
+          "2c0d475b",
+          "4077e1e6"
+        ],
+        "rule": {
+          "id": "8d764fcd27ecf3d577b7c97285f0e233edcada6e0f07e5fa706ecb14c665569c",
+          "text": "When fixing or changing API behaviour, add a functional reproducer under tests/Functional/ in the matching subdirectory (for example tests/Functional/JsonApi).",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "tests/Functional/**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "would it be possible to add a test? can be a functional test  (there should be some example in tests/Functional) or unit  (src/Doctrine/Common/Tests)",
+          "I'd love a functional reproducer inside tests/Functional/JsonApi"
+        ]
+      },
+      {
+        "obs": [
+          "1e5c074f",
+          "43358441"
+        ],
+        "rule": {
+          "id": "96800e9f9c404d52da7876626ea25914f42b378348eb4e9f1ec6eb8a911901e0",
+          "text": "Do not hardcode values that depend on user configuration in responses or generated documentation; derive them from the configuration itself, such as the enabled formats for supported media types in LDP response headers or the Parameter definition when documenting filter parameters in src/Doctrine/Orm/Filter/.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "This value cannot be hardcoded.",
+          "we should check the Parameter definition, as if the user has set this to not be an array we should not document it as such"
+        ]
+      }
+    ],
+    "failed": [],
+    "eligible": []
+  },
+  {
+    "kit": "insforge",
+    "key": "w31-ff4a1ec54198",
+    "family": "claude",
+    "v31": false,
+    "drops": {
+      "policy-support": 1
+    },
+    "count": 1,
+    "proved": [
+      {
+        "obs": [
+          "9f472a6b",
+          "13845470"
+        ],
+        "rule": {
+          "id": "5cd36d80a951a9f5cf4d55ace4f2f91e93e262f1e9072c0e5f01e682b9bd2eb1",
+          "text": "When documenting AI SDK methods in docs/sdks/typescript/ai.mdx that match the OpenAI API, give only the input and output parameters and one short, generic example rather than exhaustive per-case examples.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "docs/sdks/typescript/ai.mdx"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "if the sdk matches openai just give the input,output param and 1 example is enough.",
+          "keep it short and generic. Ideally coding agents should be able to extrapolate the inforamtion"
+        ]
+      }
+    ],
+    "failed": [],
+    "eligible": []
+  },
+  {
+    "kit": "click",
+    "key": "w31-086acf58e6b4",
+    "family": "codex",
+    "v31": false,
+    "drops": {
+      "unnamed": 1,
+      "decision-evidence": 2,
+      "support": 1
+    },
+    "count": 7,
+    "proved": [
+      {
+        "obs": [
+          "d4f0b9d8"
+        ],
+        "rule": {
+          "id": "9d00cbaf64fb2035d9d59f03a011b9745c9a2e0a1d96a38052b18cfa3893566f",
+          "text": "In `docs/`, use a `currentmodule` directive to establish the context for references rather than repeating `click.` or `click.sub.` on each reference.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "docs/**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "In general, prefer adding a `currentmodule` directive rather than adding `click.` or `click.sub.` in front of references."
+        ]
+      },
+      {
+        "obs": [
+          "1198b35f",
+          "a5a0df5c"
+        ],
+        "rule": {
+          "id": "eddc634a257a5b69bc76eb86e13b46649d6acc22596be0322c417d7bd8f01e3f",
+          "text": "Open bug-fix pull requests against `stable`, not `main`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "Stable is for docs and bug fix release. Main is for feature releases.",
+          "No no: type changes are OK to target `stable` as long as they do not change the behavior, as per: https://github.com/pallets/click/pull/3463#issuecomment-4518579642"
+        ]
+      },
+      {
+        "obs": [
+          "1198b35f",
+          "a5a0df5c"
+        ],
+        "rule": {
+          "id": "74b301088ad55176db36cbcf29ce0a270bfc8d552dc702fbb2ddb5e468a92e4d",
+          "text": "Open feature pull requests against `main`, not `stable`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "Stable is for docs and bug fix release. Main is for feature releases.",
+          "No no: type changes are OK to target `stable` as long as they do not change the behavior, as per: https://github.com/pallets/click/pull/3463#issuecomment-4518579642"
+        ]
+      },
+      {
+        "obs": [
+          "493d2540",
+          "b8f7641e"
+        ],
+        "rule": {
+          "id": "a1954ff79d4b5bdbec67f92037f0ec778bfdaab9c8a6939dbf01c3ce29501ead",
+          "text": "Keep `UNSET` out of user-facing Click API inputs and outputs, including `to_info_dict()` results and values passed to callbacks.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "It should remain an implementation detail to make the internal tracking work, but users should never be passing or receiving it.",
+          "to hide `UNSET` in `to_info_dict()` method"
+        ]
+      },
+      {
+        "obs": [
+          "12dd7420"
+        ],
+        "rule": {
+          "id": "14c05cfa564c6f785abf9347c8ff46844fe06c3ba570e4ab1a25a708f63ad7a8",
+          "text": "Put usage explanations in the main docstring rather than in Click changelog entries.",
+          "kind": "rule",
+          "route": "process-rule",
+          "scope": [
+            "CHANGES.md"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "In general, change entries need to have less explanation. Usage information belongs in the main docstring."
+        ]
+      },
+      {
+        "obs": [
+          "41ffef2b"
+        ],
+        "rule": {
+          "id": "c135dbd3ebcffc8d4aa2b641c00312c524950ea7795a818cba9e7ea637f0ec4d",
+          "text": "Do not reintroduce `shell=True` in Click code.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "shell=True` has been eliminated entirely in Click code base with #3245. So there is no reason to re-introduce it."
+        ]
+      },
+      {
+        "obs": [
+          "2431cc85",
+          "ef2ed4a5"
+        ],
+        "rule": {
+          "id": "faf76b920cb64ae5ba8a02f87a67d76e89eced27e3c170387b508d9a9eb39436",
+          "text": "Do not add a `CHANGES.md` entry for a change that only affects the test suite.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "No changelog for test suite changes.",
+          "No changelog for test suite changes."
+        ]
+      }
+    ],
+    "failed": [],
+    "eligible": []
+  },
+  {
+    "kit": "sqlfluff",
+    "key": "w31-1d31f0eb6605",
+    "family": "codex",
+    "v31": false,
+    "drops": {},
+    "count": 2,
+    "proved": [
+      {
+        "obs": [
+          "1cc2c1a2",
+          "16a0a0c1",
+          "cd19773c"
+        ],
+        "rule": {
+          "id": "953c75148e17e8bff6a424fedd0e0a7de169b2a74cd5df0cfbb822dd53cec32e",
+          "text": "Pass alternatives directly to `Delimited` instead of grouping them in a redundant `OneOf`. `Delimited` already behaves like `OneOf` for multiple arguments.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "Delimited is actually a form of OneOf under the hood. So this nesting of OneOf can be removed, with the inside being directly in Delimited.",
+          "`Delimited` that have an immediately nested `OneOf`, where that `OneOf` can be removed",
+          "OneOf is redundant here. Delimited behaves like OneOf with multiple arguments.",
+          "Delimited is actually a form of OneOf under the hood. So this nesting of OneOf can be removed, with the inside being directly in Delimited.",
+          "`Delimited` that have an immediately nested `OneOf`, where that `OneOf` can be removed",
+          "OneOf is redundant here. Delimited behaves like OneOf with multiple arguments."
+        ]
+      },
+      {
+        "obs": [
+          "458cc84f",
+          "fe8116f3"
+        ],
+        "rule": {
+          "id": "79728add7a515415d805c073c3516c6ce84e9d618b0616326caf95afd8a3142d",
+          "text": "Add new dialect keyword entries to the dialect’s dedicated `dialect_*_keywords.py` module when one exists, not to the main dialect module.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "src/sqlfluff/dialects/**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "This isn't the right place to add these keywords, please can you add them to",
+          "this should be in the the keywords file"
+        ]
+      }
+    ],
+    "failed": [],
+    "eligible": []
+  },
+  {
+    "kit": "click",
+    "key": "w31-1eab077d3921",
+    "family": "codex",
+    "v31": true,
+    "drops": {
+      "unnamed": 1,
+      "decision-evidence": 2,
+      "support": 1
+    },
+    "count": 7,
+    "proved": [
+      {
+        "obs": [
+          "d4f0b9d8"
+        ],
+        "rule": {
+          "id": "0f7875cf3dc0a3e94dad109bf32cef6ae60e5bdf0148cb5163cea6fdf3e33479",
+          "text": "In the docs, prefer adding a `currentmodule` directive over prefixing references with `click.` or `click.sub.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "docs/**"
+          ],
+          "source": "review",
+          "support": [
+            "In general, prefer adding a `currentmodule` directive rather than adding `click.` or `click.sub.` in front of references."
+          ]
+        },
+        "quotes": [
+          "In general, prefer adding a `currentmodule` directive rather than adding `click.` or `click.sub.` in front of references."
+        ]
+      },
+      {
+        "obs": [
+          "1198b35f",
+          "a5a0df5c"
+        ],
+        "rule": {
+          "id": "60499eccb1f45be5d09b445f1be6028d060cd959de296f38a17125dcabae8881",
+          "text": "Target bug-fix pull requests to `stable` rather than `main`. `stable` is the bug-fix branch.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "Stable is for docs and bug fix release. Main is for feature releases.",
+            "No no: type changes are OK to target `stable` as long as they do not change the behavior, as per: https://github.com/pallets/click/pull/3463#issuecomment-4518579642"
+          ]
+        },
+        "quotes": [
+          "Stable is for docs and bug fix release. Main is for feature releases.",
+          "No no: type changes are OK to target `stable` as long as they do not change the behavior, as per: https://github.com/pallets/click/pull/3463#issuecomment-4518579642"
+        ]
+      },
+      {
+        "obs": [
+          "1198b35f"
+        ],
+        "rule": {
+          "id": "58714ba12c732ac047c222051c0a0886fbd7390f2ab95c264978403c19c6862b",
+          "text": "Target feature pull requests to `main`, the branch for feature work.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "Stable is for docs and bug fix release. Main is for feature releases."
+          ]
+        },
+        "quotes": [
+          "Stable is for docs and bug fix release. Main is for feature releases."
+        ]
+      },
+      {
+        "obs": [
+          "493d2540",
+          "b8f7641e"
+        ],
+        "rule": {
+          "id": "47243097be07ff510bda0a2dbac0b448213b9e016ed4f20c911f1093d9a3da00",
+          "text": "Keep `UNSET` out of user-facing API inputs and outputs, including values returned by `to_info_dict()`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "It should remain an implementation detail to make the internal tracking work, but users should never be passing or receiving it.",
+            "to hide `UNSET` in `to_info_dict()` method"
+          ]
+        },
+        "quotes": [
+          "It should remain an implementation detail to make the internal tracking work, but users should never be passing or receiving it.",
+          "to hide `UNSET` in `to_info_dict()` method"
+        ]
+      },
+      {
+        "obs": [
+          "12dd7420"
+        ],
+        "rule": {
+          "id": "61a98d16e30a0514f3b385a0e6ad1158f24c45e0c31c7273b8a0e677e8bd9a81",
+          "text": "Put usage explanations in the main docstring rather than in changelog entries.",
+          "kind": "rule",
+          "route": "process-rule",
+          "scope": [
+            "CHANGES.md"
+          ],
+          "source": "review",
+          "support": [
+            "In general, change entries need to have less explanation. Usage information belongs in the main docstring."
+          ]
+        },
+        "quotes": [
+          "In general, change entries need to have less explanation. Usage information belongs in the main docstring."
+        ]
+      },
+      {
+        "obs": [
+          "41ffef2b"
+        ],
+        "rule": {
+          "id": "c135dbd3ebcffc8d4aa2b641c00312c524950ea7795a818cba9e7ea637f0ec4d",
+          "text": "Do not reintroduce `shell=True` in Click code.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "shell=True` has been eliminated entirely in Click code base with #3245. So there is no reason to re-introduce it."
+          ]
+        },
+        "quotes": [
+          "shell=True` has been eliminated entirely in Click code base with #3245. So there is no reason to re-introduce it."
+        ]
+      },
+      {
+        "obs": [
+          "2431cc85",
+          "ef2ed4a5"
+        ],
+        "rule": {
+          "id": "faf76b920cb64ae5ba8a02f87a67d76e89eced27e3c170387b508d9a9eb39436",
+          "text": "Do not add a `CHANGES.md` entry for a change that only affects the test suite.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "No changelog for test suite changes.",
+            "No changelog for test suite changes."
+          ]
+        },
+        "quotes": [
+          "No changelog for test suite changes.",
+          "No changelog for test suite changes."
+        ]
+      }
+    ],
+    "failed": [],
+    "eligible": []
+  },
+  {
+    "kit": "otel-python-contrib",
+    "key": "w31-839d34b99568",
+    "family": "codex",
+    "v31": true,
+    "drops": {
+      "decision-evidence": 1
+    },
+    "count": 10,
+    "proved": [
+      {
+        "obs": [
+          "0b01150c",
+          "d0b11cd9",
+          "cd398dee",
+          "6719081e",
+          "07cb9c8f"
+        ],
+        "rule": {
+          "id": "7dfae12b716ddec745e177495c0f9ba5a6c828b2a8b8bb33734e0e57fd26e545",
+          "text": "Add changelog entries for unreleased changes under `# Unreleased` in `CHANGELOG.md`.",
+          "kind": "rule",
+          "route": "process-rule",
+          "scope": [
+            "CHANGELOG.md"
+          ],
+          "source": "review",
+          "support": [
+            "These needs to be moved to unreleased",
+            "Can you move to the # Unreleased section?",
+            "Need to move that to `# Unreleased` section",
+            "This needs to be moved to the `Unreleased` chapter",
+            "Needs moving up to unreleased."
+          ]
+        },
+        "quotes": [
+          "These needs to be moved to unreleased",
+          "Can you move to the # Unreleased section?",
+          "Need to move that to `# Unreleased` section",
+          "This needs to be moved to the `Unreleased` chapter",
+          "Needs moving up to unreleased."
+        ]
+      },
+      {
+        "obs": [
+          "6444b193",
+          "fb28dc14",
+          "05a984e8"
+        ],
+        "rule": {
+          "id": "2dc6a7393da8c6569316f55463bb9090234be644bce917abbee589edba90f726",
+          "text": "When the semantic-conventions package already defines an attribute key, import its constant instead of writing the key as a local string or defining another constant.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "For the RHS standard semconv keys, we should use the constants from the semconv package",
+            "we should just import it from there and not opencode it",
+            "these strings can be imported as constants"
+          ]
+        },
+        "quotes": [
+          "For the RHS standard semconv keys, we should use the constants from the semconv package",
+          "we should just import it from there and not opencode it",
+          "these strings can be imported as constants"
+        ]
+      },
+      {
+        "obs": [
+          "0414b1d5",
+          "bd5cad43"
+        ],
+        "rule": {
+          "id": "374491974796867fa3b7838e6e3fb9524c4680e4b4161d41724b3d9a53a8fb1a",
+          "text": "In the Pyramid and Tornado instrumentations, import available attributes from their `_incubating.attributes` modules rather than deprecated `SpanAttributes`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "instrumentation/opentelemetry-instrumentation-pyramid/**",
+            "instrumentation/opentelemetry-instrumentation-tornado/**"
+          ],
+          "source": "review",
+          "support": [
+            "I think we are using the `_incubating` attributes instead of deprecated SpanAttributes.",
+            "Please import the needed attributes from  `_incubating.attributes.net_attributes` and `_incubating.attributes.http_attributes`"
+          ]
+        },
+        "quotes": [
+          "I think we are using the `_incubating` attributes instead of deprecated SpanAttributes.",
+          "Please import the needed attributes from  `_incubating.attributes.net_attributes` and `_incubating.attributes.http_attributes`"
+        ]
+      },
+      {
+        "obs": [
+          "0b847ec1",
+          "b1467044"
+        ],
+        "rule": {
+          "id": "3d475d9e49e02b4e4aa5b5b3d18f323a3e85e1bba6f52ea69d55bc440f3d02d0",
+          "text": "For new nullable annotations, prefer `Foo | None` with `from __future__ import annotations` over `Optional[Foo]`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "We prefer to use `from __future__ import annotations` and use `| None` instead of `Optional[]` for new code",
+            "prefer to use `dict[k, v]`, and `Foo | None` with `from __future__ import annotations`."
+          ]
+        },
+        "quotes": [
+          "We prefer to use `from __future__ import annotations` and use `| None` instead of `Optional[]` for new code",
+          "prefer to use `dict[k, v]`, and `Foo | None` with `from __future__ import annotations`."
+        ]
+      },
+      {
+        "obs": [
+          "047e1e41",
+          "b1467044"
+        ],
+        "rule": {
+          "id": "8cc46ec56163ef0ba20519a16ea4d5603dc3d4fc18079366367499c57be865dc",
+          "text": "In Botocore instrumentation and the GenAI utility code, prefer `dict[K, V]` with `from __future__ import annotations` for dictionary annotations.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "instrumentation/opentelemetry-instrumentation-botocore/**",
+            "util/opentelemetry-util-genai/src/opentelemetry/util/genai/**"
+          ],
+          "source": "review",
+          "support": [
+            "stick a `from __future__ import annotations` so you can use `dict` later and drop this import",
+            "prefer to use `dict[k, v]`, and `Foo | None` with `from __future__ import annotations`."
+          ]
+        },
+        "quotes": [
+          "stick a `from __future__ import annotations` so you can use `dict` later and drop this import",
+          "prefer to use `dict[k, v]`, and `Foo | None` with `from __future__ import annotations`."
+        ]
+      },
+      {
+        "obs": [
+          "1762574d",
+          "31363ffe"
+        ],
+        "rule": {
+          "id": "1297ee97fca38e8248356691edfb4a04de6afab214f1a1a819107eb6f713346c",
+          "text": "When changing a package's supported dependency versions, update its `pyproject.toml` to match, including any changed minimum versions exercised by the oldest-version tests.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "instrumentation/opentelemetry-instrumentation-confluent-kafka/**",
+            "instrumentation-genai/opentelemetry-instrumentation-google-genai/**"
+          ],
+          "source": "review",
+          "support": [
+            "We also need to update in pyproject.toml",
+            "Make sure to update to these versions in pyproject.toml too"
+          ]
+        },
+        "quotes": [
+          "We also need to update in pyproject.toml",
+          "Make sure to update to these versions in pyproject.toml too"
+        ]
+      },
+      {
+        "obs": [
+          "e6c2e67f",
+          "4ea22faa"
+        ],
+        "rule": {
+          "id": "53281104bb024c11b87c3f9c9914a3d1f640636bdea5377bbd0ccaf123bde916",
+          "text": "Put HTTP helpers that are not specific to one instrumentor in `util/opentelemetry-util-http` rather than implementing them in individual instrumentation packages.",
+          "kind": "decision",
+          "route": "decision",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "this and the patterns can go into `opentelemetry-util-http` since there's nothing requests specific in this code and I guess would be nice to keep the behaviour consistent",
+            "adding it only to `opentelemetry-util-http` once"
+          ]
+        },
+        "quotes": [
+          "this and the patterns can go into `opentelemetry-util-http` since there's nothing requests specific in this code and I guess would be nice to keep the behaviour consistent",
+          "adding it only to `opentelemetry-util-http` once"
+        ]
+      },
+      {
+        "obs": [
+          "98af9d72"
+        ],
+        "rule": {
+          "id": "0b14221939ae2fb310ba47fc61cb9048137b1fd8f8e1a598db64ab05459fb77c",
+          "text": "Put shared Redis instrumentation helper functions in the Redis package's `util.py`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "instrumentation/opentelemetry-instrumentation-redis/src/opentelemetry/instrumentation/redis/util.py"
+          ],
+          "source": "review",
+          "support": [
+            "can we move those helper functions to util.py?"
+          ]
+        },
+        "quotes": [
+          "can we move those helper functions to util.py?"
+        ]
+      },
+      {
+        "obs": [
+          "9768807b"
+        ],
+        "rule": {
+          "id": "44bbf5e378692c7ed4377e1ccb996e175d62f9c5a9b2b30d63ef780efdd00cb8",
+          "text": "Reference shared agent guidance from `CLAUDE.md` with `@AGENTS.md` rather than putting the main guidance in `CLAUDE.md`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "CLAUDE.md"
+          ],
+          "source": "review",
+          "support": [
+            "the main content should be in AGENTS.md then add `@AGENTS.md` to CLAUDE.md"
+          ]
+        },
+        "quotes": [
+          "the main content should be in AGENTS.md then add `@AGENTS.md` to CLAUDE.md"
+        ]
+      },
+      {
+        "obs": [
+          "73108cb5"
+        ],
+        "rule": {
+          "id": "ab80ce557003b3b377eccb9f36a7da5e2d1a4e36296a86d582ce95f4e4a717f8",
+          "text": "Put guidance specific to `instrumentation-genai` in `instrumentation-genai/AGENTS.md`, not in the root `AGENTS.md`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "instrumentation-genai/AGENTS.md",
+            "AGENTS.md"
+          ],
+          "source": "review",
+          "support": [
+            "this belongs in ./instrumentation-genai/AGENTS.md, not in the root"
+          ]
+        },
+        "quotes": [
+          "this belongs in ./instrumentation-genai/AGENTS.md, not in the root"
+        ]
+      }
+    ],
+    "failed": [],
+    "eligible": []
+  },
+  {
+    "kit": "insforge",
+    "key": "w31-a07a06ac6cfd",
+    "family": "codex",
+    "v31": true,
+    "drops": {},
+    "count": 2,
+    "proved": [
+      {
+        "obs": [
+          "9f472a6b",
+          "13845470"
+        ],
+        "rule": {
+          "id": "7cb39888fd81ff53c5f93bd928286e3d80a94e2223c0dacfcef4088ca28812c8",
+          "text": "Keep examples in `docs/sdks/typescript/ai.mdx` short and generic, using one example when the SDK matches OpenAI. Coding agents should be able to extrapolate from the example.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "docs/sdks/typescript/ai.mdx"
+          ],
+          "source": "review",
+          "support": [
+            "if the sdk matches openai just give the input,output param and 1 example is enough.",
+            "keep it short and generic. Ideally coding agents should be able to extrapolate the inforamtion",
+            "if the sdk matches openai just give the input,output param and 1 example is enough.",
+            "keep it short and generic. Ideally coding agents should be able to extrapolate the inforamtion"
+          ]
+        },
+        "quotes": [
+          "if the sdk matches openai just give the input,output param and 1 example is enough.",
+          "keep it short and generic. Ideally coding agents should be able to extrapolate the inforamtion",
+          "if the sdk matches openai just give the input,output param and 1 example is enough.",
+          "keep it short and generic. Ideally coding agents should be able to extrapolate the inforamtion"
+        ]
+      },
+      {
+        "obs": [
+          "a1801808"
+        ],
+        "rule": {
+          "id": "1a61012513ee2fe2514a7efc96ec9f25c1d2386a72411af2cda0a0cab6ae75bd",
+          "text": "Put database RPC routes in their own `rpc.routes.ts` file under `backend/src/api/routes/database/` rather than adding them to another router file.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "backend/src/api/routes/database/rpc.routes.ts"
+          ],
+          "source": "review",
+          "support": [
+            "Can we move this router to a separate file rpc.routes.ts?"
+          ]
+        },
+        "quotes": [
+          "Can we move this router to a separate file rpc.routes.ts?"
+        ]
+      }
+    ],
+    "failed": [],
+    "eligible": []
+  },
+  {
+    "kit": "api-platform",
+    "key": "w31-af3cc5ea7240",
+    "family": "codex",
+    "v31": true,
+    "drops": {},
+    "count": 2,
+    "proved": [
+      {
+        "obs": [
+          "2c0d475b",
+          "f0e40311",
+          "748e4395"
+        ],
+        "rule": {
+          "id": "aa9c184088bd4ae9b1a815eb6836f2ddd041bcac0db47b0a4839bcbdb7f2dba6",
+          "text": "Put component-level tests in the component's own test directory, such as `src/Doctrine/Common/Tests`, `src/Doctrine/Odm/Tests/Extension/`, or `src/JsonApi/Tests/`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "would it be possible to add a test? can be a functional test  (there should be some example in tests/Functional) or unit  (src/Doctrine/Common/Tests)",
+            "We can test this inside src/Doctrine/Odm/Tests/Extension/",
+            "tests are located in the component itself"
+          ]
+        },
+        "quotes": [
+          "would it be possible to add a test? can be a functional test  (there should be some example in tests/Functional) or unit  (src/Doctrine/Common/Tests)",
+          "We can test this inside src/Doctrine/Odm/Tests/Extension/",
+          "tests are located in the component itself"
+        ]
+      },
+      {
+        "obs": [
+          "2c0d475b",
+          "4077e1e6"
+        ],
+        "rule": {
+          "id": "0c2ae2a7dee632f0b91586524f3748dc8126ae307d53fb70d66b52f920e17462",
+          "text": "When adding a functional test, put it under `tests/Functional`; use `tests/Functional/JsonApi` for JsonApi functional reproducers.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "would it be possible to add a test? can be a functional test  (there should be some example in tests/Functional) or unit  (src/Doctrine/Common/Tests)",
+            "I'd love a functional reproducer inside tests/Functional/JsonApi"
+          ]
+        },
+        "quotes": [
+          "would it be possible to add a test? can be a functional test  (there should be some example in tests/Functional) or unit  (src/Doctrine/Common/Tests)",
+          "I'd love a functional reproducer inside tests/Functional/JsonApi"
+        ]
+      }
+    ],
+    "failed": [],
+    "eligible": []
+  },
+  {
+    "kit": "sqlfluff",
+    "key": "w31-c57a1c70e8ff",
+    "family": "codex",
+    "v31": true,
+    "drops": {},
+    "count": 2,
+    "proved": [
+      {
+        "obs": [
+          "1cc2c1a2",
+          "16a0a0c1",
+          "cd19773c"
+        ],
+        "rule": {
+          "id": "8850c4cd3a047850d059a7c627e8bb83938643ebf1ed8c767d86790e21d9865a",
+          "text": "Pass alternatives directly to `Delimited` instead of nesting a `OneOf` that only groups those alternatives.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review",
+          "support": [
+            "Delimited is actually a form of OneOf under the hood. So this nesting of OneOf can be removed, with the inside being directly in Delimited.",
+            "`Delimited` that have an immediately nested `OneOf`, where that `OneOf` can be removed",
+            "OneOf is redundant here. Delimited behaves like OneOf with multiple arguments."
+          ]
+        },
+        "quotes": [
+          "Delimited is actually a form of OneOf under the hood. So this nesting of OneOf can be removed, with the inside being directly in Delimited.",
+          "`Delimited` that have an immediately nested `OneOf`, where that `OneOf` can be removed",
+          "OneOf is redundant here. Delimited behaves like OneOf with multiple arguments."
+        ]
+      },
+      {
+        "obs": [
+          "458cc84f",
+          "fe8116f3"
+        ],
+        "rule": {
+          "id": "3677cc60fd1785b0d3beb566202e0e5c29dc7c1de6fb8be005cc286c7694b884",
+          "text": "When adding entries to a dialect's keyword lists under `src/sqlfluff/dialects/`, put them in that dialect's dedicated keywords module, not its grammar module.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "src/sqlfluff/dialects/**"
+          ],
+          "source": "review",
+          "support": [
+            "This isn't the right place to add these keywords, please can you add them to",
+            "this should be in the the keywords file"
+          ]
+        },
+        "quotes": [
+          "This isn't the right place to add these keywords, please can you add them to",
+          "this should be in the the keywords file"
+        ]
+      }
+    ],
+    "failed": [],
+    "eligible": []
+  },
+  {
+    "kit": "otel-python-contrib",
+    "key": "w31-cf14ae70346c",
+    "family": "codex",
+    "v31": false,
+    "drops": {
+      "unnamed": 1
+    },
+    "count": 8,
+    "proved": [
+      {
+        "obs": [
+          "6444b193",
+          "fb28dc14",
+          "05a984e8"
+        ],
+        "rule": {
+          "id": "7394870fbb94185bde331bfb343a2d78de10bb027a46154ed253c3ee791704f9",
+          "text": "Import standard attribute keys from the semantic-conventions package when it already defines them, rather than using string literals or local definitions.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "For the RHS standard semconv keys, we should use the constants from the semconv package",
+          "we should just import it from there and not opencode it",
+          "these strings can be imported as constants"
+        ]
+      },
+      {
+        "obs": [
+          "047e1e41",
+          "b1467044"
+        ],
+        "rule": {
+          "id": "11da0e965f9ca67bea911f28644a43d92bea9ff56f49b2385d57477a3aeecab3",
+          "text": "Write new dictionary annotations as `dict[K, V]` with `from __future__ import annotations`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "instrumentation/opentelemetry-instrumentation-botocore/**",
+            "util/opentelemetry-util-genai/src/opentelemetry/util/genai/**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "stick a `from __future__ import annotations` so you can use `dict` later and drop this import",
+          "prefer to use `dict[k, v]`, and `Foo | None` with `from __future__ import annotations`."
+        ]
+      },
+      {
+        "obs": [
+          "0b01150c",
+          "d0b11cd9",
+          "cd398dee",
+          "6719081e",
+          "07cb9c8f"
+        ],
+        "rule": {
+          "id": "32cce28b972db4641227e2e72ad131194a10cee5d59063ef68ed5cc269294385",
+          "text": "Put entries for changes that have not shipped under `Unreleased` in `CHANGELOG.md`, not under a versioned release heading.",
+          "kind": "rule",
+          "route": "process-rule",
+          "scope": [
+            "CHANGELOG.md"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "These needs to be moved to unreleased",
+          "Can you move to the # Unreleased section?",
+          "Need to move that to `# Unreleased` section",
+          "This needs to be moved to the `Unreleased` chapter",
+          "Needs moving up to unreleased."
+        ]
+      },
+      {
+        "obs": [
+          "0414b1d5",
+          "bd5cad43"
+        ],
+        "rule": {
+          "id": "89b2d9897f93d84f4a689483263f24bc51c41c617932d68ca450cc79c358741d",
+          "text": "Import attributes available under `_incubating.attributes` from their defining modules, such as `net_attributes` or `http_attributes`, instead of using `SpanAttributes` for those keys. `SpanAttributes` is deprecated.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "instrumentation/opentelemetry-instrumentation-tornado/**",
+            "instrumentation/opentelemetry-instrumentation-pyramid/**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "I think we are using the `_incubating` attributes instead of deprecated SpanAttributes.",
+          "Please import the needed attributes from  `_incubating.attributes.net_attributes` and `_incubating.attributes.http_attributes`",
+          "I think we are using the `_incubating` attributes instead of deprecated SpanAttributes.",
+          "Please import the needed attributes from  `_incubating.attributes.net_attributes` and `_incubating.attributes.http_attributes`"
+        ]
+      },
+      {
+        "obs": [
+          "1762574d",
+          "31363ffe"
+        ],
+        "rule": {
+          "id": "f90aa4b109b149a91b3a477598a6e8c19d5922121fe4f6b6bb1b1450c21baa85",
+          "text": "When changing an instrumentation's supported dependency versions, update its `pyproject.toml` to match, including the minimum versions exercised by its oldest-dependency tests.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "instrumentation/opentelemetry-instrumentation-confluent-kafka/**",
+            "instrumentation-genai/opentelemetry-instrumentation-google-genai/**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "We also need to update in pyproject.toml",
+          "Make sure to update to these versions in pyproject.toml too"
+        ]
+      },
+      {
+        "obs": [
+          "0b847ec1",
+          "b1467044"
+        ],
+        "rule": {
+          "id": "3b7af2566a67b36af6322b3659c5b09b114fa12facf34ea8adcab4b0ce839682",
+          "text": "In new code, write nullable annotations as `T | None` with `from __future__ import annotations` rather than `Optional[T]`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "We prefer to use `from __future__ import annotations` and use `| None` instead of `Optional[]` for new code",
+          "prefer to use `dict[k, v]`, and `Foo | None` with `from __future__ import annotations`."
+        ]
+      },
+      {
+        "obs": [
+          "e6c2e67f",
+          "4ea22faa"
+        ],
+        "rule": {
+          "id": "b31df0c7af01e8eb8e96da9fbefb2b997267c90c50642bad178ae26f26a25c76",
+          "text": "Put HTTP helpers that are not specific to one instrumentor in `util/opentelemetry-util-http`.",
+          "kind": "decision",
+          "route": "decision",
+          "scope": [
+            "util/opentelemetry-util-http/**",
+            "instrumentation/opentelemetry-instrumentation-requests/**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "this and the patterns can go into `opentelemetry-util-http` since there's nothing requests specific in this code and I guess would be nice to keep the behaviour consistent",
+          "adding it only to `opentelemetry-util-http` once"
+        ]
+      },
+      {
+        "obs": [
+          "9768807b",
+          "73108cb5"
+        ],
+        "rule": {
+          "id": "a1a3dd03f04fe00c05bf72e1f9f4ba8bd7c816edd8e0019edcefaf47dad01b91",
+          "text": "Write repository-wide agent guidance in the root `AGENTS.md` and GenAI-only guidance in `instrumentation-genai/AGENTS.md`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "AGENTS.md",
+            "CLAUDE.md",
+            "instrumentation-genai/AGENTS.md"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "the main content should be in AGENTS.md then add `@AGENTS.md` to CLAUDE.md",
+          "this belongs in ./instrumentation-genai/AGENTS.md, not in the root"
+        ]
+      }
+    ],
+    "failed": [],
+    "eligible": []
+  },
+  {
+    "kit": "api-platform",
+    "key": "w31-f5c04c8f04a7",
+    "family": "codex",
+    "v31": false,
+    "drops": {},
+    "count": 3,
+    "proved": [
+      {
+        "obs": [
+          "2c0d475b",
+          "f0e40311",
+          "748e4395"
+        ],
+        "rule": {
+          "id": "afef2a83e524f64bbdaed988974c682b81d61c51dda4304319ba9a4f246d5ecb",
+          "text": "Put component tests in the component’s own test directory, such as `src/Doctrine/Common/Tests`, `src/Doctrine/Odm/Tests/Extension/`, or `src/JsonApi/Tests/`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "would it be possible to add a test? can be a functional test  (there should be some example in tests/Functional) or unit  (src/Doctrine/Common/Tests)",
+          "We can test this inside src/Doctrine/Odm/Tests/Extension/",
+          "tests are located in the component itself"
+        ]
+      },
+      {
+        "obs": [
+          "2c0d475b",
+          "4077e1e6"
+        ],
+        "rule": {
+          "id": "211c747acf5adfda3b974c1a492248302113c86629873555b47810db1cc9700a",
+          "text": "Put functional reproducers under `tests/Functional`, using `tests/Functional/JsonApi` for JSON:API behavior.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "would it be possible to add a test? can be a functional test  (there should be some example in tests/Functional) or unit  (src/Doctrine/Common/Tests)",
+          "I'd love a functional reproducer inside tests/Functional/JsonApi"
+        ]
+      },
+      {
+        "obs": [
+          "1e5c074f",
+          "43358441"
+        ],
+        "rule": {
+          "id": "f80d9b7007e7978f7cb8debae9fea2ffb6de4c71f107dcaccf52afeecc3889ff",
+          "text": "Derive configuration-dependent API metadata from its source of truth: use enabled formats for media types in LDP response headers and the `Parameter` definition for documented parameter shapes in `src/Doctrine/Orm/Filter/`.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "**"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "This value cannot be hardcoded.",
+          "we should check the Parameter definition, as if the user has set this to not be an array we should not document it as such"
+        ]
+      }
+    ],
+    "failed": [],
+    "eligible": []
+  },
+  {
+    "kit": "insforge",
+    "key": "w31-ff4a1ec54198",
+    "family": "codex",
+    "v31": false,
+    "drops": {},
+    "count": 1,
+    "proved": [
+      {
+        "obs": [
+          "9f472a6b",
+          "13845470"
+        ],
+        "rule": {
+          "id": "e71b78d3d844e7f14dd715aba45190d5ae983c6a6e4acd65fe5a6ccc531e218c",
+          "text": "Keep examples in `docs/sdks/typescript/ai.mdx` short and generic, using just one example where the SDK matches OpenAI. Coding agents should be able to extrapolate from the example.",
+          "kind": "rule",
+          "route": "code-rule",
+          "scope": [
+            "docs/sdks/typescript/ai.mdx"
+          ],
+          "source": "review"
+        },
+        "quotes": [
+          "if the sdk matches openai just give the input,output param and 1 example is enough.",
+          "keep it short and generic. Ideally coding agents should be able to extrapolate the inforamtion",
+          "if the sdk matches openai just give the input,output param and 1 example is enough.",
+          "keep it short and generic. Ideally coding agents should be able to extrapolate the inforamtion"
+        ]
+      }
+    ],
+    "failed": [],
+    "eligible": []
+  }
+]

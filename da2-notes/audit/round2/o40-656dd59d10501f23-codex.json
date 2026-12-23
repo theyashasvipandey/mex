@@ -1,0 +1,15 @@
+{
+  "fingerprint": "79f235d1d8e4433ed843ac3e59f6185f5ec211ac1a219cad8968ad52332a0e38",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "high",
+  "ms": 16786,
+  "usage": {
+    "input_tokens": 7349,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 596,
+    "reasoning_output_tokens": 401
+  },
+  "response": "{\n  \"policies\": [\n    {\n      \"policy\": \"Use Towncrier fragments in the applicable `.changelog/` directory instead of editing `CHANGELOG.md` directly, to avoid merge conflicts.\",\n      \"support\": [\"o2\", \"o3\", \"o4\", \"o5\"],\n      \"prs\": 3\n    }\n  ],\n  \"norms\": [\n    {\n      \"text\": \"When a Towncrier-managed change needs a changelog entry, add a fragment in the root `.changelog/` or, for an independently released package, its own `.changelog/` instead of editing `CHANGELOG.md` by hand. Separate fragments avoid merge conflicts.\",\n      \"kind\": \"process\",\n      \"scope\": \"repo\",\n      \"support\": [\"o2\", \"o3\", \"o4\", \"o5\"],\n      \"patternable\": false\n    }\n  ]\n}"
+}

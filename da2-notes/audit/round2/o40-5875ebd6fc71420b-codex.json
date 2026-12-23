@@ -1,0 +1,15 @@
+{
+  "fingerprint": "dea3c0ecfa7898917b878da7efc943fc0c05e7fbf8001decdb0aff1362519659",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "high",
+  "ms": 39079,
+  "usage": {
+    "input_tokens": 8537,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1707,
+    "reasoning_output_tokens": 1145
+  },
+  "response": "{\n  \"policies\": [\n    {\n      \"policy\": \"Towncrier-managed changelog entries go in typed, PR-numbered fragments in the applicable `.changelog/` directory rather than in direct edits to `CHANGELOG.md`.\",\n      \"support\": [\"o1\", \"o3\", \"o4\", \"o5\", \"o6\", \"o16\"],\n      \"prs\": 4\n    },\n    {\n      \"policy\": \"GenAI development is moving to `open-telemetry/opentelemetry-python-genai`, so contrib is no longer the destination for new GenAI development PRs or Towncrier setup for the departing packages.\",\n      \"support\": [\"o2\", \"o7\", \"o8\", \"o9\", \"o10\", \"o11\", \"o12\", \"o13\", \"o14\", \"o15\"],\n      \"prs\": 10\n    }\n  ],\n  \"norms\": [\n    {\n      \"text\": \"For a Towncrier-managed PR that needs a changelog entry, add a `<PR_NUMBER>.<type>` fragment to the root `.changelog/` or, for an independently released package, its own `.changelog/`, instead of editing `CHANGELOG.md` directly. Fragments avoid merge conflicts, and the actual PR number and a recognized suffix (`added`, `changed`, `deprecated`, `removed`, or `fixed`) let Towncrier link and categorize the entry correctly.\",\n      \"kind\": \"process\",\n      \"scope\": \"repo\",\n      \"support\": [\"o1\", \"o3\", \"o4\", \"o5\", \"o6\", \"o16\"],\n      \"patternable\": false\n    },\n    {\n      \"text\": \"Submit new GenAI instrumentation and `opentelemetry-util-genai` development PRs to `open-telemetry/opentelemetry-python-genai`, not contrib. Development has moved there, so use the new repository if you choose to reopen a PR closed in contrib.\",\n      \"kind\": \"process\",\n      \"scope\": \"repo\",\n      \"support\": [\"o7\", \"o8\", \"o9\", \"o10\", \"o11\", \"o12\", \"o13\", \"o14\"],\n      \"patternable\": false\n    },\n    {\n      \"text\": \"Leave GenAI package changelogs out of Towncrier setup in contrib. These packages are already in `[exclude_release]` and are moving out of the repository.\",\n      \"kind\": \"process\",\n      \"scope\": \"repo\",\n      \"support\": [\"o2\", \"o15\"],\n      \"patternable\": false\n    }\n  ]\n}"
+}

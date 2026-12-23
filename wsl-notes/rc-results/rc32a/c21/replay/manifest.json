@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "subjects": [
+    {
+      "repo": "honojs/node-server",
+      "commit": "653ec79f3ba17d1677b449bae41d820f14ad3a81",
+      "files": {}
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "codex",
+      "file": "sessions/codex-baseline-node-server-412.jsonl",
+      "repo": "honojs/node-server",
+      "commit": "653ec79f3ba17d1677b449bae41d820f14ad3a81",
+      "arm": "baseline",
+      "task": "node-server-412",
+      "entries": []
+    },
+    {
+      "agent": "codex",
+      "file": "sessions/codex-mex-node-server-412.jsonl",
+      "repo": "honojs/node-server",
+      "commit": "653ec79f3ba17d1677b449bae41d820f14ad3a81",
+      "arm": "mex",
+      "task": "node-server-412",
+      "entries": []
+    }
+  ],
+  "files": {
+    "sessions/codex-baseline-node-server-412.jsonl": "30f2b4e594842bdb53e667c4c3157cdc08a0de5e99c3fd54b01a2a5c0b84f35e",
+    "sessions/codex-mex-node-server-412.jsonl": "3e5e6b14108b1dd7a75f53a4524cce19aba93d678066dde03857b8438ad8d4d8"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "chain": "c01",
+  "agent": "claude",
+  "attempts": 2,
+  "scored": false,
+  "history": [
+    {
+      "task": "node-server-383",
+      "base": "977a242557d03b59112ea77d70124996679c53ef",
+      "baseTime": 1785811414,
+      "fixTime": 1785811602,
+      "hidden": true
+    }
+  ],
+  "identity": {
+    "mexVersion": "0.9.0",
+    "mexCommit": "07ddfec4ffa1bc47da6256f001cb24f03ed33c95",
+    "mexCliSha256": "32ec342696694d0afb0f5b0a26086ba0a4ac57c9cca82d486824684b5e0fc10c",
+    "distSha256": "71af09cdbd87d2f128f4f28bff150e7cf6537d4572600e7ecf380220553915fb",
+    "hookSha256": "1535565080adcc1dcc301cd38e26b1e47e5442c603aa9ad9b186e132fdf1bc7d",
+    "pricesSha256": "393cd80122c021d078b1bd460968f75c573d578baad4d8e155ee4d743728c200"
+  },
+  "inputDigest": "1e6bb43d9339fc92e1088a4ac2f63a26dfa373623fde6b700d1ed6aa4f56f3d9",
+  "started": "2026-12-21T06:56:25.979Z",
+  "ended": "2026-12-21T06:59:21.180Z",
+  "pinSha256": "625ff3699bccfecc327db520463baee4601e1f82222f45d45058c52090cf5d20",
+  "wrapperSha256": "928880a86549aa61df501d7d45fe9a9078bfab56f585fc4c4d38690d6ff3f512",
+  "timeoutMs": 600000,
+  "sampleMs": 1000
+}

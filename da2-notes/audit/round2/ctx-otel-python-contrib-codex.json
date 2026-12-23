@@ -1,0 +1,15 @@
+{
+  "fingerprint": "e32642563ed5e713281df4f3327e50b3e52c666e8f4e981cce29329c2de3dfe1",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 18637,
+  "usage": {
+    "input_tokens": 8310,
+    "cached_input_tokens": 4480,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 702,
+    "reasoning_output_tokens": 217
+  },
+  "response": "{\n  \"results\": [\n    {\"id\":\"2d275b9dacfd141d98d417e4\",\"grade\":\"supported\",\"reason\":\"The guide calls for spec-compliant behavior while preferring Python idioms over exact API names and argument patterns.\"},\n    {\"id\":\"36c9aaa8bc77be173cc9fb7f\",\"grade\":\"supported\",\"reason\":\"The review explicitly asks contributors to import existing semantic-convention attribute constants instead of hard-coding their keys.\"},\n    {\"id\":\"3cde1afe3043bad32cc8843f\",\"grade\":\"supported\",\"reason\":\"The review recommends postponed annotations with built-in generics and `| None` in new code.\"},\n    {\"id\":\"579275327a5ae93bc3939442\",\"grade\":\"supported\",\"reason\":\"The guide explicitly lists both removals and the workflow regeneration command when raising the Python baseline.\"},\n    {\"id\":\"5ada209e0ca4c705f11ba35d\",\"grade\":\"overreach\",\"reason\":\"The review suggests moving particular shared helpers into `opentelemetry-util-http`, not banning all instrumentation-independent HTTP helpers from instrumentor packages.\"},\n    {\"id\":\"6b1f08289f1f4b1757bca489\",\"grade\":\"supported\",\"reason\":\"The contribution guide asks prospective contributors to read the linked OpenTelemetry Contributor Guide.\"},\n    {\"id\":\"91e9d3452b6336344d46a9bd\",\"grade\":\"unknown\",\"reason\":\"The excerpt predicts an SDK failure but does not say how wrappers or hooks should handle the resulting exception.\"},\n    {\"id\":\"93fd4d1998abe15eb163aefd\",\"grade\":\"supported\",\"reason\":\"The guide prefers native instrumentation and recommends using the OpenTelemetry API directly to emit traces, metrics, and logs.\"},\n    {\"id\":\"d6628f16d8c4023f83231b0a\",\"grade\":\"unknown\",\"reason\":\"The excerpt supports running `tox` from the repo root for all packages but does not establish the extra prerequisites or coverage of every environment.\"},\n    {\"id\":\"e299b6a91ba785020d914bbc\",\"grade\":\"supported\",\"reason\":\"The review explicitly directs library maintainers to instrument their own libraries rather than add a contrib instrumentation package.\"}\n  ]\n}"
+}

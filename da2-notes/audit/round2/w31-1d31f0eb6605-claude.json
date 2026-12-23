@@ -1,0 +1,46 @@
+{
+  "fingerprint": "de7052760fc3581923aee32ec43574fc6704bd8521b54d923d8cbaf6116857c1",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 16535,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 4535,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1625,
+    "output_tokens_details": {
+      "thinking_tokens": 473
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 4535,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1625,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 4535,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4535
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.068788,
+  "response": "{\"policies\":[{\"policy\":\"`Delimited` already behaves like `OneOf` over its arguments, so a `OneOf` nested immediately inside `Delimited` is redundant. Put the alternatives directly in `Delimited`.\",\"support\":[\"o8\",\"o11\",\"o12\"],\"prs\":3},{\"policy\":\"Dialect keywords belong in the dedicated `dialect_<name>_keywords.py` module, not in the dialect grammar file.\",\"support\":[\"o13\",\"o14\"],\"prs\":2},{\"policy\":\"In dialect grammars, reuse existing shared parser and grammar constructs instead of custom functions or ad-hoc reimplementations.\",\"support\":[\"o15\",\"o16\"],\"prs\":2},{\"policy\":\"`Delimited()` accepts lists of length one by default.\",\"support\":[\"o1\"],\"prs\":1},{\"policy\":\"`NotRequired` requires Python 3.11+.\",\"support\":[\"o2\"],\"prs\":1},{\"policy\":\"Delimited grammar must handle mixed comma and space delimiters.\",\"support\":[\"o3\"],\"prs\":1},{\"policy\":\"End files with a newline.\",\"support\":[\"o4\"],\"prs\":1},{\"policy\":\"Drop dialect prefixes and use `BaseSegment` or the ANSI segment names.\",\"support\":[\"o5\"],\"prs\":1},{\"policy\":\"Keep an unreachable `raise` and mark it `no cover`.\",\"support\":[\"o6\"],\"prs\":1},{\"policy\":\"Add docstrings to classes in the Rust stub file.\",\"support\":[\"o7\"],\"prs\":1},{\"policy\":\"Use `ColonDelimiterSegment` so LT01 does not add a space after the colon.\",\"support\":[\"o9\"],\"prs\":1},{\"policy\":\"Limit the greedy `Anything` with `Bracketed`.\",\"support\":[\"o10\"],\"prs\":1}],\"norms\":[{\"text\":\"In dialect grammars under `src/sqlfluff/dialects/`, do not wrap the alternatives inside `Delimited(...)` in an immediately nested `OneOf(...)`. Pass the alternatives directly as arguments to `Delimited`. Maintainers point out that `Delimited` is already a form of `OneOf` under the hood, so the nesting is redundant.\",\"kind\":\"conventions\",\"scope\":[\"src/sqlfluff/dialects/**\"],\"support\":[\"o8\",\"o11\",\"o12\"],\"patternable\":true},{\"text\":\"Add new dialect keywords to the dialect's dedicated keywords module (for example `dialect_databricks_keywords.py` or `dialect_db2_keywords.py`), not to the dialect grammar file `dialect_<name>.py`. Maintainers rejected keywords added in the grammar file because the dedicated keywords module is the right place for them.\",\"kind\":\"placement\",\"scope\":[\"src/sqlfluff/dialects/**\"],\"support\":[\"o13\",\"o14\"],\"patternable\":false},{\"text\":\"When writing dialect grammar in `src/sqlfluff/dialects/`, use the existing shared parser and grammar constructs rather than custom functions or hand-built alternatives. Examples are `MultiStringParser` for matching a set of property names and `SelectableGrammar` for selectable statements. Maintainers prefer these because they already cover the needed cases; for example, `SelectableGrammar` also covers set expressions and some `RETURNING` expressions.\",\"kind\":\"conventions\",\"scope\":[\"src/sqlfluff/dialects/**\"],\"support\":[\"o15\",\"o16\"],\"patternable\":false}]}"
+}

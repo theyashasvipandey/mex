@@ -1,0 +1,53 @@
+{
+  "task": "hono-5266",
+  "arm": "mex",
+  "accepted": true,
+  "agentUsage": {
+    "input": 52131,
+    "cacheWrite": 0,
+    "cacheRead": 983089,
+    "output": 10590,
+    "reasoning": 4251,
+    "unpricedModels": [],
+    "dollars": 0.30847090000000005
+  },
+  "mexCalls": [],
+  "firstAccepted": false,
+  "hooks": {
+    "session": "01a293c4-b404-73c3-a97e-2f76945d5376",
+    "receipts": [
+      {
+        "id": "5134a8fc1e69bb6cacc8c777",
+        "ts": "2026-12-20T14:04:33.872042348Z",
+        "agent_id": "",
+        "entry_id": "mex:anchor:ffb8ec811a14acf66fc40800",
+        "action": "given",
+        "form": "full",
+        "moment": "prompt-anchor",
+        "content_hash": "sha256:ffb8ec811a14acf66fc40800560a67330a83a7173108735f710f1ff64d9b48b7",
+        "tokens": 48
+      }
+    ],
+    "context": {
+      "requests": 24,
+      "raw": 1045810,
+      "carried": 744,
+      "share": 0.0007114102944129431,
+      "estimated": true
+    }
+  },
+  "turns": 2,
+  "wallMs": 308319,
+  "firstWallMs": 151402.956502,
+  "resources": {
+    "samples": 310,
+    "peakRss": 1946222592,
+    "minAvailableRam": 9385897984,
+    "minFreeDisk": 987453718528,
+    "peakAgentRss": 1946222592,
+    "peakBackgroundRss": 0,
+    "peakHookRss": 0,
+    "code": 0,
+    "error": "(node:17092) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+  }
+}

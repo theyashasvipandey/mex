@@ -1,0 +1,15 @@
+{
+  "fingerprint": "b03bbe29f5a3cc993234c6195c0ee36e0daa9f0dc693f9fc8ab9a7d12385de84",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 8469,
+  "usage": {
+    "input_tokens": 5459,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 202,
+    "reasoning_output_tokens": 157
+  },
+  "response": "{\"wrong\":[{\"id\":\"W1\",\"wrong\":false,\"reason\":\"SQLFluff’s Delimited accepts alternatives directly, so a OneOf used only to group them is redundant.\"}]}"
+}

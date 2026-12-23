@@ -1,0 +1,15 @@
+{
+  "fingerprint": "929391a3fc035ad4545cdb43680eb2c76f295d077a854938ff2aaab48cbae092",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 25809,
+  "usage": {
+    "input_tokens": 16735,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1048,
+    "reasoning_output_tokens": 871
+  },
+  "response": "{\n  \"verdicts\": [\n    {\"rule\": \"D1\", \"verdict\": \"keep\"},\n    {\"rule\": \"D2\", \"verdict\": \"keep\"},\n    {\"rule\": \"D3\", \"verdict\": \"keep\"},\n    {\"rule\": \"D4\", \"verdict\": \"keep\"},\n    {\"rule\": \"D5\", \"verdict\": \"keep\"},\n    {\"rule\": \"D6\", \"verdict\": \"keep\"},\n    {\"rule\": \"D7\", \"verdict\": \"keep\"},\n    {\"rule\": \"D8\", \"verdict\": \"keep\"},\n    {\"rule\": \"D9\", \"verdict\": \"keep\"},\n    {\"rule\": \"D10\", \"verdict\": \"drop-duplicate\", \"duplicateOf\": \"D8\"}\n  ]\n}"
+}

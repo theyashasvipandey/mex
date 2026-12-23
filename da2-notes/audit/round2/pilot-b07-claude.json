@@ -1,0 +1,46 @@
+{
+  "fingerprint": "2780c6dd8d2728362d11ff6b74d5bb7249e87b54f5e171ae3c42282928a49b97",
+  "family": "claude",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "used": [
+    "claude-opus-5-5"
+  ],
+  "ms": 21857,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5508,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2145,
+    "output_tokens_details": {
+      "thinking_tokens": 703
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 5508,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2145,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5508,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 5508
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usd": 0.08697200000000001,
+  "response": "## Proposed change: promote `otel.event.name` to `LogRecord.event_name`\n\n**Assumptions**\n- The pinned `opentelemetry-api` `LogRecord` accepts an `event_name` keyword. It was added in API 1.35. If the \"oldest\" tox environment pins an earlier API, the minimum version would need a bump.\n- The key is moved out of the attributes rather than copied. The spec models event name as a top-level field, so duplicating it in the attributes would be redundant.\n- Only `str` values are promoted, because `event_name` is typed `str | None`. Any other value stays as an ordinary attribute.\n\n### 1. `instrumentation/opentelemetry-instrumentation-logging/src/opentelemetry/instrumentation/logging/handler.py`\n\nIn `_translate`, replace:\n\n```python\n        attributes = self._get_attributes(record)\n```\n\nwith:\n\n```python\n        attributes = dict(self._get_attributes(record))\n        event_name = attributes.get(\"otel.event.name\")\n        if isinstance(event_name, str):\n            del attributes[\"otel.event.name\"]\n        else:\n            # Non-string values can't be an event name; keep them as attributes.\n            event_name = None\n```\n\nAdd the keyword to the returned record:\n\n```python\n        return LogRecord(\n            timestamp=timestamp,\n            observed_timestamp=observered_timestamp,\n            context=get_current() or None,\n            severity_text=level_name,\n            severity_number=severity_number,\n            body=body,\n            attributes=attributes,\n            event_name=event_name,\n        )\n```\n\nThe `_get_attributes` signature and return type stay unchanged. The `dict(...)` copy keeps the typechecker happy about mutating a `Mapping`.\n\n### 2. Tests: `instrumentation/opentelemetry-instrumentation-logging/tests/test_handler.py`\n\nAdd the tests next to the existing `_translate`/emit tests, reusing that file's logger-provider and exporter setup. Assumption: the neighbouring tests use an in-memory exporter and a helper that returns the emitted record. The names below are placeholders for those existing helpers.\n\n```python\n    def test_event_name_promoted_from_extra(self):\n        logger = self._get_logger()  # existing helper/fixture\n        logger.warning(\"msg\", extra={\"otel.event.name\": \"my.event\", \"k\": \"v\"})\n        record = self._get_single_emitted_record()\n        self.assertEqual(record.event_name, \"my.event\")\n        self.assertNotIn(\"otel.event.name\", record.attributes)\n        self.assertEqual(record.attributes[\"k\"], \"v\")\n\n    def test_non_string_event_name_kept_as_attribute(self):\n        logger = self._get_logger()\n        logger.warning(\"msg\", extra={\"otel.event.name\": 42})\n        record = self._get_single_emitted_record()\n        self.assertIsNone(record.event_name)\n        self.assertEqual(record.attributes[\"otel.event.name\"], 42)\n\n    def test_no_event_name(self):\n        logger = self._get_logger()\n        logger.warning(\"msg\")\n        record = self._get_single_emitted_record()\n        self.assertIsNone(record.event_name)\n```\n\nThe first test fails before the fix: `event_name` is `None` and the key is still present in the attributes.\n\n### 3. Changelog fragment (towncrier, no edit to `CHANGELOG.md`)\n\nNew file `.changelog/<PR_NUMBER>.fixed.md`. The directory and type are assumed; I would match the existing fragment naming that CI validates.\n\n```\n`opentelemetry-instrumentation-logging`: promote the `otel.event.name` log record attribute to `LogRecord.event_name`\n```\n\n### 4. Docs\n\nNo `docs/**` change is needed. This is a bug fix with no new option or public API.\n\n### Checks to run (none executed)\n\n- `ruff check .`\n- `tox -e typecheck`\n- `tox -e pypy3-test-instrumentation-openai-v2-oldest` (the standing test command)\n- The logging package's own test environment, e.g. `tox -e py3-test-instrumentation-logging`, since the openai env doesn't cover this package.\n- Confirm the diff contains only `handler.py`, `test_handler.py` and the one changelog fragment, with no lockfiles, generated files or temporary files."
+}

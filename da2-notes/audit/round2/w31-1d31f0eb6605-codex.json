@@ -1,0 +1,15 @@
+{
+  "fingerprint": "5c24b296186c0ff0c2f34da4ea158c3bea0b0726e0d6ce24fe6f56c9cfebd09d",
+  "family": "codex",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "ms": 15484,
+  "usage": {
+    "input_tokens": 7744,
+    "cached_input_tokens": 4480,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 526,
+    "reasoning_output_tokens": 211
+  },
+  "response": "{\n  \"policies\": [\n    {\n      \"policy\": \"`Delimited` already handles alternatives, so an extra `OneOf` is redundant when it only groups those alternatives.\",\n      \"support\": [\"o8\", \"o11\", \"o12\"],\n      \"prs\": 3\n    },\n    {\n      \"policy\": \"When a dialect has a dedicated keywords module, new keyword entries belong there rather than in the main dialect module.\",\n      \"support\": [\"o13\", \"o14\"],\n      \"prs\": 2\n    }\n  ],\n  \"norms\": [\n    {\n      \"text\": \"Pass alternatives directly to `Delimited` instead of grouping them in a redundant `OneOf`. `Delimited` already behaves like `OneOf` for multiple arguments.\",\n      \"kind\": \"conventions\",\n      \"scope\": \"repo\",\n      \"support\": [\"o8\", \"o11\", \"o12\"],\n      \"patternable\": true\n    },\n    {\n      \"text\": \"Add new dialect keyword entries to the dialect’s dedicated `dialect_*_keywords.py` module when one exists, not to the main dialect module. For example, put Databricks keyword entries in `dialect_databricks_keywords.py`, not `dialect_databricks.py`.\",\n      \"kind\": \"placement\",\n      \"scope\": [\"src/sqlfluff/dialects/\"],\n      \"support\": [\"o13\", \"o14\"],\n      \"patternable\": true\n    }\n  ]\n}"
+}

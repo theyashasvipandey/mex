@@ -1,0 +1,103 @@
+{
+  "diagnostic": "graph",
+  "releaseScore": false,
+  "schemaVersion": 1,
+  "suite": "guard-c06",
+  "agent": "codex",
+  "model": "gpt-6.1-sol",
+  "effort": "high",
+  "timeoutMs": 600000,
+  "credential": "file",
+  "node": "v24.11.1",
+  "os": "linux",
+  "osRelease": "6.18.58.1-microsoft-standard-WSL2",
+  "arch": "x64",
+  "mexCommit": "bb18a6ed9b603d6e4ab5e76d1d8812576917948c",
+  "mexVersion": "0.9.0",
+  "fixtures": false,
+  "mexCliSha256": "2d4c0712c03f6f26f4435b694b101f9fd186adff303f9b38191cac835b15ec26",
+  "prices": {
+    "profile": "saved-session-reference-2026-11-16",
+    "date": "2026-11-16",
+    "source": "MEX saved-session reference rates from the delivery replay table. Codex uses the budget reference dated 2026-11-14."
+  },
+  "contrast": "mex",
+  "checkpoints": true,
+  "forgetLearned": false,
+  "suiteSha256": "ee7ea7a51e5f0c9601d13c57445ad74487394bef158fcba61dbc36ede8b5bbf8",
+  "order": [
+    {
+      "task": "node-server-417",
+      "arms": [
+        "mex"
+      ]
+    },
+    {
+      "task": "node-server-412",
+      "arms": [
+        "mex"
+      ]
+    },
+    {
+      "task": "node-server-428",
+      "arms": [
+        "mex"
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "agent": "codex",
+      "file": "recordings/codex-mex-node-server-417.jsonl",
+      "subjectRepo": "honojs/node-server",
+      "commit": "7da431bc779938a844dc89e480217c347753bf1b",
+      "arm": "mex",
+      "task": "node-server-417"
+    },
+    {
+      "agent": "codex",
+      "file": "recordings/codex-mex-node-server-412.jsonl",
+      "subjectRepo": "honojs/node-server",
+      "commit": "653ec79f3ba17d1677b449bae41d820f14ad3a81",
+      "arm": "mex",
+      "task": "node-server-412"
+    },
+    {
+      "agent": "codex",
+      "file": "recordings/codex-mex-node-server-428.jsonl",
+      "subjectRepo": "honojs/node-server",
+      "commit": "1fc1dfc6c5c6c40c49618f3e21d97554e74acddf",
+      "arm": "mex",
+      "task": "node-server-428"
+    }
+  ],
+  "agentVersion": "codex-cli 0.179.0",
+  "hookRuntime": "native",
+  "setupMs": 10655.324096999979,
+  "refresh": [
+    {
+      "task": "node-server-417",
+      "commit": "7da431bc779938a844dc89e480217c347753bf1b",
+      "index": 91,
+      "files": 56,
+      "graph": "refresh",
+      "ms": 3009.5954060000004
+    },
+    {
+      "task": "node-server-412",
+      "commit": "653ec79f3ba17d1677b449bae41d820f14ad3a81",
+      "index": 91,
+      "files": 56,
+      "graph": "refresh",
+      "ms": 1994.1451109999907
+    },
+    {
+      "task": "node-server-428",
+      "commit": "1fc1dfc6c5c6c40c49618f3e21d97554e74acddf",
+      "index": 91,
+      "files": 56,
+      "graph": "refresh",
+      "ms": 2242.3505289999885
+    }
+  ]
+}
