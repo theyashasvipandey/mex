@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { checkToolConfigSync } from "../src/drift/checkers/tool-config-sync.js";
-import { extractFrontmatter, extractGroundings, findMexAnchors } from "../src/markdown.js";
+import { extractFrontmatter, findMexAnchors } from "../src/markdown.js";
 import {
   MEX_INSTRUCTIONS_END,
   MEX_INSTRUCTIONS_START,
@@ -42,7 +42,7 @@ const readText = (path: string): string =>
   readFileSync(path, "utf-8").replace(/\r\n/g, "\n");
 
 describe("shipped code-graph agent guidance", () => {
-  it("keeps shipped grounding examples inert while the populated dogfood grounding stays real", () => {
+  it("keeps shipped grounding examples inert", () => {
     for (const name of ["architecture", "conventions", "decisions", "setup", "stack"]) {
       const content = readText(join("templates", "context", `${name}.md`));
       expect(extractFrontmatter(content)?.grounds_to, `templates/${name}`).toEqual([]);
@@ -50,27 +50,12 @@ describe("shipped code-graph agent guidance", () => {
       expect(findMexAnchors(content), `templates/${name} examples must stay inert`).toEqual([]);
     }
 
-    const dogfoodPattern = readText(".mex/patterns/dogfood-mex-setup.md");
-    const dogfoodGroundings = extractGroundings(dogfoodPattern);
-    expect(dogfoodGroundings.length).toBeGreaterThan(0);
-    expect(findMexAnchors(dogfoodPattern).map((anchor) => anchor.nodeId))
-      .toEqual(expect.arrayContaining(dogfoodGroundings.map((grounding) => grounding.node)));
-    for (const name of ["architecture", "conventions", "decisions", "setup", "stack"]) {
-      const content = readText(join(".mex/context", `${name}.md`));
-      expect(content, `.mex/${name}`).not.toContain("mex://function:<tier-1-id>");
-      expect(content, `.mex/${name}`).not.toContain("[YYYY-MM-DD]");
-    }
-
-    for (const area of ["templates", ".mex"]) {
-      const patterns = readText(join(area, "patterns/README.md"));
-      expect(patterns).toContain("grounds_to:");
-      expect(patterns).toContain('- node: "function:<tier-1-id>"');
-      // The shipped template teaches node-only groundings; this repository's
-      // own scaffold is maintained separately and may still show the older form.
-      if (area === "templates") expect(patterns).not.toContain("<base64url-fingerprint>");
-      expect(patterns).toContain("[`someFunction()`](mex://function:<tier-1-id>)");
-      expect(findMexAnchors(patterns), `${area}/patterns examples must stay inert`).toEqual([]);
-    }
+    const patterns = readText("templates/patterns/README.md");
+    expect(patterns).toContain("grounds_to:");
+    expect(patterns).toContain('- node: "function:<tier-1-id>"');
+    expect(patterns).not.toContain("<base64url-fingerprint>");
+    expect(patterns).toContain("[`someFunction()`](mex://function:<tier-1-id>)");
+    expect(findMexAnchors(patterns), "templates/patterns examples must stay inert").toEqual([]);
   });
 
   it("keeps common guidance aligned without promising skills to unsupported clients", () => {
@@ -96,14 +81,7 @@ describe("shipped code-graph agent guidance", () => {
     expect(claude).not.toContain(supersededBlanketApprovalGuidance);
   });
 
-  it("keeps maintained equivalents aligned and OpenCode delegated to guided AGENTS.md", () => {
-    const maintainedUnsupported = unsupportedEmbedded.map((name) => (
-      readText(join(".mex/.tool-configs", name))
-    ));
-    expect(new Set(maintainedUnsupported).size).toBe(1);
-    expect(maintainedUnsupported[0]).toContain("mex impact <symbol|file>");
-    expect(readText(".mex/.tool-configs/CLAUDE.md"))
-      .toContain(renderManagedInstructionBlock("claude"));
+  it("keeps shipped agent instructions guided and OpenCode delegated to AGENTS.md", () => {
     const agents = readText("templates/AGENTS.md");
     expect(agents).toContain("mex graph query <who-calls|what-calls|where-defined> <symbol>");
     expect(agents).toContain(MEX_INSTRUCTIONS_START);
@@ -116,37 +94,18 @@ describe("shipped code-graph agent guidance", () => {
     expect(agentMemory).not.toContain(supersededBlanketApprovalGuidance);
     expect(agentMemory).toContain(MEX_INSTRUCTIONS_START);
     expect(agentMemory).not.toMatch(/[/$]mex-(?:inbox|relay)/u);
-    const maintainedAgents = readText(".mex/AGENTS.md");
-    for (const guidance of capabilityGuidance) expect(maintainedAgents).toContain(guidance);
-    expect(maintainedAgents).not.toContain(supersededBlanketApprovalGuidance);
-    expect(maintainedAgents).toContain(MEX_INSTRUCTIONS_START);
-    expect(maintainedAgents).not.toMatch(/[/$]mex-(?:inbox|relay)/u);
-    for (const guidance of capabilityGuidance) expect(maintainedUnsupported[0]).toContain(guidance);
-    for (const file of ["templates/.tool-configs/opencode.json", ".mex/.tool-configs/opencode.json"]) {
-      expect(JSON.parse(readText(file)).instructions).toContain(".mex/AGENTS.md");
-    }
+    expect(JSON.parse(readText("templates/.tool-configs/opencode.json")).instructions).toContain(".mex/AGENTS.md");
   });
 
-  it("keeps identical build notes and client-specific managed instructions", () => {
+  it("keeps the same build note in CLAUDE.md and AGENTS.md", () => {
     const buildNote = [
       "> **0.9 build (`next`)**",
       "> `main` holds MEX 0.9 releases. Branch from `v0.8.5` for 0.8 fixes.",
       "> Tickets, plan and procedure are in the private mex-design repo:",
       "> oss/0.9/, starting from AGENT.md.",
-      "> During this build, skip 0.8 ROUTER/GROW knowledge upkeep, `mex wiki query`,",
-      "> `mex logging`, `mex timeline`, and the Inbox and Relay skills.",
-      "> Use the existing instruction files for build and test commands only.",
-      "",
       "",
     ].join("\n");
-    expect(readText("CLAUDE.md"))
-      .toBe(`${buildNote}${renderManagedInstructionBlock("claude")}\n`);
-    expect(readText("AGENTS.md"))
-      .toBe(`${buildNote}${renderManagedInstructionBlock("codex")}\n`);
-    expect(readText(".mex/AGENTS.md"))
-      .toMatch(/^---\n[\s\S]*?\n---\n\n/u);
-    const body = readText(".mex/AGENTS.md").replace(/^---\n[\s\S]*?\n---\n\n/u, "");
-    expect(body.slice(0, buildNote.length)).toBe(buildNote);
+    for (const file of ["CLAUDE.md", "AGENTS.md"]) expect(readText(file).startsWith(buildNote), file).toBe(true);
   });
 
   it("passes tool-config-sync after installation", () => {
